@@ -129,7 +129,7 @@ inline static void fort_callout_fill_meta_port(PCFORT_CALLOUT_ARG ca, UCHAR port
     *port = value.uint16;
 }
 
-static void fort_callout_fill_meta_ip(PCFORT_CALLOUT_ARG ca, UCHAR ipIndex, ip_addr_t *ip)
+FORT_API void fort_callout_fill_meta_ip(PCFORT_CALLOUT_ARG ca, UCHAR ipIndex, ip_addr_t *ip)
 {
     const FWP_VALUE0 value = ca->inFixedValues->incomingValue[ipIndex].value;
 
@@ -423,7 +423,7 @@ inline static BOOL fort_callout_ale_log_conn_check_app(
     return log_alert && !conn->act.conn_nolog;
 }
 
-inline static BOOL fort_callout_ale_log_conn_check(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
+FORT_API BOOL fort_callout_ale_log_conn_check(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
         PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags)
 {
     if (conn->ignore || conn->reason == FORT_CONN_REASON_UNKNOWN)

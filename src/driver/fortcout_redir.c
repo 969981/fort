@@ -5,6 +5,7 @@
 #include "common/fortconf_conn.h"
 #include "common/fortguid.h"
 
+#include "fortbuf.h"
 #include "fortcnf.h"
 #include "fortcnf_conf.h"
 #include "fortcout.h"
@@ -22,6 +23,7 @@
 typedef struct fort_redirect_field_index
 {
     UCHAR flags;
+    UCHAR localIp;
     UCHAR remoteIp;
     UCHAR localPort;
     UCHAR remotePort;
@@ -33,6 +35,7 @@ typedef const FORT_REDIRECT_FIELD_INDEX *PCFORT_REDIRECT_FIELD_INDEX;
 
 static const FORT_REDIRECT_FIELD_INDEX g_redirFieldsV4 = {
     .flags = FWPS_FIELD_ALE_CONNECT_REDIRECT_V4_FLAGS,
+    .localIp = FWPS_FIELD_ALE_CONNECT_REDIRECT_V4_IP_LOCAL_ADDRESS,
     .remoteIp = FWPS_FIELD_ALE_CONNECT_REDIRECT_V4_IP_REMOTE_ADDRESS,
     .localPort = FWPS_FIELD_ALE_CONNECT_REDIRECT_V4_IP_LOCAL_PORT,
     .remotePort = FWPS_FIELD_ALE_CONNECT_REDIRECT_V4_IP_REMOTE_PORT,
@@ -42,6 +45,7 @@ static const FORT_REDIRECT_FIELD_INDEX g_redirFieldsV4 = {
 
 static const FORT_REDIRECT_FIELD_INDEX g_redirFieldsV6 = {
     .flags = FWPS_FIELD_ALE_CONNECT_REDIRECT_V6_FLAGS,
+    .localIp = FWPS_FIELD_ALE_CONNECT_REDIRECT_V6_IP_LOCAL_ADDRESS,
     .remoteIp = FWPS_FIELD_ALE_CONNECT_REDIRECT_V6_IP_REMOTE_ADDRESS,
     .localPort = FWPS_FIELD_ALE_CONNECT_REDIRECT_V6_IP_LOCAL_PORT,
     .remotePort = FWPS_FIELD_ALE_CONNECT_REDIRECT_V6_IP_REMOTE_PORT,
@@ -60,6 +64,12 @@ typedef struct fort_redirect_arg
 } FORT_REDIRECT_ARG, *PFORT_REDIRECT_ARG;
 
 typedef const FORT_REDIRECT_ARG *PCFORT_REDIRECT_ARG;
+
+typedef enum FORT_REDIRECT_AUTH {
+    FORT_REDIRECT_AUTH_ALE = 0, /* decided by ALE auth */
+    FORT_REDIRECT_AUTH_ALLOWED, /* the UDP socket's other destination: no ALE auth of it */
+    FORT_REDIRECT_AUTH_BLOCKED, /* not redirected: blocked by its ALE auth by the rules */
+} FORT_REDIRECT_AUTH;
 
 /* 0 - absent: the connection has no kept origin then */
 inline static UINT64 fort_redirect_endpoint_handle(
@@ -320,6 +330,27 @@ FORT_API BOOL fort_redirect_endpoint_origin(PFORT_REDIRECT redirect,
     return found;
 }
 
+/* The program's UDP socket redirected already to another destination: of the same redirected
+ * 5-tuple, so authorized by ALE auth already */
+static BOOL fort_redirect_endpoint_other(PFORT_REDIRECT redirect,
+        const FWPS_INCOMING_METADATA_VALUES0 *inMetaValues, PCFORT_CONF_META_CONN conn)
+{
+    KLOCK_QUEUE_HANDLE lock_queue;
+    PCFORT_REDIRECT_ENDPOINT endpoint =
+            fort_redirect_endpoint_lock_find(redirect, inMetaValues, &lock_queue);
+    if (endpoint == NULL)
+        return FALSE;
+
+    const FORT_FLOW_ORIGIN origin = endpoint->origin;
+
+    KeReleaseInStackQueuedSpinLock(&lock_queue);
+
+    if (!origin.proxied)
+        return FALSE;
+
+    return !fort_redirect_origin_equal(&origin, conn);
+}
+
 inline static HANDLE fort_redirect_records(const FWPS_INCOMING_METADATA_VALUES0 *inMetaValues)
 {
     return FWPS_IS_METADATA_FIELD_PRESENT(inMetaValues, FWPS_METADATA_FIELD_REDIRECT_RECORD_HANDLE)
@@ -366,19 +397,18 @@ static void fort_callout_redir_fill_conn(PCFORT_REDIRECT_ARG ra, PFORT_CONF_META
     conn->local_port = values[fi->localPort].value.uint16;
     conn->remote_port = values[fi->remotePort].value.uint16;
 
-    const FWP_VALUE0 remoteIp = values[fi->remoteIp].value;
+    const FORT_CALLOUT_ARG ca = {
+        .inFixedValues = ra->inFixedValues,
+        .inMetaValues = ra->inMetaValues,
+        .isIPv6 = (UCHAR) conn->isIPv6,
+    };
 
-    if (conn->isIPv6) {
-        RtlCopyMemory(conn->remote_ip.v6.data, remoteIp.byteArray16, sizeof(ip6_addr_t));
-    } else {
-        conn->remote_ip.v4 = remoteIp.uint32;
-    }
+    fort_callout_fill_meta_ip(&ca, fi->localIp, &conn->local_ip);
+    fort_callout_fill_meta_ip(&ca, fi->remoteIp, &conn->remote_ip);
 
     const UINT32 classify_flags = values[fi->flags].value.uint32;
 
     conn->is_loopback = (UINT16) fort_callout_redir_is_loopback(conn, classify_flags);
-
-    const FORT_CALLOUT_ARG ca = { .inMetaValues = ra->inMetaValues };
 
     fort_callout_ale_fill_meta_conn_proc(&ca, conn);
 }
@@ -507,6 +537,47 @@ static BOOL fort_callout_redir_connect(
     return FALSE;
 }
 
+/* The UDP socket's other destination is decided by its original remote here */
+static FORT_REDIRECT_AUTH fort_callout_redir_auth(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
+        PFORT_CONF_REF conf_ref, PCFORT_CONF_CONN_FILTER filter)
+{
+    if (conn->ip_proto != IpProto_UDP)
+        return FORT_REDIRECT_AUTH_ALE;
+
+    const BOOL other =
+            fort_redirect_endpoint_other(&fort_device()->redirect, ca->inMetaValues, conn);
+
+    conn->proxied = TRUE;
+
+    fort_callout_ale_conn_decide(ca, conn, conf_ref, filter);
+
+    if (!conn->act.blocked) {
+        return other ? FORT_REDIRECT_AUTH_ALLOWED : FORT_REDIRECT_AUTH_ALE;
+    }
+
+    if (other)
+        return FORT_REDIRECT_AUTH_BLOCKED;
+
+    /* The first destination is asked or ignored by ALE auth */
+    const BOOL asked = conn->ask_to_connect || conn->ignore;
+
+    return asked ? FORT_REDIRECT_AUTH_ALE : FORT_REDIRECT_AUTH_BLOCKED;
+}
+
+/* The allowed other destination has no ALE auth to log it */
+static void fort_callout_redir_log_conn(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
+        PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags)
+{
+    if (!fort_callout_ale_log_conn_check(ca, conn, conf_ref, conf_flags))
+        return;
+
+    FORT_IRP_INFO irp_info = { 0 };
+
+    fort_buffer_conn_write(&fort_device()->buffer, conn, &irp_info, FORT_BUFFER_CONN_WRITE_CONN);
+
+    fort_buffer_irp_complete(&irp_info, STATUS_SUCCESS);
+}
+
 static void fort_callout_redir_check_conf(PCFORT_REDIRECT_ARG ra, PFORT_CONF_META_CONN conn,
         PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags)
 {
@@ -518,7 +589,19 @@ static void fort_callout_redir_check_conf(PCFORT_REDIRECT_ARG ra, PFORT_CONF_MET
     if (relay_port == 0)
         return;
 
-    fort_callout_redir_connect(ra, conn, proxy_id, relay_port);
+    /* The App's data is filled by its proxy id */
+    const FORT_CALLOUT_ARG ca = { .inMetaValues = ra->inMetaValues };
+
+    const FORT_REDIRECT_AUTH auth = fort_callout_redir_auth(&ca, conn, conf_ref, &filter);
+    if (auth == FORT_REDIRECT_AUTH_BLOCKED)
+        return; /* blocked by its ALE auth by the rules */
+
+    if (!fort_callout_redir_connect(ra, conn, proxy_id, relay_port))
+        return;
+
+    if (auth == FORT_REDIRECT_AUTH_ALLOWED) {
+        fort_callout_redir_log_conn(&ca, conn, conf_ref, conf_flags);
+    }
 }
 
 static void fort_callout_redir_by_conf(PCFORT_REDIRECT_ARG ra, PFORT_CONF_META_CONN conn)

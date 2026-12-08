@@ -12,11 +12,16 @@
 extern "C" {
 #endif
 
+FORT_API void fort_callout_fill_meta_ip(PCFORT_CALLOUT_ARG ca, UCHAR ipIndex, ip_addr_t *ip);
+
 FORT_API void fort_callout_ale_fill_meta_conn_proc(
         PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn);
 
 FORT_API FORT_APP_DATA fort_callout_ale_conf_app_data(
         PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn, PFORT_CONF_REF conf_ref);
+
+FORT_API BOOL fort_callout_ale_log_conn_check(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
+        PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags);
 
 FORT_API FORT_CONF_CONN_FILTER fort_callout_ale_conn_filter(
         PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags);
