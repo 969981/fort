@@ -22,6 +22,12 @@ namespace {
 
 inline constexpr int PROXIES_HEADER_VERSION = 1;
 
+int relayListenersCount(const ProxyRelayStatus &status)
+{
+    return int(status.tcpListening4) + int(status.tcpListening6) + int(status.udpListening4)
+            + int(status.udpListening6);
+}
+
 }
 
 ProxiesWindow::ProxiesWindow(QWidget *parent) :
@@ -183,17 +189,31 @@ void ProxiesWindow::updateRelayStatus()
 
 QString ProxiesWindow::relayStatusText(const ProxyRelayStatus &status)
 {
-    if (status.listening4 && status.listening6) {
+    const int listenersCount = relayListenersCount(status);
+
+    if (listenersCount == 0) {
+        return status.errorMessage.isEmpty() ? tr("Relay is stopped") : tr("Relay error");
+    }
+
+    if (listenersCount == 4 && status.errorMessage.isEmpty()) {
         return tr("Relay is running");
     }
 
-    if (status.listening4) {
-        return tr("Relay is running for IPv4 only");
-    }
+    return tr("Relay is running with errors: TCP %1; UDP %2")
+            .arg(relayListenersText(status.tcpListening4, status.tcpListening6),
+                    relayListenersText(status.udpListening4, status.udpListening6));
+}
 
-    if (status.listening6) {
-        return tr("Relay is running for IPv6 only");
-    }
+QString ProxiesWindow::relayListenersText(bool listening4, bool listening6)
+{
+    if (listening4 && listening6)
+        return "IPv4, IPv6";
 
-    return status.errorMessage.isEmpty() ? tr("Relay is stopped") : tr("Relay error");
+    if (listening4)
+        return "IPv4";
+
+    if (listening6)
+        return "IPv6";
+
+    return tr("off");
 }

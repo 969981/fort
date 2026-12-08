@@ -27,8 +27,10 @@ struct ProxyRelayStatus
     }
 
     bool running = false;
-    bool listening4 = false; // the IPv4 connections are relayed
-    bool listening6 = false; // the IPv6 connections are relayed
+    bool tcpListening4 = false; // the IPv4 TCP connections are relayed
+    bool tcpListening6 = false; // the IPv6 TCP connections are relayed
+    bool udpListening4 = false; // the IPv4 UDP connections are relayed
+    bool udpListening6 = false; // the IPv6 UDP connections are relayed
 
     quint32 unresolvedMask = 0; // the Proxies without addresses after their hosts' failed lookups
 
@@ -76,7 +78,7 @@ protected:
     void setStatus(const ProxyRelayStatus &status);
 
 private:
-    bool listenRelay(bool isIPv6, QString &errorMessage);
+    bool listenRelay(bool isIPv6, bool isUdp, QString &errorMessage);
     void updateStatus(const QString &errorMessage = {});
     void updateUnresolvedStatus();
     quint32 unresolvedProxiesMask() const;
