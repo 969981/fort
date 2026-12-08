@@ -41,7 +41,7 @@ public:
 
 signals:
     void proxyAdded();
-    void proxyRemoved(quint8 proxyId);
+    void proxyRemoved(quint8 proxyId, bool defaultReset);
     void proxyUpdated();
     void proxyRenamed();
 
@@ -52,6 +52,8 @@ private:
     void clearProxyNamesCache();
 
     bool saveProxy(Proxy &proxy, bool isNew);
+
+    bool resetDefaultProxy(quint8 proxyId);
 
 private:
     mutable QHash<quint8, QString> m_proxyNamesCache;
