@@ -245,6 +245,10 @@
         <translation>Ограничения скорости</translation>
     </message>
     <message>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Путь к файлу</translation>
     </message>
@@ -287,6 +291,14 @@
     <message>
         <source>Time left: %1</source>
         <translation>Оставшееся время: %1</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл.</translation>
+    </message>
+    <message>
+        <source>Default (%1)</source>
+        <translation>По умолчанию (%1)</translation>
     </message>
 </context>
 <context>
@@ -537,6 +549,14 @@ Make sure that you have a fresh backup.</source>
         <translation>Программа</translation>
     </message>
     <message>
+        <source>E.g. redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
+        <translation>Например, перенаправлено другой программой, ретранслятор прокси не принимает соединения или не удалось перенаправление драйвером (см. системный журнал событий)</translation>
+    </message>
+    <message>
+        <source>Only TCP and UDP are proxied: the other protocols (e.g. ICMP) are blocked, except to the LAN addresses with the &quot;Proxy local addresses&quot; option off</source>
+        <translation>Проксируются только TCP и UDP: другие протоколы (например, ICMP) блокируются, кроме адресов локальной сети при выключенной опции &quot;Проксировать локальные адреса&quot;</translation>
+    </message>
+    <message>
         <source>Protocol</source>
         <translation>Протокол</translation>
     </message>
@@ -629,6 +649,18 @@ Make sure that you have a fresh backup.</source>
         <translation>Заблокировано по тайм-ауту функции &quot;Запрос на соединение&quot;</translation>
     </message>
     <message>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
+        <source>Not proxied</source>
+        <translation>Не проксируется</translation>
+    </message>
+    <message>
+        <source>Proxy relay of unknown program</source>
+        <translation>Ретранслятор прокси неизвестной программы</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Неизвестно</translation>
     </message>
@@ -655,6 +687,18 @@ Make sure that you have a fresh backup.</source>
     <message>
         <source>Injected Packets</source>
         <translation>Внедрённые пакеты</translation>
+    </message>
+    <message>
+        <source>Proxied</source>
+        <translation>Через прокси</translation>
+    </message>
+    <message>
+        <source>QUIC isn&apos;t proxied: the browsers fall back to TCP</source>
+        <translation>QUIC не проксируется: браузеры переходят на TCP</translation>
+    </message>
+    <message>
+        <source>UDP isn&apos;t proxied by an HTTP proxy or with the Proxy UDP option off; otherwise e.g. too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
+        <translation>UDP не проксируется через HTTP-прокси или с выключенной опцией &quot;Проксировать UDP&quot;; иначе, например, слишком много новых UDP-соединений, перенаправлено другой программой, ретранслятор прокси не принимает соединения или не удалось перенаправление драйвером (см. системный журнал событий)</translation>
     </message>
     <message>
         <source>Dropped</source>
@@ -2793,6 +2837,14 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
         <translation>Блокировать трафик программ из отключённой Группы</translation>
     </message>
     <message>
+        <source>Proxy Enabled</source>
+        <translation>Прокси включён</translation>
+    </message>
+    <message>
+        <source>Redirect the programs&apos; connections to their proxies through the local relay</source>
+        <translation>Перенаправлять соединения программ на их прокси через локальный ретранслятор</translation>
+    </message>
+    <message>
         <source>Filter Off duration:</source>
         <translation>Длительность отключения фильтра:</translation>
     </message>
@@ -3360,6 +3412,14 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
         <translation>Блокировать интернет-трафик</translation>
     </message>
     <message>
+        <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
+        <translation>Прокси: соединения, которые нельзя проксировать (QUIC, UDP через HTTP-прокси), блокируются</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
         <source>Download:</source>
         <translation>Загрузка:</translation>
     </message>
@@ -3370,6 +3430,14 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>No Limit</source>
         <translation>Без ограничения</translation>
+    </message>
+    <message>
+        <source>No Proxy</source>
+        <translation>Без прокси</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Прокси по умолчанию</translation>
     </message>
     <message>
         <source>Add Filter</source>
@@ -3619,6 +3687,140 @@ Please check other program with the same path.</source>
     <message>
         <source>Custom</source>
         <translation>Другое</translation>
+    </message>
+</context>
+<context>
+    <name>ProxiesController</name>
+    <message>
+        <source>Proxy Configuration Error</source>
+        <translation>Ошибка конфигурации Прокси</translation>
+    </message>
+    <message>
+        <source>Cannot edit Proxy</source>
+        <translation>Невозможно изменить Прокси</translation>
+    </message>
+    <message>
+        <source>Cannot delete Proxy</source>
+        <translation>Невозможно удалить Прокси</translation>
+    </message>
+    <message>
+        <source>Cannot update Proxy&apos;s name</source>
+        <translation>Невозможно обновить наименование Прокси</translation>
+    </message>
+</context>
+<context>
+    <name>ProxiesWindow</name>
+    <message>
+        <source>Proxies</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove selected proxy?</source>
+        <translation>Удалить выбранный прокси?</translation>
+    </message>
+    <message>
+        <source>Relay is running</source>
+        <translation>Ретранслятор работает</translation>
+    </message>
+    <message>
+        <source>Relay is running with errors: TCP %1; UDP %2</source>
+        <translation>Ретранслятор работает с ошибками: TCP %1; UDP %2</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>выкл.</translation>
+    </message>
+    <message>
+        <source>Relay is stopped</source>
+        <translation>Ретранслятор остановлен</translation>
+    </message>
+    <message>
+        <source>Relay error</source>
+        <translation>Ошибка ретранслятора</translation>
+    </message>
+</context>
+<context>
+    <name>ProxyEditDialog</name>
+    <message>
+        <source>Name:</source>
+        <translation>Наименование:</translation>
+    </message>
+    <message>
+        <source>Notes:</source>
+        <translation>Заметки:</translation>
+    </message>
+    <message>
+        <source>Type:</source>
+        <translation>Тип:</translation>
+    </message>
+    <message>
+        <source>Host:</source>
+        <translation>Хост:</translation>
+    </message>
+    <message>
+        <source>Port:</source>
+        <translation>Порт:</translation>
+    </message>
+    <message>
+        <source>User Name:</source>
+        <translation>Имя пользователя:</translation>
+    </message>
+    <message>
+        <source>Password:</source>
+        <translation>Пароль:</translation>
+    </message>
+    <message>
+        <source>Proxy local addresses</source>
+        <translation>Проксировать локальные адреса</translation>
+    </message>
+    <message>
+        <source>Proxy the connections to the LAN addresses too</source>
+        <translation>Проксировать и соединения с адресами локальной сети</translation>
+    </message>
+    <message>
+        <source>Proxy UDP</source>
+        <translation>Проксировать UDP</translation>
+    </message>
+    <message>
+        <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+        <translation>Проксировать и UDP-соединения (только SOCKS5), иначе они блокируются.
+QUIC (UDP-порт 443) не проксируется: он блокируется, браузеры переходят на TCP</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>ОК</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Edit Proxy</source>
+        <translation>Редактирование Прокси</translation>
+    </message>
+</context>
+<context>
+    <name>ProxyListModel</name>
+    <message>
+        <source>Host is not resolved</source>
+        <translation>Хост не разрешён</translation>
+    </message>
+    <message>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Адрес</translation>
+    </message>
+    <message>
+        <source>Change Time</source>
+        <translation>Время изменения</translation>
     </message>
 </context>
 <context>
@@ -4738,6 +4940,10 @@ Packet loss: %2</source>
         <translation>Ограничения скорости</translation>
     </message>
     <message>
+        <source>Proxies</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
         <source>Time Periods</source>
         <translation>Периоды времени</translation>
     </message>
@@ -4772,6 +4978,14 @@ Packet loss: %2</source>
     <message>
         <source>Graphs</source>
         <translation>Графики</translation>
+    </message>
+    <message>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл.</translation>
     </message>
     <message>
         <source>New program(s) request network access</source>
