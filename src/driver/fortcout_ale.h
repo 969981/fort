@@ -21,6 +21,9 @@ FORT_API FORT_APP_DATA fort_callout_ale_conf_app_data(
 FORT_API FORT_CONF_CONN_FILTER fort_callout_ale_conn_filter(
         PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags);
 
+FORT_API BOOL fort_callout_ale_conn_decide(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
+        PFORT_CONF_REF conf_ref, PCFORT_CONF_CONN_FILTER filter);
+
 /* Frees the connection's path and releases its process's names */
 FORT_API void fort_callout_ale_conn_free(PFORT_CONF_META_CONN conn);
 
