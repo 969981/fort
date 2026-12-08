@@ -703,7 +703,7 @@ QString ConnListModel::reasonText(FortConnReason reason)
         QT_TR_NOOP("Block DNS over TLS port"),
         QT_TR_NOOP("Blocked by \"Ask to Connect\" timeout"),
         QT_TR_NOOP("Proxy"),
-        QT_TR_NOOP("Proxy not used (e.g. redirected by another program)"),
+        QT_TR_NOOP("Not proxied"),
         QT_TR_NOOP("Proxy relay of unknown program"),
     };
     static_assert(
@@ -760,14 +760,7 @@ QString ConnListModel::reasonIconPath(FortConnReason reason)
 
 QString ConnListModel::reasonDetailsText(const Conn &conn)
 {
-    const auto reason = FortConnReason(conn.reason);
-
-    QStringList list = { reasonText(reason) };
-
-    const QString proxyBlocked = proxyBlockedText(reason, conn.ipProto, conn.remotePort);
-    if (!proxyBlocked.isEmpty()) {
-        list << proxyBlocked;
-    }
+    QStringList list = { reasonCauseText(conn) };
 
     if (conn.ruleId != 0) {
         const QString ruleName = confRuleManager()->ruleNameById(conn.ruleId);
@@ -804,6 +797,19 @@ QString ConnListModel::reasonDetailsText(const Conn &conn)
     return list.join('\n');
 }
 
+// The reason with its cause on the next line
+QString ConnListModel::reasonCauseText(const Conn &conn)
+{
+    const auto reason = FortConnReason(conn.reason);
+    const QString text = reasonText(reason);
+
+    const QString proxyBlocked = proxyBlockedText(reason, conn.ipProto, conn.remotePort);
+    if (proxyBlocked.isEmpty())
+        return text;
+
+    return text + '\n' + proxyBlocked;
+}
+
 QString ConnListModel::terminatedText()
 {
     return tr("Terminating Rule");
@@ -833,16 +839,26 @@ QString ConnListModel::proxiedText()
 
 QString ConnListModel::proxyBlockedText(FortConnReason reason, quint8 ipProto, quint16 remotePort)
 {
-    if (reason != FORT_CONN_REASON_PROXY_BLOCKED || ipProto != NetUtil::ProtoUdp)
+    if (reason != FORT_CONN_REASON_PROXY_BLOCKED)
         return {};
+
+    if (ipProto == NetUtil::ProtoTcp) {
+        return tr("E.g. redirected by another program, the proxy relay isn't listening or the "
+                  "driver's redirect failed (see the System event log)");
+    }
+
+    if (ipProto != NetUtil::ProtoUdp) {
+        return tr("Only TCP and UDP are proxied: the other protocols (e.g. ICMP) are blocked, "
+                  "except to the LAN addresses with the \"Proxy local addresses\" option off");
+    }
 
     if (remotePort == 443) {
         return tr("QUIC isn't proxied: the browsers fall back to TCP");
     }
 
     return tr("UDP isn't proxied by an HTTP proxy or with the Proxy UDP option off; otherwise e.g. "
-              "too many new UDP connections, redirected by another program or the proxy relay "
-              "isn't listening");
+              "too many new UDP connections, redirected by another program, the proxy relay "
+              "isn't listening or the driver's redirect failed (see the System event log)");
 }
 
 QString ConnListModel::countryText(quint16 country)
