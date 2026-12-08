@@ -283,6 +283,7 @@ SOURCES += \
     model/zonelistmodel.cpp \
     model/zonesourcewrapper.cpp \
     model/zonetypewrapper.cpp \
+    proxy/proxymanager.cpp \
     report/reportbuilder.cpp \
     report/reportmanager.cpp \
     rpc/activitymanagerrpc.cpp \
@@ -720,6 +721,7 @@ HEADERS += \
     model/zonelistmodel.h \
     model/zonesourcewrapper.h \
     model/zonetypewrapper.h \
+    proxy/proxymanager.h \
     qtcompat.h \
     report/reportbuilder.h \
     report/reportmanager.h \
