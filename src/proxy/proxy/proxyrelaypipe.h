@@ -11,14 +11,17 @@
 class ProxyRelayPipe
 {
 public:
-    explicit ProxyRelayPipe(ProxyRelayIo *io, qint8 recvOpType, qint8 sendOpType);
+    static constexpr int defaultHeldBufferSize = 64 * 1024;
+
+    explicit ProxyRelayPipe(ProxyRelayIo *io, qint8 recvOpType, qint8 sendOpType,
+            int heldBufferSize = defaultHeldBufferSize);
 
     bool isEof() const { return m_eof; }
 
     // The end of data is sent
     bool isFinished() const { return m_shutdown; }
 
-    const char *data() const { return m_buffer + m_sent; }
+    const char *data() const { return m_buffer.constData() + m_sent; }
     int dataSize() const { return m_size - m_sent; }
     void skip(int size) { m_sent += size; }
 
@@ -68,7 +71,7 @@ private:
     ProxyRelayOp m_recvOp;
     ProxyRelayOp m_sendOp;
 
-    char m_buffer[64 * 1024];
+    QByteArray m_buffer;
 };
 
 #endif // PROXYRELAYPIPE_H

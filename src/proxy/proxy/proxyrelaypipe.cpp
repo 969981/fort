@@ -2,7 +2,9 @@
 
 #include "proxyrelayloop.h"
 
-ProxyRelayPipe::ProxyRelayPipe(ProxyRelayIo *io, qint8 recvOpType, qint8 sendOpType) : m_io(io)
+ProxyRelayPipe::ProxyRelayPipe(
+        ProxyRelayIo *io, qint8 recvOpType, qint8 sendOpType, int heldBufferSize) :
+    m_heldBufferSize(heldBufferSize), m_io(io)
 {
     m_recvOp.type = recvOpType;
     m_sendOp.type = sendOpType;
@@ -62,7 +64,7 @@ bool ProxyRelayPipe::postRecv()
 {
     m_busy = true;
 
-    return m_io->postRecv(m_from, m_recvOp, m_buffer, sizeof(m_buffer));
+    return m_io->postRecv(m_from, m_recvOp, nullptr, 0);
 }
 
 bool ProxyRelayPipe::postSend()
