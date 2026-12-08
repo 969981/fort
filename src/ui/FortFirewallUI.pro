@@ -230,6 +230,7 @@ SOURCES += \
     form/traf/trafficwindow.cpp \
     form/tray/traycontroller.cpp \
     form/tray/trayicon.cpp \
+    form/tray/trayicon_types.cpp \
     form/tray/traystatuswindow.cpp \
     form/update/updateswindow.cpp \
     form/usage/usagesview.cpp \
