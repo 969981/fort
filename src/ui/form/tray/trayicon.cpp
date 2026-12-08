@@ -24,6 +24,7 @@
 #include <manager/hotkeymanager.h>
 #include <manager/windowmanager.h>
 #include <model/grouplistmodel.h>
+#include <model/proxylistmodel.h>
 #include <stat/pendingconnmanager.h>
 #include <theme/iniicon.h>
 #include <user/inigraph.h>
@@ -149,6 +150,35 @@ void updateActionsEnabled(const QList<QAction *> &actions, bool editEnabled)
     }
 }
 
+QAction *menuActionByData(QMenu *menu, const QVariant &data)
+{
+    const auto actions = menu->actions();
+
+    const auto it = std::find_if(
+            actions.begin(), actions.end(), [&](const QAction *a) { return a->data() == data; });
+
+    return (it != actions.end()) ? *it : nullptr;
+}
+
+void selectProxyMenuAction(QMenu *menu, int proxyId)
+{
+    const auto actions = menu->actions();
+
+    QAction *offAction = actions.constFirst();
+    QAction *proxyAction = menuActionByData(menu, proxyId);
+    if (!proxyAction) {
+        proxyAction = offAction;
+    }
+
+    const QIcon proxyIcon = IconCache::icon(":/icons/link.png");
+
+    for (QAction *a : actions) {
+        a->setIcon((a == proxyAction && a != offAction) ? proxyIcon : QIcon());
+    }
+
+    ControlUtil::selectMenuAction(menu, proxyAction);
+}
+
 bool checkAlertFilterMode(const FirewallConf &conf, const IniUser &iniUser)
 {
     switch (conf.filterMode()) {
@@ -207,6 +237,21 @@ TrayIcon::TrayIcon(QObject *parent) :
 
     connect(confManager(), &ConfManager::confChanged, this, &TrayIcon::updateTrayMenu);
     connect(confManager(), &ConfManager::iniUserChanged, this, &TrayIcon::updateTrayMenu);
+
+    const auto proxyListModel = Fort::proxyListModel();
+    const auto onProxiesChanged = [this] {
+        updateProxyActions();
+        updateTrayMenuFlags();
+    };
+
+    connect(proxyListModel, &ProxyListModel::modelReset, this, onProxiesChanged);
+    connect(proxyListModel, &ProxyListModel::dataChanged, this,
+            [=](const QModelIndex &topLeft) {
+                // Skip the hosts' status updates
+                if (topLeft.column() == int(ProxyListColumn::Name)) {
+                    onProxiesChanged();
+                }
+            });
 
     connect(confAppManager(), &ConfAppManager::appAlerted, this, &TrayIcon::onAppAlerted,
             Qt::QueuedConnection);
@@ -342,6 +387,7 @@ void TrayIcon::updateTrayMenu(bool onlyFlags)
     if (!onlyFlags) {
         updateGroupFlagActions();
         updateRuleActions();
+        updateProxyActions();
         updateGraphActions();
     }
 
@@ -395,7 +441,15 @@ void TrayIcon::retranslateUi()
     ControlUtil::setSelectMenuTexts(
             m_filterModeMenu, tr("Filter Mode"), FirewallConf::filterModeNames());
 
+    retranslateProxyMenu();
+
     m_quitAction->setText(tr("Quit"));
+}
+
+void TrayIcon::retranslateProxyMenu()
+{
+    m_proxyMenu->setTitle(tr("Proxy"));
+    m_proxyMenu->actions().constFirst()->setText(tr("Off"));
 }
 
 void TrayIcon::setupUi()
@@ -482,6 +536,8 @@ void TrayIcon::setupTrayMenuTopActions()
     m_filterModeMenu = addSelectMenu(filterModeIniKeys, FirewallConf::filterModeIconPaths());
     m_filterModeMenuAction = addMenuPopupAction(m_filterModeMenu, tray::ActionShowFilterModeMenu);
     m_filterModeMenuAction->setObjectName("filterModeMenuAction");
+
+    m_proxyMenu = addSelectMenu();
 }
 
 void TrayIcon::setupTrayMenuOptions()
@@ -581,9 +637,21 @@ void TrayIcon::setupTrayMenuGraphs()
     m_graphsAction->setObjectName("graphsAction");
 }
 
-QMenu *TrayIcon::addSelectMenu(const QList<const char *> &iniKeys, const QStringList &iconPaths)
+QMenu *TrayIcon::addSelectMenu()
 {
     auto menu = ControlUtil::createMenu(m_menu);
+
+    connect(menu, &QMenu::triggered, this,
+            [this, menu](QAction *action) { selectTrayFlag(menu, action); });
+
+    m_menu->addMenu(menu);
+
+    return menu;
+}
+
+QMenu *TrayIcon::addSelectMenu(const QList<const char *> &iniKeys, const QStringList &iconPaths)
+{
+    auto menu = addSelectMenu();
 
     int index = 0;
     for (const char *iniKey : iniKeys) {
@@ -591,11 +659,6 @@ QMenu *TrayIcon::addSelectMenu(const QList<const char *> &iniKeys, const QString
 
         addHotKey(a, iniKey);
     }
-
-    connect(menu, &QMenu::triggered, this,
-            [this, menu](QAction *action) { selectTrayFlag(menu, action); });
-
-    m_menu->addMenu(menu);
 
     return menu;
 }
@@ -677,6 +740,9 @@ void TrayIcon::updateTrayMenuFlags()
     m_filterModeMenu->setEnabled(editEnabled);
     ControlUtil::selectMenuAction(m_filterModeMenu, conf().filterMode());
 
+    m_proxyMenu->setEnabled(editEnabled);
+    selectProxyMenuAction(m_proxyMenu, conf().defaultProxyId());
+
     updateActionsEnabled(m_groupFlagActions, editEnabled);
     updateActionsEnabled(m_ruleActions, editEnabled);
 }
@@ -713,6 +779,33 @@ void TrayIcon::updateRuleActions()
 
     updateActionsVisible(m_ruleActions, rulesCount);
     updateActionsEnabled(m_ruleActions, isEditEnabled());
+}
+
+void TrayIcon::updateProxyActions()
+{
+    const auto proxyListModel = Fort::proxyListModel();
+    const int proxiesCount = proxyListModel->rowCount();
+
+    m_proxyMenu->clear();
+
+    addAction(m_proxyMenu, { QString(), nullptr, nullptr, /*userData=*/0 });
+
+    for (int row = 0; row < proxiesCount; ++row) {
+        const auto &proxyRow = proxyListModel->proxyRowAt(row);
+
+        QAction *a = addAction(m_proxyMenu, { QString(), nullptr, nullptr, int(proxyRow.proxyId) });
+        a->setText(proxyRow.name);
+    }
+
+    retranslateProxyMenu();
+
+#if defined(FORT_WIN7_COMPAT)
+    const bool isProxyVisible = false; // no Proxy relay
+#else
+    const bool isProxyVisible = (proxiesCount > 0);
+#endif
+
+    m_proxyMenu->menuAction()->setVisible(isProxyVisible);
 }
 
 void TrayIcon::updateGraphActions()
@@ -838,6 +931,7 @@ void TrayIcon::saveTrayFlags()
     conf().setBlockTrafficIndex(ControlUtil::selectedActionIndex(m_blockTrafficMenu));
     conf().setFilterMode(
             FirewallConf::FilterMode(ControlUtil::selectedActionIndex(m_filterModeMenu)));
+    conf().setDefaultProxyId(m_proxyMenu->defaultAction()->data().toUInt());
 
     confManager()->saveFlags();
 
