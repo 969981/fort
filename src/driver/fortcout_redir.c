@@ -194,6 +194,7 @@ FORT_API void fort_redirect_context_origin(
         .proxied = !relay,
         .proxy_relay = relay,
         .remote_ip6 = ctx->is_ipv6,
+        .proxy_id = ctx->proxy_id,
         .remote_port = ctx->remote_port,
         .sender_process_id = relay ? ctx->process_id : 0,
         .remote_ip = ctx->remote_ip,
@@ -588,6 +589,8 @@ static void fort_callout_redir_check_conf(PCFORT_REDIRECT_ARG ra, PFORT_CONF_MET
     const UINT16 relay_port = fort_conf_conn_proxy_relay_port(&filter, conn, proxy_id);
     if (relay_port == 0)
         return;
+
+    conn->proxy_id = proxy_id; /* of the connection redirected as proxied */
 
     /* The App's data is filled by its proxy id */
     const FORT_CALLOUT_ARG ca = { .inMetaValues = ra->inMetaValues };

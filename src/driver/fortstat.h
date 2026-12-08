@@ -101,6 +101,7 @@ typedef struct fort_flow
     FORT_SPEED_LIMIT_IDS speed_limits;
     FORT_SPEED_LIMIT_IDS old_speed_limits; /* the previous queues may have the flow's packets */
 
+    UCHAR origin_proxy_id; /* the proxied or relay's flow's proxy */
     UINT16 origin_port; /* the proxied or relay's flow's original remote port */
 
     FORT_TRAF traf; /* since the last flush, regardless of the process's stat */
@@ -132,6 +133,8 @@ typedef struct fort_flow_origin
     UCHAR proxied : 1; /* the program's connection to the proxy's relay */
     UCHAR proxy_relay : 1; /* the relay's connection to the proxy for the sender's process */
     UCHAR remote_ip6 : 1; /* the original remote is IPv6 */
+
+    UCHAR proxy_id; /* the proxied or relay's connection's proxy */
 
     UINT16 remote_port; /* the proxied or relay's connection's original remote port */
 
@@ -232,6 +235,9 @@ FORT_API NTSTATUS fort_flow_associate(
 
 /* The flow allowed once by the user */
 FORT_API BOOL fort_flow_ask_allowed(PFORT_STAT stat, UINT64 flow_id);
+
+/* The connection's origin to keep in its flow or pending packet */
+FORT_API void fort_flow_conn_origin(PCFORT_CONF_META_CONN conn, PFORT_FLOW_ORIGIN origin);
 
 /* The associated flow's kept origin: FALSE when it has none */
 FORT_API BOOL fort_flow_origin(PFORT_STAT stat, UINT64 flow_id, PFORT_FLOW_ORIGIN origin);

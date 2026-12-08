@@ -988,6 +988,7 @@ static void fort_callout_ale_set_proxy_origin(PFORT_CONF_META_CONN conn, PCFORT_
     }
 
     conn->is_loopback = FALSE;
+    conn->proxy_id = origin->proxy_id;
     conn->remote_port = origin->remote_port;
     conn->remote_ip = origin->remote_ip;
 }
