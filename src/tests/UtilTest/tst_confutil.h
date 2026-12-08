@@ -131,7 +131,12 @@ TEST_F(ConfUtilTest, proxiesWrite)
     conf.setProxyEnabled(true);
 
     const ConfDriverState state = {
-        .proxies = { .relay_ports = { .port4 = 1080, .port6 = 1081 }, .locals_mask = 0x5 },
+        .proxies = { .relay_ports = { .tcp_port4 = 1080,
+                             .tcp_port6 = 1081,
+                             .udp_port4 = 1090,
+                             .udp_port6 = 1091 },
+                .locals_mask = 0x5,
+                .udp_mask = 0x6 },
     };
 
     ConfBuffer confBuf;
@@ -144,9 +149,12 @@ TEST_F(ConfUtilTest, proxiesWrite)
 #if !defined(FORT_WIN7_COMPAT)
     ASSERT_TRUE(drvConf->flags.proxy_enabled);
 #endif
-    ASSERT_EQ(drvConf->proxies.relay_ports.port4, 1080);
-    ASSERT_EQ(drvConf->proxies.relay_ports.port6, 1081);
+    ASSERT_EQ(drvConf->proxies.relay_ports.tcp_port4, 1080);
+    ASSERT_EQ(drvConf->proxies.relay_ports.tcp_port6, 1081);
+    ASSERT_EQ(drvConf->proxies.relay_ports.udp_port4, 1090);
+    ASSERT_EQ(drvConf->proxies.relay_ports.udp_port6, 1091);
     ASSERT_EQ(drvConf->proxies.locals_mask, 0x5u);
+    ASSERT_EQ(drvConf->proxies.udp_mask, 0x6u);
 
     // Flags only
     ConfBuffer flagsBuf;

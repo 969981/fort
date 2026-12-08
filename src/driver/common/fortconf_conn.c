@@ -41,14 +41,14 @@ inline static BOOL fort_conf_conn_is_forwarder_query(PCFORT_CONF_META_CONN conn)
     return fort_conf_conn_is_dns_query(conn) && fort_conf_conn_is_forwarder_ip(conn);
 }
 
-/* The Service's proxy relay accepts the redirected connections on its port */
+/* The Service's proxy relay accepts the redirected connections on its port of their protocol */
 inline static BOOL fort_conf_conn_is_relay_accept(
         PCFORT_CONF_META_CONN conn, const FORT_CONF_RELAY_PORTS relay_ports)
 {
     if (!conn->inbound || !conn->is_fort_service)
         return FALSE;
 
-    const UINT16 relay_port = fort_conf_relay_port(relay_ports, conn->isIPv6);
+    const UINT16 relay_port = fort_conf_relay_port(relay_ports, conn);
 
     return relay_port != 0 && conn->local_port == relay_port;
 }
@@ -541,7 +541,7 @@ inline static BOOL fort_conf_conn_net_flags_filtered(
     }
 }
 
-inline static BOOL fort_conf_conn_is_dns_proto(PCFORT_CONF_META_CONN conn)
+inline static BOOL fort_conf_conn_is_tcp_udp(PCFORT_CONF_META_CONN conn)
 {
     return conn->ip_proto == IpProto_UDP || conn->ip_proto == IpProto_TCP;
 }
@@ -569,7 +569,7 @@ inline static BOOL fort_conf_conn_dns_blocked(
     if (conn->is_fort_service || conn->is_loopback)
         return FALSE;
 
-    if (conn->inbound || !fort_conf_conn_is_dns_proto(conn))
+    if (conn->inbound || !fort_conf_conn_is_tcp_udp(conn))
         return FALSE;
 
     const UCHAR reason = fort_conf_conn_dns_port_reason(conn);
@@ -726,8 +726,8 @@ FORT_API BOOL fort_conf_conn_proxy_redirectable(
     if (!conf_flags.proxy_enabled)
         return FALSE;
 
-    if (conn->ip_proto != IpProto_TCP)
-        return FALSE; /* TCP only */
+    if (!fort_conf_conn_is_tcp_udp(conn))
+        return FALSE;
 
     if (conn->is_loopback)
         return FALSE;
@@ -741,7 +741,12 @@ FORT_API UINT16 fort_conf_conn_proxy_relay_port(
     if (proxy_id == 0)
         return 0;
 
-    const UINT16 relay_port = fort_conf_relay_port(filter->conf->proxies.relay_ports, conn->isIPv6);
+    PCFORT_CONF_PROXIES proxies = &filter->conf->proxies;
+
+    if (conn->ip_proto == IpProto_UDP && !fort_conf_proxy_udp(proxies, proxy_id))
+        return 0; /* the proxy doesn't take UDP: blocked by ALE auth */
+
+    const UINT16 relay_port = fort_conf_relay_port(proxies->relay_ports, conn);
     if (relay_port == 0)
         return 0; /* no relay: blocked by ALE auth */
 
