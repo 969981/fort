@@ -63,6 +63,8 @@ The DNS forwarder (`DnsManager`, `src/dns/`, the NRPT, the Block Zones, DNS over
 
 Ask to Connect (`fortpkt_pending.c`, `PendingConnManager`, the Paused Connections and Alert Program windows, the `*PENDING`/`ALLOWPROC` IOCTLs) and the initial Auto-Learn mode (`autoLearnSeconds`): read `docs/agents/ask-to-connect.md` before changing them.
 
+The per-program proxy (the redirect callout `fortcout_redir.c` and its endpoints' table, the proxied and relay's connections at ALE auth, the relay lib `src/proxy/` with its UDP associations, `ProxyManager`, `ConfProxyManager`, the Default proxy, the Proxies window): read `docs/agents/proxy.md` before changing them.
+
 The rule types (`Rule::ruleTypeBit()`) and the default Preset Rules (`ui/conf/rule/presets.json`, `PresetRulesManager`, `rule.preset_code`): read `docs/agents/preset-rules.md` before changing them.
 
 ### Databases
