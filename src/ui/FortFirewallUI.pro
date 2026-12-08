@@ -25,6 +25,7 @@ SOURCES += \
     conf/confgroupmanager.cpp \
     conf/confmanager.cpp \
     conf/confmanagerbase.cpp \
+    conf/confproxymanager.cpp \
     conf/confmigration.cpp \
     conf/confrulemanager.cpp \
     conf/confspeedlimitmanager.cpp \
@@ -290,6 +291,7 @@ SOURCES += \
     rpc/confappmanagerrpc.cpp \
     rpc/confgroupmanagerrpc.cpp \
     rpc/confmanagerrpc.cpp \
+    rpc/confproxymanagerrpc.cpp \
     rpc/confrulemanagerrpc.cpp \
     rpc/confspeedlimitmanagerrpc.cpp \
     rpc/conftimeperiodmanagerrpc.cpp \
@@ -446,6 +448,7 @@ HEADERS += \
     conf/confgroupmanager.h \
     conf/confmanager.h \
     conf/confmanagerbase.h \
+    conf/confproxymanager.h \
     conf/confmigration.h \
     conf/confrulemanager.h \
     conf/confspeedlimitmanager.h \
@@ -726,6 +729,7 @@ HEADERS += \
     rpc/confappmanagerrpc.h \
     rpc/confgroupmanagerrpc.h \
     rpc/confmanagerrpc.h \
+    rpc/confproxymanagerrpc.h \
     rpc/confrulemanagerrpc.h \
     rpc/confspeedlimitmanagerrpc.h \
     rpc/conftimeperiodmanagerrpc.h \
