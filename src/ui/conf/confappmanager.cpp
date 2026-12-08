@@ -892,6 +892,12 @@ bool ConfAppManager::updateDriverConf(bool onlyFlags)
 
     const auto &conf = Fort::conf();
     const ConfDriverState state = Fort::confManager()->driverConfState();
+    const quint32 relayPorts = state.proxies.relay_ports.v;
+
+    // The relay's ports aren't in the flags
+    if (relayPorts != m_driverRelayPorts) {
+        onlyFlags = false;
+    }
 
     const bool ok = onlyFlags ? (confBuf.writeFlags(conf, state), true)
                               : Fort::confManager()->writeConfBuffer(confBuf, [&] {
@@ -909,6 +915,8 @@ bool ConfAppManager::updateDriverConf(bool onlyFlags)
         qCWarning(LC) << "Update driver error:" << driverManager->errorMessage();
         return false;
     }
+
+    m_driverRelayPorts = relayPorts;
 
     return true;
 }
