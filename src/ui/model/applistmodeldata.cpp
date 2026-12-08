@@ -8,6 +8,7 @@
 #include <conf/confrulemanager.h>
 #include <conf/confspeedlimitmanager.h>
 #include <conf/confzonemanager.h>
+#include <conf/firewallconf.h>
 #include <fortglobal.h>
 #include <util/bitutil.h>
 #include <util/dateutil.h>
@@ -173,7 +174,16 @@ QVariant dataDisplayProxy(const App &app, int role)
     if (!app.hasProxy())
         return {};
 
-    return confProxyManager()->proxyNameById(app.proxyId);
+    if (!app.hasDefaultProxy()) {
+        return confProxyManager()->proxyNameById(app.proxyId);
+    }
+
+    const quint8 defaultProxyId = Fort::conf().defaultProxyId();
+    const QString proxyName = (defaultProxyId != 0)
+            ? confProxyManager()->proxyNameById(defaultProxyId)
+            : AppListModel::tr("Off");
+
+    return AppListModel::tr("Default (%1)").arg(proxyName);
 }
 
 QVariant dataDisplayFilePath(const App &app, int /*role*/)

@@ -122,6 +122,7 @@ void ProgNetworkPage::retranslateSpeedLimitFields()
 void ProgNetworkPage::retranslateProxyFields()
 {
     m_comboProxy->setItemText(0, tr("No Proxy"));
+    m_comboProxy->setItemText(1, tr("Default Proxy"));
 }
 
 void ProgNetworkPage::retranslateFilters()
@@ -370,6 +371,7 @@ void ProgNetworkPage::updateProxyCombo()
 
     m_comboProxy->clear();
     m_comboProxy->addItem(QString(), 0);
+    m_comboProxy->addItem(QString(), App::ProxyIdDefault);
 
     const auto proxyListModel = Fort::proxyListModel();
 
