@@ -47,19 +47,54 @@ extern "C" {
 #endif
 
 /* Returns TRUE, when the local (loopback or broadcast) connection is allowed without the Conf */
-FORT_API BOOL fort_conf_conn_local_allowed(
-        PFORT_CONF_META_CONN conn, const FORT_CONF_FLAGS conf_flags);
+FORT_API BOOL fort_conf_conn_local_allowed(PFORT_CONF_META_CONN conn,
+        const FORT_CONF_FLAGS conf_flags, const FORT_CONF_RELAY_PORTS relay_ports);
 
 /* Returns TRUE, when the connection is decided by the Conf's flags and addresses.
  * Returns FALSE for the allowed one (act.blocked is unset), whose traffic is collected. */
 FORT_API BOOL fort_conf_conn_flags_filtered(
         PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn);
 
-/* Returns TRUE, when the connection is allowed by the Filter Mode and the App's data.
+/* Returns TRUE, when the connection is allowed by the Filter Mode and the App's data, and is
+ * proxied as its App's proxy requires.
  * Call it only after fort_conf_conn_flags_filtered() returned FALSE: it relies on the conn's
  * act.blocked and is_local_net. Then check the conn's ask_to_connect and ignore too. */
 FORT_API BOOL fort_conf_conn_app_allowed(
         PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data);
+
+/* Returns TRUE, when the asked connection allowed by the user (the reason) is proxied as its App's
+ * proxy requires: else blocks it as fort_conf_conn_app_allowed() would the allowed one. */
+FORT_API BOOL fort_conf_conn_ask_allowed(PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn,
+        const FORT_APP_DATA app_data, UCHAR reason);
+
+/* Returns TRUE, when the App's connection isn't proxied as its App's proxy requires: blocks it */
+FORT_API BOOL fort_conf_conn_proxy_blocked(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data);
+
+/* Returns TRUE, when the LAN connection allowed by fort_conf_conn_flags_filtered() may be required
+ * to be proxied: check it by fort_conf_conn_proxy_blocked() with the App's data. */
+FORT_API BOOL fort_conf_conn_lan_proxied(
+        PCFORT_CONF_CONN_FILTER filter, PCFORT_CONF_META_CONN conn);
+
+/* Returns TRUE, when the reauthorized relay's flow, blocked by the decision, is permitted hard
+ * instead: the client's side is cut anyway, the relay's close reaches the proxy. Call it after
+ * the connection's decision; the flow keeps its context and its CONN isn't logged again. */
+FORT_API BOOL fort_conf_conn_relay_kept(PFORT_CONF_META_CONN conn);
+
+/* Returns TRUE, when the App's connection isn't redirected to its proxy: inbound, loopback, of the
+ * LAN addresses (when the proxy doesn't take them). Sets the conn's is_local_net. */
+FORT_API BOOL fort_conf_conn_proxy_skipped(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, UCHAR proxy_id);
+
+/* Returns TRUE, when the connection may be redirected to a proxy: the proxies are enabled, of TCP,
+ * not loopback, not the Service's. Check it before fort_conf_conn_proxy_relay_port(). */
+FORT_API BOOL fort_conf_conn_proxy_redirectable(
+        PCFORT_CONF_META_CONN conn, const FORT_CONF_FLAGS conf_flags);
+
+/* Returns the relay's port, when the App's connection is redirected to its proxy's relay; else 0.
+ * Sets the conn's is_local_net. */
+FORT_API UINT16 fort_conf_conn_proxy_relay_port(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, UCHAR proxy_id);
 
 /* Returns TRUE, when the unknown (logged) or alerted App is asked by Ask to Connect */
 FORT_API BOOL fort_conf_app_asked(const FORT_CONF_FLAGS conf_flags, const FORT_APP_DATA app_data);
