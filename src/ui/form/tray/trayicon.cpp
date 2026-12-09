@@ -238,20 +238,11 @@ TrayIcon::TrayIcon(QObject *parent) :
     connect(confManager(), &ConfManager::confChanged, this, &TrayIcon::updateTrayMenu);
     connect(confManager(), &ConfManager::iniUserChanged, this, &TrayIcon::updateTrayMenu);
 
-    const auto proxyListModel = Fort::proxyListModel();
-    const auto onProxiesChanged = [this] {
+    // Skip the hosts' status updates
+    Fort::proxyListModel()->connectColumnChanged(int(ProxyListColumn::Name), this, [this] {
         updateProxyActions();
         updateTrayMenuFlags();
-    };
-
-    connect(proxyListModel, &ProxyListModel::modelReset, this, onProxiesChanged);
-    connect(proxyListModel, &ProxyListModel::dataChanged, this,
-            [=](const QModelIndex &topLeft) {
-                // Skip the hosts' status updates
-                if (topLeft.column() == int(ProxyListColumn::Name)) {
-                    onProxiesChanged();
-                }
-            });
+    });
 
     connect(confAppManager(), &ConfAppManager::appAlerted, this, &TrayIcon::onAppAlerted,
             Qt::QueuedConnection);

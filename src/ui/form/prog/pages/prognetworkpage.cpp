@@ -231,17 +231,9 @@ void ProgNetworkPage::setupSpeedLimitsChanged()
 {
     updateSpeedLimitCombos();
 
-    auto speedLimitListModel = Fort::speedLimitListModel();
-
-    connect(speedLimitListModel, &SpeedLimitListModel::modelReset, this,
-            &ProgNetworkPage::updateSpeedLimitCombos);
-    connect(speedLimitListModel, &SpeedLimitListModel::dataChanged, this,
-            [&](const QModelIndex &topLeft) {
-                // Skip the queues' status updates
-                if (topLeft.column() == int(SpeedLimitListColumn::Name)) {
-                    updateSpeedLimitCombos();
-                }
-            });
+    // Skip the queues' status updates
+    Fort::speedLimitListModel()->connectColumnChanged(
+            int(SpeedLimitListColumn::Name), this, [this] { updateSpeedLimitCombos(); });
 }
 
 QLayout *ProgNetworkPage::setupProxyLayout()
@@ -267,15 +259,9 @@ void ProgNetworkPage::setupProxyChanged()
 {
     updateProxyCombo();
 
-    auto proxyListModel = Fort::proxyListModel();
-
-    connect(proxyListModel, &ProxyListModel::modelReset, this, &ProgNetworkPage::updateProxyCombo);
-    connect(proxyListModel, &ProxyListModel::dataChanged, this, [&](const QModelIndex &topLeft) {
-        // Skip the hosts' status updates
-        if (topLeft.column() == int(ProxyListColumn::Name)) {
-            updateProxyCombo();
-        }
-    });
+    // Skip the hosts' status updates
+    Fort::proxyListModel()->connectColumnChanged(
+            int(ProxyListColumn::Name), this, [this] { updateProxyCombo(); });
 }
 
 QLayout *ProgNetworkPage::setupFiltersHeaderLayout()
