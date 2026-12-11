@@ -95,6 +95,7 @@ SOURCES += \
     form/conn/connfilterarea.cpp \
     form/controls/actioncheckbox.cpp \
     form/controls/appinforow.cpp \
+    form/controls/appstyle.cpp \
     form/controls/applinks.cpp \
     form/controls/checkspincombo.cpp \
     form/controls/clickablemenu.cpp \
@@ -138,7 +139,7 @@ SOURCES += \
     form/controls/spincombo.cpp \
     form/controls/statisticsbutton.cpp \
     form/controls/tabbar.cpp \
-    form/controls/tabbarclosebuttons.cpp \
+    form/controls/tabbarmenubuttons.cpp \
     form/controls/tableview.cpp \
     form/controls/textarea2splitter.cpp \
     form/controls/textarea2splitterhandle.cpp \
@@ -224,6 +225,7 @@ SOURCES += \
     form/traf/trafficwindow.cpp \
     form/tray/traycontroller.cpp \
     form/tray/trayicon.cpp \
+    form/tray/trayicon_types.cpp \
     form/tray/traystatuswindow.cpp \
     form/update/updateswindow.cpp \
     form/usage/usagesview.cpp \
@@ -517,6 +519,7 @@ HEADERS += \
     form/conn/connfilterarea.h \
     form/controls/actioncheckbox.h \
     form/controls/appinforow.h \
+    form/controls/appstyle.h \
     form/controls/applinks.h \
     form/controls/checkspincombo.h \
     form/controls/clickablemenu.h \
@@ -560,7 +563,7 @@ HEADERS += \
     form/controls/spincombo.h \
     form/controls/statisticsbutton.h \
     form/controls/tabbar.h \
-    form/controls/tabbarclosebuttons.h \
+    form/controls/tabbarmenubuttons.h \
     form/controls/tableview.h \
     form/controls/textarea2splitter.h \
     form/controls/textarea2splitterhandle.h \
