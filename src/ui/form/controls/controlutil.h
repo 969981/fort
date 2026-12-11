@@ -13,7 +13,6 @@ QT_FORWARD_DECLARE_CLASS(QComboBox)
 QT_FORWARD_DECLARE_CLASS(QFormLayout)
 QT_FORWARD_DECLARE_CLASS(QFrame)
 QT_FORWARD_DECLARE_CLASS(QHeaderView)
-QT_FORWARD_DECLARE_CLASS(QIcon)
 QT_FORWARD_DECLARE_CLASS(QLabel)
 QT_FORWARD_DECLARE_CLASS(QLayout)
 QT_FORWARD_DECLARE_CLASS(QLineEdit)
@@ -61,6 +60,13 @@ public:
     static void setComboBoxItemsEnabled(
             QComboBox *c, bool enabled, int fromIndex, int toIndex = -1);
 
+    // Selects the item by its data, else the first item
+    static void selectComboBoxData(QComboBox *c, const QVariant &data);
+
+    // Clears the combo boxes, fills them and reselects their previous data
+    static void refillComboBoxes(
+            const QList<QComboBox *> &comboBoxes, const std::function<void()> &fill);
+
     static QPushButton *createButton(const QString &iconPath, const QString &text = QString());
     static QPushButton *createButton(
             const QString &iconPath, const std::function<void()> &onClicked);
@@ -82,15 +88,11 @@ public:
             const QString &iconPath, const std::function<void()> &onClicked);
     static QToolButton *createCheckableIconToolButton(
             const QString &iconPath, const QString &checkedIconPath);
-    static QIcon checkableIcon(const QString &iconPath, const QString &checkedIconPath);
-    static QIcon grayUncheckedIcon(const QString &iconPath, const QSize &size);
 
     // As the line edits' Clear button
     static QToolButton *createClearButton(const std::function<void()> &onClicked);
-    static QIcon clearIcon();
 
     static QToolButton *createCloseButton(const std::function<void()> &onClicked);
-    static QIcon closeIcon();
 
     static QToolButton *createSplitterButton(
             const QString &iconPath, const std::function<void()> &onClicked);

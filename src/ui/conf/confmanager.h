@@ -98,6 +98,8 @@ signals:
     void hostRefsChanged();
 
 protected:
+    void setErrorMessage(const QString &errorMessage) { m_errorMessage = errorMessage; }
+
     virtual void setupTimers();
 
     virtual void applyFilterOffSeconds();
@@ -107,8 +109,6 @@ protected:
     virtual void setupDefaultPresetRules(bool isNewConf);
 
 private:
-    void setErrorMessage(const QString &errorMessage) { m_errorMessage = errorMessage; }
-
     void switchFilterOff();
     void switchAutoLearn();
 
@@ -126,6 +126,9 @@ private:
 
     bool loadFromDb(FirewallConf &conf, bool &isNew);
     bool saveToDb(const FirewallConf &conf);
+
+    void saveIniEdited();
+    bool checkSaved(bool ok);
 
     void saveTasksByIni(const IniOptions &ini);
 

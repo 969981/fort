@@ -25,6 +25,7 @@ SOURCES += \
     conf/confgroupmanager.cpp \
     conf/confmanager.cpp \
     conf/confmanagerbase.cpp \
+    conf/confnamescache.cpp \
     conf/confmigration.cpp \
     conf/confrulemanager.cpp \
     conf/confspeedlimitmanager.cpp \
@@ -148,6 +149,7 @@ SOURCES += \
     form/controls/treeitemdelegate.cpp \
     form/controls/treeview.cpp \
     form/controls/windowmenubutton.cpp \
+    form/dialog/aboutdialog.cpp \
     form/dialog/dialogsizekeeper.cpp \
     form/dialog/dialogutil.cpp \
     form/dialog/passworddialog.cpp \
@@ -365,6 +367,7 @@ SOURCES += \
     util/gziputil.cpp \
     util/guiutil.cpp \
     util/iconcache.cpp \
+    util/iconutil.cpp \
     util/ini/mapsettings.cpp \
     util/ini/settings.cpp \
     util/ioc/ioccontainer.cpp \
@@ -447,6 +450,7 @@ HEADERS += \
     conf/confgroupmanager.h \
     conf/confmanager.h \
     conf/confmanagerbase.h \
+    conf/confnamescache.h \
     conf/confmigration.h \
     conf/confrulemanager.h \
     conf/confspeedlimitmanager.h \
@@ -572,6 +576,7 @@ HEADERS += \
     form/controls/treeitemdelegate.h \
     form/controls/treeview.h \
     form/controls/windowmenubutton.h \
+    form/dialog/aboutdialog.h \
     form/dialog/dialogsizekeeper.h \
     form/dialog/dialogutil.h \
     form/dialog/passworddialog.h \
@@ -813,6 +818,7 @@ HEADERS += \
     util/gziputil.h \
     util/guiutil.h \
     util/iconcache.h \
+    util/iconutil.h \
     util/ini/inisetter.h \
     util/ini/mapsettings.h \
     util/ini/settings.h \

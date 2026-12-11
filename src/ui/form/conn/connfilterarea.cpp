@@ -16,13 +16,11 @@
 #include <form/controls/controlutil.h>
 #include <form/controls/labelspincombo.h>
 #include <model/connlistmodel.h>
-#include <util/guiutil.h>
 #include <util/iconcache.h>
+#include <util/iconutil.h>
 #include <util/net/actionrange.h>
 
 namespace {
-
-inline constexpr auto filterIconPath = ":/icons/table_tab_search.png";
 
 inline constexpr int connsLimitMax = 9999;
 
@@ -126,7 +124,7 @@ void ConnFilterArea::setupFilterButton()
 
     auto menu = ControlUtil::createMenuByLayout(layout, this);
 
-    m_btFilter = ControlUtil::createButton(filterIconPath);
+    m_btFilter = ControlUtil::createButton(QString());
     m_btFilter->setObjectName("btFilter");
     m_btFilter->setMenu(menu);
 }
@@ -169,7 +167,7 @@ void ConnFilterArea::setupApp()
 void ConnFilterArea::setupClearFilter()
 {
     m_btClearFilter =
-            ControlUtil::createFlatToolButton(":/icons/broom.png", [&] { clearFilter(); });
+            ControlUtil::createFlatToolButton(":/icons/broom.png", [&] { clearMenuFilters(); });
     m_btClearFilter->setObjectName("btClearFilter");
 }
 
@@ -212,16 +210,20 @@ void ConnFilterArea::onFilterEdited()
     }
 }
 
-void ConnFilterArea::clearFilter()
+void ConnFilterArea::clearMenuFilters()
 {
     m_cbApp->setChecked(false);
-    m_cbAlerted->setCheckState(Qt::PartiallyChecked);
-    m_cbTerminated->setCheckState(Qt::PartiallyChecked);
 
-    setFlagMenuCheckState(m_actionMenu, Qt::PartiallyChecked);
-    setFlagMenuCheckState(m_directionMenu, Qt::PartiallyChecked);
+    for (auto cb : menuFlagBoxes()) {
+        cb->setCheckState(Qt::PartiallyChecked);
+    }
 
     onFilterEdited();
+}
+
+std::array<QCheckBox *, 2> ConnFilterArea::menuFlagBoxes() const
+{
+    return { m_cbAlerted, m_cbTerminated };
 }
 
 bool ConnFilterArea::updateFilter()
@@ -245,7 +247,9 @@ bool ConnFilterArea::updateFilter()
 
 void ConnFilterArea::updateFilterIcon()
 {
-    m_btFilter->setIcon(m_filter.isEmpty()
-                    ? IconCache::icon(filterIconPath)
-                    : GuiUtil::overlayIcon(filterIconPath, ":/icons/tick.png"));
+    const bool isMenuFiltered = m_cbApp->isChecked()
+            || std::ranges::any_of(menuFlagBoxes(),
+                    [](QCheckBox *cb) { return cb->checkState() != Qt::PartiallyChecked; });
+
+    m_btFilter->setIcon(IconUtil::filterIcon(isMenuFiltered));
 }

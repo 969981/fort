@@ -15,6 +15,7 @@
 #include <QWidgetAction>
 
 #include <util/iconcache.h>
+#include <util/iconutil.h>
 #include <util/osutil.h>
 
 #include "combobox.h"
@@ -209,6 +210,31 @@ void ControlUtil::setComboBoxItemsEnabled(QComboBox *c, bool enabled, int fromIn
     }
 }
 
+void ControlUtil::selectComboBoxData(QComboBox *c, const QVariant &data)
+{
+    const int index = c->findData(data);
+
+    c->setCurrentIndex(index < 0 ? 0 : index);
+}
+
+void ControlUtil::refillComboBoxes(
+        const QList<QComboBox *> &comboBoxes, const std::function<void()> &fill)
+{
+    QVariantList dataList;
+    dataList.reserve(comboBoxes.size());
+
+    for (QComboBox *c : comboBoxes) {
+        dataList.append(c->currentData());
+        c->clear();
+    }
+
+    fill();
+
+    for (int i = 0; i < comboBoxes.size(); ++i) {
+        selectComboBoxData(comboBoxes[i], dataList[i]);
+    }
+}
+
 QPushButton *ControlUtil::createButton(const QString &iconPath, const QString &text)
 {
     auto c = new PushButton(IconCache::icon(iconPath), text);
@@ -308,54 +334,23 @@ QToolButton *ControlUtil::createCheckableIconToolButton(
 {
     auto c = createIconToolButton(QString());
     c->setCheckable(true);
-    c->setIcon(checkableIcon(iconPath, checkedIconPath));
+    c->setIcon(IconUtil::checkableIcon(iconPath, checkedIconPath));
 
     return c;
-}
-
-QIcon ControlUtil::checkableIcon(const QString &iconPath, const QString &checkedIconPath)
-{
-    // A button or menu draws the icon's On state, when it's checked
-    QIcon icon = IconCache::icon(iconPath);
-    IconCache::addFile(icon, checkedIconPath, QIcon::Normal, QIcon::On);
-    return icon;
-}
-
-QIcon ControlUtil::grayUncheckedIcon(const QString &iconPath, const QSize &size)
-{
-    // A disabled button shows its checked state too: in colors when checked, grayed when not
-    const QPixmap grayPixmap = IconCache::icon(iconPath).pixmap(size, QIcon::Disabled);
-
-    QIcon icon;
-    icon.addPixmap(grayPixmap, QIcon::Normal, QIcon::Off);
-    icon.addPixmap(grayPixmap, QIcon::Disabled, QIcon::Off);
-    IconCache::addFile(icon, iconPath, QIcon::Normal, QIcon::On);
-    IconCache::addFile(icon, iconPath, QIcon::Disabled, QIcon::On);
-    return icon;
 }
 
 QToolButton *ControlUtil::createClearButton(const std::function<void()> &onClicked)
 {
     auto c = createIconToolButton(QString(), onClicked);
-    c->setIcon(clearIcon());
+    c->setIcon(IconUtil::clearIcon());
     return c;
-}
-
-QIcon ControlUtil::clearIcon()
-{
-    return IconCache::icon(":/icons/clear.png");
 }
 
 QToolButton *ControlUtil::createCloseButton(const std::function<void()> &onClicked)
 {
     auto c = createIconToolButton(QString(), onClicked);
-    c->setIcon(closeIcon());
+    c->setIcon(IconUtil::closeIcon());
     return c;
-}
-
-QIcon ControlUtil::closeIcon()
-{
-    return IconCache::icon(":/icons/close.png");
 }
 
 QToolButton *ControlUtil::createSplitterButton(

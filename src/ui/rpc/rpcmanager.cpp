@@ -40,6 +40,9 @@ const QLoggingCategory LC("rpc");
 
 void showErrorBox(const QString &text)
 {
+    if (text.isEmpty())
+        return;
+
     auto windowManager = Fort::windowManager();
 
     QMetaObject::invokeMethod(
@@ -144,35 +147,35 @@ void RpcManager::sendResult(ControlWorker *w, quint32 requestId, bool ok, const 
 
 bool RpcManager::invokeOnServer(Control::Command cmd, const QVariantList &args)
 {
-    if (!client()->isConnected() && !client()->reconnectToServer()) {
-        showErrorBox(tr("Service isn't available."));
-        return false;
-    }
-
-    return client()->sendCommand(cmd, args);
+    return checkErrorBox(sendToServer(cmd, args));
 }
 
 bool RpcManager::doOnServer(Control::Command cmd, const QVariantList &args, QVariantList *resArgs)
 {
-    if (!invokeOnServer(cmd, args))
+    return checkErrorBox(callOnServer(cmd, args, resArgs));
+}
+
+bool RpcManager::callOnServer(Control::Command cmd, const QVariantList &args, QVariantList *resArgs)
+{
+    if (!sendToServer(cmd, args))
         return false;
 
     m_resultRequestId = client()->lastRequestId();
     m_resultCommand = Control::CommandNone;
 
-    if (!waitResult()) {
-        showErrorBox(tr("Service isn't responding."));
-        return false;
-    }
+    const bool waited = waitResult();
+    const bool ok = (resultCommand() == Control::Rpc_Result_Ok);
 
-    if (resultCommand() != Control::Rpc_Result_Ok)
-        return false;
-
-    if (resArgs) {
+    if (ok && resArgs) {
         *resArgs = resultArgs();
     }
 
-    return true;
+    // May call the server again
+    client()->processDeferredRequests();
+
+    m_errorMessage = waited ? QString() : tr("Service isn't responding.");
+
+    return ok;
 }
 
 void RpcManager::invokeOnClients(Control::Command cmd, const QVariantList &args)
@@ -192,6 +195,26 @@ void RpcManager::invokeOnClients(Control::Command cmd, const QVariantList &args)
     if (!sendCommandDataToClients(buffer, clients)) {
         qCWarning(LC) << "Invoke on clients error:" << cmd << args;
     }
+}
+
+bool RpcManager::sendToServer(Control::Command cmd, const QVariantList &args)
+{
+    m_errorMessage.clear();
+
+    if (!client()->isConnected() && !client()->reconnectToServer()) {
+        m_errorMessage = tr("Service isn't available.");
+        return false;
+    }
+
+    return client()->sendCommand(cmd, args);
+}
+
+bool RpcManager::checkErrorBox(bool ok) const
+{
+    if (!ok) {
+        showErrorBox(errorMessage());
+    }
+    return ok;
 }
 
 bool RpcManager::checkClientValidated(ControlWorker *w) const

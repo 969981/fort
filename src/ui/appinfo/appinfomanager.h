@@ -26,15 +26,14 @@ public:
 
     void setUp() override;
 
+    // From the DB, or from the file when it's changed; the file's info is saved to the DB
+    void loadAppInfo(const QString &appPath, AppInfo &appInfo);
+
     bool loadInfoFromFs(const QString &appPath, AppInfo &appInfo);
-    QImage loadIconFromFs(const QString &appPath, const AppInfo &appInfo);
 
     bool loadInfoFromDb(const QString &appPath, AppInfo &appInfo);
     QImage loadIconFromDb(qint64 iconId);
 
-    bool saveToDb(const QString &appPath, AppInfo &appInfo, const QImage &appIcon);
-
-    void deleteAppInfo(const QString &appPath, const AppInfo &appInfo);
     void deleteOldApps(int limitCount);
 
     void optimizeDb();
@@ -53,7 +52,12 @@ protected:
     WorkerObject *createWorker() override;
 
 private:
+    QImage loadIconFromFs(const QString &appPath, const AppInfo &appInfo);
+
     bool setupDb();
+
+    bool saveToDb(const QString &appPath, AppInfo &appInfo, const QImage &appIcon);
+    void deleteAppInfo(const QString &appPath, const AppInfo &appInfo);
 
     void saveAppIcon(const QImage &appIcon, QVariant &iconId, bool &ok);
     void saveAppInfo(

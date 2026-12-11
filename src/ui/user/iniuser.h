@@ -108,8 +108,8 @@ public:
     bool updateWindowIcons() const { return valueBool("splashWindow/updateWindowIcons"); }
     void setUpdateWindowIcons(bool on) { setValue("splashWindow/updateWindowIcons", on); }
 
-    bool progNotifyMessage() const { return valueBool("prog/notifyMessage", true); }
-    void setProgNotifyMessage(bool v) { setValue("prog/notifyMessage", v, true); }
+    bool progNotifyMessage() const { return valueBool("prog/notifyMessage"); }
+    void setProgNotifyMessage(bool v) { setValue("prog/notifyMessage", v); }
 
     bool progAlertSound() const { return valueBool("prog/soundAlert", true); }
     void setProgAlertSound(bool v) { setValue("prog/soundAlert", v, true); }
@@ -233,6 +233,24 @@ public:
         setValue(group + "/connListHeader", v);
     }
 
+    int windowHeaderVersion(const QString &group, const QString &name) const
+    {
+        return valueInt(group + '/' + name + "Version");
+    }
+    void setWindowHeaderVersion(const QString &group, const QString &name, int v)
+    {
+        setValue(group + '/' + name + "Version", v);
+    }
+
+    QByteArray windowHeader(const QString &group, const QString &name) const
+    {
+        return valueByteArray(group + '/' + name);
+    }
+    void setWindowHeader(const QString &group, const QString &name, const QByteArray &v)
+    {
+        setValue(group + '/' + name, v);
+    }
+
     bool windowAutoScroll(const QString &group) const { return valueBool(group + "/autoScroll"); }
     void setWindowAutoScroll(const QString &group, bool on) { setValue(group + "/autoScroll", on); }
 
@@ -296,24 +314,6 @@ public:
 
     static QString speedLimitWindowGroup() { return "speedLimitWindow"; }
     static QString speedLimitEditDialogGroup() { return "speedLimitEditDialog"; }
-
-    int speedLimitsHeaderVersion() const
-    {
-        return valueInt("speedLimitWindow/speedLimitsHeaderVersion");
-    }
-    void setSpeedLimitsHeaderVersion(int v)
-    {
-        setValue("speedLimitWindow/speedLimitsHeaderVersion", v);
-    }
-
-    QByteArray speedLimitsHeader() const
-    {
-        return valueByteArray("speedLimitWindow/speedLimitsHeader");
-    }
-    void setSpeedLimitsHeader(const QByteArray &v)
-    {
-        setValue("speedLimitWindow/speedLimitsHeader", v);
-    }
 
     static QString timePeriodWindowGroup() { return "timePeriodWindow"; }
     static QString timePeriodEditDialogGroup() { return "timePeriodEditDialog"; }
