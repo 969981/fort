@@ -6,7 +6,7 @@
 
 #include <ares.h>
 
-#include "aresdomains.h"
+#include "aresprivate.h"
 #include "dnsutil.h"
 
 struct DnsResolveContext
@@ -19,6 +19,13 @@ struct DnsResolveContext
 namespace {
 
 const QLoggingCategory LC("dns.plainResolver");
+
+// Each try sends the query to every server with a timeout up to queryMaxTimeoutMs: fail the query
+// unanswered by a server in up to 2 s instead of c-ares's 3 tries of 2, 4 and 8 s
+inline constexpr int queryTries = 2;
+
+// Also limits the first query's timeout, 2 s by default, while the server has no metrics
+inline constexpr int queryMaxTimeoutMs = 1000;
 
 }
 
@@ -38,8 +45,12 @@ bool DnsPlainResolver::open(const QStringList &servers)
 {
     close();
 
-    if (initChannel() && setServers(servers))
+    m_systemServers = servers.isEmpty();
+
+    if (initChannel() && setServers(servers)) {
+        removeLoopbackServers();
         return true;
+    }
 
     close();
     return false;
@@ -53,6 +64,9 @@ void DnsPlainResolver::close()
     // Calls back the pending queries with ARES_EDESTRUCTION
     ares_destroy(m_channel);
     m_channel = nullptr;
+
+    m_hasServers = true;
+    m_serversGeneration = 0;
 
     m_pendingQueries.clear();
 }
@@ -80,6 +94,9 @@ QStringList DnsPlainResolver::searchDomains() const
 
 void DnsPlainResolver::resolve(const DnsRequest &request)
 {
+    // The system's servers are re-read on the network's changes
+    removeLoopbackServers();
+
     auto context = new DnsResolveContext { .resolver = this, .request = request };
 
     // Calls back on errors too
@@ -101,9 +118,11 @@ bool DnsPlainResolver::initChannel()
     options.evsys = ARES_EVSYS_DEFAULT;
     // Without the cache: the clients cache themselves, and a cached answer has no query id
     options.qcache_max_ttl = 0;
+    options.tries = queryTries;
+    options.maxtimeout = queryMaxTimeoutMs;
 
-    const int status =
-            ares_init_options(&m_channel, &options, ARES_OPT_EVENT_THREAD | ARES_OPT_QUERY_CACHE);
+    const int status = ares_init_options(&m_channel, &options,
+            ARES_OPT_EVENT_THREAD | ARES_OPT_QUERY_CACHE | ARES_OPT_TRIES | ARES_OPT_MAXTIMEOUTMS);
     if (status != ARES_SUCCESS) {
         qCWarning(LC) << "Channel init error:" << ares_strerror(status);
         m_channel = nullptr;
@@ -125,6 +144,25 @@ bool DnsPlainResolver::setServers(const QStringList &servers)
     }
 
     return true;
+}
+
+void DnsPlainResolver::removeLoopbackServers()
+{
+    if (!m_systemServers)
+        return;
+
+    const bool hasServers =
+            ares_channel_remove_loopback_servers(m_channel, &m_serversGeneration) != 0;
+    if (m_hasServers == hasServers)
+        return;
+
+    m_hasServers = hasServers;
+
+    if (!hasServers) {
+        qCWarning(LC) << "No adapters' DNS servers but the loopback ones";
+    }
+
+    emit hasServersChanged();
 }
 
 void DnsPlainResolver::removePendingQuery(const DnsResolveContext *context)

@@ -16,7 +16,7 @@
 #include <util/triggertimer.h>
 
 #include "dnslocalnames.h"
-#include "dnsnrptcheck.h"
+#include "dnssystemqueriescheck.h"
 #include "hostzonesdb.h"
 #include "hostzonesfill.h"
 #include "hostzonessync.h"
@@ -29,7 +29,9 @@ struct DnsForwarderStatus
         StatusStarted,
         StatusChecking, // started, the system's queries aren't known to be sent to it yet
         StatusNrptError, // started, but the system's queries aren't sent to it
-        StatusNrptIgnored, // started, but its NRPT rule is overridden or its port is blocked
+        // started, but the system's queries aren't received: its NRPT rule is overridden, the
+        // adapters' DNS servers aren't set to it without the rule, or its port is blocked
+        StatusQueriesNotReceived,
         StatusMixedServers, // not started: the servers of different protocols are mixed
         StatusInvalidServers, // not started: the resolver can't take the servers
         StatusListenError, // not started: the port 53 can't be listened, e.g. it's busy
@@ -38,6 +40,8 @@ struct DnsForwarderStatus
         StatusBlockZonesError, // started, but no name is resolved: a Block Zone isn't loaded
         StatusBlockZonesNotUpdated, // started, but a Block Zone isn't updated: its names resolved
         StatusUnsupportedServers, // not started: the system doesn't support the servers' protocol
+        // started, but no name is resolved: no servers and the adapters' ones are loopback only
+        StatusNoAdaptersServers,
         StatusCount
     };
 
@@ -48,7 +52,15 @@ struct DnsForwarderStatus
 
     bool isReceivingError() const
     {
-        return status >= StatusZonesError && status <= StatusBlockZonesNotUpdated;
+        switch (status) {
+        case StatusZonesError:
+        case StatusBlockZonesError:
+        case StatusBlockZonesNotUpdated:
+        case StatusNoAdaptersServers:
+            return true;
+        default:
+            return false;
+        }
     }
 
     bool operator==(const DnsForwarderStatus &o) const = default;
@@ -111,6 +123,7 @@ private:
     void setupByConf();
     void setupByConfIni();
     void setupBlockZones(quint32 zonesMask);
+    void setupRedirectByNrpt(bool redirect);
     void setupUnqualifiedQuery(bool allowed);
 
     void start(const QStringList &servers);
@@ -119,14 +132,17 @@ private:
     DnsForwarderStatus openForwarder(const QStringList &servers);
     void closeForwarder();
 
+    DnsForwarderStatus openNrptRule();
+    void closeNrptRule();
+
     void updateUnqualifiedQuery(bool allowed);
 
     void updateHttp3ServerIps();
 
-    void startNrptCheck();
-    void recheckNrpt();
-    void recheckNrptIgnored();
-    void onNrptChecked(bool received);
+    void startQueriesCheck();
+    void recheckQueries();
+    void recheckQueriesNotReceived();
+    void onQueriesChecked(bool received);
 
     DnsForwarderStatus receivingStatus() const;
     void updateReceivingStatus();
@@ -180,8 +196,9 @@ private:
 
 private:
     bool m_loopLogged = false;
+    bool m_redirectByNrpt = true;
     bool m_nrptAdded = false;
-    bool m_nrptChecked = false; // the forwarder's first check finished
+    bool m_queriesChecked = false; // the first check after the rule's change finished
 
     // An enabled Block Zone's names failed to be loaded: the queries fail
     bool m_blockZonesFailed = false;
@@ -223,7 +240,7 @@ private:
 
     HostZonesDb m_hostZonesDb;
     HostZonesFill m_hostZonesFill { m_hostZonesDb };
-    DnsNrptCheck m_nrptCheck;
+    DnsSystemQueriesCheck m_queriesCheck;
     DnsLocalNames m_localNames;
     HostMatcher m_hostFiltersMatcher;
 

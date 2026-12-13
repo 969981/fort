@@ -50,10 +50,11 @@ private:
     static QString forwarderWarningText(const DnsForwarderStatus &status);
     static QString forwarderErrorText(const DnsForwarderStatus &status);
     static QString notStartedErrorText(const DnsForwarderStatus &status);
-    static QString zonesErrorText(const DnsForwarderStatus &status);
+    static QString receivingErrorText(const DnsForwarderStatus &status);
+    static QString noAdaptersServersText();
     static QString blockZonesErrorText(const QString &errorMessage);
-    static QString nrptErrorText(const QString &cause);
-    static QString nrptIgnoredCause();
+    static QString queriesNotSentText(const QString &cause);
+    static QString queriesNotReceivedCause();
     static QString serverResultText(const DnsServerResult &result);
     static QString serverStatusText(const DnsServerResult &result);
     static QString serverAnsweredText(const DnsServerResult &result);
@@ -73,6 +74,7 @@ private:
     QLabel *m_labelMixedServers = nullptr;
     QWidget *m_mixedServersWarning = nullptr;
     PlainTextEdit *m_editTestResults = nullptr;
+    QCheckBox *m_cbRedirectByNrpt = nullptr;
     QCheckBox *m_cbAllowUnqualifiedQuery = nullptr;
     QCheckBox *m_cbBlockPorts = nullptr;
     QLabel *m_labelBlockZones = nullptr;

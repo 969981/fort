@@ -26,7 +26,7 @@ inline constexpr const char *statusNames[] = {
     "started",
     "checking",
     "nrpt-error",
-    "nrpt-ignored",
+    "queries-not-received",
     "mixed-servers",
     "invalid-servers",
     "listen-error",
@@ -34,6 +34,7 @@ inline constexpr const char *statusNames[] = {
     "block-zones-error",
     "block-zones-not-updated",
     "unsupported-servers",
+    "no-adapters-servers",
 };
 
 static_assert(std::size(statusNames) == DnsForwarderStatus::StatusCount);

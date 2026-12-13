@@ -33,7 +33,7 @@ const QLoggingCategory LC("dns.manager");
 // The programs connect after the answer and may keep the addresses a bit longer, e.g. of a TTL of 0
 inline constexpr quint32 ttlMargin = 60; // seconds
 
-inline constexpr int nrptRecheckInterval = 60 * 1000; // msecs
+inline constexpr int queriesRecheckInterval = 60 * 1000; // msecs
 
 // The Name Resolution Policy Table's rule sends the Dnscache's queries of all names to the listener
 inline constexpr char nrptPolicyKey[] =
@@ -73,7 +73,7 @@ HostZonesSource hostZonesSource()
 DnsManager::DnsManager(QObject *parent) : QObject(parent)
 {
     connect(&m_listener, &DnsListener::queryReceived, this, &DnsManager::processQuery);
-    connect(&m_nrptCheck, &DnsNrptCheck::finished, this, &DnsManager::onNrptChecked);
+    connect(&m_queriesCheck, &DnsSystemQueriesCheck::finished, this, &DnsManager::onQueriesChecked);
     connect(&m_zonesTimer, &QTimer::timeout, this, &DnsManager::loadZones);
 }
 
@@ -131,7 +131,7 @@ DnsServersTest *DnsManager::createServersTest(const QStringList &servers, QObjec
 
     updateHttp3ServerIps();
 
-    recheckNrpt();
+    recheckQueries();
 
     return test;
 }
@@ -185,6 +185,7 @@ void DnsManager::setupByConf()
 void DnsManager::setupByConfIni()
 {
     setupBlockZones(Fort::ini().dnsBlockZones());
+    setupRedirectByNrpt(Fort::ini().dnsRedirectByNrpt());
     setupUnqualifiedQuery(Fort::ini().dnsAllowUnqualifiedQuery());
 
     setupByConf();
@@ -204,6 +205,21 @@ void DnsManager::setupBlockZones(quint32 zonesMask)
 
     // The names' cached answers, found or not, bypass the forwarder
     flushResolverCache();
+}
+
+void DnsManager::setupRedirectByNrpt(bool redirect)
+{
+    if (m_redirectByNrpt == redirect)
+        return;
+
+    m_redirectByNrpt = redirect;
+
+    if (!isStarted())
+        return;
+
+    closeNrptRule();
+    setStatus(openNrptRule());
+    startQueriesCheck();
 }
 
 void DnsManager::setupUnqualifiedQuery(bool allowed)
@@ -231,7 +247,7 @@ void DnsManager::start(const QStringList &servers)
 
     updateHttp3ServerIps();
 
-    startNrptCheck();
+    startQueriesCheck();
 }
 
 void DnsManager::stop()
@@ -263,25 +279,44 @@ DnsForwarderStatus DnsManager::openForwarder(const QStringList &servers)
 
     m_servers = servers;
     m_loopLogged = false;
-    m_nrptChecked = false;
-
-    m_nrptAdded = addNrptRule();
-    if (m_nrptAdded) {
-        updateUnqualifiedQuery(m_unqualifiedQueryAllowed);
-    } else {
-        qCWarning(LC) << "NRPT rule error";
-    }
 
     loadHosts();
 
-    if (!m_nrptAdded) {
-        return { .status = DnsForwarderStatus::StatusNrptError };
+    return openNrptRule();
+}
+
+void DnsManager::closeForwarder()
+{
+    closeNrptRule();
+
+    m_queriesCheck.abort();
+
+    m_listener.close();
+    closeResolver();
+
+    unloadHosts();
+}
+
+// Without the rule the adapters' DNS servers are set to the forwarder by the user
+DnsForwarderStatus DnsManager::openNrptRule()
+{
+    m_queriesChecked = false;
+
+    if (m_redirectByNrpt) {
+        m_nrptAdded = addNrptRule();
+        if (!m_nrptAdded) {
+            qCWarning(LC) << "NRPT rule error";
+            return { .status = DnsForwarderStatus::StatusNrptError };
+        }
+
+        updateUnqualifiedQuery(m_unqualifiedQueryAllowed);
     }
 
     return { .status = DnsForwarderStatus::StatusChecking };
 }
 
-void DnsManager::closeForwarder()
+// The rule left by a crash is removed too
+void DnsManager::closeNrptRule()
 {
     updateUnqualifiedQuery(/*allowed=*/false);
 
@@ -290,13 +325,6 @@ void DnsManager::closeForwarder()
     }
 
     m_nrptAdded = false;
-
-    m_nrptCheck.abort();
-
-    m_listener.close();
-    closeResolver();
-
-    unloadHosts();
 }
 
 // The rule's server gets the single-label names
@@ -326,61 +354,67 @@ void DnsManager::updateHttp3ServerIps()
     emit http3ServerIpsChanged();
 }
 
-// Its query would wait in the paused listener. Only the forwarder's first check is retried: the
-// rechecks' rule is applied already
-void DnsManager::startNrptCheck()
+// Its query would wait in the paused listener. Only the first check after the rule's change is
+// retried: the rechecks' rule is applied already
+void DnsManager::startQueriesCheck()
 {
     if (m_status.status != DnsForwarderStatus::StatusChecking || m_listener.isPaused())
         return;
 
-    m_nrptCheck.start(!m_nrptChecked);
+    m_queriesCheck.start(!m_queriesChecked);
 }
 
 // The system's queries may be blocked or sent to it since the last check
-void DnsManager::recheckNrpt()
+void DnsManager::recheckQueries()
 {
-    if (!(m_status.isReceiving() || m_status.status == DnsForwarderStatus::StatusNrptIgnored))
+    if (!(m_status.isReceiving()
+                || m_status.status == DnsForwarderStatus::StatusQueriesNotReceived))
         return;
 
     setStatus({ .status = DnsForwarderStatus::StatusChecking });
 
-    startNrptCheck();
+    startQueriesCheck();
 }
 
-// A query received may be the system's one: e.g. the rule applied or the blocking filter removed
-// after the check
-void DnsManager::recheckNrptIgnored()
+// A query received may be the system's one: e.g. the rule applied, the adapters' DNS servers set
+// or the blocking filter removed after the check
+void DnsManager::recheckQueriesNotReceived()
 {
-    if (m_status.status != DnsForwarderStatus::StatusNrptIgnored)
+    if (m_status.status != DnsForwarderStatus::StatusQueriesNotReceived)
         return;
 
-    if (m_nrptCheck.isRunning() || m_nrptCheck.isStartedWithin(nrptRecheckInterval))
+    if (m_queriesCheck.isRunning() || m_queriesCheck.isStartedWithin(queriesRecheckInterval))
         return;
 
-    m_nrptCheck.start();
+    m_queriesCheck.start();
 }
 
-void DnsManager::onNrptChecked(bool received)
+void DnsManager::onQueriesChecked(bool received)
 {
-    m_nrptChecked = true;
+    m_queriesChecked = true;
 
-    const bool wasIgnored = (m_status.status == DnsForwarderStatus::StatusNrptIgnored);
+    const bool wasNotReceived = (m_status.status == DnsForwarderStatus::StatusQueriesNotReceived);
 
     if (received) {
-        if (wasIgnored) {
-            qCInfo(LC) << "NRPT rule: the system's queries are received after the check failed";
+        if (wasNotReceived) {
+            qCInfo(LC) << "The system's queries are received after the check failed";
         }
 
         setStatus(receivingStatus());
-    } else if (!wasIgnored) {
-        qCWarning(LC) << "NRPT rule ignored: the system's queries aren't received";
+    } else if (!wasNotReceived) {
+        qCWarning(LC) << "The system's queries aren't received";
 
-        setStatus({ .status = DnsForwarderStatus::StatusNrptIgnored });
+        setStatus({ .status = DnsForwarderStatus::StatusQueriesNotReceived });
     }
 }
 
 DnsForwarderStatus DnsManager::receivingStatus() const
 {
+    // The adapters' resolver resolves all names without the servers
+    if (!(m_upstreamResolver || m_adaptersResolver->hasServers())) {
+        return { .status = DnsForwarderStatus::StatusNoAdaptersServers };
+    }
+
     if (m_blockZonesFailed) {
         return {
             .status = DnsForwarderStatus::StatusBlockZonesError,
@@ -500,6 +534,8 @@ bool DnsManager::openAdaptersResolver()
     }
 
     connect(resolver.get(), &DnsResolver::resolved, this, &DnsManager::processAnswer);
+    connect(resolver.get(), &DnsPlainResolver::hasServersChanged, this,
+            &DnsManager::updateReceivingStatus);
 
     m_adaptersResolver = std::move(resolver);
 
@@ -643,9 +679,9 @@ void DnsManager::setQueriesPaused(bool paused)
     m_listener.setPaused(paused);
 
     if (paused) {
-        m_nrptCheck.abort();
+        m_queriesCheck.abort();
     } else {
-        startNrptCheck();
+        startQueriesCheck();
     }
 }
 
@@ -770,7 +806,7 @@ void DnsManager::processQuery(const DnsClient &client, const QByteArray &data)
     if (!request.query.parse(data))
         return;
 
-    recheckNrptIgnored();
+    recheckQueriesNotReceived();
 
     const quint8 rcode = checkQuery(request);
     if (rcode != ARES_RCODE_NOERROR) {
@@ -788,7 +824,8 @@ void DnsManager::processAnswer(const DnsRequest &request, const DnsAnswer &answe
     }
 }
 
-// The system doesn't fall back to LLMNR and mDNS for the names of the forwarder's NRPT rule
+// The system doesn't fall back to LLMNR and mDNS for the names of the forwarder's NRPT rule; it
+// does without the rule, then they're resolved twice
 bool DnsManager::resolveMulticast(const DnsRequest &request, const DnsAnswer &answer)
 {
     const quint8 rcode = answer.rcode();
@@ -850,7 +887,7 @@ quint8 DnsManager::checkQuery(const DnsRequest &request)
     if (query.errorRcode() != ARES_RCODE_NOERROR)
         return query.errorRcode();
 
-    if (m_nrptCheck.checkQuery(query))
+    if (m_queriesCheck.checkQuery(query))
         return ARES_RCODE_NXDOMAIN;
 
     if (checkLoopQuery(request))
