@@ -3,6 +3,7 @@
 #include "fortcout_ale.h"
 
 #include "common/fortconf_conn.h"
+#include "common/fortconf_proxy.h"
 #include "common/fortdef.h"
 
 #include "fortcnf_conf.h"
@@ -12,6 +13,7 @@
 #include "fortcnf_rule.h"
 #include "fortcnf_zone.h"
 #include "fortcout.h"
+#include "fortcout_proxy.h"
 #include "fortcoutarg.h"
 #include "fortdbg.h"
 #include "fortdev.h"
@@ -53,15 +55,18 @@ inline static void fort_callout_ale_fill_meta_path_real(PFORT_CONF_META_CONN con
     conn->real_path = *path;
 }
 
-/* The path is followed by its terminating zero */
-inline static FORT_APP_PATH fort_callout_meta_process_path(
+inline static const FWP_BYTE_BLOB *fort_callout_meta_process_path_blob(
         const FWPS_INCOMING_METADATA_VALUES0 *inMetaValues)
 {
-    if (FWPS_IS_METADATA_FIELD_PRESENT(inMetaValues, FWPS_METADATA_FIELD_PROCESS_PATH)
-            && inMetaValues->processPath->size >= sizeof(WCHAR)) {
+    return FWPS_IS_METADATA_FIELD_PRESENT(inMetaValues, FWPS_METADATA_FIELD_PROCESS_PATH)
+            ? inMetaValues->processPath
+            : NULL;
+}
 
-        const FWP_BYTE_BLOB *processPath = inMetaValues->processPath;
-
+/* The path is followed by its terminating zero */
+inline static FORT_APP_PATH fort_callout_meta_process_path(const FWP_BYTE_BLOB *processPath)
+{
+    if (processPath != NULL && processPath->size >= sizeof(WCHAR)) {
         const FORT_APP_PATH path = {
             .len = (UINT16) (processPath->size - sizeof(WCHAR)), /* chop terminating zero */
             .buffer = processPath->data,
@@ -80,18 +85,19 @@ inline static FORT_APP_PATH fort_callout_meta_process_path(
 
 /* The path is followed by its terminating zero */
 inline static FORT_APP_PATH fort_callout_ale_process_path(
-        PCFORT_CALLOUT_ARG ca, PCFORT_CONF_META_CONN conn)
+        PCFORT_CONF_META_CONN conn, const FWP_BYTE_BLOB *metaPath)
 {
     if (conn->image_name == NULL) {
-        return fort_callout_meta_process_path(ca->inMetaValues);
+        return fort_callout_meta_process_path(metaPath);
     }
 
     return fort_psname_path(conn->image_name);
 }
 
-static void fort_callout_ale_fill_meta_path(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn)
+static void fort_callout_ale_fill_meta_path(
+        PFORT_CONF_META_CONN conn, const FWP_BYTE_BLOB *metaPath)
 {
-    const FORT_APP_PATH processPath = fort_callout_ale_process_path(ca, conn);
+    const FORT_APP_PATH processPath = fort_callout_ale_process_path(conn, metaPath);
 
     PFORT_APP_PATH path = &conn->path;
     *path = processPath;
@@ -129,7 +135,7 @@ inline static void fort_callout_fill_meta_port(PCFORT_CALLOUT_ARG ca, UCHAR port
     *port = value.uint16;
 }
 
-static void fort_callout_fill_meta_ip(PCFORT_CALLOUT_ARG ca, UCHAR ipIndex, ip_addr_t *ip)
+FORT_API void fort_callout_fill_meta_ip(PCFORT_CALLOUT_ARG ca, UCHAR ipIndex, ip_addr_t *ip)
 {
     const FWP_VALUE0 value = ca->inFixedValues->incomingValue[ipIndex].value;
 
@@ -140,8 +146,7 @@ static void fort_callout_fill_meta_ip(PCFORT_CALLOUT_ARG ca, UCHAR ipIndex, ip_a
     }
 }
 
-inline static void fort_callout_ale_fill_meta_conn_proc(
-        PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn)
+FORT_API void fort_callout_ale_fill_meta_conn_proc(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn)
 {
     const FWPS_INCOMING_METADATA_VALUES0 *inMetaValues = ca->inMetaValues;
 
@@ -233,35 +238,50 @@ inline static BOOL fort_callout_ale_is_reauth(PCFORT_CALLOUT_ARG ca, PCFORT_CONF
 }
 
 /* The flow's origin, else the decided pending connection's one: no flow context yet */
-static void fort_callout_ale_flow_origin(PCFORT_CONF_META_CONN conn, PFORT_FLOW_ORIGIN origin)
+static void fort_callout_ale_flow_origin(PFORT_CALLOUT_ALE_EXTRA cx)
 {
-    if (fort_flow_origin(&fort_device()->stat, conn->flow_id, origin))
+    const UINT64 flow_id = cx->conn.flow_id;
+
+    if (fort_flow_origin(&fort_device()->stat, flow_id, &cx->origin))
         return;
 
-    fort_pending_flow_origin(&fort_device()->pending, conn->flow_id, origin);
+    fort_pending_flow_origin(
+            &fort_device()->pending, flow_id, &cx->origin, &cx->reauth_endpoint_handle);
+}
+
+FORT_API PCFORT_FLOW_ORIGIN fort_callout_ale_reauth_origin(PFORT_CALLOUT_ALE_EXTRA cx)
+{
+    if (!cx->origin.data_filled) {
+        fort_callout_ale_flow_origin(cx);
+        cx->origin.data_filled = TRUE;
+    }
+
+    return &cx->origin;
 }
 
 /* The reauthorized flow keeps its process */
-static void fort_callout_ale_fill_meta_sender_reauth(PFORT_CONF_META_CONN conn)
+static void fort_callout_ale_fill_meta_sender_reauth(PFORT_CALLOUT_ALE_EXTRA cx)
 {
-    FORT_FLOW_ORIGIN origin = { 0 };
-    fort_callout_ale_flow_origin(conn, &origin);
+    PCFORT_FLOW_ORIGIN origin = fort_callout_ale_reauth_origin(cx);
 
-    if (origin.sender_process_id == 0)
+    if (origin->sender_process_id == 0)
         return;
 
-    fort_callout_ale_set_sender(conn, origin.sender_process_id);
+    fort_callout_ale_set_sender(&cx->conn, origin->sender_process_id);
 }
 
 /* The System's packet, sent in a process's thread, is of the sending process */
 inline static void fort_callout_ale_fill_meta_sender(
-        PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn)
+        PCFORT_CALLOUT_ARG ca, PFORT_CALLOUT_ALE_EXTRA cx)
 {
-    if (conn->process_id != FORT_SYSTEM_PROCESS_ID)
+    PFORT_CONF_META_CONN conn = &cx->conn;
+
+    /* The relay's connection is of its client's process already */
+    if (conn->process_id != FORT_SYSTEM_PROCESS_ID || conn->proxy_relay)
         return;
 
     if (fort_callout_ale_is_reauth(ca, conn)) {
-        fort_callout_ale_fill_meta_sender_reauth(conn);
+        fort_callout_ale_fill_meta_sender_reauth(cx);
     } else {
         fort_callout_ale_fill_meta_sender_new(ca, conn);
     }
@@ -279,19 +299,27 @@ static void fort_callout_ale_fill_meta_conn(PCFORT_CALLOUT_ARG ca, PFORT_CONF_ME
     fort_callout_fill_meta_ip(ca, ca->fi->localIp, &conn->local_ip);
 }
 
-static FORT_APP_DATA fort_callout_ale_conf_app_data(
-        PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn, PFORT_CONF_REF conf_ref)
+FORT_API FORT_APP_DATA fort_callout_ale_conf_path_app_data(
+        PFORT_CONF_META_CONN conn, const FWP_BYTE_BLOB *metaPath, PFORT_CONF_REF conf_ref)
 {
     if (conn->app_data_filled) {
         return conn->app.data;
     }
 
-    fort_callout_ale_fill_meta_path(ca, conn);
+    fort_callout_ale_fill_meta_path(conn, metaPath);
 
     conn->app = fort_conf_app_find(&conf_ref->conf, &conn->path, fort_conf_exe_find, conf_ref);
     conn->app_data_filled = TRUE;
 
     return conn->app.data;
+}
+
+FORT_API FORT_APP_DATA fort_callout_ale_conf_app_data(
+        PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn, PFORT_CONF_REF conf_ref)
+{
+    const FWP_BYTE_BLOB *metaPath = fort_callout_meta_process_path_blob(ca->inMetaValues);
+
+    return fort_callout_ale_conf_path_app_data(conn, metaPath, conf_ref);
 }
 
 inline static BOOL fort_callout_ale_associate_flow_log(
@@ -350,6 +378,12 @@ inline static BOOL fort_callout_ale_associate_flow(
 
     conn->proc_logged =
             (UINT16) fort_callout_ale_associate_flow_proc_logged(cx, conn, assoc.proc_log);
+
+#if !defined(FORT_WIN7_COMPAT)
+    if (cx->endpoint_handle != 0) {
+        fort_redirect_endpoint_bind(&fort_device()->redirect, cx->endpoint_handle, conn);
+    }
+#endif
 
     return FALSE;
 }
@@ -412,7 +446,7 @@ inline static BOOL fort_callout_ale_log_conn_check_app(
     return log_alert && !conn->act.conn_nolog;
 }
 
-inline static BOOL fort_callout_ale_log_conn_check(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
+FORT_API BOOL fort_callout_ale_log_conn_check(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
         PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags)
 {
     if (conn->ignore || conn->reason == FORT_CONN_REASON_UNKNOWN)
@@ -457,14 +491,16 @@ inline static BOOL fort_callout_ale_log_conn_pending_check(
 }
 
 inline static void fort_callout_ale_add_pending(
-        PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn, const FORT_CONF_FLAGS conf_flags)
+        PCFORT_CALLOUT_ARG ca, PFORT_CALLOUT_ALE_EXTRA cx, const FORT_CONF_FLAGS conf_flags)
 {
+    PFORT_CONF_META_CONN conn = &cx->conn;
+
     /* The check's conn_alert is for the kept CONN only */
     const UCHAR conn_alert = conn->act.conn_alert;
 
     const BOOL log_conn = fort_callout_ale_log_conn_pending_check(conn, conf_flags);
 
-    const NTSTATUS status = fort_pending_add_packet(&fort_device()->pending, ca, conn, log_conn);
+    const NTSTATUS status = fort_pending_add_packet(&fort_device()->pending, ca, cx, log_conn);
 
     conn->act.conn_alert = conn_alert;
 
@@ -504,43 +540,51 @@ inline static UCHAR fort_callout_ale_ask_decision(PCFORT_CONF_META_CONN conn)
             : FORT_CONN_REASON_ASK_BLOCKED;
 }
 
-inline static void fort_callout_ale_ask_decided(PFORT_CALLOUT_ALE_EXTRA cx)
+inline static void fort_callout_ale_ask_decided(
+        PFORT_CALLOUT_ALE_EXTRA cx, PCFORT_CONF_CONN_FILTER filter, const FORT_APP_DATA app_data)
 {
     PFORT_CONF_META_CONN conn = &cx->conn;
 
-    conn->reason = fort_callout_ale_ask_decision(conn);
+    const UCHAR reason = fort_callout_ale_ask_decision(conn);
 
-    if (conn->reason != FORT_CONN_REASON_ASK_ALLOWED)
+    if (reason != FORT_CONN_REASON_ASK_ALLOWED) {
+        conn->reason = reason;
         return; /* block (by the user or the timeout) */
+    }
+
+    if (!fort_conf_conn_ask_allowed(filter, conn, app_data, reason))
+        return; /* block (Not proxied) */
 
     /* The associated flow keeps the user's decision */
     conn->act.blocked = (UCHAR) fort_callout_ale_associate_flow(cx, conn); /* allow once */
 }
 
 inline static void fort_callout_ale_ask_proc_allowed(
-        PFORT_CALLOUT_ALE_EXTRA cx, const FORT_CONF_FLAGS conf_flags)
+        PFORT_CALLOUT_ALE_EXTRA cx, PCFORT_CONF_CONN_FILTER filter, const FORT_APP_DATA app_data)
 {
     PFORT_CONF_META_CONN conn = &cx->conn;
 
-    conn->reason = FORT_CONN_REASON_ASK_PROC_ALLOWED;
+    if (!fort_conf_conn_ask_allowed(filter, conn, app_data, FORT_CONN_REASON_ASK_PROC_ALLOWED))
+        return; /* block (Not proxied) */
 
-    conn->act.blocked = (UCHAR) fort_callout_ale_process_flow(cx, conf_flags); /* block (Error) */
+    /* block (Error) */
+    conn->act.blocked = (UCHAR) fort_callout_ale_process_flow(cx, filter->conf_flags);
 }
 
-inline static void fort_callout_ale_ask(
-        PCFORT_CALLOUT_ARG ca, PFORT_CALLOUT_ALE_EXTRA cx, const FORT_CONF_FLAGS conf_flags)
+inline static void fort_callout_ale_ask(PCFORT_CALLOUT_ARG ca, PFORT_CALLOUT_ALE_EXTRA cx,
+        PCFORT_CONF_CONN_FILTER filter, const FORT_APP_DATA app_data)
 {
     PFORT_CONF_META_CONN conn = &cx->conn;
 
     /* The process is allowed by the user */
     if (fort_pstree_proc_allowed(&fort_device()->ps_tree, conn->process_id)) {
-        fort_callout_ale_ask_proc_allowed(cx, conf_flags);
+        fort_callout_ale_ask_proc_allowed(cx, filter, app_data);
         return;
     }
 
     /* Decided by the user */
     if (fort_callout_ale_is_reauth(ca, conn)) {
-        fort_callout_ale_ask_decided(cx);
+        fort_callout_ale_ask_decided(cx, filter, app_data);
         return;
     }
 
@@ -549,7 +593,7 @@ inline static void fort_callout_ale_ask(
         return;
     }
 
-    fort_callout_ale_add_pending(ca, conn, conf_flags);
+    fort_callout_ale_add_pending(ca, cx, filter->conf_flags);
 }
 
 /* The connection decided by its App */
@@ -569,10 +613,22 @@ inline static void fort_callout_ale_check_app(PCFORT_CALLOUT_ARG ca, PFORT_CALLO
             return;
         }
     } else if (conn->ask_to_connect) {
-        fort_callout_ale_ask(ca, cx, conf_flags);
+        fort_callout_ale_ask(ca, cx, filter, app_data);
     }
 
     fort_callout_ale_log_app_path(cx, conf_ref, conf_flags, app_data);
+}
+
+/* The LAN connection allowed by the flags is blocked, when its App's proxy takes the LAN */
+inline static void fort_callout_ale_check_lan_proxy(PCFORT_CALLOUT_ARG ca,
+        PFORT_CONF_META_CONN conn, PFORT_CONF_REF conf_ref, PCFORT_CONF_CONN_FILTER filter)
+{
+    if (!fort_conf_conn_lan_proxied(filter, conn))
+        return;
+
+    const FORT_APP_DATA app_data = fort_callout_ale_conf_app_data(ca, conn, conf_ref);
+
+    fort_conf_conn_proxy_blocked(filter, conn, app_data);
 }
 
 static BOOL fort_callout_ale_host_ip_included(
@@ -625,6 +681,19 @@ static const FORT_CONF_CONN_FILTER_FUNCS fort_callout_ale_filter_funcs = {
     .groups_rules_conn_filtered = &fort_callout_ale_groups_rules_conn_filtered,
 };
 
+FORT_API FORT_CONF_CONN_FILTER fort_callout_ale_conn_filter(
+        PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags)
+{
+    const FORT_CONF_CONN_FILTER filter = {
+        .conf_flags = conf_flags,
+        .conf = &conf_ref->conf,
+        .funcs = &fort_callout_ale_filter_funcs,
+        .ctx = &fort_device()->conf,
+    };
+
+    return filter;
+}
+
 /* Without the pending and logging: TRUE, when decided by the App */
 FORT_API BOOL fort_callout_ale_conn_decide(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn,
         PFORT_CONF_REF conf_ref, PCFORT_CONF_CONN_FILTER filter)
@@ -637,8 +706,10 @@ FORT_API BOOL fort_callout_ale_conn_decide(PCFORT_CALLOUT_ARG ca, PFORT_CONF_MET
 
     conn->country = fort_devconf_country_find(&fort_device()->conf, conn);
 
-    if (fort_conf_conn_flags_filtered(filter, conn))
+    if (fort_conf_conn_flags_filtered(filter, conn)) {
+        fort_callout_ale_check_lan_proxy(ca, conn, conf_ref, filter);
         return FALSE;
+    }
 
     const FORT_APP_DATA app_data = fort_callout_ale_conf_app_data(ca, conn, conf_ref);
 
@@ -735,19 +806,17 @@ inline static void fort_callout_ale_check_conf(PCFORT_CALLOUT_ARG ca, PFORT_CALL
 {
     PFORT_CONF_META_CONN conn = &cx->conn;
 
-    fort_callout_ale_fill_meta_conn_proc(ca, conn);
-    fort_callout_ale_fill_meta_conn(ca, conn);
-    fort_callout_ale_fill_meta_sender(ca, conn);
+    fort_callout_ale_fill_meta_sender(ca, cx);
 
-    const FORT_CONF_CONN_FILTER filter = {
-        .conf_flags = conf_flags,
-        .conf = &conf_ref->conf,
-        .funcs = &fort_callout_ale_filter_funcs,
-        .ctx = &fort_device()->conf,
-    };
+    const FORT_CONF_CONN_FILTER filter = fort_callout_ale_conn_filter(conf_ref, conf_flags);
 
     if (fort_callout_ale_conn_decide(ca, conn, conf_ref, &filter)) {
         fort_callout_ale_check_app(ca, cx, conf_ref, &filter);
+    }
+
+    if (fort_conf_conn_relay_kept(conn)) {
+        fort_callout_ale_classify_permit(ca, conn);
+        return;
     }
 
     fort_callout_ale_reauth_blocked(conn);
@@ -763,13 +832,6 @@ inline static void fort_callout_ale_check_conf(PCFORT_CALLOUT_ARG ca, PFORT_CALL
     }
 
     fort_callout_ale_classify_action(ca, conn);
-
-    /* Free the allocated path */
-    fort_path_buffer_free(&conn->path_buf);
-
-    /* Release the process's names */
-    fort_psname_put(&fort_device()->ps_names, conn->ps_name);
-    fort_psname_put(&fort_device()->ps_names, conn->image_name);
 }
 
 inline static void fort_callout_ale_by_conf(PCFORT_CALLOUT_ARG ca, PFORT_CALLOUT_ALE_EXTRA cx,
@@ -794,22 +856,35 @@ inline static void fort_callout_ale_by_conf(PCFORT_CALLOUT_ARG ca, PFORT_CALLOUT
     fort_buffer_irp_complete(irp_info, STATUS_SUCCESS);
 }
 
-inline static BOOL fort_callout_ale_is_local_address(
-        PFORT_CALLOUT_ARG ca, PFORT_CALLOUT_ALE_EXTRA cx, const FORT_CONF_FLAGS conf_flags)
+FORT_API void fort_callout_ale_conn_free(PFORT_CONF_META_CONN conn)
 {
-    PFORT_CONF_META_CONN conn = &cx->conn;
+    /* Free the allocated path */
+    fort_path_buffer_free(&conn->path_buf);
 
+    /* Release the process's names */
+    fort_psname_put(&fort_device()->ps_names, conn->ps_name);
+    fort_psname_put(&fort_device()->ps_names, conn->image_name);
+}
+
+FORT_API UINT32 fort_callout_ale_classify_flags(PCFORT_CALLOUT_ARG ca)
+{
+    return ca->inFixedValues->incomingValue[ca->fi->flags].value.uint32;
+}
+
+static void fort_callout_ale_fill_meta(PCFORT_CALLOUT_ARG ca, PFORT_CONF_META_CONN conn)
+{
     fort_callout_fill_meta_port(ca, ca->fi->remotePort, &conn->remote_port);
     fort_callout_fill_meta_ip(ca, ca->fi->remoteIp, &conn->remote_ip);
 
-    return fort_conf_conn_local_allowed(conn, conf_flags);
+    fort_callout_ale_fill_meta_conn_proc(ca, conn);
+    fort_callout_ale_fill_meta_conn(ca, conn);
 }
 
 static void fort_callout_ale_classify_conn(PFORT_CALLOUT_ARG ca)
 {
     FORT_CHECK_STACK(FORT_CALLOUT_ALE_CLASSIFY);
 
-    const UINT32 classify_flags = ca->inFixedValues->incomingValue[ca->fi->flags].value.uint32;
+    const UINT32 classify_flags = fort_callout_ale_classify_flags(ca);
 
     FORT_CALLOUT_ALE_EXTRA cx = {
         .conn = {
@@ -820,15 +895,25 @@ static void fort_callout_ale_classify_conn(PFORT_CALLOUT_ARG ca)
         },
     };
 
+    PFORT_CONF_META_CONN conn = &cx.conn;
+
     PFORT_DEVICE_CONF device_conf = &fort_device()->conf;
     const FORT_CONF_FLAGS conf_flags = fort_device_conf_flags(device_conf);
 
-    if (fort_callout_ale_is_local_address(ca, &cx, conf_flags)) {
-        fort_callout_ale_classify_permit(ca, &cx.conn);
-        return;
+    if (conf_flags.proxy_enabled) {
+        cx.relay_ports = fort_device_relay_ports(device_conf);
     }
 
-    fort_callout_ale_by_conf(ca, &cx, device_conf, conf_flags);
+    fort_callout_ale_fill_meta(ca, conn);
+    fort_callout_proxy_fill_meta(ca, &cx, conf_flags);
+
+    if (fort_conf_conn_local_allowed(conn, conf_flags, cx.relay_ports)) {
+        fort_callout_ale_classify_permit(ca, conn);
+    } else {
+        fort_callout_ale_by_conf(ca, &cx, device_conf, conf_flags);
+    }
+
+    fort_callout_ale_conn_free(conn);
 }
 
 typedef struct fort_callout_ale_layer

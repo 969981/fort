@@ -37,15 +37,19 @@ typedef struct fort_conf_ref
 #define FORT_DEVICE_IS_LOADED           0x0010
 #define FORT_DEVICE_IS_OPENED           0x0020
 #define FORT_DEVICE_IS_VALIDATED        0x0040
+#define FORT_DEVICE_PROXY_USED          0x0080
 #define FORT_DEVICE_POWER_OFF           0x0100
 #define FORT_DEVICE_SHUTDOWN_REGISTERED 0x0200
 #define FORT_DEVICE_PS_ENUMERATED       0x0400
 #define FORT_DEVICE_PROVIDER            0x0800
 #define FORT_DEVICE_FLOW_FILTERS        0x1000
+#define FORT_DEVICE_REDIRECT_FILTERS    0x2000
+#define FORT_DEVICE_CLOSURE_FILTERS     0x4000
 
-/* The registered provider's state: its objects, their boot conf and the flow filters */
+/* The registered provider's state: its objects, their boot conf and the conf's filters */
 #define FORT_DEVICE_PROV_MASK                                                                      \
-    (FORT_DEVICE_BOOT_CONF_MASK | FORT_DEVICE_PROVIDER | FORT_DEVICE_FLOW_FILTERS)
+    (FORT_DEVICE_BOOT_CONF_MASK | FORT_DEVICE_PROVIDER | FORT_DEVICE_FLOW_FILTERS                  \
+            | FORT_DEVICE_REDIRECT_FILTERS | FORT_DEVICE_CLOSURE_FILTERS)
 
 typedef struct fort_device_conf
 {
@@ -54,6 +58,7 @@ typedef struct fort_device_conf
     FORT_CONF_RULES_GLOB volatile rules_glob; /* the unlocked hint of the rules->glob */
 
     FORT_CONF_FLAGS volatile conf_flags;
+    FORT_CONF_RELAY_PORTS volatile relay_ports; /* the conf's ones for the loopback check */
     PFORT_CONF_REF volatile ref;
     KSPIN_LOCK ref_lock;
 
@@ -83,13 +88,19 @@ FORT_API UINT16 fort_device_flags(PFORT_DEVICE_CONF device_conf);
 
 FORT_API UINT16 fort_device_flag(PFORT_DEVICE_CONF device_conf, UINT16 flag);
 
-FORT_API UINT16 fort_device_prov_flags_by_conf(const FORT_CONF_FLAGS conf_flags);
+FORT_API UINT16 fort_device_prov_flags_by_conf(
+        PFORT_DEVICE_CONF device_conf, const FORT_CONF_FLAGS conf_flags);
 
 FORT_API void fort_device_prov_flags_set(PFORT_DEVICE_CONF device_conf, UINT16 prov_flags);
 
 FORT_API FORT_CONF_FLAGS fort_device_conf_flags(PFORT_DEVICE_CONF device_conf);
 
 FORT_API void fort_device_conf_flags_set(PFORT_DEVICE_CONF device_conf, FORT_CONF_FLAGS conf_flags);
+
+FORT_API FORT_CONF_RELAY_PORTS fort_device_relay_ports(PFORT_DEVICE_CONF device_conf);
+
+FORT_API void fort_device_relay_ports_set(
+        PFORT_DEVICE_CONF device_conf, FORT_CONF_RELAY_PORTS relay_ports);
 
 #ifdef __cplusplus
 } // extern "C"

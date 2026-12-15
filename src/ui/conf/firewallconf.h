@@ -34,7 +34,8 @@ public:
         FlagBlockTraffic = (1 << 1),
         FlagFilterMode = (1 << 2),
         FlagActivePeriod = (1 << 3),
-        AllFlagGroups = (1 << 4) - 1,
+        FlagDefaultProxy = (1 << 4),
+        AllFlagGroups = (1 << 5) - 1,
     };
     Q_DECLARE_FLAGS(FlagGroups, FlagGroup)
 
@@ -141,6 +142,12 @@ public:
     bool speedLimiterEnabled() const { return m_speedLimiterEnabled; }
     void setSpeedLimiterEnabled(bool v) { m_speedLimiterEnabled = v; }
 
+    bool proxyEnabled() const { return m_proxyEnabled; }
+    void setProxyEnabled(bool v) { m_proxyEnabled = v; }
+
+    quint8 defaultProxyId() const { return m_defaultProxyId; }
+    void setDefaultProxyId(quint8 v) { m_defaultProxyId = v; }
+
     bool dnsForwarderEnabled() const { return m_dnsForwarderEnabled; }
     void setDnsForwarderEnabled(bool v) { m_dnsForwarderEnabled = v; }
 
@@ -237,7 +244,7 @@ private:
 
 private:
     uint m_editedFlags : 8 = AllEdited; // update all on load()!
-    uint m_editedFlagGroups : 4 = AllFlagGroups;
+    uint m_editedFlagGroups : 5 = AllFlagGroups;
 
     uint m_bootFilter : 1 = false;
     uint m_stealthMode : 1 = false;
@@ -253,6 +260,7 @@ private:
     uint m_askToConnect : 1 = false;
     uint m_groupBlocked : 1 = true;
     uint m_speedLimiterEnabled : 1 = true;
+    uint m_proxyEnabled : 1 = false;
     uint m_dnsForwarderEnabled : 1 = false;
 
     uint m_logStat : 1 = false;
@@ -269,6 +277,7 @@ private:
 
     uint m_activePeriodEnabled : 1 = false;
 
+    quint8 m_defaultProxyId = 0;
     quint8 m_activePeriodId = 0;
 
     quint16 m_askToConnectSeconds = DEFAULT_ASK_TO_CONNECT_SECONDS;

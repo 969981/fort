@@ -14,6 +14,7 @@
 #include <manager/envmanager.h>
 #include <manager/serviceinfomanager.h>
 #include <manager/windowmanager.h>
+#include <proxy/proxymanager.h>
 #include <task/taskinfo.h>
 #include <task/taskmanager.h>
 #include <user/usersettings.h>
@@ -24,6 +25,7 @@
 #include "confappmanager.h"
 #include "confgroupmanager.h"
 #include "confmigration.h"
+#include "confproxymanager.h"
 #include "confrulemanager.h"
 #include "conftimeperiodmanager.h"
 #include "filtersimulator.h"
@@ -99,6 +101,13 @@ bool loadAddressGroups(SqliteDb *db, const QList<AddressGroup *> &addressGroups,
     }
 
     return true;
+}
+
+FORT_CONF_RELAY_PORTS proxyRelayPorts()
+{
+    const auto proxyManager = Fort::proxyManager(); // none on Windows 7
+
+    return proxyManager ? proxyManager->relayPorts() : FORT_CONF_RELAY_PORTS {};
 }
 
 bool saveAddressGroup(SqliteDb *db, AddressGroup *addrGroup)
@@ -345,6 +354,10 @@ void ConfManager::load()
     m_savedAutoLearn = false; // a loaded mode doesn't leave Auto-Learn
 
     applySavedConf(conf());
+
+    if (settings()->isMaster()) {
+        confProxyManager()->resetMissingDefaultProxy();
+    }
 }
 
 void ConfManager::reload()
@@ -631,6 +644,9 @@ ConfDriverState ConfManager::driverConfState() const
 
     return {
         .isService = settings()->isService(),
+        .proxies = { .relay_ports = proxyRelayPorts(),
+                .locals_mask = confProxyManager()->proxyLocalsMask(),
+                .udp_mask = confProxyManager()->proxyUdpMask() },
         .activePeriodsMask = confTimePeriodManager()->activePeriodsMask(),
         .dnsHttp3Ips = dnsManager ? dnsManager->http3ServerIps() : QStringList(),
     };

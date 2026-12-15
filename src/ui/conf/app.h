@@ -13,6 +13,9 @@
 class App
 {
 public:
+    // The proxyId of the conf's default Proxy
+    static constexpr quint8 ProxyIdDefault = 0xFF;
+
     enum Action : qint8 {
         ActionBlock = 0,
         ActionAllow,
@@ -26,6 +29,7 @@ public:
     bool isExtraFlagsEqual(const App &o) const;
     bool isZonesEqual(const App &o) const;
     bool isSpeedLimitsEqual(const App &o) const;
+    bool isLinksEqual(const App &o) const; // to the other conf objects
     bool isPathsEqual(const App &o) const;
     bool isScheduleEqual(const App &o) const;
     bool isTextsEqual(const App &o) const;
@@ -53,9 +57,12 @@ public:
     bool hasZone() const;
     bool hasFilters() const;
     bool hasSpeedLimit() const;
+    bool hasProxy() const;
+    bool hasDefaultProxy() const;
     bool hasRule() const;
 
     FORT_SPEED_LIMIT_IDS activeSpeedLimits() const;
+    quint8 activeProxyId(quint8 defaultProxyId) const;
 
 public:
     bool isWildcard : 1 = false;
@@ -78,6 +85,8 @@ public:
     bool outLimitEnabled : 1 = true;
 
     qint8 scheduleAction : 4 = ActionBlock;
+
+    quint8 proxyId = 0;
 
     FORT_SPEED_LIMIT_IDS speedLimits = {};
 

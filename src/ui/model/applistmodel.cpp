@@ -8,6 +8,7 @@
 #include <conf/confappmanager.h>
 #include <conf/confgroupmanager.h>
 #include <conf/confmanager.h>
+#include <conf/confproxymanager.h>
 #include <conf/confspeedlimitmanager.h>
 #include <fortglobal.h>
 #include <manager/translationmanager.h>
@@ -106,6 +107,8 @@ void AppListModel::initialize()
             &TableItemModel::reset);
     connect(confSpeedLimitManager(), &ConfSpeedLimitManager::speedLimitUpdated, this,
             &TableItemModel::refresh);
+
+    connect(confProxyManager(), &ConfProxyManager::proxyRemoved, this, &TableItemModel::reset);
 
     connect(appInfoCache(), &AppInfoCache::cacheChanged, this, &AppListModel::refresh);
 }
@@ -266,14 +269,15 @@ bool AppListModel::updateTableRow(const QVariantHash &vars, int /*row*/) const
     m_appRow.outLimitEnabled = stmt.columnBool(23);
     m_appRow.speedLimits.in_limit_id = stmt.columnUInt(24);
     m_appRow.speedLimits.out_limit_id = stmt.columnUInt(25);
-    m_appRow.zones.accept_mask = stmt.columnUInt(26);
-    m_appRow.zones.reject_mask = stmt.columnUInt(27);
-    m_appRow.filtersText = stmt.columnText(28);
-    m_appRow.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(29));
-    m_appRow.scheduleAction = stmt.columnInt(30);
-    m_appRow.scheduleTime = stmt.columnDateTime(31);
-    m_appRow.creatTime = stmt.columnDateTime(32);
-    m_appRow.alerted = stmt.columnBool(33);
+    m_appRow.proxyId = stmt.columnUInt(26);
+    m_appRow.zones.accept_mask = stmt.columnUInt(27);
+    m_appRow.zones.reject_mask = stmt.columnUInt(28);
+    m_appRow.filtersText = stmt.columnText(29);
+    m_appRow.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(30));
+    m_appRow.scheduleAction = stmt.columnInt(31);
+    m_appRow.scheduleTime = stmt.columnDateTime(32);
+    m_appRow.creatTime = stmt.columnDateTime(33);
+    m_appRow.alerted = stmt.columnBool(34);
 
     return true;
 }
@@ -307,6 +311,7 @@ QString AppListModel::sqlBase() const
            "    t.out_limit_enabled,"
            "    t.in_limit_id,"
            "    t.out_limit_id,"
+           "    t.proxy_id,"
            "    t.accept_zones,"
            "    t.reject_zones,"
            "    t.filters_text,"
@@ -379,6 +384,7 @@ QString AppListModel::sqlOrderColumn() const
         "t.groups_mask%1", // Groups
         "t.groups_mask%1", // Group
         "t.in_limit_id%1, t.out_limit_id%1", // Speed Limits
+        "t.proxy_id%1", // Proxy
         "t.end_action%1, t.end_time%1", // Scheduled
         "t.blocked%1, t.ask%1", // Action
         pathColumn + "%1", // File Path
@@ -394,6 +400,7 @@ QString AppListModel::sqlOrderColumn() const
         nameColumn, // Groups
         nameColumn, // Group
         nameColumn, // Speed Limits
+        nameColumn, // Proxy
         nameColumn, // Scheduled
         nameColumn, // Action
         nameColumn, // File Path
@@ -473,6 +480,7 @@ QString AppListModel::columnName(const AppListColumn column)
             tr("Groups"),
             tr("Group"),
             tr("Speed Limits"),
+            tr("Proxy"),
             tr("Scheduled"),
             tr("Action"),
             tr("File Path"),

@@ -25,6 +25,7 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(CommandAddr),
     CASE_STRING(CommandDns),
     CASE_STRING(CommandPeriod),
+    CASE_STRING(CommandProxy),
     CASE_STRING(CommandSimulate),
     CASE_STRING(CommandConn),
     CASE_STRING(CommandTraffic),
@@ -107,6 +108,14 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(Rpc_ConfSpeedLimitManager_speedLimitRemoved),
     CASE_STRING(Rpc_ConfSpeedLimitManager_speedLimitUpdated),
 
+    CASE_STRING(Rpc_ConfProxyManager_addOrUpdateProxy),
+    CASE_STRING(Rpc_ConfProxyManager_deleteProxy),
+    CASE_STRING(Rpc_ConfProxyManager_updateProxyName),
+    CASE_STRING(Rpc_ConfProxyManager_proxyAdded),
+    CASE_STRING(Rpc_ConfProxyManager_proxyRemoved),
+    CASE_STRING(Rpc_ConfProxyManager_proxyUpdated),
+    CASE_STRING(Rpc_ConfProxyManager_proxyRenamed),
+
     CASE_STRING(Rpc_ConfTimePeriodManager_addOrUpdateTimePeriod),
     CASE_STRING(Rpc_ConfTimePeriodManager_deleteTimePeriod),
     CASE_STRING(Rpc_ConfTimePeriodManager_updateTimePeriodName),
@@ -149,6 +158,8 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(Rpc_PendingConnManager_connCleared),
     CASE_STRING(Rpc_PendingConnManager_connHostsChanged),
 
+    CASE_STRING(Rpc_ProxyManager_updateState),
+
     CASE_STRING(Rpc_ServiceInfoManager_trackService),
     CASE_STRING(Rpc_ServiceInfoManager_revertService),
     CASE_STRING(Rpc_ServiceInfoManager_restartService),
@@ -183,6 +194,7 @@ static const QHash<RpcManager, const char *> g_managerNames = {
     CASE_STRING(Rpc_ConfZoneManager),
     CASE_STRING(Rpc_ConfGroupManager),
     CASE_STRING(Rpc_ConfSpeedLimitManager),
+    CASE_STRING(Rpc_ConfProxyManager),
     CASE_STRING(Rpc_ConfTimePeriodManager),
     CASE_STRING(Rpc_DnsManager),
     CASE_STRING(Rpc_DriverManager),
@@ -190,6 +202,7 @@ static const QHash<RpcManager, const char *> g_managerNames = {
     CASE_STRING(Rpc_StatManager),
     CASE_STRING(Rpc_StatConnManager),
     CASE_STRING(Rpc_PendingConnManager),
+    CASE_STRING(Rpc_ProxyManager),
     CASE_STRING(Rpc_ServiceInfoManager),
     CASE_STRING(Rpc_TaskManager),
     CASE_STRING(Rpc_ReportManager),
@@ -217,6 +230,7 @@ static const RpcManager g_commandManagers[] = {
     Rpc_NoneManager, // CommandAddr,
     Rpc_NoneManager, // CommandDns,
     Rpc_NoneManager, // CommandPeriod,
+    Rpc_NoneManager, // CommandProxy,
     Rpc_NoneManager, // CommandSimulate,
     Rpc_NoneManager, // CommandConn,
     Rpc_NoneManager, // CommandTraffic,
@@ -300,6 +314,14 @@ static const RpcManager g_commandManagers[] = {
     Rpc_ConfSpeedLimitManager, // Rpc_ConfSpeedLimitManager_speedLimitRemoved,
     Rpc_ConfSpeedLimitManager, // Rpc_ConfSpeedLimitManager_speedLimitUpdated,
 
+    Rpc_ConfProxyManager, // Rpc_ConfProxyManager_addOrUpdateProxy,
+    Rpc_ConfProxyManager, // Rpc_ConfProxyManager_deleteProxy,
+    Rpc_ConfProxyManager, // Rpc_ConfProxyManager_updateProxyName,
+    Rpc_ConfProxyManager, // Rpc_ConfProxyManager_proxyAdded,
+    Rpc_ConfProxyManager, // Rpc_ConfProxyManager_proxyRemoved,
+    Rpc_ConfProxyManager, // Rpc_ConfProxyManager_proxyUpdated,
+    Rpc_ConfProxyManager, // Rpc_ConfProxyManager_proxyRenamed,
+
     Rpc_ConfTimePeriodManager, // Rpc_ConfTimePeriodManager_addOrUpdateTimePeriod,
     Rpc_ConfTimePeriodManager, // Rpc_ConfTimePeriodManager_deleteTimePeriod,
     Rpc_ConfTimePeriodManager, // Rpc_ConfTimePeriodManager_updateTimePeriodName,
@@ -341,6 +363,8 @@ static const RpcManager g_commandManagers[] = {
     Rpc_PendingConnManager, // Rpc_PendingConnManager_connChanged,
     Rpc_PendingConnManager, // Rpc_PendingConnManager_connCleared,
     Rpc_PendingConnManager, // Rpc_PendingConnManager_connHostsChanged,
+
+    Rpc_ProxyManager, // Rpc_ProxyManager_updateState,
 
     Rpc_ServiceInfoManager, // Rpc_ServiceInfoManager_trackService,
     Rpc_ServiceInfoManager, // Rpc_ServiceInfoManager_revertService,
@@ -384,6 +408,7 @@ static const qint8 g_commandValidations[] = {
     0, // CommandAddr,
     0, // CommandDns,
     0, // CommandPeriod,
+    0, // CommandProxy,
     0, // CommandSimulate,
     0, // CommandConn,
     0, // CommandTraffic,
@@ -467,6 +492,14 @@ static const qint8 g_commandValidations[] = {
     0, // Rpc_ConfSpeedLimitManager_speedLimitRemoved,
     0, // Rpc_ConfSpeedLimitManager_speedLimitUpdated,
 
+    true, // Rpc_ConfProxyManager_addOrUpdateProxy,
+    true, // Rpc_ConfProxyManager_deleteProxy,
+    true, // Rpc_ConfProxyManager_updateProxyName,
+    0, // Rpc_ConfProxyManager_proxyAdded,
+    0, // Rpc_ConfProxyManager_proxyRemoved,
+    0, // Rpc_ConfProxyManager_proxyUpdated,
+    0, // Rpc_ConfProxyManager_proxyRenamed,
+
     true, // Rpc_ConfTimePeriodManager_addOrUpdateTimePeriod,
     true, // Rpc_ConfTimePeriodManager_deleteTimePeriod,
     true, // Rpc_ConfTimePeriodManager_updateTimePeriodName,
@@ -508,6 +541,8 @@ static const qint8 g_commandValidations[] = {
     0, // Rpc_PendingConnManager_connChanged,
     0, // Rpc_PendingConnManager_connCleared,
     0, // Rpc_PendingConnManager_connHostsChanged,
+
+    0, // Rpc_ProxyManager_updateState,
 
     true, // Rpc_ServiceInfoManager_trackService,
     true, // Rpc_ServiceInfoManager_revertService,

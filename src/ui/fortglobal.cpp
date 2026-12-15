@@ -6,6 +6,7 @@
 #include <conf/confappmanager.h>
 #include <conf/confgroupmanager.h>
 #include <conf/confmanager.h>
+#include <conf/confproxymanager.h>
 #include <conf/confrulemanager.h>
 #include <conf/confspeedlimitmanager.h>
 #include <conf/conftimeperiodmanager.h>
@@ -28,9 +29,11 @@
 #include <manager/translationmanager.h>
 #include <manager/windowmanager.h>
 #include <model/grouplistmodel.h>
+#include <model/proxylistmodel.h>
 #include <model/speedlimitlistmodel.h>
 #include <model/timeperiodlistmodel.h>
 #include <model/zonelistmodel.h>
+#include <proxy/proxymanager.h>
 #include <report/reportmanager.h>
 #include <rpc/rpcmanager.h>
 #include <stat/pendingconnmanager.h>
@@ -76,6 +79,11 @@ ConfGroupManager *confGroupManager()
 ConfManager *confManager()
 {
     return IoC<ConfManager>();
+}
+
+ConfProxyManager *confProxyManager()
+{
+    return IoC<ConfProxyManager>();
 }
 
 ConfRuleManager *confRuleManager()
@@ -191,6 +199,16 @@ NativeEventFilter *nativeEventFilter()
 PendingConnManager *pendingConnManager()
 {
     return IoC<PendingConnManager>();
+}
+
+ProxyListModel *proxyListModel()
+{
+    return IoC<ProxyListModel>();
+}
+
+ProxyManager *proxyManager()
+{
+    return IoC<ProxyManager>();
 }
 
 QuotaManager *quotaManager()

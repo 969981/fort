@@ -26,15 +26,18 @@
 #include <manager/servicemanager.h>
 #include <manager/translationmanager.h>
 #include <model/grouplistmodel.h>
+#include <model/proxylistmodel.h>
 #include <model/speedlimitlistmodel.h>
 #include <model/timeperiodlistmodel.h>
 #include <model/zonelistmodel.h>
+#include <proxy/proxymanager.h>
 #include <rpc/activitymanagerrpc.h>
 #include <rpc/appinfomanagerrpc.h>
 #include <rpc/autoupdatemanagerrpc.h>
 #include <rpc/confappmanagerrpc.h>
 #include <rpc/confgroupmanagerrpc.h>
 #include <rpc/confmanagerrpc.h>
+#include <rpc/confproxymanagerrpc.h>
 #include <rpc/confrulemanagerrpc.h>
 #include <rpc/confspeedlimitmanagerrpc.h>
 #include <rpc/conftimeperiodmanagerrpc.h>
@@ -44,6 +47,7 @@
 #include <rpc/drivermanagerrpc.h>
 #include <rpc/logmanagerrpc.h>
 #include <rpc/pendingconnmanagerrpc.h>
+#include <rpc/proxymanagerrpc.h>
 #include <rpc/quotamanagerrpc.h>
 #include <rpc/reportmanagerrpc.h>
 #include <rpc/rpcmanager.h>
@@ -105,6 +109,7 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new ConfTimePeriodManager());
     ioc->setService(new ConfGroupManager());
     ioc->setService(new ConfSpeedLimitManager());
+    ioc->setService(new ConfProxyManager());
     ioc->setService(new QuotaManager());
     ioc->setService(new StatManager(settings->statFilePath()));
     ioc->setService(new StatConnManager(settings->statConnFilePath()));
@@ -113,6 +118,9 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new DriverManager());
     ioc->setService(new AppInfoManager(settings->cacheFilePath()));
     ioc->setService(new DnsClientManager(settings->dnsHostsFilePath()));
+#if !defined(FORT_WIN7_COMPAT)
+    ioc->setService(new ProxyManager());
+#endif
     ioc->setService(new ActivityManager(settings->activityFilePath()));
     ioc->setService(new LogManager());
     ioc->setService(new ServiceInfoManager());
@@ -130,10 +138,14 @@ inline void setupClientServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService<ConfTimePeriodManager>(new ConfTimePeriodManagerRpc());
     ioc->setService<ConfGroupManager>(new ConfGroupManagerRpc());
     ioc->setService<ConfSpeedLimitManager>(new ConfSpeedLimitManagerRpc());
+    ioc->setService<ConfProxyManager>(new ConfProxyManagerRpc());
     ioc->setService<QuotaManager>(new QuotaManagerRpc());
     ioc->setService<StatManager>(new StatManagerRpc(settings->statFilePath()));
     ioc->setService<StatConnManager>(new StatConnManagerRpc(settings->statConnFilePath()));
     ioc->setService<PendingConnManager>(new PendingConnManagerRpc(settings->pendingConnFilePath()));
+#if !defined(FORT_WIN7_COMPAT)
+    ioc->setService<ProxyManager>(new ProxyManagerRpc());
+#endif
     ioc->setService<AutoUpdateManager>(new AutoUpdateManagerRpc(settings->updatePath()));
     ioc->setService<DriverManager>(new DriverManagerRpc());
     ioc->setService<AppInfoManager>(
@@ -180,6 +192,7 @@ inline void setupServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new ZoneListModel());
     ioc->setService(new GroupListModel());
     ioc->setService(new SpeedLimitListModel());
+    ioc->setService(new ProxyListModel());
     ioc->setService(new TimePeriodListModel());
 }
 
@@ -237,6 +250,8 @@ void FortManager::initialize()
     setupConfRuleManager();
     setupConfGroupManager();
     setupConfSpeedLimitManager();
+    setupConfProxyManager();
+    setupProxyManager();
     setupConfZoneManager();
     setupDnsManager();
     setupQuotaManager();
@@ -659,6 +674,39 @@ void FortManager::setupConfSpeedLimitManager()
             [&] { updateDriverConf(); });
 }
 
+void FortManager::setupConfProxyManager()
+{
+    auto confProxyManager = Fort::confProxyManager();
+
+    // The deleted Proxy's id can be reused: clear it from the driver's apps, unless the default
+    // Proxy's reset did it
+    connect(confProxyManager, &ConfProxyManager::proxyRemoved, this,
+            [&](quint8 /*proxyId*/, bool defaultReset) {
+                if (!defaultReset) {
+                    updateDriverConf();
+                }
+            });
+
+    connect(confProxyManager, &ConfProxyManager::proxyMasksChanged, this,
+            [&] { updateDriverConf(); });
+}
+
+void FortManager::setupProxyManager()
+{
+    auto proxyManager = Fort::proxyManager(); // none on Windows 7
+    if (!proxyManager)
+        return;
+
+    // The changed relay ports are written with the whole conf
+    connect(proxyManager, &ProxyManager::relayPortsChanged, this, [&] { updateDriverConf(); });
+
+    connect(proxyManager, &ProxyManager::relayErrorOccurred, this, [proxyManager] {
+        windowManager()->showTrayMessage(
+                tr("Proxy relay error: %1").arg(proxyManager->status().errorMessage),
+                tray::MessageProxyRelay);
+    });
+}
+
 void FortManager::setupConfZoneManager()
 {
     // The deleted Zone's id can be reused: clear it from the driver's address lists, apps, rules
@@ -835,9 +883,19 @@ void FortManager::updateDriverConf(bool onlyFlags)
 
     updateLogManager(false);
 
+    // The relay listens before the driver redirects to it and stops after
+    const bool proxyEnabled = Fort::conf().proxyEnabled();
+    if (proxyEnabled) {
+        startProxyRelay();
+    }
+
     const bool ok = confAppManager->updateDriverConf(onlyFlags);
     if (ok) {
         updateStatManager(true);
+    }
+
+    if (!proxyEnabled) {
+        stopProxyRelay();
     }
 
     updateLogManager(true);
@@ -851,6 +909,22 @@ void FortManager::updateLogManager(bool active)
 void FortManager::updateStatManager(bool active)
 {
     statManager()->setActive(active);
+}
+
+void FortManager::startProxyRelay()
+{
+    auto proxyManager = Fort::proxyManager(); // none on Windows 7
+    if (proxyManager) {
+        proxyManager->startRelay();
+    }
+}
+
+void FortManager::stopProxyRelay()
+{
+    auto proxyManager = Fort::proxyManager();
+    if (proxyManager) {
+        proxyManager->stopRelay();
+    }
 }
 
 void FortManager::setupPortableResource()

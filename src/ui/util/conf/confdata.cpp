@@ -49,6 +49,7 @@ void ConfData::writeConf(const WriteConfArgs &wca, AppParseOptions &opt)
     ConfData(&drvConf->flags).writeConfFlags(wca.conf, wca.state);
 
     drvConf->proc_wild = opt.procWild;
+    drvConf->proxy_apps = opt.proxyApps;
 
     drvConf->wild_apps_n = quint16(opt.wildAppsMap.size());
     drvConf->prefix_apps_n = quint16(opt.prefixAppsMap.size());
@@ -60,6 +61,8 @@ void ConfData::writeConf(const WriteConfArgs &wca, AppParseOptions &opt)
     drvConf->wild_apps_off = wildAppsOff;
     drvConf->prefix_apps_off = prefixAppsOff;
     drvConf->exe_apps_off = exeAppsOff;
+
+    drvConf->proxies = wca.state.proxies;
 }
 
 void ConfData::writeConfFlags(const FirewallConf &conf, const ConfDriverState &state)
@@ -83,6 +86,11 @@ void ConfData::writeConfFlags(const FirewallConf &conf, const ConfDriverState &s
     confFlags->group_blocked = conf.groupBlocked();
     confFlags->speed_limiter_enabled = conf.speedLimiterEnabled();
     confFlags->dns_forwarder_enabled = conf.dnsForwarderEnabled() && state.isService;
+#if defined(FORT_WIN7_COMPAT)
+    confFlags->proxy_enabled = false; // no Proxy relay
+#else
+    confFlags->proxy_enabled = conf.proxyEnabled();
+#endif
 
     confFlags->app_block_all = conf.appBlockAll();
     confFlags->app_allow_all = conf.appAllowAll();

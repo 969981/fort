@@ -25,6 +25,7 @@ enum Command : quint8 {
     CommandAddr,
     CommandDns,
     CommandPeriod,
+    CommandProxy,
     CommandSimulate,
     CommandConn,
     CommandTraffic,
@@ -108,6 +109,14 @@ enum Command : quint8 {
     Rpc_ConfSpeedLimitManager_speedLimitRemoved,
     Rpc_ConfSpeedLimitManager_speedLimitUpdated,
 
+    Rpc_ConfProxyManager_addOrUpdateProxy,
+    Rpc_ConfProxyManager_deleteProxy,
+    Rpc_ConfProxyManager_updateProxyName,
+    Rpc_ConfProxyManager_proxyAdded,
+    Rpc_ConfProxyManager_proxyRemoved,
+    Rpc_ConfProxyManager_proxyUpdated,
+    Rpc_ConfProxyManager_proxyRenamed,
+
     Rpc_ConfTimePeriodManager_addOrUpdateTimePeriod,
     Rpc_ConfTimePeriodManager_deleteTimePeriod,
     Rpc_ConfTimePeriodManager_updateTimePeriodName,
@@ -150,6 +159,8 @@ enum Command : quint8 {
     Rpc_PendingConnManager_connCleared,
     Rpc_PendingConnManager_connHostsChanged,
 
+    Rpc_ProxyManager_updateState,
+
     Rpc_ServiceInfoManager_trackService,
     Rpc_ServiceInfoManager_revertService,
     Rpc_ServiceInfoManager_restartService,
@@ -187,6 +198,7 @@ enum RpcManager : qint8 {
     Rpc_ConfZoneManager,
     Rpc_ConfGroupManager,
     Rpc_ConfSpeedLimitManager,
+    Rpc_ConfProxyManager,
     Rpc_ConfTimePeriodManager,
     Rpc_DnsManager,
     Rpc_DriverManager,
@@ -194,6 +206,7 @@ enum RpcManager : qint8 {
     Rpc_StatManager,
     Rpc_StatConnManager,
     Rpc_PendingConnManager,
+    Rpc_ProxyManager,
     Rpc_ServiceInfoManager,
     Rpc_TaskManager,
     Rpc_ReportManager,

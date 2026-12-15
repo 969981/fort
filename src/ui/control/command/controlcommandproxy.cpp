@@ -1,0 +1,273 @@
+#include "controlcommandproxy.h"
+
+#include <QDateTime>
+
+#include <conf/confproxymanager.h>
+#include <conf/proxy.h>
+#include <fortglobal.h>
+#include <proxy/proxymanager.h>
+
+#include "controlcommandutil.h"
+
+using namespace Fort;
+
+namespace {
+
+enum ProxyAction : qint8 {
+    ProxyActionInvalid = -1,
+    ProxyActionAdd = 0,
+    ProxyActionDel,
+    ProxyActionReport,
+};
+
+// By ProxyRelayStatus::State
+inline constexpr const char *relayStateNames[] = {
+    "stopped",
+    "running",
+    "running-with-errors",
+    "error",
+};
+
+static_assert(std::size(relayStateNames) == ProxyRelayStatus::StateCount);
+
+QStringList proxyActionNames()
+{
+    // Sync with enum ProxyAction
+    return { "add", "del", "report" };
+}
+
+ProxyAction proxyActionByText(const QString &commandText)
+{
+    return ProxyAction(proxyActionNames().indexOf(commandText));
+}
+
+int proxyActionArgsCount(ProxyAction proxyAction)
+{
+    switch (proxyAction) {
+    case ProxyActionAdd:
+        return 4; // with the <host> and <port> arguments
+    case ProxyActionReport:
+        return 1;
+    default:
+        return 2;
+    }
+}
+
+QStringList proxyTypeNames()
+{
+    QStringList list = Proxy::typeNames();
+
+    for (QString &name : list) {
+        name = name.toLower();
+    }
+
+    return list;
+}
+
+void fillProxyAddress(Proxy &proxy, const QVariantList &args)
+{
+    proxy.name = args.value(1).toString();
+    proxy.host = args.value(2).toString().trimmed();
+    proxy.port = args.value(3).toString().toUShort(); // 0 when invalid
+}
+
+bool fillProxyFields(ProcessCommandResult &r, Proxy &proxy, const QVariantList &args)
+{
+    const QStringList typeNames = proxyTypeNames();
+
+    QVariantMap fields = {
+        { "type", typeNames.value(proxy.type) },
+        { "userName", proxy.userName },
+        { "password", proxy.password },
+        { "proxyLocals", bool(proxy.proxyLocals) },
+        { "proxyUdp", bool(proxy.proxyUdp) },
+        { "notes", proxy.notes },
+    };
+
+    if (!ControlCommandUtil::parseFieldArgs(args, 4, fields, r.errorMessage))
+        return false;
+
+    const int type = ControlCommandUtil::nameIndex(fields, "type", typeNames, r.errorMessage);
+    if (type < 0)
+        return false;
+
+    proxy.type = ProxyType(type);
+    proxy.userName = fields["userName"].toString();
+    proxy.password = fields["password"].toString();
+    proxy.proxyLocals = fields["proxyLocals"].toBool();
+    proxy.proxyUdp = fields["proxyUdp"].toBool();
+    proxy.notes = fields["notes"].toString();
+
+    return true;
+}
+
+QString proxyFieldError(Proxy::Field field, const QVariantList &args)
+{
+    switch (field) {
+    case Proxy::FieldName:
+        return "<proxy-name> is empty";
+    case Proxy::FieldHost:
+        return "<host> is empty";
+    case Proxy::FieldPort:
+        return "Invalid port: " + args.value(3).toString();
+    case Proxy::FieldUserName:
+        return "Too long SOCKS5 user name";
+    default:
+        return "Too long SOCKS5 password";
+    }
+}
+
+bool checkProxyFields(ProcessCommandResult &r, const Proxy &proxy, const QVariantList &args)
+{
+    const Proxy::Field field = proxy.validate();
+    if (field == Proxy::FieldNone)
+        return true;
+
+    r.errorMessage = proxyFieldError(field, args);
+
+    return false;
+}
+
+bool addProxy(ProcessCommandResult &r, const QVariantList &args)
+{
+    Proxy proxy;
+    fillProxyAddress(proxy, args);
+
+    if (!fillProxyFields(r, proxy, args) || !checkProxyFields(r, proxy, args))
+        return false;
+
+    if (!confProxyManager()->addOrUpdateProxy(proxy)) {
+        r.errorMessage = "Cannot add the Proxy";
+        return false;
+    }
+
+    r.errorMessage = QString::number(proxy.proxyId);
+
+    return true;
+}
+
+bool deleteProxy(ProcessCommandResult &r, const QVariantList &args)
+{
+    const uint proxyId = args.value(1).toUInt();
+
+    if (!ControlCommandUtil::proxyExists(proxyId)) {
+        ControlCommandUtil::setErrorResult(r, "Proxy not found");
+        return true;
+    }
+
+    if (!Fort::confProxyManager()->deleteProxy(proxyId)) {
+        r.errorMessage = "Cannot delete the Proxy";
+        return false;
+    }
+
+    return true;
+}
+
+QString unresolvedProxiesText(const ProxyRelayStatus &status)
+{
+    QStringList list;
+
+    for (int proxyId = 1; proxyId <= FORT_CONF_PROXY_MAX; ++proxyId) {
+        if (status.isHostUnresolved(proxyId)) {
+            list.append(QString::number(proxyId));
+        }
+    }
+
+    return list.join(", ");
+}
+
+// "proxy 2: tcp 3, udp 0; udp not supported; failed: 2026-12-14 12:30:05 SOCKS5 authentication
+// failed"
+QString proxyStateLine(const ProxyRelayProxyState &state)
+{
+    QString line = QString("proxy %1: tcp %2, udp %3")
+                           .arg(QString::number(state.proxyId), QString::number(state.tunnelsCount),
+                                   QString::number(state.udpAssocsCount));
+
+    if (state.udpRefused) {
+        line += "; udp not supported";
+    }
+
+    if (state.errorTime != 0) {
+        const QString errorTime =
+                QDateTime::fromMSecsSinceEpoch(state.errorTime).toString("yyyy-MM-dd hh:mm:ss");
+
+        line += QString("; %1: %2 %3")
+                        .arg(state.failed ? "failed" : "last error", errorTime, state.errorMessage);
+    }
+
+    return line;
+}
+
+void appendProxyStates(QStringList &lines, const ProxyRelayStatus &status)
+{
+    for (const ProxyRelayProxyState &state : status.proxyStates) {
+        lines.append(proxyStateLine(state));
+    }
+}
+
+bool reportStatus(ProcessCommandResult &r)
+{
+    auto proxyManager = Fort::proxyManager();
+    if (!proxyManager) {
+        r.errorMessage = "The Proxy relay isn't supported on Windows 7";
+        return false;
+    }
+
+    const ProxyRelayStatus &status = proxyManager->status();
+    const ProxyRelayStatus::State state = status.state();
+
+    r.commandResult = Control::CommandResult(Control::CommandResultBase + state);
+
+    QStringList lines = { relayStateNames[state] };
+
+    if (state == ProxyRelayStatus::StateRunningWithErrors) {
+        lines.append("not listening: " + status.offListenersText());
+    }
+
+    if (status.unresolvedMask != 0) {
+        lines.append("unresolved proxies: " + unresolvedProxiesText(status));
+    }
+
+    appendProxyStates(lines, status);
+
+    if (!status.errorMessage.isEmpty()) {
+        lines.append(status.errorMessage);
+    }
+
+    r.errorMessage = lines.join('\n');
+
+    return true;
+}
+
+bool processProxyAction(ProcessCommandResult &r, ProxyAction proxyAction, const QVariantList &args)
+{
+    switch (proxyAction) {
+    case ProxyActionAdd:
+        return addProxy(r, args);
+    case ProxyActionDel:
+        return deleteProxy(r, args);
+    default:
+        return reportStatus(r);
+    }
+}
+
+}
+
+bool ControlCommandProxy::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
+{
+    const ProxyAction proxyAction = proxyActionByText(p.args.value(0).toString());
+
+    if (proxyAction == ProxyActionInvalid || p.args.size() < proxyActionArgsCount(proxyAction)) {
+        r.errorMessage = "Usage: proxy add <proxy-name> <host> <port> [<key>=<value>...]"
+                         " | proxy del <proxy-id> | proxy report;"
+                         " <key>: type (socks5|http), userName, password, proxyLocals, proxyUdp,"
+                         " notes";
+        return false;
+    }
+
+    if (!ControlCommandUtil::checkCommandActionPassword(r, proxyAction))
+        return false;
+
+    return processProxyAction(r, proxyAction, p.args);
+}

@@ -107,6 +107,13 @@ QString resultText(DriverCommon::ConnFilterResult result)
     return texts.value(result);
 }
 
+// E.g. "Allow (Proxied)"
+QString actionText(const FilterSimConn &simConn)
+{
+    return StringUtil::textWithDetails(resultText(simConn.result),
+            simConn.conn.proxied ? ConnListModel::proxiedText() : QString());
+}
+
 // E.g. "Rule (Terminating Rule)"
 QString reasonText(const FilterSimConn &simConn)
 {
@@ -116,10 +123,13 @@ QString reasonText(const FilterSimConn &simConn)
 
     const FORT_CONF_META_CONN &conn = simConn.conn;
 
-    const QString reason = ConnListModel::reasonText(FortConnReason(conn.reason));
+    const auto reason = FortConnReason(conn.reason);
 
-    return StringUtil::textWithDetails(
-            reason, conn.act.terminated ? ConnListModel::terminatedText() : QString());
+    const QString details = conn.act.terminated
+            ? ConnListModel::terminatedText()
+            : ConnListModel::proxyBlockedText(reason, conn.ip_proto, conn.remote_port);
+
+    return StringUtil::textWithDetails(ConnListModel::reasonText(reason), details);
 }
 
 // E.g. "Top Rule → Sub-Rule → Filtered Rule"
@@ -608,7 +618,7 @@ void FilterSimWindow::updateResult()
     const FORT_CONF_META_CONN &conn = m_simConn.conn;
 
     m_iconAction->setPixmap(IconCache::pixmap(resultIconPath(m_simConn.result), resultIconSize));
-    m_resultAction->setText(resultText(m_simConn.result));
+    m_resultAction->setText(actionText(m_simConn));
     m_resultReason->setText(reasonText(m_simConn));
     m_resultRule->setText(ruleText(m_simConn));
     m_resultZone->setText(zoneText(conn.act.zone_id));

@@ -124,6 +124,7 @@ QVariantMap appFields(const App &app)
         { "outLimitEnabled", app.outLimitEnabled },
         { "inLimit", QVariant::fromValue(app.speedLimits.in_limit_id) },
         { "outLimit", QVariant::fromValue(app.speedLimits.out_limit_id) },
+        { "proxy", QVariant::fromValue(app.proxyId) },
         { "groups", ControlCommandUtil::maskIds(app.groups) },
         { "acceptZones", ControlCommandUtil::maskIds(app.zones.accept_mask) },
         { "rejectZones", ControlCommandUtil::maskIds(app.zones.reject_mask) },
@@ -171,6 +172,31 @@ bool fillAppAction(ProcessCommandResult &r, App &app, const QVariantMap &fields)
     return true;
 }
 
+bool isAppProxyIdValid(uint proxyId)
+{
+    if (proxyId == 0 || proxyId == App::ProxyIdDefault)
+        return true;
+
+    return ControlCommandUtil::proxyExists(proxyId);
+}
+
+bool fillAppProxy(ProcessCommandResult &r, App &app, const QVariantMap &fields)
+{
+    const QVariant proxyValue = fields["proxy"];
+
+    bool ok = false;
+    const uint proxyId = proxyValue.toUInt(&ok);
+
+    if (!ok || !isAppProxyIdValid(proxyId)) {
+        r.errorMessage = QString("Proxy not found: %1").arg(proxyValue.toString());
+        return false;
+    }
+
+    app.proxyId = proxyId;
+
+    return true;
+}
+
 bool setAppFields(ProcessCommandResult &r, App &app, const QVariantList &args)
 {
     QVariantMap fields = appFields(app);
@@ -179,6 +205,9 @@ bool setAppFields(ProcessCommandResult &r, App &app, const QVariantList &args)
         return false;
 
     if (!fillAppAction(r, app, fields))
+        return false;
+
+    if (!fillAppProxy(r, app, fields))
         return false;
 
     fillAppFlags(app, fields);

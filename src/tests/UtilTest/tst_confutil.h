@@ -121,6 +121,118 @@ TEST_F(ConfUtilTest, confWriteRead)
     ASSERT_EQ(firefoxData.data.groups, 0u); // in no Group
 }
 
+TEST_F(ConfUtilTest, proxiesWrite)
+{
+#if defined(FORT_WIN7_COMPAT)
+    constexpr bool proxyEnabled = false; // no Proxy relay
+#else
+    constexpr bool proxyEnabled = true;
+#endif
+
+    EnvManager envManager;
+    FirewallConf conf;
+
+    const TestApps testApps(QList<App> {});
+
+    conf.resetEdited(FirewallConf::AllEdited);
+    conf.setProxyEnabled(true);
+
+    const ConfDriverState state = {
+        .proxies = { .relay_ports = { .tcp_port4 = 1080,
+                             .tcp_port6 = 1081,
+                             .udp_port4 = 1090,
+                             .udp_port6 = 1091 },
+                .locals_mask = 0x5,
+                .udp_mask = 0x6 },
+    };
+
+    ConfBuffer confBuf;
+    ASSERT_TRUE(confBuf.writeConf(conf, &testApps, &envManager, state));
+
+    const auto drvConf = PCFORT_CONF(confBuf.data() + DriverCommon::confIoConfOff());
+
+    ASSERT_FALSE(drvConf->proxy_apps); // no Apps
+
+    ASSERT_EQ(bool(drvConf->flags.proxy_enabled), proxyEnabled);
+    ASSERT_EQ(drvConf->proxies.relay_ports.tcp_port4, 1080);
+    ASSERT_EQ(drvConf->proxies.relay_ports.tcp_port6, 1081);
+    ASSERT_EQ(drvConf->proxies.relay_ports.udp_port4, 1090);
+    ASSERT_EQ(drvConf->proxies.relay_ports.udp_port6, 1091);
+    ASSERT_EQ(drvConf->proxies.locals_mask, 0x5u);
+    ASSERT_EQ(drvConf->proxies.udp_mask, 0x6u);
+
+    // Flags only
+    ConfBuffer flagsBuf;
+    flagsBuf.writeFlags(conf, state);
+
+    ASSERT_EQ(bool(PCFORT_CONF_FLAGS(flagsBuf.data())->proxy_enabled), proxyEnabled);
+
+    conf.setProxyEnabled(false);
+    flagsBuf.writeFlags(conf, state);
+
+    ASSERT_FALSE(PCFORT_CONF_FLAGS(flagsBuf.data())->proxy_enabled);
+}
+
+TEST_F(ConfUtilTest, defaultProxyWrite)
+{
+    EnvManager envManager;
+    FirewallConf conf;
+
+    App defaultApp;
+    defaultApp.appPath = "C:\\App\\default.exe";
+    defaultApp.proxyId = App::ProxyIdDefault;
+
+    App ownApp;
+    ownApp.appPath = "C:\\App\\own.exe";
+    ownApp.proxyId = 3;
+
+    const TestApps testApps({ defaultApp, ownApp });
+
+    const auto appProxyId = [&](const ConfBuffer &confBuf, const char *appPath) {
+        const char *data = confBuf.data() + DriverCommon::confIoConfOff();
+        return DriverCommon::confAppFind(data, appPath).data.proxy_id;
+    };
+
+    const auto proxyApps = [](const ConfBuffer &confBuf) {
+        return bool(PCFORT_CONF(confBuf.data() + DriverCommon::confIoConfOff())->proxy_apps);
+    };
+
+    conf.resetEdited(FirewallConf::AllEdited);
+    conf.setDefaultProxyId(2);
+
+    ConfBuffer confBuf;
+    ASSERT_TRUE(confBuf.writeConf(conf, &testApps, &envManager));
+
+    ASSERT_EQ(appProxyId(confBuf, "C:\\App\\default.exe"), 2);
+    ASSERT_EQ(appProxyId(confBuf, "C:\\App\\own.exe"), 3);
+    ASSERT_TRUE(proxyApps(confBuf));
+
+    // Without the default Proxy
+    conf.setDefaultProxyId(0);
+
+    ConfBuffer offBuf;
+    ASSERT_TRUE(offBuf.writeConf(conf, &testApps, &envManager));
+
+    ASSERT_EQ(appProxyId(offBuf, "C:\\App\\default.exe"), 0);
+    ASSERT_EQ(appProxyId(offBuf, "C:\\App\\own.exe"), 3);
+    ASSERT_TRUE(proxyApps(offBuf)); // by the own Proxy
+
+    // The default Proxy's App only
+    const TestApps defaultApps({ defaultApp });
+
+    ConfBuffer noProxyBuf;
+    ASSERT_TRUE(noProxyBuf.writeConf(conf, &defaultApps, &envManager));
+
+    ASSERT_FALSE(proxyApps(noProxyBuf));
+
+    conf.setDefaultProxyId(2);
+
+    ConfBuffer defaultBuf;
+    ASSERT_TRUE(defaultBuf.writeConf(conf, &defaultApps, &envManager));
+
+    ASSERT_TRUE(proxyApps(defaultBuf));
+}
+
 TEST_F(ConfUtilTest, stringCmp)
 {
     const auto stringCmp = [](const wchar_t *s1, int n1, const wchar_t *s2, int n2,
@@ -1407,7 +1519,7 @@ TEST_F(ConfUtilTest, flagsToSave)
 
     const QStringList groupsKeys = { "activePeriodEnabled", "activePeriodId", "allowAllNew",
         "appAllowAll", "appBlockAll", "askToConnect", "blockInetTraffic", "blockLanTraffic",
-        "blockTraffic", "filterEnabled" };
+        "blockTraffic", "defaultProxyId", "filterEnabled" };
 
     QStringList otherKeys = allKeys;
     for (const auto &key : groupsKeys) {

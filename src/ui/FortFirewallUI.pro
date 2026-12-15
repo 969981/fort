@@ -26,6 +26,7 @@ SOURCES += \
     conf/confmanager.cpp \
     conf/confmanagerbase.cpp \
     conf/confnamescache.cpp \
+    conf/confproxymanager.cpp \
     conf/confmigration.cpp \
     conf/confrulemanager.cpp \
     conf/confspeedlimitmanager.cpp \
@@ -37,6 +38,7 @@ SOURCES += \
     conf/group.cpp \
     conf/inioptions.cpp \
     conf/presetrulesmanager.cpp \
+    conf/proxy.cpp \
     conf/rule.cpp \
     conf/speedlimit.cpp \
     conf/timeperiod.cpp \
@@ -57,6 +59,7 @@ SOURCES += \
     control/command/controlcommandpending.cpp \
     control/command/controlcommandperiod.cpp \
     control/command/controlcommandprog.cpp \
+    control/command/controlcommandproxy.cpp \
     control/command/controlcommandreport.cpp \
     control/command/controlcommandrpc.cpp \
     control/command/controlcommandrule.cpp \
@@ -209,6 +212,9 @@ SOURCES += \
     form/prog/programeditdialog.cpp \
     form/prog/programscontroller.cpp \
     form/prog/programswindow.cpp \
+    form/proxy/proxiescontroller.cpp \
+    form/proxy/proxieswindow.cpp \
+    form/proxy/proxyeditdialog.cpp \
     form/rule/filtereditdialog.cpp \
     form/rule/ruleeditdialog.cpp \
     form/rule/rulescontroller.cpp \
@@ -274,6 +280,7 @@ SOURCES += \
     model/graphlistmodel.cpp \
     model/grouplistmodel.cpp \
     model/pendingconnsearchmodel.cpp \
+    model/proxylistmodel.cpp \
     model/rulelistmodel.cpp \
     model/rulesetmodel.cpp \
     model/servicelistmodel.cpp \
@@ -285,6 +292,7 @@ SOURCES += \
     model/zonelistmodel.cpp \
     model/zonesourcewrapper.cpp \
     model/zonetypewrapper.cpp \
+    proxy/proxymanager.cpp \
     report/reportbuilder.cpp \
     report/reportmanager.cpp \
     rpc/activitymanagerrpc.cpp \
@@ -293,6 +301,7 @@ SOURCES += \
     rpc/confappmanagerrpc.cpp \
     rpc/confgroupmanagerrpc.cpp \
     rpc/confmanagerrpc.cpp \
+    rpc/confproxymanagerrpc.cpp \
     rpc/confrulemanagerrpc.cpp \
     rpc/confspeedlimitmanagerrpc.cpp \
     rpc/conftimeperiodmanagerrpc.cpp \
@@ -302,6 +311,7 @@ SOURCES += \
     rpc/drivermanagerrpc.cpp \
     rpc/logmanagerrpc.cpp \
     rpc/pendingconnmanagerrpc.cpp \
+    rpc/proxymanagerrpc.cpp \
     rpc/quotamanagerrpc.cpp \
     rpc/reportmanagerrpc.cpp \
     rpc/rpcmanager.cpp \
@@ -451,6 +461,7 @@ HEADERS += \
     conf/confmanager.h \
     conf/confmanagerbase.h \
     conf/confnamescache.h \
+    conf/confproxymanager.h \
     conf/confmigration.h \
     conf/confrulemanager.h \
     conf/confspeedlimitmanager.h \
@@ -463,6 +474,7 @@ HEADERS += \
     conf/group.h \
     conf/inioptions.h \
     conf/presetrulesmanager.h \
+    conf/proxy.h \
     conf/rule.h \
     conf/speedlimit.h \
     conf/timeperiod.h \
@@ -483,6 +495,7 @@ HEADERS += \
     control/command/controlcommandpending.h \
     control/command/controlcommandperiod.h \
     control/command/controlcommandprog.h \
+    control/command/controlcommandproxy.h \
     control/command/controlcommandreport.h \
     control/command/controlcommandrpc.h \
     control/command/controlcommandrule.h \
@@ -637,6 +650,9 @@ HEADERS += \
     form/prog/programeditdialog.h \
     form/prog/programscontroller.h \
     form/prog/programswindow.h \
+    form/proxy/proxiescontroller.h \
+    form/proxy/proxieswindow.h \
+    form/proxy/proxyeditdialog.h \
     form/rule/filtereditdialog.h \
     form/rule/ruleeditdialog.h \
     form/rule/rulescontroller.h \
@@ -711,6 +727,7 @@ HEADERS += \
     model/graphlistmodel.h \
     model/grouplistmodel.h \
     model/pendingconnsearchmodel.h \
+    model/proxylistmodel.h \
     model/rulelistmodel.h \
     model/rulesetmodel.h \
     model/servicelistmodel.h \
@@ -723,6 +740,7 @@ HEADERS += \
     model/zonelistmodel.h \
     model/zonesourcewrapper.h \
     model/zonetypewrapper.h \
+    proxy/proxymanager.h \
     qtcompat.h \
     report/reportbuilder.h \
     report/reportmanager.h \
@@ -732,6 +750,7 @@ HEADERS += \
     rpc/confappmanagerrpc.h \
     rpc/confgroupmanagerrpc.h \
     rpc/confmanagerrpc.h \
+    rpc/confproxymanagerrpc.h \
     rpc/confrulemanagerrpc.h \
     rpc/confspeedlimitmanagerrpc.h \
     rpc/conftimeperiodmanagerrpc.h \
@@ -741,6 +760,7 @@ HEADERS += \
     rpc/drivermanagerrpc.h \
     rpc/logmanagerrpc.h \
     rpc/pendingconnmanagerrpc.h \
+    rpc/proxymanagerrpc.h \
     rpc/quotamanagerrpc.h \
     rpc/reportmanagerrpc.h \
     rpc/rpcmanager.h \

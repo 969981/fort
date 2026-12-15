@@ -2,14 +2,8 @@
 
 #include "fortconf_conn.h"
 
+#include "fortconf_proxy.h"
 #include "fortdef.h"
-
-#define FORT_CONF_DNS_PORT   53
-#define FORT_CONF_DOT_PORT   853 /* DNS over TLS (TCP) and over QUIC (UDP) */
-#define FORT_CONF_HTTPS_PORT 443 /* DNS over HTTP/3 (UDP) */
-
-#define FORT_CONF_LOOPBACK_IP4      0x7F000001 /* 127.0.0.1 */
-#define FORT_CONF_LOOPBACK_IP6_HI64 0x0100000000000000ULL /* [::1]: its last byte */
 
 inline static BOOL fort_conf_conn_is_local_broadcast(PCFORT_CONF_META_CONN conn)
 {
@@ -41,8 +35,8 @@ inline static BOOL fort_conf_conn_is_forwarder_query(PCFORT_CONF_META_CONN conn)
     return fort_conf_conn_is_dns_query(conn) && fort_conf_conn_is_forwarder_ip(conn);
 }
 
-inline static BOOL fort_conf_conn_loopback_allowed(
-        PFORT_CONF_META_CONN conn, const FORT_CONF_FLAGS conf_flags)
+inline static BOOL fort_conf_conn_loopback_allowed(PFORT_CONF_META_CONN conn,
+        const FORT_CONF_FLAGS conf_flags, const FORT_CONF_RELAY_PORTS relay_ports)
 {
     if (conf_flags.block_traffic)
         return FALSE;
@@ -53,17 +47,22 @@ inline static BOOL fort_conf_conn_loopback_allowed(
         return TRUE;
     }
 
+    if (conf_flags.proxy_enabled && fort_conf_conn_is_relay_accept(conn, relay_ports)) {
+        conn->act.permit_hard = TRUE;
+        return TRUE;
+    }
+
     return !conf_flags.filter_locals;
 }
 
-FORT_API BOOL fort_conf_conn_local_allowed(
-        PFORT_CONF_META_CONN conn, const FORT_CONF_FLAGS conf_flags)
+FORT_API BOOL fort_conf_conn_local_allowed(PFORT_CONF_META_CONN conn,
+        const FORT_CONF_FLAGS conf_flags, const FORT_CONF_RELAY_PORTS relay_ports)
 {
     conn->is_broadcast = (UINT16) fort_conf_conn_is_local_broadcast(conn);
 
     /* Loopback */
     if (conn->is_loopback) {
-        return fort_conf_conn_loopback_allowed(conn, conf_flags);
+        return fort_conf_conn_loopback_allowed(conn, conf_flags, relay_ports);
     }
 
     if (conf_flags.filter_locals)
@@ -296,8 +295,7 @@ inline static BOOL fort_conf_conn_asked_by_app(PCFORT_CONF_META_CONN conn)
     return conn->reason == FORT_CONN_REASON_FILTER_MODE || conn->reason == FORT_CONN_REASON_PROGRAM;
 }
 
-/* WinHTTP's HTTP/3 is sent by the System's thread (the kernel's QUIC), not by the Service's */
-inline static BOOL fort_conf_conn_dns_http3_allowed(
+FORT_API BOOL fort_conf_conn_dns_http3_allowed(
         PCFORT_CONF_CONN_FILTER filter, PCFORT_CONF_META_CONN conn)
 {
     if (conn->process_id != FORT_SYSTEM_PROCESS_ID || conn->inbound)
@@ -327,14 +325,14 @@ inline static BOOL fort_conf_conn_fort_service_allowed(
     return TRUE; /* allow Fort Firewall's DNS Forwarder */
 }
 
-FORT_API BOOL fort_conf_conn_app_allowed(
+inline static void fort_conf_conn_app_checked(
         PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data)
 {
     if (!conn->act.blocked)
-        return TRUE; /* collect traffic, when Filter Disabled or the address is allowed */
+        return; /* collect traffic, when Filter Disabled or the address is allowed */
 
     if (fort_conf_conn_fort_service_allowed(filter, conn))
-        return TRUE;
+        return;
 
     const BOOL app_found = fort_conf_conn_app_found(filter, app_data);
 
@@ -346,8 +344,64 @@ FORT_API BOOL fort_conf_conn_app_allowed(
 
     conn->ask_to_connect = (UINT16) asked;
     conn->app_asked = (UINT16) (asked && fort_conf_conn_asked_by_app(conn));
+}
 
-    return !conn->act.blocked;
+inline static void fort_conf_conn_unask(PFORT_CONF_META_CONN conn)
+{
+    conn->ask_to_connect = FALSE;
+    conn->app_asked = FALSE;
+}
+
+/* The relay's allowed or asked one is permitted hard: its proxied connection is asked */
+inline static void fort_conf_conn_relay_decided(PFORT_CONF_META_CONN conn)
+{
+    if (conn->act.blocked && !conn->ask_to_connect)
+        return;
+
+    fort_conf_conn_unask(conn);
+    fort_conf_conn_permit_proxy(conn);
+}
+
+/* The asked one, which isn't redirected to its App's proxy, is blocked whatever the user's answer:
+ * it isn't asked */
+inline static void fort_conf_conn_ask_proxy_checked(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data)
+{
+    if (!conn->ask_to_connect || !fort_conf_conn_proxy_blocked(filter, conn, app_data))
+        return;
+
+    fort_conf_conn_unask(conn);
+}
+
+FORT_API BOOL fort_conf_conn_app_allowed(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data)
+{
+    /* The relay's connection without its program isn't decided by the Service's rules */
+    if (conn->relay_unknown && fort_conf_conn_proxy_blocked(filter, conn, app_data))
+        return FALSE;
+
+    fort_conf_conn_app_checked(filter, conn, app_data);
+
+    if (conn->proxy_relay) {
+        fort_conf_conn_relay_decided(conn);
+    }
+
+    /* The blocked or asked one keeps its reason */
+    if (conn->act.blocked) {
+        fort_conf_conn_ask_proxy_checked(filter, conn, app_data);
+        return FALSE;
+    }
+
+    return !fort_conf_conn_proxy_blocked(filter, conn, app_data);
+}
+
+FORT_API BOOL fort_conf_conn_ask_allowed(PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn,
+        const FORT_APP_DATA app_data, UCHAR reason)
+{
+    conn->act.blocked = FALSE;
+    conn->reason = reason;
+
+    return !fort_conf_conn_proxy_blocked(filter, conn, app_data);
 }
 
 inline static BOOL fort_conf_conn_lan_flags_filtered(
@@ -385,7 +439,7 @@ inline static BOOL fort_conf_conn_net_flags_filtered(
     }
 }
 
-inline static BOOL fort_conf_conn_is_dns_proto(PCFORT_CONF_META_CONN conn)
+FORT_API BOOL fort_conf_conn_is_tcp_udp(PCFORT_CONF_META_CONN conn)
 {
     return conn->ip_proto == IpProto_UDP || conn->ip_proto == IpProto_TCP;
 }
@@ -413,7 +467,7 @@ inline static BOOL fort_conf_conn_dns_blocked(
     if (conn->is_fort_service || conn->is_loopback)
         return FALSE;
 
-    if (conn->inbound || !fort_conf_conn_is_dns_proto(conn))
+    if (conn->inbound || !fort_conf_conn_is_tcp_udp(conn))
         return FALSE;
 
     const UCHAR reason = fort_conf_conn_dns_port_reason(conn);
@@ -436,7 +490,7 @@ inline static FORT_CONF_ADDR_GROUP_IP_INCLUDED_OPT fort_conf_conn_addr_group_opt
     return opt;
 }
 
-inline static void fort_conf_conn_set_local_net(
+FORT_API void fort_conf_conn_set_local_net(
         PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn)
 {
     UCHAR local_zone_id;
@@ -485,11 +539,27 @@ inline static BOOL fort_conf_conn_filter_flags_filtered(
     fort_conf_conn_set_local_net(filter, conn);
 
     if (fort_conf_conn_net_flags_filtered(conn, conf_flags)) {
-        return TRUE; /* block net */
+        if (conn->act.blocked || !fort_conf_conn_is_proxy(conn))
+            return TRUE; /* block net, allow LAN */
+
+        /* The allowed LAN connection to or of the proxy's relay is decided by its App */
+        conn->act.blocked = TRUE;
+        return FALSE;
     }
 
     /* INET addresses */
     return fort_conf_conn_inet_addr_filtered(filter, conn);
+}
+
+/* Filter Disabled: the flow is associated to collect its traffic or to keep its proxy origin */
+inline static BOOL fort_conf_conn_no_filter_flow(
+        PCFORT_CONF_META_CONN conn, const FORT_CONF_FLAGS conf_flags)
+{
+    if (conf_flags.log_stat && conf_flags.log_stat_no_filter)
+        return TRUE;
+
+    /* The proxied or relay's flow keeps its origin for the reauthorization by the enabled filter */
+    return fort_conf_conn_proxy_origin(conn);
 }
 
 FORT_API BOOL fort_conf_conn_flags_filtered(
@@ -506,7 +576,7 @@ FORT_API BOOL fort_conf_conn_flags_filtered(
 
     conn->act.blocked = FALSE;
 
-    if (!(conf_flags.log_stat && conf_flags.log_stat_no_filter))
+    if (!fort_conf_conn_no_filter_flow(conn, conf_flags))
         return TRUE; /* allow (Filter Disabled) */
 
     /* collect the traffic: the flow is logged */

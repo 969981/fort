@@ -5,6 +5,8 @@
 
 #include "common/fortconf.h"
 
+#include "fortstat.h"
+
 typedef struct fort_callout_field_index
 {
     UCHAR flags;
@@ -43,6 +45,16 @@ typedef const FORT_CALLOUT_ARG *PCFORT_CALLOUT_ARG;
 
 typedef struct fort_callout_ale_extra
 {
+    FORT_CONF_RELAY_PORTS relay_ports; /* zeros while the proxies are disabled */
+
+    UINT64 endpoint_handle; /* the program's redirected UDP socket's: bound to its flow */
+
+    /* The decided pending connection's socket's: its reauthorization has none, filled with the
+     * origin */
+    UINT64 reauth_endpoint_handle;
+
+    FORT_FLOW_ORIGIN origin; /* the reauthorized flow's one, filled on demand */
+
     FORT_CONF_META_CONN conn;
 
     FORT_IRP_INFO irp_info;

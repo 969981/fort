@@ -8,6 +8,7 @@
 #include <sqlite/sqlitestmt.h>
 
 #include <appinfo/appinfocache.h>
+#include <common/fortconf_conn.h>
 #include <conf/confrulemanager.h>
 #include <conf/confzonemanager.h>
 #include <fortglobal.h>
@@ -500,29 +501,30 @@ void ConnListModel::fillConnRow(ConnRow &connRow, const SqliteStmt &stmt)
     connRow.terminated = stmt.columnBool(8);
     connRow.inherited = stmt.columnBool(9);
     connRow.injected = stmt.columnBool(10);
-    connRow.inbound = stmt.columnBool(11);
-    connRow.ipProto = stmt.columnInt(12);
-    connRow.localPort = stmt.columnInt(13);
-    connRow.remotePort = stmt.columnInt(14);
+    connRow.proxied = stmt.columnBool(11);
+    connRow.inbound = stmt.columnBool(12);
+    connRow.ipProto = stmt.columnInt(13);
+    connRow.localPort = stmt.columnInt(14);
+    connRow.remotePort = stmt.columnInt(15);
 
-    const bool isIPv6 = NetDbUtil::columnIsIPv6(stmt, 15);
+    const bool isIPv6 = NetDbUtil::columnIsIPv6(stmt, 16);
 
     connRow.isIPv6 = isIPv6;
-    connRow.localIp = NetDbUtil::columnIp(stmt, 15, 17, isIPv6);
-    connRow.remoteIp = NetDbUtil::columnIp(stmt, 16, 18, isIPv6);
+    connRow.localIp = NetDbUtil::columnIp(stmt, 16, 18, isIPv6);
+    connRow.remoteIp = NetDbUtil::columnIp(stmt, 17, 19, isIPv6);
 
-    connRow.remoteHost = stmt.columnText(19);
+    connRow.remoteHost = stmt.columnText(20);
 
-    connRow.country = stmt.columnInt(20);
+    connRow.country = stmt.columnInt(21);
 
-    connRow.zoneId = stmt.columnInt(21);
-    connRow.ruleId = stmt.columnInt(22);
+    connRow.zoneId = stmt.columnInt(22);
+    connRow.ruleId = stmt.columnInt(23);
 
-    connRow.loopback = stmt.columnBool(23);
+    connRow.loopback = stmt.columnBool(24);
 
-    connRow.confAppId = stmt.columnInt64(24);
-    connRow.appPath = stmt.columnText(25);
-    connRow.inheritAppPath = stmt.columnText(26);
+    connRow.confAppId = stmt.columnInt64(25);
+    connRow.appPath = stmt.columnText(26);
+    connRow.inheritAppPath = stmt.columnText(27);
 }
 
 StatConnManager *ConnListModel::connManager() const
@@ -593,6 +595,7 @@ QString ConnListModel::sqlBase() const
            "    t.terminated,"
            "    t.inherited,"
            "    t.injected,"
+           "    t.proxied,"
            "    t.inbound,"
            "    t.ip_proto,"
            "    t.local_port,"
@@ -701,6 +704,9 @@ QString ConnListModel::reasonText(FortConnReason reason)
         QT_TR_NOOP("Block DNS port"),
         QT_TR_NOOP("Block DNS over TLS port"),
         QT_TR_NOOP("Blocked by \"Ask to Connect\" timeout"),
+        QT_TR_NOOP("Proxy"),
+        QT_TR_NOOP("Not proxied"),
+        QT_TR_NOOP("Proxy relay of unknown program"),
     };
     static_assert(
             std::size(reasonTexts) == FORT_CONN_REASON_COUNT - FORT_CONN_REASON_IP_BLOCK_INET);
@@ -739,6 +745,9 @@ QString ConnListModel::reasonIconPath(FortConnReason reason)
         ":/icons/dns.png",
         ":/icons/lock.png",
         ":/icons/ask.png",
+        ":/icons/link.png",
+        ":/icons/disconnect.png",
+        ":/icons/error.png",
     };
     static_assert(
             std::size(reasonIcons) == FORT_CONN_REASON_COUNT - FORT_CONN_REASON_IP_BLOCK_INET);
@@ -753,7 +762,7 @@ QString ConnListModel::reasonIconPath(FortConnReason reason)
 
 QString ConnListModel::reasonDetailsText(const Conn &conn)
 {
-    QStringList list = { reasonText(FortConnReason(conn.reason)) };
+    QStringList list = { reasonCauseText(conn) };
 
     if (conn.ruleId != 0) {
         const QString ruleName = confRuleManager()->ruleNameById(conn.ruleId);
@@ -783,7 +792,24 @@ QString ConnListModel::reasonDetailsText(const Conn &conn)
         list << injectedText();
     }
 
+    if (conn.proxied) {
+        list << proxiedText();
+    }
+
     return list.join('\n');
+}
+
+// The reason with its cause on the next line
+QString ConnListModel::reasonCauseText(const Conn &conn)
+{
+    const auto reason = FortConnReason(conn.reason);
+    const QString text = reasonText(reason);
+
+    const QString proxyBlocked = proxyBlockedText(reason, conn.ipProto, conn.remotePort);
+    if (proxyBlocked.isEmpty())
+        return text;
+
+    return text + '\n' + proxyBlocked;
 }
 
 QString ConnListModel::terminatedText()
@@ -806,6 +832,37 @@ QString ConnListModel::inheritedText(const Conn &conn)
 QString ConnListModel::injectedText()
 {
     return tr("Injected Packets");
+}
+
+QString ConnListModel::proxiedText()
+{
+    return tr("Proxied");
+}
+
+QString ConnListModel::proxyBlockedText(FortConnReason reason, quint8 ipProto, quint16 remotePort)
+{
+    if (reason != FORT_CONN_REASON_PROXY_BLOCKED)
+        return {};
+
+    if (ipProto == NetUtil::ProtoTcp) {
+        return tr("E.g. the program's proxy was changed, removed or disabled, redirected by "
+                  "another program, the proxy relay isn't listening or the driver's redirect failed "
+                  "(see the System event log)");
+    }
+
+    if (ipProto != NetUtil::ProtoUdp) {
+        return tr("Only TCP and UDP are proxied: the other protocols (e.g. ICMP) are blocked, "
+                  "except to the LAN addresses with the \"Proxy local addresses\" option off");
+    }
+
+    if (remotePort == FORT_CONF_HTTPS_PORT) {
+        return tr("QUIC isn't proxied: the browsers fall back to TCP");
+    }
+
+    return tr("UDP isn't proxied by an HTTP proxy or with the \"Proxy UDP\" option off; otherwise "
+              "e.g. the program's proxy was changed, removed or disabled, too many new UDP "
+              "connections, redirected by another program, the proxy relay isn't listening or the "
+              "driver's redirect failed (see the System event log)");
 }
 
 QString ConnListModel::countryText(quint16 country)
@@ -900,7 +957,7 @@ QString ConnListModel::columnIconPath(const ConnListColumn column)
     case ConnListColumn::Country:
         return ":/flags/zz.png";
     case ConnListColumn::Direction:
-        return ":/icons/bullet_up_down.png";
+        return ":/icons/direction_in_out.png";
     case ConnListColumn::Action:
         return ":/icons/road_sign.png";
     case ConnListColumn::Reason:

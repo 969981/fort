@@ -7,6 +7,7 @@
 
 #include "fortcout_ale.h"
 #include "fortcout_pkt.h"
+#include "fortcout_redir.h"
 #include "fortdbg.h"
 #include "fortdev.h"
 #include "forttrace.h"
@@ -136,7 +137,21 @@ FORT_API NTSTATUS fort_callout_install(PDEVICE_OBJECT device)
         }
     }
 
+#if !defined(FORT_WIN7_COMPAT)
+    fort_callout_redir_install(&fort_device()->redirect, device);
+#endif
+
     return STATUS_SUCCESS;
+}
+
+FORT_API void fort_callout_unregister(PUINT32 calloutId)
+{
+    /* Wait for the asynchronously deleting flow contexts */
+    while (FwpsCalloutUnregisterById0(*calloutId) == STATUS_DEVICE_BUSY) {
+        fort_thread_delay(/*msecs=*/50);
+    }
+
+    *calloutId = 0;
 }
 
 FORT_API void fort_callout_remove(void)
@@ -145,17 +160,12 @@ FORT_API void fort_callout_remove(void)
 
     PFORT_STAT stat = &fort_device()->stat;
 
-    const PUINT32 calloutIds = stat->callout_ids;
+#if !defined(FORT_WIN7_COMPAT)
+    fort_callout_redir_remove(&fort_device()->redirect);
+#endif
 
     for (int i = 0; i < FORT_STAT_CALLOUT_IDS_COUNT; ++i) {
-        PUINT32 calloutId = &calloutIds[i];
-
-        /* Wait for the asynchronously deleting flow contexts */
-        while (FwpsCalloutUnregisterById0(*calloutId) == STATUS_DEVICE_BUSY) {
-            fort_thread_delay(/*msecs=*/50);
-        }
-
-        *calloutId = 0;
+        fort_callout_unregister(&stat->callout_ids[i]);
     }
 }
 
@@ -174,23 +184,34 @@ inline static NTSTATUS fort_callout_force_reauth_prov_recreate(
     return fort_prov_reregister(engine, boot_conf);
 }
 
-inline static NTSTATUS fort_callout_force_reauth_prov_flow_filters(
-        HANDLE engine, const FORT_CONF_FLAGS conf_flags, UINT16 changed_flags)
+inline static NTSTATUS fort_callout_force_reauth_prov_conf_filters(
+        HANDLE engine, UINT16 prov_flags, UINT16 changed_flags)
 {
-    /* The provider's re-registration deletes the flow filters too */
+    /* The provider's re-registration deletes the conf's filters too */
     if (changed_flags == 0)
         return STATUS_SUCCESS;
 
     fort_prov_flow_unregister(engine);
+    fort_prov_redirect_unregister(engine);
+    fort_prov_closure_unregister(engine);
 
-    if (!conf_flags.log_stat)
-        return STATUS_SUCCESS;
+    NTSTATUS status;
 
-    return fort_prov_flow_register(engine);
+    if ((prov_flags & FORT_DEVICE_FLOW_FILTERS) && (status = fort_prov_flow_register(engine)))
+        return status;
+
+    if ((prov_flags & FORT_DEVICE_REDIRECT_FILTERS)
+            && (status = fort_prov_redirect_register(engine)))
+        return status;
+
+    if ((prov_flags & FORT_DEVICE_CLOSURE_FILTERS) && (status = fort_prov_closure_register(engine)))
+        return status;
+
+    return STATUS_SUCCESS;
 }
 
 inline static NTSTATUS fort_callout_force_reauth_prov_filters(
-        HANDLE engine, const FORT_CONF_FLAGS conf_flags, UINT16 changed_flags)
+        HANDLE engine, const FORT_CONF_FLAGS conf_flags, UINT16 prov_flags, UINT16 changed_flags)
 {
     NTSTATUS status;
 
@@ -199,8 +220,8 @@ inline static NTSTATUS fort_callout_force_reauth_prov_filters(
     if (status != 0)
         return status;
 
-    /* Check flow filter */
-    status = fort_callout_force_reauth_prov_flow_filters(engine, conf_flags, changed_flags);
+    /* Check the conf's filters */
+    status = fort_callout_force_reauth_prov_conf_filters(engine, prov_flags, changed_flags);
     if (status != 0)
         return status;
 
@@ -217,7 +238,7 @@ inline static NTSTATUS fort_callout_force_reauth_prov(const FORT_CONF_FLAGS conf
     PFORT_DEVICE_CONF device_conf = &fort_device()->conf;
 
     /* Compare with the registered provider's state, so the failed changes are retried */
-    const UINT16 prov_flags = fort_device_prov_flags_by_conf(conf_flags);
+    const UINT16 prov_flags = fort_device_prov_flags_by_conf(device_conf, conf_flags);
     const UINT16 changed_flags =
             (fort_device_flags(device_conf) & FORT_DEVICE_PROV_MASK) ^ prov_flags;
 
@@ -226,7 +247,7 @@ inline static NTSTATUS fort_callout_force_reauth_prov(const FORT_CONF_FLAGS conf
     if (!NT_SUCCESS(status))
         return status;
 
-    status = fort_callout_force_reauth_prov_filters(engine, conf_flags, changed_flags);
+    status = fort_callout_force_reauth_prov_filters(engine, conf_flags, prov_flags, changed_flags);
 
     status = fort_prov_trans_close(engine, status);
 

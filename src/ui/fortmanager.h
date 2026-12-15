@@ -73,6 +73,8 @@ private:
     void setupConfRuleManager();
     void setupConfGroupManager();
     void setupConfSpeedLimitManager();
+    void setupConfProxyManager();
+    void setupProxyManager();
     void setupConfZoneManager();
     void setupDnsManager();
     void setupQuotaManager();
@@ -90,6 +92,8 @@ private:
 
     void updateLogManager(bool active);
     void updateStatManager(bool active);
+    void startProxyRelay();
+    void stopProxyRelay();
 
 private:
     bool m_initialized : 1 = false;
