@@ -8,7 +8,7 @@
 
 #include <activity/activitymanager.h>
 #include <fortglobal.h>
-#include <model/connsearchmodel.h>
+#include <model/conntextmatcher.h>
 #include <util/net/netdbutil.h>
 #include <util/net/netutil.h>
 
@@ -171,17 +171,19 @@ bool ActivitySnapshot::read(bool allProcs)
 
 void ActivitySnapshot::removeUnmatchedFlows(const TextMatcher &textMatcher)
 {
-    ConnSearchModel::AppTextHash appTexts;
+    ConnTextMatcher connMatcher(textMatcher);
 
     flows.removeIf([&](const auto &it) {
-        Conn conn = it.value();
-        conn.appPath = procs.value(conn.pid).path;
+        const ActivityProcRow proc = procs.value(it->pid);
 
-        return !ConnSearchModel::isConnMatched(textMatcher, conn, appTexts);
+        Conn conn = it.value();
+        conn.appPath = proc.path;
+
+        return !connMatcher.isConnMatched(conn, proc.serviceNames);
     });
 }
 
-ActivityShown ActivityShown::build(const ActivitySnapshot &snapshot)
+ActivityShown ActivityShown::build(const ActivitySnapshot &snapshot, bool groupByApps)
 {
     ActivityShown shown;
 
@@ -196,6 +198,9 @@ ActivityShown ActivityShown::build(const ActivitySnapshot &snapshot)
         ++totals.flowCount;
         totals.traf += flow.traf;
     }
+
+    if (!groupByApps)
+        return shown;
 
     for (const auto &proc : std::as_const(shown.procs)) {
         shown.apps[proc.appKey] += proc.totals;
@@ -212,7 +217,7 @@ void ActivityShown::removeUnmatchedProcs(
         pids.insert(flow.pid);
     }
 
-    ConnSearchModel::AppTextHash appTexts;
+    ConnTextMatcher connMatcher(textMatcher);
 
     procs.removeIf([&](const auto &it) {
         if (pids.contains(it.key()))
@@ -220,7 +225,7 @@ void ActivityShown::removeUnmatchedProcs(
 
         // A process with unmatched flows isn't matched by its path and PID alone
         return it->totals.flowCount != 0
-                || !ConnSearchModel::isProcMatched(textMatcher, it->row.path, it.key(), appTexts);
+                || !connMatcher.isProcMatched(it->row.path, it.key(), it->row.serviceNames);
     });
 
     QSet<ActivityAppKey> appKeys;

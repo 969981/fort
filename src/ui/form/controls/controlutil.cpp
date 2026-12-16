@@ -13,21 +13,19 @@
 #include <QScrollArea>
 #include <QStandardItemModel>
 #include <QToolButton>
-#include <QWidgetAction>
 
 #include <util/iconcache.h>
 #include <util/iconutil.h>
 #include <util/osutil.h>
 
 #include "combobox.h"
-#include "focusablemenu.h"
 #include "labelcolor.h"
 #include "labeldoublespin.h"
 #include "labelspin.h"
 #include "labelspincombo.h"
 #include "lineedit.h"
 #include "menubutton.h"
-#include "menuwidget.h"
+#include "menuutil.h"
 #include "optionsbutton.h"
 #include "pushbutton.h"
 #include "sidebutton.h"
@@ -86,15 +84,6 @@ bool isVisibleTarget(QWidget *w, QPropertyAnimation *anim)
     }
 
     return !w->isHidden();
-}
-
-void updateMenuToolTip(QMenu *menu)
-{
-    const auto a = menu->defaultAction();
-    if (!a)
-        return;
-
-    menu->menuAction()->setToolTip(menu->title() + ": " + a->toolTip());
 }
 
 }
@@ -427,43 +416,6 @@ void ControlUtil::setupFindAction(QAction *action, QLineEdit *editSearch)
     });
 }
 
-QMenu *ControlUtil::createMenu(QWidget *parent)
-{
-    auto menu = new QMenu(parent);
-
-    menu->setAttribute(Qt::WA_WindowPropagation); // to inherit default font
-
-    return menu;
-}
-
-int ControlUtil::selectedActionIndex(QMenu *menu)
-{
-    return menu->actions().indexOf(menu->defaultAction());
-}
-
-void ControlUtil::selectMenuAction(QMenu *menu, int index)
-{
-    selectMenuAction(menu, menu->actions().at(index));
-}
-
-void ControlUtil::selectMenuAction(QMenu *menu, QAction *a)
-{
-    menu->setDefaultAction(a);
-
-    menu->setIcon(a->icon());
-
-    // A tool bar shows it on the menu's button
-    updateMenuToolTip(menu);
-}
-
-void ControlUtil::setSelectMenuTexts(QMenu *menu, const QString &title, const QStringList &texts)
-{
-    menu->setTitle(title);
-
-    setActionTexts(menu->actions(), texts);
-    updateMenuToolTip(menu);
-}
-
 QToolButton *ControlUtil::createMenuToolButton(QMenu *menu)
 {
     auto c = new QToolButton();
@@ -507,6 +459,11 @@ void addHeaderStretchAction(QMenu *menu, QHeaderView *header)
     QObject::connect(a, &QAction::triggered, header, &QHeaderView::setStretchLastSection);
 }
 
+bool canResizeHeaderSection(QHeaderView *header, int column)
+{
+    return column >= 0 && header->sectionResizeMode(column) != QHeaderView::Fixed;
+}
+
 void resizeHeaderSectionToContents(QHeaderView *header, int column)
 {
     const auto view = qobject_cast<QAbstractItemView *>(header->parentWidget());
@@ -515,24 +472,36 @@ void resizeHeaderSectionToContents(QHeaderView *header, int column)
     header->resizeSection(column, size);
 }
 
+void resizeAllHeaderSectionsToContents(QHeaderView *header)
+{
+    const int count = header->count();
+
+    for (int i = 0; i < count; ++i) {
+        if (header->isSectionHidden(i) || !canResizeHeaderSection(header, i))
+            continue;
+
+        resizeHeaderSectionToContents(header, i);
+    }
+}
+
 void addHeaderResizeActions(QMenu *menu, QHeaderView *header, int column)
 {
     auto a = menu->addAction(ControlUtil::tr("Resize column to contents"));
-    a->setEnabled(column >= 0);
+    a->setEnabled(canResizeHeaderSection(header, column));
 
     QObject::connect(
             a, &QAction::triggered, header, [=] { resizeHeaderSectionToContents(header, column); });
 
     auto aAll = menu->addAction(ControlUtil::tr("Resize all columns to contents"));
 
-    QObject::connect(aAll, &QAction::triggered, header,
-            [=] { header->resizeSections(QHeaderView::ResizeToContents); });
+    QObject::connect(
+            aAll, &QAction::triggered, header, [=] { resizeAllHeaderSectionsToContents(header); });
 }
 
 void showHeaderMenu(QHeaderView *header, const QPoint &pos,
         const std::function<QString(int column)> &columnName)
 {
-    auto menu = ControlUtil::createMenu();
+    auto menu = MenuUtil::createMenu();
     ControlUtil::deleteOnClose(menu);
 
     addHeaderResizeActions(menu, header, header->logicalIndexAt(pos));
@@ -557,42 +526,6 @@ void ControlUtil::setupHeaderMenu(
 
     QObject::connect(header, &QHeaderView::customContextMenuRequested, header,
             [=](const QPoint &pos) { showHeaderMenu(header, pos, columnName); });
-}
-
-QMenu *ControlUtil::createMenuByLayout(QBoxLayout *layout, QWidget *parent)
-{
-    auto menu = new FocusableMenu(parent);
-    auto wa = new QWidgetAction(menu);
-
-    auto menuWidget = new MenuWidget(menu, wa);
-    menuWidget->setLayout(layout);
-
-    wa->setDefaultWidget(menuWidget);
-    menu->addAction(wa);
-
-    return menu;
-}
-
-QAction *ControlUtil::menuActionByData(QMenu *menu, const QVariant &data)
-{
-    const auto actions = menu->actions();
-
-    for (QAction *a : actions) {
-        if (a->data() == data)
-            return a;
-    }
-
-    return nullptr;
-}
-
-void ControlUtil::setActionTexts(const QList<QAction *> &actions, const QStringList &texts)
-{
-    int index = 0;
-    for (QAction *a : actions) {
-        a->setText(texts.value(index));
-
-        ++index;
-    }
 }
 
 QBoxLayout *ControlUtil::createLayout(QBoxLayout::Direction direction, int margin)

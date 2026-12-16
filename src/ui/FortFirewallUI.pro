@@ -121,6 +121,7 @@ SOURCES += \
     form/controls/listwindow.cpp \
     form/controls/logowidget.cpp \
     form/controls/menubutton.cpp \
+    form/controls/menuutil.cpp \
     form/controls/menuwidget.cpp \
     form/controls/nativewindow.cpp \
     form/controls/optionsbutton.cpp \
@@ -234,6 +235,7 @@ SOURCES += \
     form/tray/traycontroller.cpp \
     form/tray/trayicon.cpp \
     form/tray/trayicon_types.cpp \
+    form/tray/traymenu.cpp \
     form/tray/traystatuswindow.cpp \
     form/update/updateswindow.cpp \
     form/usage/usagesview.cpp \
@@ -266,6 +268,7 @@ SOURCES += \
     manager/servicemanager.cpp \
     manager/translationmanager.cpp \
     manager/windowmanager.cpp \
+    model/activityservicenames.cpp \
     model/activitysnapshot.cpp \
     model/activitytreedata.cpp \
     model/activitytreemodel.cpp \
@@ -277,6 +280,7 @@ SOURCES += \
     model/appstatmodel.cpp \
     model/connlistmodel.cpp \
     model/connsearchmodel.cpp \
+    model/conntextmatcher.cpp \
     model/graphlistmodel.cpp \
     model/grouplistmodel.cpp \
     model/pendingconnsearchmodel.cpp \
@@ -558,6 +562,7 @@ HEADERS += \
     form/controls/listwindow.h \
     form/controls/logowidget.h \
     form/controls/menubutton.h \
+    form/controls/menuutil.h \
     form/controls/menuwidget.h \
     form/controls/nativewindow.h \
     form/controls/optionsbutton.h \
@@ -672,6 +677,7 @@ HEADERS += \
     form/tray/traycontroller.h \
     form/tray/trayicon.h \
     form/tray/trayicon_types.h \
+    form/tray/traymenu.h \
     form/tray/traystatuswindow.h \
     form/update/updateswindow.h \
     form/usage/usagesview.h \
@@ -710,6 +716,7 @@ HEADERS += \
     manager/servicemanager.h \
     manager/translationmanager.h \
     manager/windowmanager.h \
+    model/activityservicenames.h \
     model/activitysnapshot.h \
     model/activitytreedata.h \
     model/activitytreemodel.h \
@@ -724,6 +731,7 @@ HEADERS += \
     model/connlistcolumn.h \
     model/connlistmodel.h \
     model/connsearchmodel.h \
+    model/conntextmatcher.h \
     model/graphlistmodel.h \
     model/grouplistmodel.h \
     model/pendingconnsearchmodel.h \

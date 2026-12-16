@@ -72,9 +72,18 @@ QString nameWithPid(const QString &name, quint32 pid)
     return name.isEmpty() ? pidText : QString("%1 (%2)").arg(name, pidText);
 }
 
-// The process of the Program's own exe, not of a wildcard Program's one
+QString nameWithPath(const QString &name, const QString &path)
+{
+    return path.isEmpty() ? name : name + '\n' + path;
+}
+
+// The process of the Program's own exe, not of a wildcard Program's one; a process at the top is
+// shown without its Program
 bool isAppExeProc(const ActivityProcNode &n)
 {
+    if (n.parent->type != ActivityNodeType::App)
+        return false;
+
     const auto &appNode = appNodeOf(n.parent);
     const App &app = appNode.app;
 
@@ -85,8 +94,19 @@ bool isAppExeProc(const ActivityProcNode &n)
     return !app.isWildcard && FileUtil::normalizePath(n.row.path) == app.appPath;
 }
 
+QString procSortNameOf(const ActivityProcNode &n)
+{
+    const QString &serviceNames = n.row.serviceNames;
+
+    return serviceNames.isEmpty() ? appInfoCache()->appName(n.row.path) : serviceNames;
+}
+
 QString procNameOf(const ActivityProcNode &n)
 {
+    if (!n.row.serviceNames.isEmpty()) {
+        return nameWithPid(n.row.serviceNames, n.row.pid);
+    }
+
     if (isAppExeProc(n)) {
         return ActivityTreeModel::tr("Process %1").arg(n.row.pid);
     }
@@ -210,16 +230,37 @@ QVariant flowDecoration(const ActivityFlowRow &f, int column)
     }
 }
 
-QVariant procToolTip(const ActivityProcRow &row, int column)
+QString appToolTipPath(const ActivityAppNode &n)
 {
-    switch (ActivityColumn(column)) {
-    case ActivityColumn::Program:
-        return row.path;
-    case ActivityColumn::Parent:
-        return row.parentPath;
+    const App &app = n.app;
+
+    return app.isValid() ? app.appOriginPath : appPathOf(n);
+}
+
+QString programToolTipPath(const ActivityNode *node)
+{
+    switch (node->type) {
+    case ActivityNodeType::App:
+        return appToolTipPath(appNodeOf(node));
+    case ActivityNodeType::Proc:
+        return procNodeOf(node).row.path;
     default:
         return {};
     }
+}
+
+// The row's name with its path
+QString nameToolTip(const ActivityNode *node, int column, const QString &path)
+{
+    return nameWithPath(ActivityTreeData::display(node, column).toString(), path);
+}
+
+QVariant procToolTip(const ActivityNode *node, int column)
+{
+    if (ActivityColumn(column) != ActivityColumn::Parent)
+        return {};
+
+    return nameToolTip(node, column, procNodeOf(node).row.parentPath);
 }
 
 QString flowReasonToolTip(const ActivityNode *node)
@@ -366,8 +407,7 @@ const ActivityColumnFuncs columnFuncsList[] = {
                     },
             .procCompare =
                     [](const ActivityProcNode &a, const ActivityProcNode &b) {
-                        return compareTexts(appInfoCache()->appName(a.row.path),
-                                appInfoCache()->appName(b.row.path));
+                        return compareTexts(procSortNameOf(a), procSortNameOf(b));
                     },
             .flowCompare =
                     [](const ActivityFlowRow &a, const ActivityFlowRow &b) {
@@ -549,9 +589,13 @@ QVariant ActivityTreeData::font(const ActivityNode *node, int column)
 
 QVariant ActivityTreeData::toolTip(const ActivityNode *node, int column)
 {
+    if (column == int(ActivityColumn::Program)) {
+        return nameToolTip(node, column, programToolTipPath(node));
+    }
+
     switch (node->type) {
     case ActivityNodeType::Proc:
-        return procToolTip(procNodeOf(node).row, column);
+        return procToolTip(node, column);
     case ActivityNodeType::Flow:
         return flowToolTip(node, column);
     default:
