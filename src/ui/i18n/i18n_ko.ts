@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>활동</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>마지막 열 늘리기</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Make sure that you have a fresh backup.</source>
         <translation>표시된 연결</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>마지막 열 늘리기</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>IP 조회</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>연결</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>마지막 열 늘리기</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>열 너비를 내용에 맞추기</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>모든 열 너비를 내용에 맞추기</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Please check other program with the same path.</source>
         <translation>경고</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>마지막 열 늘리기</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>알림 프로그램 제거</translation>
     </message>
@@ -3850,6 +3853,10 @@ Please check other program with the same path.</source>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>프록시 이름을 업데이트할 수 없습니다</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>기본 프록시를 설정할 수 없습니다</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Please check other program with the same path.</source>
     <message>
         <source>Relay is stopped</source>
         <translation>릴레이 중지됨</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>기본 프록시로 설정</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>기본 프록시 재설정</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Please check other program with the same path.</source>
         <translation>LAN 주소로의 연결도 프록시를 거치게 합니다</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>선택한 영역으로의 연결만 프록시를 거치게 하고, 선택 해제한 영역으로의 연결은 거치지 않게 합니다.
+호스트 영역의 주소는 DNS 전달자만 알고 있습니다.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>UDP 프록시</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC(UDP 포트 443)은 프록시를 거치지 않습니다: 차단되며, 브�
     <message>
         <source>Host is not resolved</source>
         <translation>호스트를 확인할 수 없음</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>기본 프록시</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Packet loss: %2</source>
         <translation>그래프 목록</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>프록시</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>끄기</translation>
     </message>
@@ -5187,6 +5208,10 @@ Packet loss: %2</source>
     <message>
         <source>Filter Mode</source>
         <translation>필터 모드</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>기본 프록시</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Packet loss: %2</source>
     <message>
         <source>Groups</source>
         <translation>그룹</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>프록시</translation>
     </message>
 </context>
 <context>

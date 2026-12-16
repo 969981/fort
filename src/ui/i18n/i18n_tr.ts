@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>Etkinlik</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>Son Sütunu Uzat</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Yeni bir yedeğin olduğundan emin ol.</translation>
         <translation>Gösterilen Bağlantılar</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Son Sütunu Uzat</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>IP Adresini Sorgula </translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>Bağlantılar</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>Son Sütunu Uzat</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>Sütunu İçeriğe Sığdır</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>Tüm Sütunları İçeriğe Sığdır</translation>
     </message>
 </context>
 <context>
@@ -3741,10 +3748,6 @@ Lütfen aynı yolu kullanan başka bir programı dene.</translation>
         <translation>Uyarılar</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Son Sütunu Uzat </translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>Uyarı Verilen Programları Kaldır</translation>
     </message>
@@ -3849,6 +3852,10 @@ Lütfen aynı yolu kullanan başka bir programı dene.</translation>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>Proxy&apos;nin Adı Güncellenemiyor</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>Varsayılan Proxy Ayarlanamıyor</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3867,6 +3874,14 @@ Lütfen aynı yolu kullanan başka bir programı dene.</translation>
     <message>
         <source>Relay is stopped</source>
         <translation>Aktarıcı Durduruldu</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>Varsayılan Proxy Olarak Ayarla</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>Varsayılan Proxy&apos;yi Sıfırla</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3916,6 +3931,12 @@ Lütfen aynı yolu kullanan başka bir programı dene.</translation>
         <translation>LAN adreslerine olan bağlantıları da proxy üzerinden geçir</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>Yalnızca işaretli Bölgelere olan bağlantıları proxy üzerinden geçir, işaretsiz olanlara değil.
+Host Bölgelerinin adreslerini yalnızca DNS Yönlendirici bilir.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>UDP için Proxy</translation>
     </message>
@@ -3955,6 +3976,10 @@ QUIC (UDP bağlantı noktası 443) proxy üzerinden geçmez: engellenir, tarayı
     <message>
         <source>Host is not resolved</source>
         <translation>Sunucu çözümlenemedi</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Varsayılan Proxy</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5168,10 +5193,6 @@ Paket kaybı: %2</translation>
         <translation>Tablolar</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>Proxy</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Kapalı</translation>
     </message>
@@ -5186,6 +5207,10 @@ Paket kaybı: %2</translation>
     <message>
         <source>Filter Mode</source>
         <translation>Filtreleme Modu </translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Varsayılan Proxy</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5331,6 +5356,10 @@ Paket kaybı: %2</translation>
     <message>
         <source>Groups</source>
         <translation>Gruplar</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>Proxy&apos;ler</translation>
     </message>
 </context>
 <context>

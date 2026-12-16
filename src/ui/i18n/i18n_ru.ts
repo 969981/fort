@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>Активность</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>Растянуть последнюю колонку</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Make sure that you have a fresh backup.</source>
         <translation>Показанные соединения</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Растянуть последнюю колонку</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>Поиск IP</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>Соединения</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>Растянуть последнюю колонку</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>Подогнать ширину колонки по содержимому</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>Подогнать ширину всех колонок по содержимому</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Please check other program with the same path.</source>
         <translation>Оповещения</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Растянуть последнюю колонку</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>Удалить оповещённые программы</translation>
     </message>
@@ -3850,6 +3853,10 @@ Please check other program with the same path.</source>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>Невозможно обновить наименование Прокси</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>Невозможно установить прокси по умолчанию</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Please check other program with the same path.</source>
     <message>
         <source>Relay is stopped</source>
         <translation>Ретранслятор остановлен</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>Сделать прокси по умолчанию</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>Сбросить прокси по умолчанию</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Please check other program with the same path.</source>
         <translation>Проксировать и соединения с адресами локальной сети</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>Проксировать только соединения с отмеченными Зонами, но не с неотмеченными.
+Адреса Зон хостов знает только DNS-ретранслятор.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>Проксировать UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (UDP-порт 443) не проксируется: он блокируетс
     <message>
         <source>Host is not resolved</source>
         <translation>Хост не разрешён</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Прокси по умолчанию</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Packet loss: %2</source>
         <translation>Графики</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>Прокси</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Выкл.</translation>
     </message>
@@ -5187,6 +5208,10 @@ Packet loss: %2</source>
     <message>
         <source>Filter Mode</source>
         <translation>Режим фильтра</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Прокси по умолчанию</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Packet loss: %2</source>
     <message>
         <source>Groups</source>
         <translation>Группы</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>Прокси</translation>
     </message>
 </context>
 <context>

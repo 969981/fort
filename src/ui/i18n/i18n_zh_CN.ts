@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>活动</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>拉伸最后一列</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Make sure that you have a fresh backup.</source>
         <translation>显示的连接</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>拉伸最后一列</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>查找IP</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>连接</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>拉伸最后一列</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>调整列宽以适应内容</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>调整所有列宽以适应内容</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Please check other program with the same path.</source>
         <translation>提示</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>拉伸最后一列</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>删除提示程序</translation>
     </message>
@@ -3850,6 +3853,10 @@ Please check other program with the same path.</source>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>无法更新代理名称</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>无法设置默认代理</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Please check other program with the same path.</source>
     <message>
         <source>Relay is stopped</source>
         <translation>中继已停止</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>设为默认代理</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>重置默认代理</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Please check other program with the same path.</source>
         <translation>也代理到局域网地址的连接</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>仅代理到已勾选区域的连接，不代理到未勾选区域的连接。
+主机区域的地址只有 DNS 转发器知道。</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>代理 UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC（UDP 端口 443）不经过代理：它会被阻止，浏览器会回退�
     <message>
         <source>Host is not resolved</source>
         <translation>主机未解析</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>默认代理</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Packet loss: %2</source>
         <translation>图表</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>代理</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>关闭</translation>
     </message>
@@ -5187,6 +5208,10 @@ Packet loss: %2</source>
     <message>
         <source>Filter Mode</source>
         <translation>过滤模式</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>默认代理</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Packet loss: %2</source>
     <message>
         <source>Groups</source>
         <translation>分组</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>代理</translation>
     </message>
 </context>
 <context>

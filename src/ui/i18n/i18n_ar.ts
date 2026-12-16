@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>النشاط</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>توسيع العمود الأخير</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Make sure that you have a fresh backup.</source>
         <translation>الاتصالات المعروضة</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>توسيع العمود الأخير</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>البحث عن عنوان IP</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>الاتصالات</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>توسيع العمود الأخير</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>تغيير حجم العمود ليناسب المحتوى</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>تغيير حجم كل الأعمدة لتناسب المحتوى</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Please check other program with the same path.</source>
         <translation>التنبيهات</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>توسيع العمود الأخير</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>حذف البرامج المنبَّه عنها</translation>
     </message>
@@ -3850,6 +3853,10 @@ Please check other program with the same path.</source>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>لا يمكن تحديث اسم الوكيل</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>لا يمكن تعيين الوكيل الافتراضي</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Please check other program with the same path.</source>
     <message>
         <source>Relay is stopped</source>
         <translation>المُرحِّل متوقف</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>تعيين كوكيل افتراضي</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>إعادة ضبط الوكيل الافتراضي</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Please check other program with the same path.</source>
         <translation>تمرير الاتصالات بعناوين LAN عبر الوكيل أيضًا</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>تمرير الاتصالات عبر الوكيل إلى المناطق المحددة فقط، لا إلى غير المحددة.
+عناوين مناطق المضيفين لا يعرفها إلا مُعيد توجيه DNS.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>وكيل UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall bac
     <message>
         <source>Host is not resolved</source>
         <translation>لم يتم تحليل المضيف</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>الوكيل الافتراضي</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Packet loss: %2</source>
         <translation>المخططات</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>الوكيل</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>إيقاف</translation>
     </message>
@@ -5187,6 +5208,10 @@ Packet loss: %2</source>
     <message>
         <source>Filter Mode</source>
         <translation>نمط المرشّح</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>الوكيل الافتراضي</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Packet loss: %2</source>
     <message>
         <source>Groups</source>
         <translation>المجموعات</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>الوكلاء</translation>
     </message>
 </context>
 <context>

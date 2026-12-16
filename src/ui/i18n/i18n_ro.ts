@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>Activitate</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>Extinde ultima coloană</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
         <translation>Conexiuni afișate</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Extinde ultima coloană</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>Caută IP-ul</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>Conexiuni</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>Extinde ultima coloană</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>Ajustează coloana la conținut</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>Ajustează toate coloanele la conținut</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Verificați dacă există alt program cu aceeași cale.</translation>
         <translation>Alerte</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Extinde ultima coloană</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>Elimină programele alertate</translation>
     </message>
@@ -3850,6 +3853,10 @@ Verificați dacă există alt program cu aceeași cale.</translation>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>Numele proxy-ului nu poate fi actualizat</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>Proxy-ul implicit nu poate fi setat</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Verificați dacă există alt program cu aceeași cale.</translation>
     <message>
         <source>Relay is stopped</source>
         <translation>Releul este oprit</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>Setează ca proxy implicit</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>Resetează proxy-ul implicit</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Verificați dacă există alt program cu aceeași cale.</translation>
         <translation>Trece prin proxy și conexiunile către adresele LAN</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>Trece prin proxy doar conexiunile către Zonele bifate, nu și către cele debifate.
+Adresele Zonelor de gazde sunt cunoscute doar de Redirecționarea DNS.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>Proxy pentru UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (portul UDP 443) nu trece prin proxy: este blocat, browserele revin la TCP<
     <message>
         <source>Host is not resolved</source>
         <translation>Gazda nu este rezolvată</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Proxy implicit</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Pierdere de pachete: %2</translation>
         <translation>Grafice</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>Proxy</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Dezactivat</translation>
     </message>
@@ -5187,6 +5208,10 @@ Pierdere de pachete: %2</translation>
     <message>
         <source>Filter Mode</source>
         <translation>Mod de filtrare</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Proxy implicit</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Pierdere de pachete: %2</translation>
     <message>
         <source>Groups</source>
         <translation>Grupuri</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>Proxy-uri</translation>
     </message>
 </context>
 <context>

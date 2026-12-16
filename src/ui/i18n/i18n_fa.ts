@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>فعالیت</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>گسترش ستون آخر</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Make sure that you have a fresh backup.</source>
         <translation>اتصال‌های نمایش‌داده‌شده</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>گسترش ستون آخر</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>جستجوی IP</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>اتصال‌ها</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>گسترش ستون آخر</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>تنظیم اندازه ستون بر اساس محتوا</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>تنظیم اندازه همه ستون‌ها بر اساس محتوا</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Please check other program with the same path.</source>
         <translation>هشدارها</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>گسترش ستون آخر</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>حذف برنامه‌های دارای هشدار</translation>
     </message>
@@ -3850,6 +3853,10 @@ Please check other program with the same path.</source>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>به‌روزرسانی نام پروکسی ممکن نیست</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>تنظیم پروکسی پیش‌فرض ممکن نیست</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Please check other program with the same path.</source>
     <message>
         <source>Relay is stopped</source>
         <translation>رله متوقف است</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>تنظیم به‌عنوان پروکسی پیش‌فرض</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>بازنشانی پروکسی پیش‌فرض</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Please check other program with the same path.</source>
         <translation>اتصال‌ها به آدرس‌های شبکه محلی نیز از طریق پروکسی بروند</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>فقط اتصال‌ها به مناطق علامت‌خورده از طریق پروکسی بروند، نه به مناطق بدون علامت.
+آدرس‌های مناطق میزبان‌ها را فقط بازارسال‌کننده DNS می‌شناسد.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>پروکسی UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (پورت UDP 443) از طریق پروکسی نمی‌رود: مسدود �
     <message>
         <source>Host is not resolved</source>
         <translation>میزبان تفکیک نشده است</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>پروکسی پیش‌فرض</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Packet loss: %2</source>
         <translation>نمودارها</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>پروکسی</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>خاموش</translation>
     </message>
@@ -5187,6 +5208,10 @@ Packet loss: %2</source>
     <message>
         <source>Filter Mode</source>
         <translation>حالت فیلتر</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>پروکسی پیش‌فرض</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Packet loss: %2</source>
     <message>
         <source>Groups</source>
         <translation>گروه‌ها</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>پروکسی‌ها</translation>
     </message>
 </context>
 <context>

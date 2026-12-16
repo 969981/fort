@@ -3,14 +3,19 @@
 #include <QBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMenu>
 
+#include <conf/confproxymanager.h>
+#include <conf/firewallconf.h>
 #include <form/controls/controlutil.h>
 #include <form/controls/tableview.h>
+#include <form/dialog/dialogutil.h>
 #include <fortglobal.h>
 #include <model/proxylistmodel.h>
 #include <proxy/proxymanager.h>
 #include <user/iniuser.h>
 #include <util/conf/confutil.h>
+#include <util/iconcache.h>
 
 #include "proxiescontroller.h"
 #include "proxyeditdialog.h"
@@ -27,6 +32,7 @@ ProxiesWindow::ProxiesWindow(QWidget *parent) :
     ListWindow(new ProxiesController(), proxyListModel(), parent)
 {
     setupHeader();
+    setupEditMenu();
     setupTableProxiesHeader();
 
     initialize();
@@ -54,6 +60,22 @@ void ProxiesWindow::restoreWindowState()
     restoreListWindowState("proxiesHeader", PROXIES_HEADER_VERSION, QSize(900, 600));
 }
 
+ProxyEditDialog *ProxiesWindow::showProxyEditDialog(int proxyId, QWidget *parent)
+{
+    auto w = DialogUtil::createEditDialog<ProxyEditDialog, ProxiesController>(parent);
+
+    // Initialize the Proxy edit dialog
+    {
+        Proxy proxy;
+        confProxyManager()->loadProxyById(proxy, proxyId);
+        w->initialize(proxy);
+    }
+
+    DialogUtil::showDialog(w);
+
+    return w;
+}
+
 int ProxiesWindow::listMaxCount() const
 {
     return ConfUtil::proxyMaxCount();
@@ -78,16 +100,19 @@ void ProxiesWindow::editItem(int row)
 
 void ProxiesWindow::deleteItem(int row)
 {
-    const auto &proxyRow = proxyListModel()->proxyRowAt(row);
-    if (proxyRow.isNull())
+    const quint8 proxyId = proxyIdAt(row);
+    if (proxyId == 0)
         return;
 
-    ctrl()->deleteProxy(proxyRow.proxyId);
+    ctrl()->deleteProxy(proxyId);
 }
 
 void ProxiesWindow::retranslateUi()
 {
     ListWindow::retranslateUi();
+
+    m_actSetDefault->setText(tr("Set as Default Proxy"));
+    m_actResetDefault->setText(tr("Reset Default Proxy"));
 
     updateRelayStatus();
 }
@@ -105,6 +130,25 @@ void ProxiesWindow::setupHeader()
     auto layout = headerLayout();
     layout->insertWidget(1, m_iconRelayError);
     layout->insertWidget(2, m_labelRelayStatus);
+}
+
+void ProxiesWindow::setupEditMenu()
+{
+    auto editMenu = listView()->menu();
+    editMenu->addSeparator();
+
+    m_actSetDefault = editMenu->addAction(IconCache::icon(":/icons/link.png"), QString());
+    m_actSetDefault->setObjectName("actSetDefault");
+
+    m_actResetDefault = editMenu->addAction(QString());
+    m_actResetDefault->setObjectName("actResetDefault");
+
+    connect(m_actSetDefault, &QAction::triggered, this, &ProxiesWindow::setDefaultSelectedProxy);
+    connect(m_actResetDefault, &QAction::triggered, this, &ProxiesWindow::resetDefaultProxy);
+
+    updateDefaultProxyActions();
+
+    connect(editMenu, &QMenu::aboutToShow, this, &ProxiesWindow::updateDefaultProxyActions);
 }
 
 void ProxiesWindow::setupRelayStatus()
@@ -140,6 +184,36 @@ void ProxiesWindow::setupTableProxiesHeader()
     header->resizeSection(int(ProxyListColumn::Address), 200);
     header->resizeSection(int(ProxyListColumn::State), 200);
     header->resizeSection(int(ProxyListColumn::ModTime), 130);
+}
+
+quint8 ProxiesWindow::proxyIdAt(int row) const
+{
+    const auto &proxyRow = proxyListModel()->proxyRowAt(row);
+
+    return proxyRow.isNull() ? 0 : proxyRow.proxyId;
+}
+
+void ProxiesWindow::setDefaultSelectedProxy()
+{
+    const quint8 proxyId = proxyIdAt(listCurrentIndex());
+    if (proxyId == 0)
+        return;
+
+    ctrl()->setDefaultProxy(proxyId);
+}
+
+void ProxiesWindow::resetDefaultProxy()
+{
+    ctrl()->setDefaultProxy(0);
+}
+
+void ProxiesWindow::updateDefaultProxyActions()
+{
+    const quint8 defaultProxyId = conf().defaultProxyId();
+    const quint8 proxyId = proxyIdAt(listCurrentIndex());
+
+    m_actSetDefault->setEnabled(proxyId != 0 && proxyId != defaultProxyId);
+    m_actResetDefault->setEnabled(defaultProxyId != 0);
 }
 
 void ProxiesWindow::updateRelayStatus()

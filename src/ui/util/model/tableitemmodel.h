@@ -37,7 +37,7 @@ public:
 
     Qt::ItemFlags flags(const QModelIndex &index) const override;
 
-    // Calls the handler on the reset and on the change of the column's data
+    // Calls the handler on the reset and on the change of the column's texts
     void connectColumnChanged(
             int column, const QObject *context, const std::function<void()> &handler);
 
@@ -58,6 +58,9 @@ protected:
 
     virtual void invalidateRowCache() const;
     void updateRowCache(int row) const;
+
+    // Of all rows
+    void emitColumnsChanged(int first, int last, const QList<int> &roles = {});
 
     virtual void fillQueryVars(QVariantHash &vars) const;
     virtual void fillQueryVarsForRow(QVariantHash &vars, int row) const;

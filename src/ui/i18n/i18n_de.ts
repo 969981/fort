@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>Aktivität</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>Letzte Spalte strecken</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Stellen Sie sicher, dass Sie eine neue Sicherung haben.</translation>
         <translation>Angezeigte Verbindungen</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Letzte Spalte strecken</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>IP nachschlagen</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>Verbindungen</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>Letzte Spalte strecken</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>Spaltenbreite an Inhalt anpassen</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>Breite aller Spalten an Inhalt anpassen</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
         <translation>Warnungen</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Letzte Spalte strecken</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>Alarmierte Programme entfernen</translation>
     </message>
@@ -3850,6 +3853,10 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>Name des Proxys kann nicht aktualisiert werden</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>Standard-Proxy kann nicht festgelegt werden</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
     <message>
         <source>Relay is stopped</source>
         <translation>Relay ist gestoppt</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>Als Standard-Proxy festlegen</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>Standard-Proxy zurücksetzen</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
         <translation>Auch die Verbindungen zu den LAN-Adressen über Proxy leiten</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>Nur zu den markierten Zonen über Proxy leiten, nicht zu den nicht markierten.
+Die Adressen der Hosts-Zonen kennt nur die DNS-Weiterleitung.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>Proxy für UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (UDP-Port 443) wird nicht über Proxy geleitet: es wird blockiert, die Brow
     <message>
         <source>Host is not resolved</source>
         <translation>Host ist nicht aufgelöst</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Standard-Proxy</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Paketverlust: %2</translation>
         <translation>Diagramme</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>Proxy</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Aus</translation>
     </message>
@@ -5187,6 +5208,10 @@ Paketverlust: %2</translation>
     <message>
         <source>Filter Mode</source>
         <translation>Filter-Modus</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Standard-Proxy</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Paketverlust: %2</translation>
     <message>
         <source>Groups</source>
         <translation>Gruppen</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>Proxys</translation>
     </message>
 </context>
 <context>

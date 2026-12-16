@@ -33,6 +33,9 @@ void ProxyListModel::setUp()
     connect(confProxyManager, &ConfProxyManager::proxyUpdated, this, &TableItemModel::refresh);
     connect(confProxyManager, &ConfProxyManager::proxyRenamed, this, &TableItemModel::refresh);
 
+    // The Default Proxy switched
+    connect(confManager, &ConfManager::confChanged, this, &ProxyListModel::refreshDefaultProxy);
+
     // The hosts' lookups
     if (auto proxyManager = Fort::proxyManager()) {
         connect(proxyManager, &ProxyManager::statusChanged, this, &ProxyListModel::refreshStatus);
@@ -83,14 +86,16 @@ QVariant ProxyListModel::data(const QModelIndex &index, int role) const
     return {};
 }
 
+void ProxyListModel::refreshDefaultProxy()
+{
+    const int column = int(ProxyListColumn::Name);
+
+    emitColumnsChanged(column, column, { Qt::DecorationRole, Qt::ToolTipRole });
+}
+
 void ProxyListModel::refreshStatus()
 {
-    const int rowCount = this->rowCount();
-    if (rowCount <= 0)
-        return;
-
-    emit dataChanged(index(0, int(ProxyListColumn::Address)),
-            index(rowCount - 1, int(ProxyListColumn::State)));
+    emitColumnsChanged(int(ProxyListColumn::Address), int(ProxyListColumn::State));
 }
 
 QVariant ProxyListModel::dataDisplay(const QModelIndex &index) const
@@ -119,6 +124,10 @@ QVariant ProxyListModel::dataToolTip(const QModelIndex &index) const
         return tr("Host is not resolved");
     }
 
+    if (isDefaultProxy(index)) {
+        return dataDisplay(index).toString() + '\n' + tr("Default Proxy");
+    }
+
     return dataDisplay(index);
 }
 
@@ -126,6 +135,10 @@ QVariant ProxyListModel::dataDecoration(const QModelIndex &index) const
 {
     if (isHostUnresolved(index)) {
         return IconCache::icon(":/icons/error.png");
+    }
+
+    if (isDefaultProxy(index)) {
+        return IconCache::icon(":/icons/link.png");
     }
 
     return {};
@@ -154,6 +167,18 @@ QVariant ProxyListModel::dataState(const QModelIndex &index, int role) const
     }
 
     return {};
+}
+
+bool ProxyListModel::isDefaultProxy(const QModelIndex &index) const
+{
+    if (ProxyListColumn(index.column()) != ProxyListColumn::Name)
+        return false;
+
+    const quint8 defaultProxyId = Fort::conf().defaultProxyId();
+    if (defaultProxyId == 0)
+        return false;
+
+    return proxyRowAt(index.row()).proxyId == defaultProxyId;
 }
 
 bool ProxyListModel::isHostUnresolved(const QModelIndex &index) const
@@ -294,6 +319,8 @@ QString ProxyListModel::sqlBase() const
            "    proxy_type,"
            "    proxy_locals,"
            "    proxy_udp,"
+           "    accept_zones,"
+           "    reject_zones,"
            "    name,"
            "    notes,"
            "    host,"

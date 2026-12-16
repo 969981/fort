@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>Dejavnost</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>Raztegnite zadnji stolpec</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Prepričajte se, da imate svežo varnostno kopijo.</translation>
         <translation>Prikazane povezave</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Raztegnite zadnji stolpec</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>Iskanje IP-ja</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>Povezave</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>Raztegnite zadnji stolpec</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>Prilagodite stolpec vsebini</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>Prilagodite vse stolpce vsebini</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Preverite drug program z isto potjo.</translation>
         <translation>Opozorila</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Raztegnite zadnji stolpec</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>Odstranite opozorilne programe</translation>
     </message>
@@ -3850,6 +3853,10 @@ Preverite drug program z isto potjo.</translation>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>Imena proxyja ni mogoče posodobiti</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>Privzetega proxyja ni mogoče nastaviti</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Preverite drug program z isto potjo.</translation>
     <message>
         <source>Relay is stopped</source>
         <translation>Rele je ustavljen</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>Nastavi kot privzeti proxy</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>Ponastavi privzeti proxy</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Preverite drug program z isto potjo.</translation>
         <translation>Prek proxyja usmeri tudi povezave na naslove LAN</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>Prek proxyja usmeri samo povezave na označena Področja, ne na neoznačena.
+Naslove Področij gostiteljev pozna samo Posredovalnik DNS.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>Proxy za UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (vrata UDP 443) ne gre prek proxyja: je blokiran, brskalniki preklopijo na 
     <message>
         <source>Host is not resolved</source>
         <translation>Gostitelj ni razrešen</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Privzeti proxy</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Izguba paketov: %2</translation>
         <translation>Grafi</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>Proxy</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Izklopljeno</translation>
     </message>
@@ -5187,6 +5208,10 @@ Izguba paketov: %2</translation>
     <message>
         <source>Filter Mode</source>
         <translation>Način filtra</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Privzeti proxy</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Izguba paketov: %2</translation>
     <message>
         <source>Groups</source>
         <translation>Skupine</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>Proxyji</translation>
     </message>
 </context>
 <context>

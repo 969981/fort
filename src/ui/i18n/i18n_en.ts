@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation></translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation></translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -841,15 +837,26 @@ Make sure that you have a fresh backup.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation></translation>
     </message>
     <message>
         <source>Connections</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
         <translation></translation>
     </message>
 </context>
@@ -3678,10 +3685,6 @@ Please check other program with the same path.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation></translation>
     </message>
@@ -3786,6 +3789,10 @@ Please check other program with the same path.</source>
         <source>Cannot update Proxy&apos;s name</source>
         <translation></translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation></translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3803,6 +3810,14 @@ Please check other program with the same path.</source>
     </message>
     <message>
         <source>Relay is stopped</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
         <translation></translation>
     </message>
     <message>
@@ -3853,6 +3868,11 @@ Please check other program with the same path.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation></translation>
     </message>
@@ -3890,6 +3910,10 @@ QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall bac
     <name>ProxyListModel</name>
     <message>
         <source>Host is not resolved</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
         <translation></translation>
     </message>
     <message>
@@ -5098,10 +5122,6 @@ Packet loss: %2</source>
         <translation></translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation></translation>
     </message>
@@ -5115,6 +5135,10 @@ Packet loss: %2</source>
     </message>
     <message>
         <source>Filter Mode</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
         <translation></translation>
     </message>
     <message>
@@ -5260,6 +5284,10 @@ Packet loss: %2</source>
     </message>
     <message>
         <source>Groups</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Proxies</source>
         <translation></translation>
     </message>
 </context>

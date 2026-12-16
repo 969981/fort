@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>Hoạt động</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>Kéo giãn cột cuối cùng</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation
         <translation>Các kết nối đang hiển thị</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Kéo giãn cột cuối cùng</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>Tra cứu IP</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>Kết nối</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>Kéo giãn cột cuối cùng</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>Điều chỉnh cột vừa nội dung</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>Điều chỉnh tất cả các cột vừa nội dung</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Vui lòng kiểm tra chương trình khác có cùng đường dẫn.</translati
         <translation>Cảnh báo</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>Kéo giãn cột cuối cùng</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>Gỡ bỏ các chương trình bị cảnh báo</translation>
     </message>
@@ -3850,6 +3853,10 @@ Vui lòng kiểm tra chương trình khác có cùng đường dẫn.</translati
         <source>Cannot update Proxy&apos;s name</source>
         <translation>Không thể cập nhật tên proxy</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>Không thể đặt proxy mặc định</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Vui lòng kiểm tra chương trình khác có cùng đường dẫn.</translati
     <message>
         <source>Relay is stopped</source>
         <translation>Bộ trung chuyển đã dừng</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>Đặt làm proxy mặc định</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>Đặt lại proxy mặc định</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Vui lòng kiểm tra chương trình khác có cùng đường dẫn.</translati
         <translation>Cho cả các kết nối đến địa chỉ LAN đi qua proxy</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>Chỉ cho các kết nối đến các Vùng được chọn đi qua proxy, không cho các Vùng bỏ chọn.
+Địa chỉ của các Vùng tên máy chỉ Bộ chuyển tiếp DNS biết.</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>Proxy cho UDP</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (cổng UDP 443) không đi qua proxy: nó bị chặn, các trình duyệt
     <message>
         <source>Host is not resolved</source>
         <translation>Không phân giải được tên máy</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Proxy mặc định</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Mất gói tin: %2</translation>
         <translation>Các biểu đồ</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>Proxy</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Tắt</translation>
     </message>
@@ -5187,6 +5208,10 @@ Mất gói tin: %2</translation>
     <message>
         <source>Filter Mode</source>
         <translation>Chế độ lọc</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>Proxy mặc định</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Mất gói tin: %2</translation>
     <message>
         <source>Groups</source>
         <translation>Nhóm</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>Các proxy</translation>
     </message>
 </context>
 <context>

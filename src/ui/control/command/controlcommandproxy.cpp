@@ -17,6 +17,7 @@ enum ProxyAction : qint8 {
     ProxyActionInvalid = -1,
     ProxyActionAdd = 0,
     ProxyActionDel,
+    ProxyActionDefault,
     ProxyActionReport,
 };
 
@@ -33,7 +34,7 @@ static_assert(std::size(relayStateNames) == ProxyRelayStatus::StateCount);
 QStringList proxyActionNames()
 {
     // Sync with enum ProxyAction
-    return { "add", "del", "report" };
+    return { "add", "del", "default", "report" };
 }
 
 ProxyAction proxyActionByText(const QString &commandText)
@@ -81,6 +82,8 @@ bool fillProxyFields(ProcessCommandResult &r, Proxy &proxy, const QVariantList &
         { "password", proxy.password },
         { "proxyLocals", bool(proxy.proxyLocals) },
         { "proxyUdp", bool(proxy.proxyUdp) },
+        { "acceptZones", ControlCommandUtil::maskIds(proxy.zones.accept_mask) },
+        { "rejectZones", ControlCommandUtil::maskIds(proxy.zones.reject_mask) },
         { "notes", proxy.notes },
     };
 
@@ -96,6 +99,8 @@ bool fillProxyFields(ProcessCommandResult &r, Proxy &proxy, const QVariantList &
     proxy.password = fields["password"].toString();
     proxy.proxyLocals = fields["proxyLocals"].toBool();
     proxy.proxyUdp = fields["proxyUdp"].toBool();
+    proxy.zones.accept_mask = ControlCommandUtil::idsMask(fields["acceptZones"]);
+    proxy.zones.reject_mask = ControlCommandUtil::idsMask(fields["rejectZones"]);
     proxy.notes = fields["notes"].toString();
 
     return true;
@@ -157,6 +162,25 @@ bool deleteProxy(ProcessCommandResult &r, const QVariantList &args)
 
     if (!Fort::confProxyManager()->deleteProxy(proxyId)) {
         r.errorMessage = "Cannot delete the Proxy";
+        return false;
+    }
+
+    return true;
+}
+
+bool setDefaultProxy(ProcessCommandResult &r, const QVariantList &args)
+{
+    const QString proxyText = args.value(1).toString();
+    const bool isOff = (proxyText == "off");
+    const uint proxyId = isOff ? 0 : proxyText.toUInt();
+
+    if (!isOff && !ControlCommandUtil::proxyExists(proxyId)) {
+        ControlCommandUtil::setErrorResult(r, "Proxy not found");
+        return true;
+    }
+
+    if (!Fort::confProxyManager()->setDefaultProxy(proxyId)) {
+        r.errorMessage = "Cannot set the Default Proxy";
         return false;
     }
 
@@ -247,6 +271,8 @@ bool processProxyAction(ProcessCommandResult &r, ProxyAction proxyAction, const 
         return addProxy(r, args);
     case ProxyActionDel:
         return deleteProxy(r, args);
+    case ProxyActionDefault:
+        return setDefaultProxy(r, args);
     default:
         return reportStatus(r);
     }
@@ -260,9 +286,9 @@ bool ControlCommandProxy::processCommand(const ProcessCommandArgs &p, ProcessCom
 
     if (proxyAction == ProxyActionInvalid || p.args.size() < proxyActionArgsCount(proxyAction)) {
         r.errorMessage = "Usage: proxy add <proxy-name> <host> <port> [<key>=<value>...]"
-                         " | proxy del <proxy-id> | proxy report;"
+                         " | proxy del <proxy-id> | proxy default <proxy-id>|off | proxy report;"
                          " <key>: type (socks5|http), userName, password, proxyLocals, proxyUdp,"
-                         " notes";
+                         " acceptZones, rejectZones (<zone-id>,...), notes";
         return false;
     }
 

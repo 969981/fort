@@ -5,6 +5,8 @@
 
 #include <functional>
 
+#include <common/fortconf.h>
+
 #include <util/classhelpers.h>
 #include <util/ioc/iocservice.h>
 
@@ -32,13 +34,18 @@ public:
     virtual bool deleteProxy(quint8 proxyId);
     virtual bool updateProxyName(quint8 proxyId, const QString &name);
 
+    // 0: Off
+    bool setDefaultProxy(quint8 proxyId);
+
     // The ini's default Proxy may be missing: by a failed save or an imported DB
     void resetMissingDefaultProxy();
 
+    bool loadProxyById(Proxy &proxy, int proxyId) const;
+
     bool walkProxies(const std::function<walkProxiesCallback> &func) const;
 
-    quint32 proxyLocalsMask();
-    quint32 proxyUdpMask(); // of the SOCKS5 Proxies only
+    // The driver's masks and Zones of the Proxies, without the relay's ports
+    const FORT_CONF_PROXIES &proxyMasks();
 
     // From a SELECT's first columns: the Proxy's fields but the password
     static void fillProxy(Proxy &proxy, const SqliteStmt &stmt);
@@ -56,8 +63,7 @@ protected:
     void resetProxyMasks() { m_proxyMasksValid = false; }
 
 private:
-    void checkProxyMasks();
-    quint32 proxyIdsMask(const char *sql, const QVariantList &vars = {}) const;
+    FORT_CONF_PROXIES loadProxyMasks() const;
 
     void setupProxyNamesCache();
 
@@ -68,8 +74,7 @@ private:
 private:
     bool m_proxyMasksValid = false;
 
-    quint32 m_proxyLocalsMask = 0;
-    quint32 m_proxyUdpMask = 0;
+    FORT_CONF_PROXIES m_proxyMasks = {};
 
     ConfNamesCache m_proxyNamesCache;
 };

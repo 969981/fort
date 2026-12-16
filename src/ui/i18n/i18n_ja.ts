@@ -156,10 +156,6 @@
         <source>Activity</source>
         <translation>アクティビティ</translation>
     </message>
-    <message>
-        <source>Stretch last column</source>
-        <translation>最後の列を伸ばす</translation>
-    </message>
 </context>
 <context>
     <name>AddressesPage</name>
@@ -843,16 +839,27 @@ Make sure that you have a fresh backup.</source>
         <translation>表示中の接続</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>最後の列を伸ばす</translation>
-    </message>
-    <message>
         <source>Lookup IP</source>
         <translation>IP 検索</translation>
     </message>
     <message>
         <source>Connections</source>
         <translation>接続</translation>
+    </message>
+</context>
+<context>
+    <name>ControlUtil</name>
+    <message>
+        <source>Stretch last column</source>
+        <translation>最後の列を伸ばす</translation>
+    </message>
+    <message>
+        <source>Resize column to contents</source>
+        <translation>列の幅を内容に合わせる</translation>
+    </message>
+    <message>
+        <source>Resize all columns to contents</source>
+        <translation>すべての列の幅を内容に合わせる</translation>
     </message>
 </context>
 <context>
@@ -3742,10 +3749,6 @@ Please check other program with the same path.</source>
         <translation>警告</translation>
     </message>
     <message>
-        <source>Stretch last column</source>
-        <translation>最後の列を伸縮する</translation>
-    </message>
-    <message>
         <source>Remove Alerted Programs</source>
         <translation>警告されたプログラムを削除する</translation>
     </message>
@@ -3850,6 +3853,10 @@ Please check other program with the same path.</source>
         <source>Cannot update Proxy&apos;s name</source>
         <translation>プロキシの名前を更新できません</translation>
     </message>
+    <message>
+        <source>Cannot set Default Proxy</source>
+        <translation>デフォルトのプロキシを設定できません</translation>
+    </message>
 </context>
 <context>
     <name>ProxiesWindow</name>
@@ -3868,6 +3875,14 @@ Please check other program with the same path.</source>
     <message>
         <source>Relay is stopped</source>
         <translation>リレーは停止しています</translation>
+    </message>
+    <message>
+        <source>Set as Default Proxy</source>
+        <translation>デフォルトのプロキシに設定</translation>
+    </message>
+    <message>
+        <source>Reset Default Proxy</source>
+        <translation>デフォルトのプロキシをリセット</translation>
     </message>
     <message>
         <source>Relay is running with errors. Not listening: %1</source>
@@ -3917,6 +3932,12 @@ Please check other program with the same path.</source>
         <translation>LAN アドレスへの接続もプロキシを経由させます</translation>
     </message>
     <message>
+        <source>Proxy only to the checked Zones, not to the unchecked ones.
+The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
+        <translation>チェックしたゾーンへの接続のみプロキシを経由させ、チェックを外したゾーンへの接続は経由させません。
+ホストゾーンのアドレスは DNS フォワーダーだけが把握しています。</translation>
+    </message>
+    <message>
         <source>Proxy UDP</source>
         <translation>UDP をプロキシ経由にする</translation>
     </message>
@@ -3956,6 +3977,10 @@ QUIC (UDP ポート 443) はプロキシを経由しません: ブロックさ�
     <message>
         <source>Host is not resolved</source>
         <translation>ホストが解決されていません</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>デフォルトのプロキシ</translation>
     </message>
     <message>
         <source>Off</source>
@@ -5169,10 +5194,6 @@ Packet loss: %2</source>
         <translation>グラフ一覧</translation>
     </message>
     <message>
-        <source>Proxy</source>
-        <translation>プロキシ</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>オフ</translation>
     </message>
@@ -5187,6 +5208,10 @@ Packet loss: %2</source>
     <message>
         <source>Filter Mode</source>
         <translation>フィルターモード</translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation>デフォルトのプロキシ</translation>
     </message>
     <message>
         <source>Are you sure to select the &quot;%1&quot;?</source>
@@ -5332,6 +5357,10 @@ Packet loss: %2</source>
     <message>
         <source>Groups</source>
         <translation>グループ</translation>
+    </message>
+    <message>
+        <source>Proxies</source>
+        <translation>プロキシ</translation>
     </message>
 </context>
 <context>
