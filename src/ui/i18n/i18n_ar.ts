@@ -125,6 +125,10 @@
         <translation>البحث</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>تجميع حسب البرامج</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>كل العمليات</translation>
     </message>
@@ -696,8 +700,12 @@ Make sure that you have a fresh backup.</source>
         <translation>الحزم المحقونة</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>عبر الوكيل</translation>
+        <source>Proxy: %1</source>
+        <translation>الوكيل: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>مباشر، حسب شبكات أو مناطق الوكيل: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Please check other program with the same path.</source>
         <translation>تمرير الاتصالات بعناوين LAN عبر الوكيل أيضًا</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>تفعيل المرشّح للمضيف المحلي</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>ترشيح اتصالات البرامج بالمضيف المحلي وفق قواعدها،
+كما يفعل خيار &quot;تفعيل المرشّح للعناوين المحلية&quot;.
+
+يحتاج البرنامج الذي يتصل بنفسه إلى قاعدة تسمح بالمضيف المحلي.</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>تمرير الاتصالات عبر الوكيل إلى المناطق المحددة فقط، لا إلى غير المحددة.
@@ -3968,8 +3990,8 @@ QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall bac
         <translation>جارٍ الفحص...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>الوكيل يعمل</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>الوكيل يعمل، التأخير: %1 مللي ثانية</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall bac
     <message>
         <source>Default (%1)</source>
         <translation>الافتراضي (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>يتطلب الوكيل Windows 8 أو أحدث</translation>
     </message>
     <message>
         <source>Error: %1</source>

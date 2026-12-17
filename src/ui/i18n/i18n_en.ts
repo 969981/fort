@@ -125,6 +125,10 @@
         <translation></translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation></translation>
     </message>
@@ -694,7 +698,11 @@ Make sure that you have a fresh backup.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Proxied</source>
+        <source>Proxy: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
         <translation></translation>
     </message>
     <message>
@@ -3868,6 +3876,17 @@ Please check other program with the same path.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation></translation>
@@ -3902,7 +3921,7 @@ QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall bac
         <translation></translation>
     </message>
     <message>
-        <source>Proxy is working</source>
+        <source>Proxy is working, latency: %1 ms</source>
         <translation></translation>
     </message>
 </context>
@@ -3922,6 +3941,10 @@ QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall bac
     </message>
     <message>
         <source>Default (%1)</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
         <translation></translation>
     </message>
     <message>

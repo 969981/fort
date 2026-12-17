@@ -222,6 +222,11 @@ QString ProxyListModel::defaultProxyText()
     return tr("Default (%1)").arg(proxyName);
 }
 
+QString ProxyListModel::unsupportedText()
+{
+    return tr("Proxy requires Windows 8 or newer");
+}
+
 QString ProxyListModel::errorText(const QString &errorMessage)
 {
     return tr("Error: %1").arg(errorMessage);
@@ -318,6 +323,7 @@ QString ProxyListModel::sqlBase() const
            "    proxy_id,"
            "    proxy_type,"
            "    proxy_locals,"
+           "    filter_localhost,"
            "    proxy_udp,"
            "    accept_zones,"
            "    reject_zones,"

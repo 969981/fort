@@ -125,6 +125,10 @@
         <translation>جستجو</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>گروه‌بندی بر اساس برنامه‌ها</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>همه فرایندها</translation>
     </message>
@@ -696,8 +700,12 @@ Make sure that you have a fresh backup.</source>
         <translation>بسته‌های تزریق‌شده</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>از طریق پروکسی</translation>
+        <source>Proxy: %1</source>
+        <translation>پروکسی: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>مستقیم، بر اساس شبکه‌ها یا مناطق پروکسی: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Please check other program with the same path.</source>
         <translation>اتصال‌ها به آدرس‌های شبکه محلی نیز از طریق پروکسی بروند</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>فیلتر کردن میزبان محلی</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>فیلتر کردن اتصال‌های برنامه‌ها به میزبان محلی بر اساس قوانین آن‌ها،
+همان‌طور که گزینه «فیلتر کردن آدرس‌های محلی» انجام می‌دهد.
+
+برنامه‌ای که به خودش متصل می‌شود به قانونی نیاز دارد که میزبان محلی را مجاز کند.</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>فقط اتصال‌ها به مناطق علامت‌خورده از طریق پروکسی بروند، نه به مناطق بدون علامت.
@@ -3968,8 +3990,8 @@ QUIC (پورت UDP 443) از طریق پروکسی نمی‌رود: مسدود �
         <translation>در حال بررسی...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>پروکسی کار می‌کند</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>پروکسی کار می‌کند، تأخیر: %1 میلی‌ثانیه</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC (پورت UDP 443) از طریق پروکسی نمی‌رود: مسدود �
     <message>
         <source>Default (%1)</source>
         <translation>پیش‌فرض (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>پروکسی به ویندوز 8 یا جدیدتر نیاز دارد</translation>
     </message>
     <message>
         <source>Error: %1</source>

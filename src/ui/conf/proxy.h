@@ -38,11 +38,22 @@ public:
 
     static QStringList typeNames();
 
+    // No Proxy relay on Windows 7
+    static constexpr bool isSupported()
+    {
+#if defined(FORT_WIN7_COMPAT)
+        return false;
+#else
+        return true;
+#endif
+    }
+
 private:
     static bool isCredentialTooLong(const QString &text);
 
 public:
     bool proxyLocals : 1 = false; // proxy the local addresses too
+    bool filterLocalhost : 1 = false; // filter the Programs' outbound Localhost by their rules
     bool proxyUdp : 1 = true; // proxy UDP too (SOCKS5 only)
 
     ProxyType type = ProxyTypeSocks5;

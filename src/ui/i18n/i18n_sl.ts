@@ -125,6 +125,10 @@
         <translation>Poišči</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Združi po programih</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>Vsi procesi</translation>
     </message>
@@ -696,8 +700,12 @@ Prepričajte se, da imate svežo varnostno kopijo.</translation>
         <translation>Vstavljeni paketi</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>Prek proxyja</translation>
+        <source>Proxy: %1</source>
+        <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>Neposredno, po omrežjih ali področjih proxyja: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Preverite drug program z isto potjo.</translation>
         <translation>Prek proxyja usmeri tudi povezave na naslove LAN</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>Filtriraj Localhost</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>Filtriraj povezave programov z Localhost po njihovih pravilih,
+kot to počne možnost &quot;Filtriraj lokalne naslove&quot;.
+
+Program, ki se povezuje sam s seboj, potrebuje pravilo, ki dovoli Localhost.</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>Prek proxyja usmeri samo povezave na označena Področja, ne na neoznačena.
@@ -3968,8 +3990,8 @@ QUIC (vrata UDP 443) ne gre prek proxyja: je blokiran, brskalniki preklopijo na 
         <translation>Preverjanje...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>Proxy deluje</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>Proxy deluje, zakasnitev: %1 ms</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC (vrata UDP 443) ne gre prek proxyja: je blokiran, brskalniki preklopijo na 
     <message>
         <source>Default (%1)</source>
         <translation>Privzeto (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>Posrednik zahteva Windows 8 ali novejši</translation>
     </message>
     <message>
         <source>Error: %1</source>

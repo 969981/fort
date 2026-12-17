@@ -58,6 +58,7 @@ private:
     // By the fields, not saved yet
     void checkProxy();
     void onProxyCheckFinished(bool ok);
+    QString proxyWorkingText() const;
     void setCheckText(const QString &text, const QString &toolTip = {});
 
     bool save();
@@ -85,6 +86,7 @@ private:
     QLabel *m_labelPassword = nullptr;
     QLineEdit *m_editPassword = nullptr;
     QCheckBox *m_cbProxyLocals = nullptr;
+    QCheckBox *m_cbFilterLocalhost = nullptr;
     ZonesSelector *m_btZones = nullptr;
     QCheckBox *m_cbProxyUdp = nullptr;
     QPushButton *m_btCheck = nullptr;

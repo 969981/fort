@@ -125,6 +125,10 @@
         <translation>Suche</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Nach Programmen gruppieren</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>Alle Prozesse</translation>
     </message>
@@ -696,8 +700,12 @@ Stellen Sie sicher, dass Sie eine neue Sicherung haben.</translation>
         <translation>Injizierte Pakete</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>Über Proxy</translation>
+        <source>Proxy: %1</source>
+        <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>Direkt, nach Netzwerken oder Zonen des Proxys: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
         <translation>Auch die Verbindungen zu den LAN-Adressen über Proxy leiten</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>Localhost filtern</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>Die Verbindungen der Programme zum Localhost nach ihren Regeln filtern,
+wie es die Option &quot;Lokale Adressen filtern&quot; tut.
+
+Ein Programm, das sich mit sich selbst verbindet, braucht eine Regel, die den Localhost erlaubt.</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>Nur zu den markierten Zonen über Proxy leiten, nicht zu den nicht markierten.
@@ -3968,8 +3990,8 @@ QUIC (UDP-Port 443) wird nicht über Proxy geleitet: es wird blockiert, die Brow
         <translation>Prüfe...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>Proxy funktioniert</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>Proxy funktioniert, Latenz: %1 ms</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC (UDP-Port 443) wird nicht über Proxy geleitet: es wird blockiert, die Brow
     <message>
         <source>Default (%1)</source>
         <translation>Standard (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>Der Proxy erfordert Windows 8 oder neuer</translation>
     </message>
     <message>
         <source>Error: %1</source>

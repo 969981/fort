@@ -99,6 +99,14 @@ protected:
         ASSERT_NE(m_client, INVALID_SOCKET);
     }
 
+    // Starts the silent proxy and shortens the relay's handshake timeout
+    void startSilentProxy(FakeProxy &fakeProxy)
+    {
+        ASSERT_TRUE(fakeProxy.start());
+
+        m_relay.setHandshakeTimeout(100);
+    }
+
     void startUdpRelay(const ProxyServer &proxy)
     {
         m_relay.setProxies({ proxy });
@@ -389,9 +397,7 @@ TEST_F(ProxyRelayTest, proxyChanged)
 TEST_F(ProxyRelayTest, proxySilent)
 {
     FakeProxy fakeProxy({ .silent = true });
-    ASSERT_TRUE(fakeProxy.start());
-
-    m_relay.setHandshakeTimeout(100);
+    startSilentProxy(fakeProxy);
 
     startRelay(fakeProxy.server());
     checkReset();
@@ -402,9 +408,7 @@ TEST_F(ProxyRelayTest, proxySilent)
 TEST_F(ProxyRelayTest, targetSilent)
 {
     FakeProxy fakeProxy({ .silentRequest = true });
-    ASSERT_TRUE(fakeProxy.start());
-
-    m_relay.setHandshakeTimeout(100);
+    startSilentProxy(fakeProxy);
 
     startRelay(fakeProxy.server());
     checkReset();
@@ -639,7 +643,7 @@ TEST_F(ProxyRelayTest, udpDomainBoundRefused)
 
 TEST_F(ProxyRelayTest, udpRefused)
 {
-    FakeProxy fakeProxy({ .socks5Reply = 0x07 });
+    FakeProxy fakeProxy({ .udpReply = 0x07 });
     ASSERT_TRUE(fakeProxy.start());
 
     FakeProxy nextFakeProxy({});
@@ -686,7 +690,7 @@ TEST_F(ProxyRelayTest, udpRefused)
 
 TEST_F(ProxyRelayTest, udpTargetFailureCode)
 {
-    FakeProxy fakeProxy({ .socks5Reply = 0x05 });
+    FakeProxy fakeProxy({ .udpReply = 0x05 });
     ASSERT_TRUE(fakeProxy.start());
 
     startUdpRelay(fakeProxy.server());
@@ -702,9 +706,7 @@ TEST_F(ProxyRelayTest, udpTargetFailureCode)
 TEST_F(ProxyRelayTest, udpSilentReply)
 {
     FakeProxy fakeProxy({ .silentRequest = true });
-    ASSERT_TRUE(fakeProxy.start());
-
-    m_relay.setHandshakeTimeout(100);
+    startSilentProxy(fakeProxy);
 
     startUdpRelay(fakeProxy.server());
 

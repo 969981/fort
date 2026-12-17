@@ -125,6 +125,10 @@
         <translation>検索</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>プログラムでグループ化</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>すべてのプロセス</translation>
     </message>
@@ -696,8 +700,12 @@ Make sure that you have a fresh backup.</source>
         <translation>挿入されたパケット</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>プロキシ経由</translation>
+        <source>Proxy: %1</source>
+        <translation>プロキシ: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>直接、プロキシのネットワークまたはゾーンによる: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Please check other program with the same path.</source>
         <translation>LAN アドレスへの接続もプロキシを経由させます</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>Localhost のフィルタリング</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>プログラムの Localhost への接続をそのルールでフィルタリングします。
+「ローカルアドレスのフィルタリング」オプションと同様です。
+
+自分自身に接続するプログラムには、Localhost を許可するルールが必要です。</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>チェックしたゾーンへの接続のみプロキシを経由させ、チェックを外したゾーンへの接続は経由させません。
@@ -3968,8 +3990,8 @@ QUIC (UDP ポート 443) はプロキシを経由しません: ブロックさ�
         <translation>確認中...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>プロキシは動作しています</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>プロキシは動作しています (遅延 : %1 ms)</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC (UDP ポート 443) はプロキシを経由しません: ブロックさ�
     <message>
         <source>Default (%1)</source>
         <translation>デフォルト (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>プロキシには Windows 8 以降が必要です</translation>
     </message>
     <message>
         <source>Error: %1</source>

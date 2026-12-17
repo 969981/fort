@@ -125,6 +125,10 @@
         <translation>검색</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>프로그램별 그룹화</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>모든 프로세스</translation>
     </message>
@@ -696,8 +700,12 @@ Make sure that you have a fresh backup.</source>
         <translation>주입된 패킷</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>프록시 경유</translation>
+        <source>Proxy: %1</source>
+        <translation>프록시: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>직접, 프록시의 네트워크 또는 대역 기준: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Please check other program with the same path.</source>
         <translation>LAN 주소로의 연결도 프록시를 거치게 합니다</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>로컬 호스트 필터링</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>프로그램의 로컬 호스트 연결을 해당 규칙에 따라 필터링합니다.
+&quot;로컬 주소 필터링&quot; 옵션과 같습니다.
+
+자기 자신에 연결하는 프로그램에는 로컬 호스트를 허용하는 규칙이 필요합니다.</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>선택한 영역으로의 연결만 프록시를 거치게 하고, 선택 해제한 영역으로의 연결은 거치지 않게 합니다.
@@ -3968,8 +3990,8 @@ QUIC(UDP 포트 443)은 프록시를 거치지 않습니다: 차단되며, 브�
         <translation>검사 중...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>프록시가 작동 중입니다</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>프록시가 작동 중입니다 (지연: %1ms)</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC(UDP 포트 443)은 프록시를 거치지 않습니다: 차단되며, 브�
     <message>
         <source>Default (%1)</source>
         <translation>기본값 (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>프록시에는 Windows 8 이상이 필요합니다</translation>
     </message>
     <message>
         <source>Error: %1</source>

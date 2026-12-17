@@ -125,6 +125,10 @@
         <translation>Поиск</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Группировать по программам</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>Все процессы</translation>
     </message>
@@ -696,8 +700,12 @@ Make sure that you have a fresh backup.</source>
         <translation>Внедрённые пакеты</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>Через прокси</translation>
+        <source>Proxy: %1</source>
+        <translation>Прокси: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>Напрямую, по сетям или зонам прокси: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Please check other program with the same path.</source>
         <translation>Проксировать и соединения с адресами локальной сети</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>Фильтр локального хоста</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>Фильтровать соединения программ с локальным хостом по их правилам,
+как это делает опция &quot;Фильтр локальных адресов&quot;.
+
+Программе, соединяющейся сама с собой, нужно правило, разрешающее локальный хост.</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>Проксировать только соединения с отмеченными Зонами, но не с неотмеченными.
@@ -3968,8 +3990,8 @@ QUIC (UDP-порт 443) не проксируется: он блокируетс
         <translation>Проверка...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>Прокси работает</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>Прокси работает, задержка: %1 мс</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC (UDP-порт 443) не проксируется: он блокируетс
     <message>
         <source>Default (%1)</source>
         <translation>По умолчанию (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>Прокси требует Windows 8 или новее</translation>
     </message>
     <message>
         <source>Error: %1</source>

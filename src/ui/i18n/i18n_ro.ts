@@ -125,6 +125,10 @@
         <translation>Căutare</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Grupare după programe</translation>
+    </message>
+    <message>
         <source>All Processes</source>
         <translation>Toate procesele</translation>
     </message>
@@ -696,8 +700,12 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
         <translation>Pachete injectate</translation>
     </message>
     <message>
-        <source>Proxied</source>
-        <translation>Prin proxy</translation>
+        <source>Proxy: %1</source>
+        <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, by the networks or Zones of Proxy: %1</source>
+        <translation>Direct, după rețelele sau zonele proxy-ului: %1</translation>
     </message>
     <message>
         <source>E.g. the program&apos;s proxy was changed, removed or disabled, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
@@ -3932,6 +3940,20 @@ Verificați dacă există alt program cu aceeași cale.</translation>
         <translation>Trece prin proxy și conexiunile către adresele LAN</translation>
     </message>
     <message>
+        <source>Filter Localhost</source>
+        <translation>Filtrează Localhost</translation>
+    </message>
+    <message>
+        <source>Filter the Programs&apos; connections to the Localhost by their rules,
+as the &quot;Filter Local Addresses&quot; option does.
+
+A Program connecting to itself needs a rule allowing the Localhost.</source>
+        <translation>Filtrează conexiunile programelor către Localhost după regulile lor,
+cum face opțiunea „Filtrează adresele locale”.
+
+Un program care se conectează la el însuși are nevoie de o regulă care permite Localhost.</translation>
+    </message>
+    <message>
         <source>Proxy only to the checked Zones, not to the unchecked ones.
 The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
         <translation>Trece prin proxy doar conexiunile către Zonele bifate, nu și către cele debifate.
@@ -3968,8 +3990,8 @@ QUIC (portul UDP 443) nu trece prin proxy: este blocat, browserele revin la TCP<
         <translation>Se verifică...</translation>
     </message>
     <message>
-        <source>Proxy is working</source>
-        <translation>Proxy-ul funcționează</translation>
+        <source>Proxy is working, latency: %1 ms</source>
+        <translation>Proxy-ul funcționează, latență: %1 ms</translation>
     </message>
 </context>
 <context>
@@ -3989,6 +4011,10 @@ QUIC (portul UDP 443) nu trece prin proxy: este blocat, browserele revin la TCP<
     <message>
         <source>Default (%1)</source>
         <translation>Implicit (%1)</translation>
+    </message>
+    <message>
+        <source>Proxy requires Windows 8 or newer</source>
+        <translation>Proxy-ul necesită Windows 8 sau mai nou</translation>
     </message>
     <message>
         <source>Error: %1</source>
