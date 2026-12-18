@@ -612,6 +612,10 @@ Make sure that you have a fresh backup.</source>
         <translation>过滤模式</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>局域网</translation>
+    </message>
+    <message>
         <source>Zone</source>
         <translation>区域</translation>
     </message>
@@ -1072,6 +1076,14 @@ or DNS over HTTP/3 ones, e.g. &quot;h3://dns.example/dns-query?ip=192.0.2.1&quot
     <message>
         <source>The DNS Forwarder doesn&apos;t block the names of the enabled Block Zones not updated yet: update them in the Zones window</source>
         <translation>DNS 转发器不阻止尚未更新的已启用阻止区域的名称：请在区域窗口中更新它们</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: set the upstream DNS servers&apos; addresses (plain DNS)</source>
+        <translation>DNS 转发器直接发送应用程序的 DNS 查询，而不经过其代理：请设置上游 DNS 服务器的地址（普通 DNS）</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: the DNS Client&apos;s events (ETW) aren&apos;t received</source>
+        <translation>DNS 转发器直接发送应用程序的 DNS 查询，而不经过其代理：未接收到 DNS 客户端的事件 (ETW)</translation>
     </message>
     <message>
         <source>The DNS Forwarder doesn&apos;t resolve the names: the network adapters have only the loopback DNS servers, so set the upstream DNS servers</source>
@@ -3968,6 +3980,20 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
 QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
         <translation>也代理 UDP 连接（仅 SOCKS5），否则将被阻止。
 QUIC（UDP 端口 443）不经过代理：它会被阻止，浏览器会回退到 TCP</translation>
+    </message>
+    <message>
+        <source>Proxy DNS</source>
+        <translation>代理 DNS</translation>
+    </message>
+    <message>
+        <source>Send the Programs&apos; DNS queries through the proxy (by TCP)
+to the DNS Forwarder&apos;s upstream DNS servers.
+
+Needs the DNS Forwarder with its upstream DNS servers.</source>
+        <translation>通过代理（使用 TCP）将应用程序的 DNS 查询
+发送到 DNS 转发器的上游 DNS 服务器。
+
+需要带有上游 DNS 服务器的 DNS 转发器。</translation>
     </message>
     <message>
         <source>Check</source>

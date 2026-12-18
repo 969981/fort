@@ -65,6 +65,7 @@ quint32 ioctlTimeoutPending();
 quint32 ioctlReauthPending();
 quint32 ioctlAllowPending();
 quint32 ioctlAllowProc();
+quint32 ioctlGetProcProxy();
 
 quint32 userErrorCode();
 quint32 driverBlockedErrorCode();
@@ -75,6 +76,9 @@ int bufferSize();
 
 int speedLimitsStatusSize();
 SpeedLimitStatus speedLimitStatus(const QByteArray &data, quint8 limitId);
+
+// The process's proxy read by the driver into ConfBuffer::writeProcProxy()'s data: 0 - direct
+quint8 procProxyId(const QByteArray &data);
 
 quint32 confIoConfOff();
 
@@ -159,6 +163,10 @@ bool confRulesConnBlocked(const void *drvRules, PFORT_CONF_META_CONN conn, quint
 // The App's connection is redirected to its proxy's relay by the driver: then the conn's proxied
 bool confConnRedirected(
         const ConnFilterConf &cf, PFORT_CONF_META_CONN conn, const FORT_APP_DATA &appData);
+
+// The proxy's Zones skip the host name of the Hosts Zones' mask, as a connection to its address:
+// only to the accepted ones, not to the rejected ones; the address Zones don't take a name
+bool proxyZonesNameSkipped(const FORT_CONF_PROXIES &proxies, quint8 proxyId, quint32 nameZonesMask);
 
 // The conn's input: direction, IP version, profile, loopback, protocol, addresses and ports; the
 // remote IP's Hosts Zones

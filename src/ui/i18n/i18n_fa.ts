@@ -612,6 +612,10 @@ Make sure that you have a fresh backup.</source>
         <translation>حالت فیلتر</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>شبکه محلی</translation>
+    </message>
+    <message>
         <source>Zone</source>
         <translation>منطقه</translation>
     </message>
@@ -1072,6 +1076,14 @@ URLهای DNS over HTTPS با آدرس سرور،
     <message>
         <source>The DNS Forwarder doesn&apos;t block the names of the enabled Block Zones not updated yet: update them in the Zones window</source>
         <translation>بازارسال‌کننده DNS نام‌های مناطق مسدودسازی فعال را که هنوز به‌روزرسانی نشده‌اند مسدود نمی‌کند: آن‌ها را در پنجره مناطق به‌روزرسانی کنید</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: set the upstream DNS servers&apos; addresses (plain DNS)</source>
+        <translation>بازارسال‌کننده DNS پرس‌وجوهای DNS برنامه‌ها را مستقیم می‌فرستد، نه از طریق پروکسی‌هایشان: نشانی سرورهای DNS بالادستی را تنظیم کنید (DNS ساده)</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: the DNS Client&apos;s events (ETW) aren&apos;t received</source>
+        <translation>بازارسال‌کننده DNS پرس‌وجوهای DNS برنامه‌ها را مستقیم می‌فرستد، نه از طریق پروکسی‌هایشان: رویدادهای سرویس‌گیرنده DNS (ETW) دریافت نمی‌شوند</translation>
     </message>
     <message>
         <source>The DNS Forwarder doesn&apos;t resolve the names: the network adapters have only the loopback DNS servers, so set the upstream DNS servers</source>
@@ -3968,6 +3980,20 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
 QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
         <translation>اتصال‌های UDP نیز از طریق پروکسی بروند (فقط SOCKS5)، وگرنه مسدود می‌شوند.
 QUIC (پورت UDP 443) از طریق پروکسی نمی‌رود: مسدود می‌شود، مرورگرها به TCP برمی‌گردند</translation>
+    </message>
+    <message>
+        <source>Proxy DNS</source>
+        <translation>پروکسی DNS</translation>
+    </message>
+    <message>
+        <source>Send the Programs&apos; DNS queries through the proxy (by TCP)
+to the DNS Forwarder&apos;s upstream DNS servers.
+
+Needs the DNS Forwarder with its upstream DNS servers.</source>
+        <translation>ارسال پرس‌وجوهای DNS برنامه‌ها از طریق پروکسی (با TCP)
+به سرورهای DNS بالادستی بازارسال‌کننده DNS.
+
+بازارسال‌کننده DNS با سرورهای DNS بالادستی آن لازم است.</translation>
     </message>
     <message>
         <source>Check</source>

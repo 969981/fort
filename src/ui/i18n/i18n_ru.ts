@@ -612,6 +612,10 @@ Make sure that you have a fresh backup.</source>
         <translation>Режим фильтра</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>Локальная сеть</translation>
+    </message>
+    <message>
         <source>Zone</source>
         <translation>Зона</translation>
     </message>
@@ -1072,6 +1076,14 @@ URL DNS over HTTPS с адресом сервера,
     <message>
         <source>The DNS Forwarder doesn&apos;t block the names of the enabled Block Zones not updated yet: update them in the Zones window</source>
         <translation>DNS-ретранслятор не блокирует имена включённых Зон блокировки, ещё не обновлённых: обновите их в окне Зоны</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: set the upstream DNS servers&apos; addresses (plain DNS)</source>
+        <translation>DNS-ретранслятор отправляет DNS-запросы программ напрямую, а не через их прокси: укажите адреса вышестоящих DNS-серверов (обычный DNS)</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: the DNS Client&apos;s events (ETW) aren&apos;t received</source>
+        <translation>DNS-ретранслятор отправляет DNS-запросы программ напрямую, а не через их прокси: события DNS-клиента (ETW) не принимаются</translation>
     </message>
     <message>
         <source>The DNS Forwarder doesn&apos;t resolve the names: the network adapters have only the loopback DNS servers, so set the upstream DNS servers</source>
@@ -3968,6 +3980,20 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
 QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
         <translation>Проксировать и UDP-соединения (только SOCKS5), иначе они блокируются.
 QUIC (UDP-порт 443) не проксируется: он блокируется, браузеры переходят на TCP</translation>
+    </message>
+    <message>
+        <source>Proxy DNS</source>
+        <translation>Проксировать DNS</translation>
+    </message>
+    <message>
+        <source>Send the Programs&apos; DNS queries through the proxy (by TCP)
+to the DNS Forwarder&apos;s upstream DNS servers.
+
+Needs the DNS Forwarder with its upstream DNS servers.</source>
+        <translation>Отправлять DNS-запросы программ через прокси (по TCP)
+на вышестоящие DNS-серверы DNS-ретранслятора.
+
+Требуется DNS-ретранслятор с вышестоящими DNS-серверами.</translation>
     </message>
     <message>
         <source>Check</source>

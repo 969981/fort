@@ -18,9 +18,13 @@ SOURCES += \
     dns/dnshttpsserver.cpp \
     dns/dnslistener.cpp \
     dns/dnsmulticastresolver.cpp \
+    dns/dnsproxyconn.cpp \
+    dns/dnsproxyresolver.cpp \
     dns/dnsplainresolver.cpp \
     dns/dnsquery.cpp \
+    dns/dnsqueryprocessmatcher.cpp \
     dns/dnsresolver.cpp \
+    dns/dnsserversresolver.cpp \
     dns/dnsserverstest.cpp \
     dns/dnsutil.cpp
 
@@ -35,10 +39,15 @@ HEADERS += \
     dns/dnshttpsserver.h \
     dns/dnslistener.h \
     dns/dnsmulticastresolver.h \
+    dns/dnsproxyconn.h \
+    dns/dnsproxyresolver.h \
     dns/dnsplainresolver.h \
     dns/dnsquery.h \
+    dns/dnsqueryevent.h \
+    dns/dnsqueryprocessmatcher.h \
     dns/dnsrequest.h \
     dns/dnsresolver.h \
+    dns/dnsserversresolver.h \
     dns/dnsserverstest.h \
     dns/dnsutil.h
 

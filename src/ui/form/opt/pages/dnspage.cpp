@@ -476,6 +476,12 @@ QString DnsPage::receivingErrorText(const DnsForwarderStatus &status)
     case DnsForwarderStatus::StatusBlockZonesNotUpdated:
         return tr("The DNS Forwarder doesn't block the names of the enabled Block Zones not "
                   "updated yet: update them in the Zones window");
+    case DnsForwarderStatus::StatusProxyDnsNoServers:
+        return tr("The DNS Forwarder sends the Programs' DNS queries directly, not through their "
+                  "Proxies: set the upstream DNS servers' addresses (plain DNS)");
+    case DnsForwarderStatus::StatusProxyDnsNoEvents:
+        return tr("The DNS Forwarder sends the Programs' DNS queries directly, not through their "
+                  "Proxies: the DNS Client's events (ETW) aren't received");
     default:
         return {};
     }

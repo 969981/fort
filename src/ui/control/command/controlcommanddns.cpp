@@ -35,6 +35,8 @@ inline constexpr const char *statusNames[] = {
     "block-zones-not-updated",
     "unsupported-servers",
     "no-adapters-servers",
+    "proxy-dns-no-servers",
+    "proxy-dns-no-events",
 };
 
 static_assert(std::size(statusNames) == DnsForwarderStatus::StatusCount);

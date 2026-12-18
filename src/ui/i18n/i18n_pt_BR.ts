@@ -611,6 +611,10 @@ Certifique-se de que possui um backup recente.</translation>
         <translation>Modo do Filtro</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
         <source>Zone</source>
         <translation>Zona</translation>
     </message>
@@ -1071,6 +1075,14 @@ ou URLs de DNS over HTTP/3, p. ex. &quot;h3://dns.example/dns-query?ip=192.0.2.1
     <message>
         <source>The DNS Forwarder doesn&apos;t block the names of the enabled Block Zones not updated yet: update them in the Zones window</source>
         <translation>O Encaminhador DNS não bloqueia os nomes das Zonas de Bloqueio ativadas ainda não atualizadas: atualize-as na janela Zonas</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: set the upstream DNS servers&apos; addresses (plain DNS)</source>
+        <translation>O Encaminhador DNS envia as consultas DNS dos programas diretamente, não pelos seus Proxies: defina os endereços dos servidores DNS superiores (DNS simples)</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: the DNS Client&apos;s events (ETW) aren&apos;t received</source>
+        <translation>O Encaminhador DNS envia as consultas DNS dos programas diretamente, não pelos seus Proxies: os eventos do cliente DNS (ETW) não são recebidos</translation>
     </message>
     <message>
         <source>The DNS Forwarder doesn&apos;t resolve the names: the network adapters have only the loopback DNS servers, so set the upstream DNS servers</source>
@@ -3967,6 +3979,20 @@ Os endereços das Zonas de Hosts são conhecidos apenas pelo Encaminhador DNS.</
 QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
         <translation>Passar também pelo proxy as conexões UDP (somente SOCKS5), senão elas são bloqueadas.
 QUIC (porta UDP 443) não passa pelo proxy: é bloqueado, os navegadores recorrem ao TCP</translation>
+    </message>
+    <message>
+        <source>Proxy DNS</source>
+        <translation>Proxy para DNS</translation>
+    </message>
+    <message>
+        <source>Send the Programs&apos; DNS queries through the proxy (by TCP)
+to the DNS Forwarder&apos;s upstream DNS servers.
+
+Needs the DNS Forwarder with its upstream DNS servers.</source>
+        <translation>Enviar as consultas DNS dos programas pelo proxy (por TCP)
+aos servidores DNS superiores do Encaminhador DNS.
+
+Requer o Encaminhador DNS com seus servidores DNS superiores.</translation>
     </message>
     <message>
         <source>Check</source>

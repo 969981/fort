@@ -612,6 +612,10 @@ Yeni bir yedeğin olduğundan emin ol.</translation>
         <translation>Filtreleme Modu </translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
         <source>Zone</source>
         <translation>Bölge</translation>
     </message>
@@ -1072,6 +1076,14 @@ veya DNS over HTTP/3 URL&apos;leri, ör. &quot;h3://dns.example/dns-query?ip=192
     <message>
         <source>The DNS Forwarder doesn&apos;t block the names of the enabled Block Zones not updated yet: update them in the Zones window</source>
         <translation>DNS Yönlendirici, henüz güncellenmemiş etkin Engelleme Bölgelerinin adlarını engellemiyor: bunları Bölgeler penceresinde güncelleyin</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: set the upstream DNS servers&apos; addresses (plain DNS)</source>
+        <translation>DNS Yönlendirici, programların DNS sorgularını Proxy&apos;leri üzerinden değil doğrudan gönderir: üst DNS sunucularının adreslerini ayarlayın (düz DNS)</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: the DNS Client&apos;s events (ETW) aren&apos;t received</source>
+        <translation>DNS Yönlendirici, programların DNS sorgularını Proxy&apos;leri üzerinden değil doğrudan gönderir: DNS istemcisinin olayları (ETW) alınmıyor</translation>
     </message>
     <message>
         <source>The DNS Forwarder doesn&apos;t resolve the names: the network adapters have only the loopback DNS servers, so set the upstream DNS servers</source>
@@ -3967,6 +3979,20 @@ Host Bölgelerinin adreslerini yalnızca DNS Yönlendirici bilir.</translation>
 QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
         <translation>UDP bağlantılarını da proxy üzerinden geçir (yalnızca SOCKS5), aksi halde engellenirler.
 QUIC (UDP bağlantı noktası 443) proxy üzerinden geçmez: engellenir, tarayıcılar TCP&apos;ye geri döner</translation>
+    </message>
+    <message>
+        <source>Proxy DNS</source>
+        <translation>DNS&apos;i Proxy&apos;le</translation>
+    </message>
+    <message>
+        <source>Send the Programs&apos; DNS queries through the proxy (by TCP)
+to the DNS Forwarder&apos;s upstream DNS servers.
+
+Needs the DNS Forwarder with its upstream DNS servers.</source>
+        <translation>Programların DNS sorgularını proxy üzerinden (TCP ile)
+DNS Yönlendirici&apos;nin üst DNS sunucularına gönderir.
+
+Üst DNS sunucuları olan DNS Yönlendirici gerekir.</translation>
     </message>
     <message>
         <source>Check</source>

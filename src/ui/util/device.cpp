@@ -4,7 +4,39 @@
 #include <qt_windows.h>
 #include <winioctl.h>
 
-Device::Device() : m_handle(INVALID_HANDLE_VALUE), m_buffer(sizeof(OVERLAPPED)) { }
+Device::IoOverlapped::IoOverlapped()
+{
+    static_assert(sizeof(OVERLAPPED) <= sizeof(m_data));
+
+    // Own event: the handle itself is signaled by any completed I/O on it
+    overlapped()->hEvent = CreateEventW(nullptr, /*bManualReset=*/TRUE, /*bInitialState=*/FALSE,
+            /*lpName=*/nullptr);
+}
+
+Device::IoOverlapped::~IoOverlapped()
+{
+    const HANDLE eventHandle = overlapped()->hEvent;
+
+    if (eventHandle) {
+        CloseHandle(eventHandle);
+    }
+}
+
+LPOVERLAPPED Device::IoOverlapped::overlapped()
+{
+    return (LPOVERLAPPED) m_data;
+}
+
+void Device::IoOverlapped::reset()
+{
+    LPOVERLAPPED ov = overlapped();
+
+    const HANDLE eventHandle = ov->hEvent;
+    ZeroMemory(ov, sizeof(OVERLAPPED));
+    ov->hEvent = eventHandle;
+}
+
+Device::Device() : m_handle(INVALID_HANDLE_VALUE) { }
 
 Device::~Device()
 {
@@ -22,9 +54,8 @@ bool Device::open(const QString &filePath, quint32 flags)
     const DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
     const DWORD creation = OPEN_EXISTING;
     const DWORD attr = FILE_ATTRIBUTE_NORMAL | (SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION)
-            | ((flags & Overlapped) != 0 ? FILE_FLAG_OVERLAPPED : 0);
+            | FILE_FLAG_OVERLAPPED;
 
-    m_flags = flags;
     m_handle = CreateFileW(
             (LPCWSTR) filePath.utf16(), access, share, nullptr, creation, attr, nullptr);
 
@@ -41,29 +72,36 @@ bool Device::close()
     return res;
 }
 
-bool Device::cancelIo()
+bool Device::cancelIo(IoOverlapped &ov)
 {
-    return CancelIoEx(m_handle, nullptr);
+    return CancelIoEx(m_handle, ov.overlapped());
 }
 
 bool Device::ioctl(quint32 code, const IoBuffer &in, const IoBuffer &out, qsizetype *retSize)
 {
-    LPOVERLAPPED overlapped = isOverlapped() ? (LPOVERLAPPED) m_buffer.data() : nullptr;
+    IoOverlapped ov;
+    return ioctlStart(ov, code, in, out) && ioctlWait(ov, retSize);
+}
 
+bool Device::ioctlStart(IoOverlapped &ov, quint32 code, const IoBuffer &in, const IoBuffer &out)
+{
+    ov.reset();
+
+    // lpBytesReturned is unreliable with the OVERLAPPED even when completed synchronously
     DWORD size = 0; // lpBytesReturned cannot be nullptr on Win7
-    const bool ok = DeviceIoControl(
-            m_handle, code, in.data, in.size, out.data, out.size, &size, overlapped);
+    return DeviceIoControl(
+                   m_handle, code, in.data, in.size, out.data, out.size, &size, ov.overlapped())
+            || GetLastError() == ERROR_IO_PENDING;
+}
+
+bool Device::ioctlWait(IoOverlapped &ov, qsizetype *retSize)
+{
+    DWORD size = 0;
+    const bool ok = GetOverlappedResult(m_handle, ov.overlapped(), &size, /*bWait=*/TRUE);
 
     if (retSize) {
         *retSize = size;
     }
 
     return ok;
-}
-
-void Device::initOverlapped(void *eventHandle)
-{
-    LPOVERLAPPED overlapped = (LPOVERLAPPED) m_buffer.data();
-    ZeroMemory(overlapped, sizeof(OVERLAPPED));
-    overlapped->hEvent = eventHandle;
 }

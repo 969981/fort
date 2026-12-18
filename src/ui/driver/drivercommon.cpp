@@ -288,6 +288,11 @@ quint32 ioctlAllowProc()
     return FORT_IOCTL_ALLOWPROC;
 }
 
+quint32 ioctlGetProcProxy()
+{
+    return FORT_IOCTL_GETPROCPROXY;
+}
+
 quint32 userErrorCode()
 {
     return FORT_ERROR_USER_ERROR;
@@ -336,6 +341,16 @@ SpeedLimitStatus speedLimitStatus(const QByteArray &data, quint8 limitId)
     status.lostCount = limitStatus->lost_count;
 
     return status;
+}
+
+quint8 procProxyId(const QByteArray &data)
+{
+    if (data.size() < qsizetype(sizeof(FORT_PROC_PROXY)))
+        return 0;
+
+    PCFORT_PROC_PROXY procProxy = PCFORT_PROC_PROXY(data.constData());
+
+    return procProxy->proxy_id;
 }
 
 quint32 confIoConfOff()
@@ -674,6 +689,21 @@ bool confConnRedirected(
 
     return fort_conf_conn_proxy_relayed(&filter, conn)
             && fort_conf_conn_proxy_relay_port(&filter, conn, appData.proxy_id) != 0;
+}
+
+bool proxyZonesNameSkipped(const FORT_CONF_PROXIES &proxies, quint8 proxyId, quint32 nameZonesMask)
+{
+    if (fort_conf_proxy_id_mask(proxyId) == 0)
+        return false;
+
+    const FORT_CONF_RULE_ZONES zones = proxies.zones[proxyId - 1];
+
+    FORT_CONF_ZONES_CONN_FILTERED_OPT opt = { .rule_zones = zones };
+    opt.accept.filtered = (zones.accept_mask != 0);
+    opt.accept.included = (zones.accept_mask & nameZonesMask) != 0;
+    opt.reject.included = (zones.reject_mask & nameZonesMask) != 0;
+
+    return fort_conf_zones_conn_rejected(&opt);
 }
 
 ConnFilterResult confConnFilter(

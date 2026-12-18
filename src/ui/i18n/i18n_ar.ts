@@ -612,6 +612,10 @@ Make sure that you have a fresh backup.</source>
         <translation>نمط المرشّح</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
         <source>Zone</source>
         <translation>المنطقة</translation>
     </message>
@@ -1072,6 +1076,14 @@ or DNS over HTTP/3 ones, e.g. &quot;h3://dns.example/dns-query?ip=192.0.2.1&quot
     <message>
         <source>The DNS Forwarder doesn&apos;t block the names of the enabled Block Zones not updated yet: update them in the Zones window</source>
         <translation>مُعيد توجيه DNS لا يحظر أسماء مناطق الحظر المفعّلة التي لم تُحدَّث بعد: حدِّثها في نافذة المناطق</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: set the upstream DNS servers&apos; addresses (plain DNS)</source>
+        <translation>يرسل مُعيد توجيه DNS استعلامات DNS الخاصة بالبرامج مباشرةً، لا عبر وكلائها: اضبط عناوين خوادم DNS العليا (DNS عادي)</translation>
+    </message>
+    <message>
+        <source>The DNS Forwarder sends the Programs&apos; DNS queries directly, not through their Proxies: the DNS Client&apos;s events (ETW) aren&apos;t received</source>
+        <translation>يرسل مُعيد توجيه DNS استعلامات DNS الخاصة بالبرامج مباشرةً، لا عبر وكلائها: لا تُستلم أحداث عميل DNS (ETW)</translation>
     </message>
     <message>
         <source>The DNS Forwarder doesn&apos;t resolve the names: the network adapters have only the loopback DNS servers, so set the upstream DNS servers</source>
@@ -3968,6 +3980,20 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
 QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
         <translation>تمرير اتصالات UDP عبر الوكيل أيضًا (SOCKS5 فقط)، وإلا فإنها تُحظر.
 لا يمر QUIC (منفذ UDP 443) عبر الوكيل: إنه يُحظر، وتعود المتصفحات إلى TCP</translation>
+    </message>
+    <message>
+        <source>Proxy DNS</source>
+        <translation>وكيل DNS</translation>
+    </message>
+    <message>
+        <source>Send the Programs&apos; DNS queries through the proxy (by TCP)
+to the DNS Forwarder&apos;s upstream DNS servers.
+
+Needs the DNS Forwarder with its upstream DNS servers.</source>
+        <translation>إرسال استعلامات DNS الخاصة بالبرامج عبر الوكيل (بـ TCP)
+إلى خوادم DNS العليا لمُعيد توجيه DNS.
+
+يتطلب مُعيد توجيه DNS مع خوادم DNS العليا الخاصة به.</translation>
     </message>
     <message>
         <source>Check</source>

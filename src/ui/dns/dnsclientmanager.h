@@ -3,6 +3,7 @@
 
 #include <QDeadlineTimer>
 #include <QObject>
+#include <QTimer>
 
 #include <dns/dnsetwlistener.h>
 #include <dns/dnshostsfile.h>
@@ -16,7 +17,8 @@
 // DNS forwarder's answers (to the Dnscache: of any process), by their TTL: they come before the
 // connections, while the DNS Client's events usually come after them. Likewise the names of the
 // live flows of the service's previous run, for their connections logged again after the restart.
-// The names are kept in a file over the restart, for the programs' addresses cached before it
+// The names are kept in a file over the restart, for the programs' addresses cached before it. The
+// listener's session stopped by another process is reopened
 class DnsClientManager : public QObject, public IocService
 {
     Q_OBJECT
@@ -24,6 +26,9 @@ class DnsClientManager : public QObject, public IocService
 public:
     explicit DnsClientManager(const QString &hostsFilePath, QObject *parent = nullptr);
     CLASS_DELETE_COPY_MOVE(DnsClientManager)
+
+    // Also of the DNS forwarder's queries' processes
+    DnsEtwListener *listener() { return &m_listener; }
 
     void setUp() override;
     void tearDown() override;
@@ -52,6 +57,10 @@ signals:
 private:
     bool hasHostsFile() const { return !m_hostsFilePath.isEmpty(); }
 
+    bool openListener();
+    void reopenListener();
+    void checkListener();
+
     void saveHosts();
 
     void addAnswer(const DnsClientAnswer &answer);
@@ -63,6 +72,10 @@ private:
     QString m_hostsFilePath;
 
     DnsHostsHash m_hosts; // the DNS forwarder's ones by the process id 0
+
+    QDeadlineTimer m_listenerReopenDeadline; // since the last open
+
+    QTimer m_reopenTimer;
 
     DnsEtwListener m_listener;
 };
