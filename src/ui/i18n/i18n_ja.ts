@@ -799,6 +799,10 @@ Make sure that you have a fresh backup.</source>
         <translation>この行まで削除</translation>
     </message>
     <message>
+        <source>Remove Program&apos;s Connections</source>
+        <translation>プログラムの接続を削除</translation>
+    </message>
+    <message>
         <source>Clear All</source>
         <translation>すべて消去</translation>
     </message>
@@ -827,8 +831,20 @@ Make sure that you have a fresh backup.</source>
         <translation>この行までの接続を削除しますか?</translation>
     </message>
     <message>
+        <source>Are you sure to remove all connections of the program?</source>
+        <translation>プログラムのすべての接続を削除してもよろしいですか？</translation>
+    </message>
+    <message>
+        <source>Shown: %1, searching…</source>
+        <translation>表示 : %1、検索中…</translation>
+    </message>
+    <message>
         <source>Shown: %1</source>
         <translation>表示 : %1</translation>
+    </message>
+    <message>
+        <source>Only the last %1 found connections are shown</source>
+        <translation>見つかった接続のうち最新の %1 件のみが表示されます</translation>
     </message>
     <message>
         <source>Are you sure to remove all connections?</source>

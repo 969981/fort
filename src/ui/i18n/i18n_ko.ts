@@ -799,6 +799,10 @@ Make sure that you have a fresh backup.</source>
         <translation>이 행까지 제거</translation>
     </message>
     <message>
+        <source>Remove Program&apos;s Connections</source>
+        <translation>프로그램의 연결 제거</translation>
+    </message>
+    <message>
         <source>Clear All</source>
         <translation>모두 지우기</translation>
     </message>
@@ -827,8 +831,20 @@ Make sure that you have a fresh backup.</source>
         <translation>이 행까지의 연결을 정말로 삭제하시겠습니까?</translation>
     </message>
     <message>
+        <source>Are you sure to remove all connections of the program?</source>
+        <translation>프로그램의 모든 연결을 제거하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Shown: %1, searching…</source>
+        <translation>표시됨: %1, 검색 중…</translation>
+    </message>
+    <message>
         <source>Shown: %1</source>
         <translation>표시됨: %1</translation>
+    </message>
+    <message>
+        <source>Only the last %1 found connections are shown</source>
+        <translation>찾은 연결 중 최근 %1개만 표시됩니다</translation>
     </message>
     <message>
         <source>Are you sure to remove all connections?</source>

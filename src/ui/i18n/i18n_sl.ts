@@ -799,6 +799,10 @@ Prepričajte se, da imate svežo varnostno kopijo.</translation>
         <translation>Odstrani do te vrstice</translation>
     </message>
     <message>
+        <source>Remove Program&apos;s Connections</source>
+        <translation>Odstrani povezave programa</translation>
+    </message>
+    <message>
         <source>Clear All</source>
         <translation>Počisti vse</translation>
     </message>
@@ -827,8 +831,20 @@ Prepričajte se, da imate svežo varnostno kopijo.</translation>
         <translation>Ali ste prepričani, da želite odstraniti povezave do te vrstice?</translation>
     </message>
     <message>
+        <source>Are you sure to remove all connections of the program?</source>
+        <translation>Ali ste prepričani, da želite odstraniti vse povezave programa?</translation>
+    </message>
+    <message>
+        <source>Shown: %1, searching…</source>
+        <translation>Prikazano: %1, iskanje…</translation>
+    </message>
+    <message>
         <source>Shown: %1</source>
         <translation>Prikazano: %1</translation>
+    </message>
+    <message>
+        <source>Only the last %1 found connections are shown</source>
+        <translation>Prikazanih je samo zadnjih %1 najdenih povezav</translation>
     </message>
     <message>
         <source>Are you sure to remove all connections?</source>

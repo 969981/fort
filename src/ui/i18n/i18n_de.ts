@@ -799,6 +799,10 @@ Stellen Sie sicher, dass Sie eine neue Sicherung haben.</translation>
         <translation>Bis zu dieser Zeile entfernen</translation>
     </message>
     <message>
+        <source>Remove Program&apos;s Connections</source>
+        <translation>Verbindungen des Programms entfernen</translation>
+    </message>
+    <message>
         <source>Clear All</source>
         <translation>Alle säubern</translation>
     </message>
@@ -827,8 +831,20 @@ Stellen Sie sicher, dass Sie eine neue Sicherung haben.</translation>
         <translation>Sind Sie sicher, Verbindungen bis zu dieser Zeile zu entfernen?</translation>
     </message>
     <message>
+        <source>Are you sure to remove all connections of the program?</source>
+        <translation>Sind Sie sicher, alle Verbindungen des Programms zu entfernen?</translation>
+    </message>
+    <message>
+        <source>Shown: %1, searching…</source>
+        <translation>Angezeigt: %1, Suche…</translation>
+    </message>
+    <message>
         <source>Shown: %1</source>
         <translation>Angezeigt: %1</translation>
+    </message>
+    <message>
+        <source>Only the last %1 found connections are shown</source>
+        <translation>Nur die letzten %1 gefundenen Verbindungen werden angezeigt</translation>
     </message>
     <message>
         <source>Are you sure to remove all connections?</source>

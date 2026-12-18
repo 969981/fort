@@ -799,6 +799,10 @@ Make sure that you have a fresh backup.</source>
         <translation>Удалить до этой строки</translation>
     </message>
     <message>
+        <source>Remove Program&apos;s Connections</source>
+        <translation>Удалить соединения программы</translation>
+    </message>
+    <message>
         <source>Clear All</source>
         <translation>Очистить всё</translation>
     </message>
@@ -827,8 +831,20 @@ Make sure that you have a fresh backup.</source>
         <translation>Удалить соединения до выбранной строки?</translation>
     </message>
     <message>
+        <source>Are you sure to remove all connections of the program?</source>
+        <translation>Удалить все соединения программы?</translation>
+    </message>
+    <message>
+        <source>Shown: %1, searching…</source>
+        <translation>Показано: %1, поиск…</translation>
+    </message>
+    <message>
         <source>Shown: %1</source>
         <translation>Показано: %1</translation>
+    </message>
+    <message>
+        <source>Only the last %1 found connections are shown</source>
+        <translation>Показаны только последние %1 найденных соединений</translation>
     </message>
     <message>
         <source>Are you sure to remove all connections?</source>

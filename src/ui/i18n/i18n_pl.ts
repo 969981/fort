@@ -799,6 +799,10 @@ Upewnij się, że masz świeżą kopię zapasową.</translation>
         <translation>Usuń do tego wiersza</translation>
     </message>
     <message>
+        <source>Remove Program&apos;s Connections</source>
+        <translation>Usuń połączenia programu</translation>
+    </message>
+    <message>
         <source>Clear All</source>
         <translation>Czyść wszystkie</translation>
     </message>
@@ -827,8 +831,20 @@ Upewnij się, że masz świeżą kopię zapasową.</translation>
         <translation>Czy na pewno chcesz usunąć połączenia do tego wiersza?</translation>
     </message>
     <message>
+        <source>Are you sure to remove all connections of the program?</source>
+        <translation>Czy na pewno chcesz usunąć wszystkie połączenia programu?</translation>
+    </message>
+    <message>
+        <source>Shown: %1, searching…</source>
+        <translation>Pokazano: %1, wyszukiwanie…</translation>
+    </message>
+    <message>
         <source>Shown: %1</source>
         <translation>Pokazano: %1</translation>
+    </message>
+    <message>
+        <source>Only the last %1 found connections are shown</source>
+        <translation>Pokazano tylko ostatnie %1 znalezionych połączeń</translation>
     </message>
     <message>
         <source>Are you sure to remove all connections?</source>

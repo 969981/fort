@@ -799,6 +799,10 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
         <translation>Elimină până la acest rând</translation>
     </message>
     <message>
+        <source>Remove Program&apos;s Connections</source>
+        <translation>Elimină conexiunile programului</translation>
+    </message>
+    <message>
         <source>Clear All</source>
         <translation>Șterge tot</translation>
     </message>
@@ -827,8 +831,20 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
         <translation>Sigur doriți să eliminați conexiunile până la acest rând?</translation>
     </message>
     <message>
+        <source>Are you sure to remove all connections of the program?</source>
+        <translation>Sigur doriți să eliminați toate conexiunile programului?</translation>
+    </message>
+    <message>
+        <source>Shown: %1, searching…</source>
+        <translation>Afișate: %1, se caută…</translation>
+    </message>
+    <message>
         <source>Shown: %1</source>
         <translation>Afișate: %1</translation>
+    </message>
+    <message>
+        <source>Only the last %1 found connections are shown</source>
+        <translation>Sunt afișate doar ultimele %1 conexiuni găsite</translation>
     </message>
     <message>
         <source>Are you sure to remove all connections?</source>
