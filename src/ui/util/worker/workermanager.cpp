@@ -18,19 +18,18 @@ void WorkerManager::setupWorker()
         return;
 
     WorkerObject *worker = createWorker(); // autoDelete = true
-    m_workers.append(worker);
+    ++m_workersCount;
+    ++m_activeWorkersCount;
 
     QThreadPool::globalInstance()->start(worker);
 }
 
 bool WorkerManager::checkNewWorkerNeeded() const
 {
-    const int workersCount = m_workers.size();
-
-    if (workersCount == 0)
+    if (m_activeWorkersCount == 0)
         return true;
 
-    return workersCount < maxWorkersCount() && !m_jobQueue.isEmpty();
+    return m_activeWorkersCount < maxWorkersCount() && !m_jobQueue.isEmpty();
 }
 
 void WorkerManager::clearJobQueue()
@@ -38,13 +37,13 @@ void WorkerManager::clearJobQueue()
     m_jobQueue.clear();
 }
 
-void WorkerManager::workerFinished(WorkerObject *worker)
+void WorkerManager::workerFinished()
 {
     QMutexLocker locker(&m_mutex);
 
-    m_workers.removeOne(worker);
+    --m_workersCount;
 
-    if (m_workers.isEmpty() && aborted()) {
+    if (m_workersCount == 0 && aborted()) {
         m_abortWaitCondition.wakeOne();
     }
 }
@@ -86,7 +85,7 @@ void WorkerManager::abortWorkers()
 
     m_jobWaitCondition.wakeAll();
 
-    while (!m_workers.isEmpty()) {
+    while (m_workersCount != 0) {
         m_abortWaitCondition.wait(&m_mutex);
     }
 }
@@ -117,20 +116,35 @@ WorkerJobPtr WorkerManager::dequeueJob(unsigned long timeoutMsec)
             break; // timed out
     }
 
-    if (aborted() || m_jobQueue.isEmpty())
-        return nullptr;
+    WorkerJobPtr job = takeJob();
 
-    return m_jobQueue.dequeue();
+    // The worker leaves: a job enqueued till its workerFinished() starts another one
+    if (!job) {
+        --m_activeWorkersCount;
+    }
+
+    return job;
 }
 
 void WorkerManager::runQueuedJobs()
 {
+    QMutexLocker locker(&m_mutex);
+
     for (;;) {
-        WorkerJobPtr job = dequeueJob(/*timeoutMsec=*/0);
+        WorkerJobPtr job = takeJob();
         if (!job)
             break;
 
+        locker.unlock();
+
         job->doJob(this);
         job->reportResult(this);
+
+        locker.relock();
     }
+}
+
+WorkerJobPtr WorkerManager::takeJob()
+{
+    return (aborted() || m_jobQueue.isEmpty()) ? nullptr : m_jobQueue.dequeue();
 }
