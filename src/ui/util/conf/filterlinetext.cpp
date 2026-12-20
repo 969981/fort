@@ -8,12 +8,13 @@
 #include <util/net/netutil.h>
 
 #include "conn.h"
+#include "ruletextparser.h"
 
 namespace {
 
 // By FORT_RULE_FILTER_TYPE_*
 const char *const filterNames[] = { "IP", "Port", "Local_IP", "Local_Port", "Proto", "IP_Ver",
-    "Dir", "Zones", "Host", "Area", "Profile", "Act", "Opt", "Country" };
+    "Dir", "Zones", "Host", "Area", "Profile", "Act", "Opt", "Country", "Path" };
 
 static_assert(std::size(filterNames) == FORT_RULE_FILTER_TYPE_PORT_TCP, "Filter names mismatch");
 
@@ -81,7 +82,27 @@ QString FilterLineText::connsAddressesText(int count, const std::function<Conn(i
 
 bool FilterLineText::isValuesLines(QStringView values)
 {
-    return values.contains('\n') || values.contains('#');
+    bool isQuoted = false;
+
+    for (const QChar c : values) {
+        if (c == '\n')
+            return true;
+
+        if (c == '"') {
+            isQuoted = !isQuoted;
+        } else if (c == '#' && !isQuoted) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+QString FilterLineText::valueText(QStringView value)
+{
+    const QString text = value.toString();
+
+    return RuleTextParser::isPlainValue(value) ? text : ('"' + text + '"');
 }
 
 void FilterLineText::addNamedFilter(

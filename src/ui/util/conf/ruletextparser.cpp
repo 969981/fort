@@ -7,8 +7,8 @@
 namespace {
 
 const char *const extraNameChars = "_";
-const char *const extraValueChars = "._-/*";
-const char *const extraValueEndChars = "._-/*:";
+const char *const extraValueChars = "._-/\\*?^";
+const char *const extraValueEndChars = "._-/\\*?^:";
 
 int getCharIndex(const char *chars, const char c)
 {
@@ -49,10 +49,10 @@ RuleCharType processChar(const QChar c, const char *extraChars = nullptr)
         return CharExtra;
     }
 
-    static const char chars[] = "{}()[],:#!=|;\n";
+    static const char chars[] = "{}()[],:#!=\"|;\n";
     static const RuleCharType charTypes[] = { CharListBegin, CharListEnd, CharBracketBegin,
         CharBracketEnd, CharValueBegin, CharValueEnd, CharValueSeparator, CharColon, CharComment,
-        CharNot, CharEqualValues, CharNewLine, CharNewLine, CharNewLine };
+        CharNot, CharEqualValues, CharQuote, CharNewLine, CharNewLine, CharNewLine };
 
     const int index = getCharIndex(chars, c1);
 
@@ -70,6 +70,14 @@ RuleCharType getCharType(RuleCharType prevCharType, const QChar c, const char *e
     }
 
     return processChar(c, extraChars);
+}
+
+// The value goes on after the closing quote, e.g. "a"b
+bool isValueChar(const QChar c)
+{
+    const RuleCharType charType = processChar(c, extraValueChars);
+
+    return (charType & (CharLetter | CharValue | CharValueBegin | CharQuote)) != 0;
 }
 
 }
@@ -125,6 +133,27 @@ void RuleTextParser::setupCharPtr()
 bool RuleTextParser::parse()
 {
     return parseLines();
+}
+
+bool RuleTextParser::isPlainValue(QStringView value)
+{
+    bool expectValueEnd = false;
+
+    for (const QChar c : value) {
+        const char *extraChars = expectValueEnd ? extraValueEndChars : extraValueChars;
+        const RuleCharType charType = processChar(c, extraChars);
+
+        if ((charType & (CharLetter | CharValue)) != 0)
+            continue;
+
+        // e.g. "[::1]"
+        if (charType != (expectValueEnd ? CharValueEnd : CharValueBegin))
+            return false;
+
+        expectValueEnd = !expectValueEnd;
+    }
+
+    return !(value.isEmpty() || expectValueEnd);
 }
 
 void RuleTextParser::setError(ErrorCode errorCode, const QString &errorMessage)
@@ -348,6 +377,7 @@ bool RuleTextParser::parseName()
         { "opt", FORT_RULE_FILTER_TYPE_OPTION },
         { "option", FORT_RULE_FILTER_TYPE_OPTION },
         { "country", FORT_RULE_FILTER_TYPE_COUNTRY },
+        { "path", FORT_RULE_FILTER_TYPE_PATH },
         { "tcp", FORT_RULE_FILTER_TYPE_PORT_TCP },
         { "udp", FORT_RULE_FILTER_TYPE_PORT_UDP },
         { "icmp_type", FORT_RULE_FILTER_TYPE_LOCAL_PORT },
@@ -411,7 +441,7 @@ bool RuleTextParser::parseBracketValue(RuleCharTypes expectedSeparator)
 {
     resetParsedCharTypes();
 
-    if (!nextCharType(CharValueBegin | CharLetter | CharValue,
+    if (!nextCharType(CharValueBegin | CharLetter | CharValue | CharQuote,
                 CharLineBreak | CharBracketEnd | expectedSeparator, extraValueEndChars)) {
         checkBracketValueEnd();
         return false;
@@ -424,6 +454,10 @@ bool RuleTextParser::parseBracketValue(RuleCharTypes expectedSeparator)
 
     if (!checkBracketValuesSeparator(expectedSeparator))
         return false;
+
+    if (m_charType == CharQuote) {
+        return parseQuotedValue();
+    }
 
     const bool expectValueEnd = hasParsedCharTypes(CharValueBegin);
 
@@ -459,6 +493,12 @@ bool RuleTextParser::parseValue(bool expectValueEnd)
     if (!parseValueChars(expectValueEnd))
         return false;
 
+    // A quote within the value, e.g. a"b"
+    if (m_charType == CharQuote) {
+        setValueEndError();
+        return false;
+    }
+
     const QStringView valueView(value, currentCharPtr() - value);
 
     m_ruleFilter.addValue(valueView);
@@ -487,7 +527,7 @@ bool RuleTextParser::checkValueEnd(bool &expectValueEnd)
 
     if (isValueBegin || expectValueEnd) {
         if (isValueBegin ? expectValueEnd : (m_charType != CharValueEnd)) {
-            setError(ErrorUnexpectedEndOfValue, tr("Unexpected end of value"));
+            setValueEndError();
             return false;
         }
 
@@ -498,6 +538,59 @@ bool RuleTextParser::checkValueEnd(bool &expectValueEnd)
     }
 
     return false;
+}
+
+// The value's text up to the closing quote on its line, taken as is
+bool RuleTextParser::parseQuotedValue()
+{
+    const QChar *value = currentCharPtr();
+
+    skipQuotedChars();
+
+    const QStringView valueView(value, currentCharPtr() - value);
+
+    if (!checkQuotedValueEnd(valueView))
+        return false;
+
+    m_ruleFilter.addValue(valueView);
+
+    return true;
+}
+
+void RuleTextParser::skipQuotedChars()
+{
+    while (!isEmpty()) {
+        const QChar c = *m_p;
+
+        if (c == '"' || c == '\n')
+            break;
+
+        advanceCharPtr();
+    }
+}
+
+bool RuleTextParser::checkQuotedValueEnd(QStringView value)
+{
+    const bool isClosed = !isEmpty() && *m_p == '"';
+
+    if (!isClosed || value.isEmpty()) {
+        setValueEndError();
+        return false;
+    }
+
+    advanceCharPtr(); // the closing quote
+
+    if (!isEmpty() && isValueChar(*m_p)) {
+        setValueEndError();
+        return false;
+    }
+
+    return true;
+}
+
+void RuleTextParser::setValueEndError()
+{
+    setError(ErrorUnexpectedEndOfValue, tr("Unexpected end of value"));
 }
 
 bool RuleTextParser::checkAddFilter()

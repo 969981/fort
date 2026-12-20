@@ -17,6 +17,7 @@ The Network Filters are rule text lines in `app.filters_text`, edited by `Filter
 
 - Its fields build the line by `FilterLineText` (`util/conf/filterlinetext.h`: named sections, e.g. `IP(1.1.1.1):Port(80):Act(Block)`); `FilterLine` (`util/conf/filterline.h`) parses it by its `RuleTextParser` into the `RuleFilter`s filling the fields.
 - The Host and Remote IP fields' lines are kept as written, with their `#` comments, on their own lines inside the brackets (`RuleFilter::valuesText`, `FilterLine::valuesLines()`); a field of comments only is no filter (shown empty, dropped on saving).
+- The fields show the parsed values quoted back as needed (`FilterLine::joinValues()` by `FilterLineText::valueText()`: not of `RuleTextParser::isPlainValue()`'s symbols), so the text → fields → text keeps them; a `#` in quotes is no comment (`FilterLineText::isValuesLines()`).
 - A connection's `Conn` gives the line for the Connections windows' "Add Filter" and "Copy as Filter"; "Add Filter" opens the Program's form on the Network Filters tab, a blocked Program's on the General tab till the filter is saved.
 - The filters are separated by the `;` line (`"\n;\n"`, `ConfUtil::splitAppFilters()`/`joinAppFilters()`), as a filter may be multi-line: the parser takes `;` as a new line, so the whole text is a rule text. `FilterEditDialog` rejects a text with the `;` line or of several filters (`FilterLine::isSingleLine()`); `prog set-filters` takes a file's text as is (trimmed): without `;` lines it's one filter. The DB migration to v72 added the `;` lines.
 - The Terminating Rule (Rules tab: `TerminatingRuleSelector`, as in the Edit Rule dialog; Allow, Block or Drop, with an alert) is the last line, after the `# Terminating` comment line, e.g. `Act(Block):Opt(Alert)`. `ConfUtil::parseAppFiltersText()`/`appFiltersText()` give the text's `Rule`; the Network Filters and Rules tabs each replace their part of the text.
@@ -30,6 +31,15 @@ The driver:
 - checks the rule without the conf's lock (`conn->app.rule`), so an exe entry with a rule is never changed in place nor freed before the conf (`fort_conf_ref_exe_free_entry()`); its set under the Rules' lock (`fort_devconf_app_rule_conn_filtered()`: a rule without a set doesn't lock);
 - skips the filters and Rules of a Program with the Block or Kill Process action (its Network Filters and Rules tabs are disabled). A filter saved for it from "Add Filter" (`ProgMainPage::onFilterSaved()`) switches the form to Allow with the blocking Terminating Rule;
 - checks the Program's other settings first (`fort_conf_conn_app_filtered()`): its Groups' Rules and Zones may allow more than the filters; they, Block In/Out, LAN Only and a disabled Group may block a filter's address.
+- gets the filters' data aligned by 2 bytes for their UINT16s and WCHARs (`FORT_CONF_RULE_FILTER_ALIGN`: `ConfBuffer::writeRuleFilterValues()` pads an odd protocol list).
+
+## The path() filter
+
+`path(**\ssh.exe, **\tools\**)` (`FORT_RULE_FILTER_TYPE_PATH`; in the Program's, a Group's or a Global Rule) matches the path of the connection's process itself (`conn->real_path`), not of the Program found by it: a process of an inherited Program ("Rules inheritance") has its own image's path, a svchost service's process its service's name (`\svchost\<name>`), as the CONN logs them.
+
+- The paths are parsed and normalized as the Programs' ones (`PathRange` by `ConfUtil::parseAppPath()` and `FileUtil::normalizePath()`: lower case, the drive's letter upper, `/` as `\`), without environment variables. Each `FORT_CONF_RULE_FILTER_PATH_ENTRY` has its length and type in a 2-byte header: an exact path and a prefix (`C:\tools\**` without its `**`) are compared by `fort_mem_eql()`, a wildcard pattern (with `*`/`?`, a leading `[`, or forced by `^`) by the driver's `wildmatch()`, as the wildcard Programs: `*` within a folder, `**` across folders.
+- A value with spaces or the rule text's symbols (`:`, brackets, `,`, `#`…) is quoted, as in any filter's brackets: `path("C:\Program Files (x86)\App\*.exe", **\ssh.exe)`. The parser (`RuleTextParser::parseQuotedValue()`) takes the text up to the closing quote on the line as is, without escapes (a Windows path has no `"`); `RuleFilter::values` get it without the quotes, `valuesText` as written. An unclosed or empty quoted value, or a quote within a value, is "Unexpected end of value". The values outside the brackets (the default IP and port) take no quotes: they never need them, and `:` there separates the sections.
+- The Filter Simulator's Program Path is the process's path (`FilterSimConn::appPath`), its Inherited From (`inheritAppPath`: `simulate`'s `inherit=`, a collected connection's inherited Program) finds the App instead (`FilterSimulator::simulate()`).
 
 ## Time Periods
 
