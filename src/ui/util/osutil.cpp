@@ -27,6 +27,22 @@ namespace {
 
 const QLoggingCategory LC("util.osUtil");
 
+void setupCommandProcess(
+        QProcess &process, const QStringList &commandArgs, const QString &workingDir = {})
+{
+    process.setProgram(qEnvironmentVariable("ComSpec", "cmd.exe"));
+    process.setArguments(QStringList { "/c" } + commandArgs);
+    process.setWorkingDirectory(workingDir);
+
+    // Windows 7 gives the console process the GUI app's null standard handles, not the hidden
+    // console's: its cmd.exe fails a script with them. Replace the output ones; the input stays
+    // null (cf. "ping" instead of "timeout" in restart.bat)
+    process.setStandardOutputFile(QProcess::nullDevice());
+    process.setStandardErrorFile(QProcess::nullDevice());
+
+    qCDebug(LC) << "Run command:" << process.program() << process.arguments();
+}
+
 }
 
 QString OsUtil::pidToPath(quint32 pid, bool isKernelPath)
@@ -242,7 +258,7 @@ void OsUtil::restartClient()
 
     QString command;
     if (FileUtil::fileExists("restart.bat")) {
-        command = "start /min cmd /c restart.bat";
+        command = "restart.bat";
     } else {
         command = QString("ping -n 4 127.0.0.1 >NUL"
                           " & if not exist inst.tmp start %1 --launch")
@@ -303,13 +319,24 @@ void OsUtil::quit(const QString &reason)
 
 bool OsUtil::runCommand(const QString &command, const QString &workingDir)
 {
-    const QString scriptPath = qEnvironmentVariable("ComSpec", "cmd.exe");
+    QProcess process;
+    setupCommandProcess(process, { command }, workingDir);
 
-    const QStringList args = { "/c", command };
+    return process.startDetached();
+}
 
-    qCDebug(LC) << "Run command:" << scriptPath << args;
+bool OsUtil::executeCommand(const QStringList &commandArgs, const QProcessEnvironment &env)
+{
+    QProcess process;
+    setupCommandProcess(process, commandArgs);
+    process.setProcessEnvironment(env);
 
-    return QProcess::startDetached(scriptPath, args, workingDir);
+    process.start();
+
+    if (!process.waitForFinished(-1))
+        return false;
+
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
 }
 
 bool OsUtil::runAsAdmin(const QString &args)
