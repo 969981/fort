@@ -4,12 +4,16 @@
 #include <QHash>
 #include <QObject>
 
+#include <functional>
+
 #include <util/classhelpers.h>
 #include <util/ioc/iocservice.h>
 
 #include "confmanagerbase.h"
 
 class Zone;
+
+using walkZonesCallback = bool(const Zone &zone);
 
 class ConfZoneManager : public ConfManagerBase, public IocService
 {
@@ -32,6 +36,15 @@ public:
     virtual bool updateZoneEnabled(quint8 zoneId, bool enabled);
 
     bool updateZoneResult(const Zone &zone);
+
+    bool loadZoneById(Zone &zone, int zoneId) const;
+
+    bool walkZones(const std::function<walkZonesCallback> &func) const;
+
+    // The SELECT of fillZone()'s columns, without WHERE and ORDER BY
+    static QString sqlSelectZones();
+    // From the columns of sqlSelectZones()
+    static void fillZone(Zone &zone, const SqliteStmt &stmt);
 
     void updateDriverZones(quint32 zonesMask, quint32 enabledMask, quint32 dataSize,
             const QList<QByteArray> &zonesData);

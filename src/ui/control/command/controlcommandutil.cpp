@@ -15,6 +15,7 @@
 #include <util/conf/confbuffer.h>
 #include <util/conf/confutil.h>
 #include <util/fileutil.h>
+#include <util/json/jsonutil.h>
 #include <util/variantutil.h>
 
 using namespace Fort;
@@ -23,6 +24,9 @@ namespace {
 
 // The <file-path> argument's index, after the action and its object
 inline constexpr int clientFileArgIndex = 2;
+
+// The client's last argument of a JSON result
+inline constexpr const char *jsonArg = "--json";
 
 QString clientFileArgPath(const QVariantList &args)
 {
@@ -116,6 +120,52 @@ void ControlCommandUtil::setErrorResult(ProcessCommandResult &r, const QString &
 {
     r.commandResult = Control::CommandResultError;
     r.errorMessage = errorMessage;
+}
+
+void ControlCommandUtil::appendJsonArg(QVariantList &args)
+{
+    args.append(QString(jsonArg));
+}
+
+bool ControlCommandUtil::takeJsonArg(QVariantList &args)
+{
+    if (args.isEmpty() || args.last().toString() != jsonArg)
+        return false;
+
+    args.removeLast();
+
+    return true;
+}
+
+bool ControlCommandUtil::setObjectResult(ProcessCommandResult &r, const QVariantMap &fields)
+{
+    r.errorMessage = r.isJson ? JsonUtil::variantToJsonText(fields) : fieldsToText(fields);
+
+    return true;
+}
+
+bool ControlCommandUtil::setListResult(
+        ProcessCommandResult &r, bool ok, const QVariantList &objects)
+{
+    if (!ok) {
+        r.errorMessage = "Cannot read the list";
+        return false;
+    }
+
+    if (r.isJson) {
+        r.errorMessage = JsonUtil::variantToJsonText(objects);
+        return true;
+    }
+
+    QStringList lines;
+
+    for (const QVariant &object : objects) {
+        lines.append(fieldsToText(object.toMap()));
+    }
+
+    r.errorMessage = lines.join('\n');
+
+    return true;
 }
 
 bool ControlCommandUtil::checkCommandActionPassword(
@@ -242,13 +292,6 @@ QString ControlCommandUtil::fieldsToText(const QVariantMap &fields)
 QString ControlCommandUtil::escapedFieldsToText(const QVariantMap &fields)
 {
     return fieldsText(fields, /*isEscaped=*/true);
-}
-
-QString ControlCommandUtil::fieldsToTextWithId(QVariantMap fields, const QVariant &id)
-{
-    fields.insert("id", id);
-
-    return fieldsToText(fields);
 }
 
 QString ControlCommandUtil::clientFilePath(const QString &path)

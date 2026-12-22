@@ -116,8 +116,43 @@ TEST_F(ControlCommandUtilTest, fieldsToText)
             "a=\"C:\\\\A B\\\\n.exe\" b=C:\\A\\n.exe");
     ASSERT_EQ(ControlCommandUtil::fieldsToText({ { "r", QRect(1, 2, 3, 4) } }), "r=\"1,2 3x4\"");
     ASSERT_EQ(ControlCommandUtil::fieldsToText({}), QString());
-    ASSERT_EQ(
-            ControlCommandUtil::fieldsToTextWithId({ { "a", 1 }, { "z", 2 } }, 3), "a=1 id=3 z=2");
+}
+
+TEST_F(ControlCommandUtilTest, jsonArg)
+{
+    QVariantList args = { "list" };
+    ASSERT_FALSE(ControlCommandUtil::takeJsonArg(args));
+
+    ControlCommandUtil::appendJsonArg(args);
+    ASSERT_EQ(args.size(), 2);
+
+    ASSERT_TRUE(ControlCommandUtil::takeJsonArg(args));
+    ASSERT_EQ(args, QVariantList { "list" });
+}
+
+TEST_F(ControlCommandUtilTest, jsonResult)
+{
+    ProcessCommandResult r;
+    r.isJson = true;
+
+    // The 1-byte integers are numbers, the non-ASCII characters are escaped
+    const QVariantMap map = { { "flag", true }, { "id", QVariant::fromValue(quint8(7)) },
+        { "ids", QVariantList { QVariant::fromValue(quint8(1)), 3 } },
+        { "name", QString::fromUtf8("\xc3\xa9 \"\n\xf0\x9f\x98\x80") } };
+    const QString json = "{\"flag\":true,\"id\":7,\"ids\":[1,3],"
+                         "\"name\":\"\\u00e9 \\\"\\n\\ud83d\\ude00\"}";
+
+    ASSERT_TRUE(ControlCommandUtil::setObjectResult(r, map));
+    ASSERT_EQ(r.errorMessage, json);
+
+    ASSERT_TRUE(ControlCommandUtil::setListResult(r, /*ok=*/true, { map, map }));
+    ASSERT_EQ(r.errorMessage, '[' + json + ',' + json + ']');
+
+    ASSERT_TRUE(ControlCommandUtil::setListResult(r, /*ok=*/true, {}));
+    ASSERT_EQ(r.errorMessage, "[]");
+
+    ASSERT_FALSE(ControlCommandUtil::setListResult(r, /*ok=*/false, {}));
+    ASSERT_EQ(r.errorMessage, "Cannot read the list");
 }
 
 TEST_F(ControlCommandUtilTest, escapedFieldsToText)

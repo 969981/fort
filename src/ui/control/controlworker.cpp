@@ -122,6 +122,8 @@ void ControlWorker::setServerName(const QString &v)
 
 bool ControlWorker::connectToServer()
 {
+    clearRequest(); // read partially from the lost connection
+
     socket()->connectToServer(serverName());
 
     if (!socket()->waitForConnected(100)) {
@@ -230,6 +232,11 @@ bool ControlWorker::sendCommandData(const QByteArray &commandData)
 {
     Q_ASSERT(!commandData.isEmpty());
 
+    if (commandData.size() > qsizetype(sizeof(RequestHeader) + dataMaxSize)) {
+        qCWarning(LC) << "Too large data to send:" << id() << commandData.size();
+        return false;
+    }
+
     const int bytesSent = socket()->write(commandData);
     if (bytesSent != commandData.size()) {
         if (bytesSent < 0) {
@@ -321,7 +328,7 @@ void ControlWorker::processRequest()
 {
     ++m_processing;
 
-    while (socket()->bytesAvailable() >= int(sizeof(RequestHeader))) {
+    while (hasRequestData()) {
         if (!readRequest()) {
             close();
             clearRequest();
@@ -354,6 +361,15 @@ void ControlWorker::clearRequest()
 {
     m_requestHeader.clear();
     m_requestBuffer.clear();
+}
+
+bool ControlWorker::hasRequestData() const
+{
+    // The rest of the request's data may be smaller than a header
+    const qint64 minSize =
+            (m_requestHeader.command() == Control::CommandNone) ? sizeof(RequestHeader) : 1;
+
+    return socket()->bytesAvailable() >= minSize;
 }
 
 bool ControlWorker::readRequest()

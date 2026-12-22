@@ -21,6 +21,7 @@
 #include <log/logentrystattraf.h>
 #include <stat/quotamanager.h>
 #include <stat/statmanager.h>
+#include <stat/statsql.h>
 #include <util/dateutil.h>
 #include <util/fileutil.h>
 #include <util/ioc/ioccontainer.h>
@@ -32,13 +33,26 @@ class StatTest : public Test
 {
     // Test interface
 protected:
-    void SetUp();
-    void TearDown();
+    void SetUp() override;
+
+protected:
+    IocContainer m_ioc;
+
+    ConfManager m_confManager { ":memory:" };
+    ConfTimePeriodManager m_confTimePeriodManager;
+    NiceMock<MockAppInfoCache> m_appInfoCache;
+    NiceMock<MockQuotaManager> m_quotaManager;
 };
 
-void StatTest::SetUp() { }
+void StatTest::SetUp()
+{
+    m_ioc.pinToThread();
 
-void StatTest::TearDown() { }
+    m_ioc.set<ConfManager>(m_confManager);
+    m_ioc.set<ConfTimePeriodManager>(m_confTimePeriodManager);
+    m_ioc.set<AppInfoCache>(m_appInfoCache);
+    m_ioc.set<QuotaManager>(m_quotaManager);
+}
 
 namespace {
 
@@ -148,19 +162,6 @@ private:
 
 TEST_F(StatTest, dbWriteRead)
 {
-    IocContainer ioc;
-    ioc.pinToThread();
-
-    ConfManager confManager(":memory:");
-    ConfTimePeriodManager confTimePeriodManager;
-    NiceMock<MockAppInfoCache> appInfoCache;
-    NiceMock<MockQuotaManager> quotaManager;
-
-    ioc.set<ConfManager>(confManager);
-    ioc.set<ConfTimePeriodManager>(confTimePeriodManager);
-    ioc.set<AppInfoCache>(appInfoCache);
-    ioc.set<QuotaManager>(quotaManager);
-
     StatManager statManager(":memory:");
 
     statManager.setUp();
@@ -234,25 +235,54 @@ TEST_F(StatTest, monthStart)
     ASSERT_EQ(d2.day(), 1);
 }
 
+TEST_F(StatTest, importAppIds)
+{
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+
+    const QString backupPath = dir.filePath("backup/");
+    ASSERT_TRUE(FileUtil::makePath(backupPath));
+
+    StatManager statManager(dir.filePath("test.stat"));
+
+    statManager.setUp();
+    statManager.setActive(true);
+
+    m_confManager.conf().setLogStat(true);
+
+    const QString appPath = "C:\\test\\test.exe";
+    const quint32 procId = 10;
+    const LogEntryProcNew procEntry(procId, appPath);
+
+    // The backup's app has another ID
+    ASSERT_TRUE(statManager.logProcNew(LogEntryProcNew(procId + 1, appPath + "2")));
+    ASSERT_TRUE(statManager.logProcNew(procEntry));
+    const qint64 backupAppId = statManager.getAppId(appPath);
+    ASSERT_TRUE(statManager.exportMasterBackup(backupPath));
+
+    ASSERT_TRUE(statManager.clearTraffic());
+    ASSERT_TRUE(statManager.logProcNew(procEntry));
+    ASSERT_NE(statManager.getAppId(appPath), backupAppId);
+
+    ASSERT_TRUE(statManager.importMasterBackup(backupPath));
+    ASSERT_EQ(statManager.getAppId(appPath), backupAppId);
+
+    // The running program's traffic is added to its imported app
+    const quint32 trafBytes[3] = { procId, 100, 200 }; // pid, in, out
+    ASSERT_TRUE(statManager.logStatTraf(LogEntryStatTraf(1, trafBytes)));
+
+    const TrafBytes bytes =
+            statManager.getTraffic(StatSql::sqlSelectTrafAppTotal, /*trafTime=*/1, backupAppId);
+    ASSERT_EQ(bytes.inBytes, 100);
+    ASSERT_EQ(bytes.outBytes, 200);
+}
+
 TEST_F(StatTest, dbProtocolError)
 {
-    IocContainer ioc;
-    ioc.pinToThread();
-
     QTemporaryDir dir;
     ASSERT_TRUE(dir.isValid());
 
     const QString filePath = dir.filePath("stat.db");
-
-    ConfManager confManager(":memory:");
-    ConfTimePeriodManager confTimePeriodManager;
-    NiceMock<MockAppInfoCache> appInfoCache;
-    NiceMock<MockQuotaManager> quotaManager;
-
-    ioc.set<ConfManager>(confManager);
-    ioc.set<ConfTimePeriodManager>(confTimePeriodManager);
-    ioc.set<AppInfoCache>(appInfoCache);
-    ioc.set<QuotaManager>(quotaManager);
 
     StatManager statManager(filePath);
 

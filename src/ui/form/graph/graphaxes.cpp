@@ -77,6 +77,13 @@ void GraphAxes::setYAxisLabelsVisible(bool v)
     updateItemsVisible();
 }
 
+void GraphAxes::setXAxisLabelsVisible(bool v)
+{
+    m_xAxisLabelsVisible = v;
+
+    updateItemsVisible();
+}
+
 void GraphAxes::setVisible(bool v)
 {
     m_visible = v;
@@ -118,18 +125,21 @@ void GraphAxes::setupAxes(QGraphicsScene *scene)
     // Unit Label: Vertical
     m_unitLabel = new QGraphicsSimpleTextItem(m_yAxisLabels);
     m_unitLabel->setRotation(-90);
+
+    // X Axis Labels
+    m_xAxisLabels = scene->addRect(QRectF(), Qt::NoPen);
 }
 
-void GraphAxes::layout(const GraphAxesView &view, const QMargins &speedMargins, double valueUpper)
+void GraphAxes::layout(const GraphAxesView &view, const QMargins &margins, double valueUpper)
 {
-    m_speedMargins = speedMargins;
+    m_margins = margins;
 
     AxisTicks axisTicks;
     m_ticker.generate(valueUpper, minTickStep(view, valueUpper), axisTicks);
 
     m_unitLabel->setText(axisTicks.unit);
 
-    const int tickLabelsWidth = setupTickLabels(axisTicks.labels);
+    const int tickLabelsWidth = setupLabels(m_tickLabels, m_yAxisLabels, axisTicks.labels);
     m_axisRect = axisRect(view, tickLabelsWidth);
 
     const QVector<int> tickYs = valuesToPixels(axisTicks.ticks, valueUpper);
@@ -139,6 +149,37 @@ void GraphAxes::layout(const GraphAxesView &view, const QMargins &speedMargins, 
     updateLines(view, tickYs, subTickYs);
     updateTickLabels(view, tickYs);
     updateUnitLabel(view);
+}
+
+void GraphAxes::setXAxisLabels(const GraphAxesView &view, const QVector<GraphAxisLabel> &labels)
+{
+    QStringList texts;
+    texts.reserve(labels.size());
+
+    for (const auto &label : labels) {
+        texts.append(label.text);
+    }
+
+    setupLabels(m_xLabels, m_xAxisLabels, texts);
+
+    const QVector<QRectF> rects = xAxisLabelRects(view, labels);
+
+    QVector<QRectF> majorRects;
+    for (int i = 0; i < labels.size(); ++i) {
+        const GraphAxisLabel &label = labels.at(i);
+
+        if (label.major && isXAxisPointInside(label)) {
+            majorRects.append(rects.at(i));
+        }
+    }
+
+    for (int i = 0; i < labels.size(); ++i) {
+        const QRectF &rect = rects.at(i);
+
+        auto label = m_xLabels.at(i);
+        label->setPos(rect.topLeft());
+        label->setVisible(isXAxisLabelVisible(labels.at(i), rect, majorRects));
+    }
 }
 
 int GraphAxes::barsBottom(const GraphAxesView &view) const
@@ -160,6 +201,7 @@ void GraphAxes::updateItemsVisible()
     m_grid->setVisible(m_visible && m_gridVisible);
     m_lines->setVisible(m_visible);
     m_yAxisLabels->setVisible(m_visible && m_yAxisLabelsVisible);
+    m_xAxisLabels->setVisible(m_visible && m_xAxisLabelsVisible);
 }
 
 void GraphAxes::setupTickLabelStyle(QGraphicsSimpleTextItem *label) const
@@ -170,35 +212,38 @@ void GraphAxes::setupTickLabelStyle(QGraphicsSimpleTextItem *label) const
 
 void GraphAxes::updateTickLabelsStyle()
 {
-    for (auto label : std::as_const(m_tickLabels)) {
-        setupTickLabelStyle(label);
+    for (const auto labels : { &m_tickLabels, &m_xLabels }) {
+        for (auto label : std::as_const(*labels)) {
+            setupTickLabelStyle(label);
+        }
     }
 
     setupTickLabelStyle(m_unitLabel);
 }
 
-int GraphAxes::setupTickLabels(const QStringList &labels)
+int GraphAxes::setupLabels(
+        QList<QGraphicsSimpleTextItem *> &labels, QGraphicsItem *parent, const QStringList &texts)
 {
-    const int count = labels.size();
+    const int count = texts.size();
 
     // Add missing labels
-    while (m_tickLabels.size() < count) {
-        auto label = new QGraphicsSimpleTextItem(m_yAxisLabels);
+    while (labels.size() < count) {
+        auto label = new QGraphicsSimpleTextItem(parent);
         setupTickLabelStyle(label);
 
-        m_tickLabels.append(label);
+        labels.append(label);
     }
 
     // Hide extra labels
-    for (int i = count; i < m_tickLabels.size(); ++i) {
-        m_tickLabels.at(i)->hide();
+    for (int i = count; i < labels.size(); ++i) {
+        labels.at(i)->hide();
     }
 
     int maxWidth = 0;
 
     for (int i = 0; i < count; ++i) {
-        auto label = m_tickLabels.at(i);
-        label->setText(labels.at(i));
+        auto label = labels.at(i);
+        label->setText(texts.at(i));
 
         maxWidth = qMax(maxWidth, qCeil(label->boundingRect().width()));
     }
@@ -206,18 +251,64 @@ int GraphAxes::setupTickLabels(const QStringList &labels)
     return maxWidth;
 }
 
+QVector<QRectF> GraphAxes::xAxisLabelRects(
+        const GraphAxesView &view, const QVector<GraphAxisLabel> &labels) const
+{
+    // Below the X axis line
+    const int top = qRound(barsBottom(view) / view.dpr) + axisPadding;
+    const int right = m_axisRect.right() + 1;
+
+    QVector<QRectF> rects;
+    rects.reserve(labels.size());
+
+    for (int i = 0; i < labels.size(); ++i) {
+        const QRectF rect = m_xLabels.at(i)->boundingRect();
+        const int left = qRound(labels.at(i).x - rect.width() / 2);
+
+        // Within the axis' width
+        const int maxLeft = right - qCeil(rect.width());
+        const int boundedLeft = qMax(m_axisRect.left(), qMin(left, maxLeft));
+
+        rects.append(QRectF(QPointF(boundedLeft, top), rect.size()));
+    }
+
+    return rects;
+}
+
+bool GraphAxes::isXAxisPointInside(const GraphAxisLabel &label) const
+{
+    return label.x >= m_axisRect.left() && label.x <= m_axisRect.right() + 1;
+}
+
+bool GraphAxes::isXAxisLabelVisible(
+        const GraphAxisLabel &label, const QRectF &rect, const QVector<QRectF> &majorRects) const
+{
+    // Hide the label of a point beyond the axis' width
+    if (!isXAxisPointInside(label))
+        return false;
+
+    if (label.major)
+        return true;
+
+    // Hide the minor label overlapping a major one or its padding
+    const QRectF paddedRect = rect.adjusted(-tickLabelPadding, 0, tickLabelPadding, 0);
+
+    return std::none_of(majorRects.begin(), majorRects.end(),
+            [&](const QRectF &majorRect) { return majorRect.intersects(paddedRect); });
+}
+
 QRect GraphAxes::axisRect(const GraphAxesView &view, int tickLabelsWidth) const
 {
     const int border = view.borderWidth;
     const int ticksWidth = axisTickLength();
-    const QMargins &speed = m_speedMargins;
-    const int leftWidth = speed.left() + yAxisLabelsWidth(tickLabelsWidth) + ticksWidth;
+    const QMargins &margins = m_margins;
+    const int leftWidth = margins.left() + yAxisLabelsWidth(tickLabelsWidth) + ticksWidth;
     // The base line is on the border without the speed, labels and ticks
     const int leftMargin = (leftWidth > 0) ? border + leftWidth : 0;
     // The bars are up to the right edge without the ticks, the speed and the right line
-    const int rightWidth = ticksWidth + speed.right();
+    const int rightWidth = ticksWidth + margins.right();
     const int rightMargin = border + rightWidth + axisLineWidth(GraphSideRight, rightWidth);
-    const int topMargin = border + axisMarginTop + speed.top();
+    const int topMargin = border + axisMarginTop + margins.top();
     const int bottomMargin = border + this->bottomMargin();
 
     return view.rect.adjusted(leftMargin, topMargin, -rightMargin, -bottomMargin);
@@ -243,9 +334,18 @@ int GraphAxes::axisLineWidth(GraphSide side, int marginWidth) const
 
 int GraphAxes::bottomMargin() const
 {
-    const int speedHeight = m_speedMargins.bottom();
+    // The X axis labels are next to the X axis line, the speed below them
+    const int marginHeight = xAxisLabelsHeight() + m_margins.bottom();
 
-    return speedHeight + axisLineWidth(GraphSideBottom, speedHeight);
+    return marginHeight + axisLineWidth(GraphSideBottom, marginHeight);
+}
+
+int GraphAxes::xAxisLabelsHeight() const
+{
+    if (!m_xAxisLabelsVisible)
+        return 0;
+
+    return axisPadding + qCeil(QFontMetricsF(m_tickLabelFont).height());
 }
 
 int GraphAxes::axisTickLength() const
@@ -339,7 +439,7 @@ void GraphAxes::updateUnitLabel(const GraphAxesView &view)
     const double centerY = m_axisRect.top() + m_axisRect.height() / 2.0;
 
     // The rotated label's text goes up from its position
-    const int x = view.borderWidth + m_speedMargins.left() + axisPadding;
+    const int x = view.borderWidth + m_margins.left() + axisPadding;
 
     m_unitLabel->setPos(x, qRound(centerY + rect.width() / 2));
 

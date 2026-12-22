@@ -13,6 +13,7 @@ class ControlCommandConn : public ControlCommandBase
 {
 public:
     bool processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const override;
+    bool supportsJson(const QVariantList &args) const override;
 
     // The program's connections' model, of all programs for the empty path
     template<class Model, class AppModel>
@@ -27,8 +28,8 @@ public:
         return model;
     }
 
-    // The connections' fields by lines
-    static QString connsText(const QVector<ConnRow> &connRows);
+    // The result of the connections' list
+    static bool setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows);
 
 private:
     static void setModelApp(AppConnSearchModel &model, const QString &appPath);

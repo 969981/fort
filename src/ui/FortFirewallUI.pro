@@ -19,6 +19,7 @@ SOURCES += \
     appinfo/appinfomanager.cpp \
     appinfo/appinfoutil.cpp \
     appinfo/appinfoworker.cpp \
+    appinfo/appnamecache.cpp \
     conf/addressgroup.cpp \
     conf/app.cpp \
     conf/confappmanager.cpp \
@@ -163,16 +164,18 @@ SOURCES += \
     form/filtersim/filtersimcontroller.cpp \
     form/filtersim/filtersimwindow.cpp \
     form/formpointer.cpp \
-    form/graph/axistickerspeed.cpp \
+    form/graph/axisticker.cpp \
     form/graph/graph_types.cpp \
     form/graph/graphanimation.cpp \
     form/graph/graphaxes.cpp \
     form/graph/graphbasewindow.cpp \
     form/graph/graphbarsitem.cpp \
+    form/graph/graphbaseplot.cpp \
     form/graph/graphcacheditem.cpp \
     form/graph/grapheditdialog.cpp \
     form/graph/graphlineitem.cpp \
     form/graph/graphoptionsarea.cpp \
+    form/graph/graphperiodplot.cpp \
     form/graph/graphplot.cpp \
     form/graph/graphpoints.cpp \
     form/graph/graphpopup.cpp \
@@ -223,6 +226,13 @@ SOURCES += \
     form/rule/rulescontroller.cpp \
     form/rule/rulesetarea.cpp \
     form/rule/ruleswindow.cpp \
+    form/setup/pages/setupbasepage.cpp \
+    form/setup/pages/setupdnspage.cpp \
+    form/setup/pages/setupfiltermodepage.cpp \
+    form/setup/pages/setupschedulepage.cpp \
+    form/setup/pages/setupservicespage.cpp \
+    form/setup/setupwizardcontroller.cpp \
+    form/setup/setupwizardwindow.cpp \
     form/speedlimit/speedlimiteditdialog.cpp \
     form/speedlimit/speedlimitscontroller.cpp \
     form/speedlimit/speedlimitswindow.cpp \
@@ -233,6 +243,7 @@ SOURCES += \
     form/timeperiod/timeperiodscontroller.cpp \
     form/timeperiod/timeperiodswindow.cpp \
     form/traf/trafficcontroller.cpp \
+    form/traf/trafficgraph.cpp \
     form/traf/trafficwindow.cpp \
     form/tray/traycontroller.cpp \
     form/tray/trayicon.cpp \
@@ -281,6 +292,7 @@ SOURCES += \
     model/apppendingconnsearchmodel.cpp \
     model/appstatmodel.cpp \
     model/connlistmodel.cpp \
+    model/connrowcomparator.cpp \
     model/connsearchmodel.cpp \
     model/conntextmatcher.cpp \
     model/graphlistmodel.cpp \
@@ -462,6 +474,7 @@ HEADERS += \
     appinfo/appinfomanager.h \
     appinfo/appinfoutil.h \
     appinfo/appinfoworker.h \
+    appinfo/appnamecache.h \
     conf/addressgroup.h \
     conf/app.h \
     conf/confappmanager.h \
@@ -609,16 +622,18 @@ HEADERS += \
     form/filtersim/filtersimwindow.h \
     form/form_types.h \
     form/formpointer.h \
-    form/graph/axistickerspeed.h \
+    form/graph/axisticker.h \
     form/graph/graph_types.h \
     form/graph/graphanimation.h \
     form/graph/graphaxes.h \
     form/graph/graphbasewindow.h \
     form/graph/graphbarsitem.h \
+    form/graph/graphbaseplot.h \
     form/graph/graphcacheditem.h \
     form/graph/grapheditdialog.h \
     form/graph/graphlineitem.h \
     form/graph/graphoptionsarea.h \
+    form/graph/graphperiodplot.h \
     form/graph/graphplot.h \
     form/graph/graphpoints.h \
     form/graph/graphpopup.h \
@@ -669,6 +684,13 @@ HEADERS += \
     form/rule/rulescontroller.h \
     form/rule/rulesetarea.h \
     form/rule/ruleswindow.h \
+    form/setup/pages/setupbasepage.h \
+    form/setup/pages/setupdnspage.h \
+    form/setup/pages/setupfiltermodepage.h \
+    form/setup/pages/setupschedulepage.h \
+    form/setup/pages/setupservicespage.h \
+    form/setup/setupwizardcontroller.h \
+    form/setup/setupwizardwindow.h \
     form/speedlimit/speedlimiteditdialog.h \
     form/speedlimit/speedlimitscontroller.h \
     form/speedlimit/speedlimitswindow.h \
@@ -679,6 +701,7 @@ HEADERS += \
     form/timeperiod/timeperiodscontroller.h \
     form/timeperiod/timeperiodswindow.h \
     form/traf/trafficcontroller.h \
+    form/traf/trafficgraph.h \
     form/traf/trafficwindow.h \
     form/tray/traycontroller.h \
     form/tray/trayicon.h \
@@ -736,6 +759,7 @@ HEADERS += \
     model/appstatmodel.h \
     model/connlistcolumn.h \
     model/connlistmodel.h \
+    model/connrowcomparator.h \
     model/connsearchmodel.h \
     model/conntextmatcher.h \
     model/graphlistmodel.h \

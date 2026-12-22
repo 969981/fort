@@ -164,9 +164,7 @@ bool simulateConn(ProcessCommandResult &r, const QVariantList &args)
         return false;
     }
 
-    r.errorMessage = ControlCommandUtil::fieldsToText(simConnFields(simConn));
-
-    return true;
+    return ControlCommandUtil::setObjectResult(r, simConnFields(simConn));
 }
 
 }
@@ -186,4 +184,9 @@ bool ControlCommandSimulate::processCommand(
         return false;
 
     return simulateConn(r, p.args);
+}
+
+bool ControlCommandSimulate::supportsJson(const QVariantList & /*args*/) const
+{
+    return true;
 }

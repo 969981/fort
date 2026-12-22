@@ -83,9 +83,7 @@ bool listConns(ProcessCommandResult &r, const QVariantList &args)
         model->loadConnRowsBefore(std::numeric_limits<qint64>::max(), connRows, limit);
     }
 
-    r.errorMessage = ControlCommandConn::connsText(connRows);
-
-    return true;
+    return ControlCommandConn::setConnsResult(r, connRows);
 }
 
 }
@@ -105,15 +103,20 @@ bool ControlCommandConn::processCommand(const ProcessCommandArgs &p, ProcessComm
     return listConns(r, p.args);
 }
 
-QString ControlCommandConn::connsText(const QVector<ConnRow> &connRows)
+bool ControlCommandConn::supportsJson(const QVariantList & /*args*/) const
 {
-    QStringList lines;
+    return true;
+}
+
+bool ControlCommandConn::setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows)
+{
+    QVariantList objects;
 
     for (const ConnRow &connRow : connRows) {
-        lines.append(ControlCommandUtil::fieldsToText(connFields(connRow)));
+        objects.append(connFields(connRow));
     }
 
-    return lines.join('\n');
+    return ControlCommandUtil::setListResult(r, /*ok=*/true, objects);
 }
 
 void ControlCommandConn::setModelApp(AppConnSearchModel &model, const QString &appPath)

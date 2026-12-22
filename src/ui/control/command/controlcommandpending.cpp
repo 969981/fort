@@ -53,9 +53,7 @@ bool listPendingConns(ProcessCommandResult &r, const QVariantList &args)
     QVector<ConnRow> connRows;
     model->loadConnRows(/*connIdFrom=*/0, connRows);
 
-    r.errorMessage = ControlCommandConn::connsText(connRows);
-
-    return true;
+    return ControlCommandConn::setConnsResult(r, connRows);
 }
 
 // The pending connection of the <conn-id> argument, its id is 0 when not found
@@ -152,4 +150,9 @@ bool ControlCommandPending::processCommand(
         return false;
 
     return processPendingAction(r, p.args, pendingAction);
+}
+
+bool ControlCommandPending::supportsJson(const QVariantList &args) const
+{
+    return pendingActionByText(args.value(0).toString()) == PendingActionList;
 }

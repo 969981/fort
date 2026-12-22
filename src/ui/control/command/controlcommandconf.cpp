@@ -52,9 +52,7 @@ bool getConfFlags(ProcessCommandResult &r)
 {
     const auto &conf = confManager()->conf();
 
-    r.errorMessage = ControlCommandUtil::fieldsToText(conf.flagsToVariant().toMap());
-
-    return true;
+    return ControlCommandUtil::setObjectResult(r, conf.flagsToVariant().toMap());
 }
 
 bool processCommandConfAction(
@@ -91,4 +89,9 @@ bool ControlCommandConf::processCommand(const ProcessCommandArgs &p, ProcessComm
         return false;
 
     return processCommandConfAction(r, p.args, confAction);
+}
+
+bool ControlCommandConf::supportsJson(const QVariantList &args) const
+{
+    return confActionByText(args.value(0).toString()) == ConfActionGet;
 }

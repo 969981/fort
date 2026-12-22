@@ -245,44 +245,14 @@ bool ZoneListModel::updateZoneRow(
     if (!DbQuery(sqliteDb()).sql(sql).vars(vars).prepareRow(stmt))
         return false;
 
-    zoneRow.zoneId = stmt.columnInt(0);
-    zoneRow.enabled = stmt.columnBool(1);
-    zoneRow.customUrl = stmt.columnBool(2);
-    zoneRow.zoneName = stmt.columnText(3);
-    zoneRow.sourceCode = stmt.columnText(4);
-    zoneRow.url = stmt.columnText(5);
-    zoneRow.formData = stmt.columnText(6);
-    zoneRow.jsonFilter = stmt.columnText(7);
-    zoneRow.addressCount = stmt.columnInt(8);
-    zoneRow.textInline = stmt.columnText(9);
-    zoneRow.textChecksum = stmt.columnText(10);
-    zoneRow.binChecksum = stmt.columnText(11);
-    zoneRow.sourceModTime = stmt.columnDateTime(12);
-    zoneRow.lastRun = stmt.columnDateTime(13);
-    zoneRow.lastSuccess = stmt.columnDateTime(14);
+    ConfZoneManager::fillZone(zoneRow, stmt);
 
     return true;
 }
 
 QString ZoneListModel::sqlBase() const
 {
-    return "SELECT"
-           "    zone_id,"
-           "    enabled,"
-           "    custom_url,"
-           "    name,"
-           "    source_code,"
-           "    url,"
-           "    form_data,"
-           "    json_filter,"
-           "    address_count,"
-           "    text_inline,"
-           "    text_checksum,"
-           "    bin_checksum,"
-           "    source_modtime,"
-           "    last_run,"
-           "    last_success"
-           "  FROM zone";
+    return ConfZoneManager::sqlSelectZones();
 }
 
 void ZoneListModel::setupZoneTypes()

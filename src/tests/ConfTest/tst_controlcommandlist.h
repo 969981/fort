@@ -1,0 +1,751 @@
+#pragma once
+
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QScopeGuard>
+#include <QTemporaryDir>
+
+#include <googletest.h>
+#include <inifilesettings.h>
+#include <mocks/mockdrivermanager.h>
+
+#include <sqlite/dbquery.h>
+#include <sqlite/sqlitedb.h>
+
+#include <appinfo/appinfocache.h>
+#include <appinfo/appinfomanager.h>
+#include <conf/app.h>
+#include <conf/confappmanager.h>
+#include <conf/confgroupmanager.h>
+#include <conf/confmanager.h>
+#include <conf/confproxymanager.h>
+#include <conf/confrulemanager.h>
+#include <conf/conftimeperiodmanager.h>
+#include <conf/confzonemanager.h>
+#include <conf/firewallconf.h>
+#include <conf/group.h>
+#include <conf/proxy.h>
+#include <conf/zone.h>
+#include <control/command/controlcommandbackup.h>
+#include <control/command/controlcommandgroup.h>
+#include <control/command/controlcommandprog.h>
+#include <control/command/controlcommandproxy.h>
+#include <control/command/controlcommandrule.h>
+#include <control/command/controlcommandzone.h>
+#include <fortglobal.h>
+#include <manager/windowmanager.h>
+#include <model/zonelistmodel.h>
+#include <stat/statmanager.h>
+#include <task/taskmanager.h>
+#include <task/taskzonedownloader.h>
+#include <user/usersettings.h>
+#include <util/fileutil.h>
+#include <util/ioc/ioccontainer.h>
+
+class ControlCommandListTest : public Test
+{
+protected:
+    // No GUI in the tests: a failed import shows an error box and the closed windows again
+    class NoGuiWindowManager : public WindowManager
+    {
+    public:
+        void initialize() override { }
+        void showErrorBox(
+                const QString & /*text*/, const QString & /*title*/, QWidget * /*parent*/) override
+        {
+        }
+    };
+
+    // Test interface
+    void SetUp() override;
+
+    static ProcessCommandResult process(const ControlCommandBase &command, const QVariantList &args,
+            bool disableCmdLine = false);
+
+    // The successful list's lines
+    static QStringList list(const ControlCommandBase &command);
+
+    // The successful JSON result of the command
+    static QJsonDocument json(const ControlCommandBase &command, const QVariantList &args);
+
+protected:
+    QTemporaryDir m_dir;
+
+    IocContainer m_ioc;
+
+    AppInfoManager m_appInfoManager { ":memory:" };
+    AppInfoCache m_appInfoCache;
+    IniFileSettings m_settings { m_dir.filePath("test.ini") };
+    NoGuiWindowManager m_windowManager;
+    ConfManager m_confManager { m_dir.filePath("test.config") };
+    ConfAppManager m_confAppManager;
+    ConfGroupManager m_confGroupManager;
+    ConfProxyManager m_confProxyManager;
+    ConfRuleManager m_confRuleManager;
+    ConfTimePeriodManager m_confTimePeriodManager;
+    ConfZoneManager m_confZoneManager;
+    ZoneListModel m_zoneListModel;
+    TaskManager m_taskManager;
+    NiceMock<MockDriverManager> m_driverManager;
+};
+
+void ControlCommandListTest::SetUp()
+{
+    m_ioc.pinToThread();
+
+    m_ioc.set<FortSettings>(m_settings);
+    m_ioc.set<AppInfoManager>(m_appInfoManager);
+    m_ioc.set<AppInfoCache>(m_appInfoCache);
+    m_ioc.set<WindowManager>(m_windowManager);
+    m_ioc.set<ConfManager>(m_confManager);
+    m_ioc.set<ConfAppManager>(m_confAppManager);
+    m_ioc.set<ConfGroupManager>(m_confGroupManager);
+    m_ioc.set<ConfProxyManager>(m_confProxyManager);
+    m_ioc.set<ConfRuleManager>(m_confRuleManager);
+    m_ioc.set<ConfTimePeriodManager>(m_confTimePeriodManager);
+    m_ioc.set<ConfZoneManager>(m_confZoneManager);
+    m_ioc.set<ZoneListModel>(m_zoneListModel);
+    m_ioc.set<TaskManager>(m_taskManager);
+    m_ioc.set<DriverManager>(m_driverManager);
+
+    m_appInfoManager.setUp();
+    m_confManager.setUp();
+}
+
+ProcessCommandResult ControlCommandListTest::process(
+        const ControlCommandBase &command, const QVariantList &args, bool disableCmdLine)
+{
+    ProcessCommandResult r;
+    r.disableCmdLine = disableCmdLine;
+    r.ok = command.processCommand({ .args = args }, r);
+
+    return r;
+}
+
+QStringList ControlCommandListTest::list(const ControlCommandBase &command)
+{
+    const ProcessCommandResult r = process(command, { "list" });
+
+    EXPECT_TRUE(r.ok) << r.errorMessage.toStdString();
+    EXPECT_EQ(r.commandResult, Control::CommandResultNone);
+
+    return r.errorMessage.split('\n', Qt::SkipEmptyParts);
+}
+
+QJsonDocument ControlCommandListTest::json(
+        const ControlCommandBase &command, const QVariantList &args)
+{
+    ProcessCommandResult r;
+    r.isJson = true;
+
+    EXPECT_TRUE(command.supportsJson(args));
+    EXPECT_TRUE(command.processCommand({ .args = args }, r)) << r.errorMessage.toStdString();
+
+    return QJsonDocument::fromJson(r.errorMessage.toUtf8());
+}
+
+TEST_F(ControlCommandListTest, supportsJson)
+{
+    ASSERT_TRUE(ControlCommandProg().supportsJson({ "get", "a.exe" }));
+    ASSERT_FALSE(ControlCommandProg().supportsJson({ "report", "a.exe" }));
+    ASSERT_FALSE(ControlCommandProg().supportsJson({ "set", "a.exe", "parked=1" }));
+    ASSERT_FALSE(ControlCommandRule().supportsJson({ "get-text", "Rule", "a.txt" }));
+    ASSERT_FALSE(ControlCommandProxy().supportsJson({ "report" }));
+    ASSERT_FALSE(ControlCommandZone().supportsJson({ "get-text", "1", "a.txt" }));
+    ASSERT_TRUE(ControlCommandGroup().supportsJson({ "list" }));
+    ASSERT_FALSE(ControlCommandGroup().supportsJson({ "report", "1" }));
+
+    // The missing <zone-id> is reported by the command's usage
+    ASSERT_TRUE(ControlCommandZone().supportsJson({ "get" }));
+}
+
+TEST_F(ControlCommandListTest, json)
+{
+    ASSERT_EQ(json(ControlCommandProg(), { "list" }).toJson(QJsonDocument::Compact), "[]");
+
+    Rule rule;
+    rule.ruleName = "Rule";
+    rule.ruleText = "tcp(443)";
+    ASSERT_TRUE(m_confRuleManager.addOrUpdateRule(rule));
+
+    App app;
+    app.appOriginPath = app.appPath = "C:\\test\\app1.exe";
+    app.filtersText = "tcp(80)\nudp(53)";
+    app.ruleSet = { rule.ruleId };
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    const QJsonObject appObject = json(ControlCommandProg(), { "get", app.appPath }).object();
+    ASSERT_EQ(appObject["id"].toInt(), app.appId);
+    ASSERT_EQ(appObject["filters"].toString(), app.filtersText);
+    ASSERT_EQ(appObject["rules"].toArray(), QJsonArray { int(rule.ruleId) });
+    ASSERT_TRUE(appObject["parked"].isBool());
+    ASSERT_TRUE(appObject["inLimit"].isDouble());
+    ASSERT_TRUE(appObject["proxy"].isDouble());
+    ASSERT_TRUE(appObject["groups"].isArray());
+    ASSERT_EQ(json(ControlCommandProg(), { "list" }).array(), QJsonArray { appObject });
+
+    const QJsonObject ruleObject = json(ControlCommandRule(), { "get", "Rule" }).object();
+    ASSERT_EQ(ruleObject["text"].toString(), rule.ruleText);
+    ASSERT_TRUE(ruleObject["period"].isDouble());
+    ASSERT_EQ(json(ControlCommandRule(), { "list" }).array(), QJsonArray { ruleObject });
+
+    Zone zone;
+    zone.zoneName = "Zone";
+    zone.sourceCode = "text";
+    zone.textInline = "10.0.0.1\n";
+    ASSERT_TRUE(m_confZoneManager.addOrUpdateZone(zone));
+    m_zoneListModel.setUp();
+
+    const QJsonObject zoneObject = json(ControlCommandZone(), { "get", "1" }).object();
+    ASSERT_EQ(zoneObject["text"].toString(), zone.textInline);
+    ASSERT_EQ(zoneObject["addressCount"].toInt(), 0);
+    ASSERT_EQ(zoneObject["lastRun"].toInt(-1), 0);
+    ASSERT_EQ(zoneObject["lastSuccess"].toInt(-1), 0);
+    ASSERT_EQ(json(ControlCommandZone(), { "list" }).array(), QJsonArray { zoneObject });
+
+    // The text of a URL's Zone isn't used
+    zone.sourceCode = "tasix";
+    ASSERT_TRUE(m_confZoneManager.addOrUpdateZone(zone));
+    ASSERT_FALSE(json(ControlCommandZone(), { "get", "1" }).object().contains("text"));
+}
+
+TEST_F(ControlCommandListTest, disabled)
+{
+    const ProcessCommandResult r =
+            process(ControlCommandProg(), { "list" }, /*disableCmdLine=*/true);
+
+    ASSERT_FALSE(r.ok);
+    ASSERT_EQ(r.errorMessage, "Command line disabled");
+}
+
+TEST_F(ControlCommandListTest, prog)
+{
+    ASSERT_TRUE(list(ControlCommandProg()).isEmpty());
+
+    App app;
+    app.appOriginPath = "C:\\Test\\App1.exe";
+    app.appPath = FileUtil::normalizePath(app.appOriginPath);
+    app.filtersText = "tcp(443)";
+    app.setAction(App::ActionAsk);
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    const QStringList lines = list(ControlCommandProg());
+    ASSERT_EQ(lines.size(), 1);
+    ASSERT_TRUE(lines[0].startsWith("acceptZones= action=ask "));
+    ASSERT_TRUE(lines[0].contains(QString(" id=%1 ").arg(app.appId)));
+    ASSERT_TRUE(lines[0].contains(" path=C:\\test\\app1.exe "));
+    ASSERT_FALSE(lines[0].contains("443"));
+
+    ASSERT_EQ(process(ControlCommandProg(), { "get", app.appOriginPath }).errorMessage, lines[0]);
+
+    // The other actions need the path
+    ASSERT_EQ(process(ControlCommandProg(), { "get" }).errorMessage, "<app-path> is empty");
+
+    // The report's codes stay
+    ASSERT_EQ(
+            int(process(ControlCommandProg(), { "report", app.appOriginPath }).commandResult), 73);
+}
+
+TEST_F(ControlCommandListTest, progOfSeveralPaths)
+{
+    const QString firstPath = "C:\\Test\\Multi1.exe";
+    const QString paths = firstPath + "\nC:\\Test\\Multi2.exe";
+
+    ASSERT_TRUE(process(ControlCommandProg(), { "allow", paths }).ok);
+
+    // All paths have effect only in a wildcard program
+    const App app = m_confAppManager.appByPath(firstPath);
+    ASSERT_TRUE(app.isValid());
+    ASSERT_TRUE(app.isWildcard);
+    ASSERT_EQ(app.appOriginPath, paths);
+    ASSERT_EQ(app.appPath, "C:\\test\\multi1.exe");
+
+    const QJsonObject appObject = json(ControlCommandProg(), { "get", paths }).object();
+    ASSERT_EQ(appObject["id"].toInt(), app.appId);
+    ASSERT_EQ(appObject["path"].toString(), "C:\\test\\multi1.exe\nc:\\test\\multi2.exe");
+    ASSERT_EQ(json(ControlCommandProg(), { "get", firstPath }).object(), appObject);
+    ASSERT_EQ(json(ControlCommandProg(), { "list" }).array(), QJsonArray { appObject });
+
+    const QStringList lines = list(ControlCommandProg());
+    ASSERT_EQ(lines.size(), 1);
+    ASSERT_TRUE(lines[0].contains(" path=C:\\test\\multi1.exe "));
+    ASSERT_FALSE(lines[0].contains("multi2"));
+
+    // The same first path is the same program: only the action is changed
+    ASSERT_TRUE(process(ControlCommandProg(), { "block", firstPath }).ok);
+    ASSERT_TRUE(m_confAppManager.appById(app.appId).blocked);
+
+    ASSERT_TRUE(process(ControlCommandProg(), { "allow", paths }).ok);
+    ASSERT_FALSE(m_confAppManager.appById(app.appId).blocked);
+    ASSERT_EQ(list(ControlCommandProg()).size(), 1);
+
+    ASSERT_TRUE(process(ControlCommandProg(), { "del", paths }).ok);
+    ASSERT_TRUE(list(ControlCommandProg()).isEmpty());
+}
+
+TEST_F(ControlCommandListTest, rule)
+{
+    ASSERT_TRUE(list(ControlCommandRule()).isEmpty());
+
+    // The driver has also an artificial Rule for the Global ones
+    for (const auto ruleType : { Rule::AppRule, Rule::GlobalBeforeAppsRule }) {
+        Rule rule;
+        rule.ruleType = ruleType;
+        rule.ruleName = QString("Rule %1").arg(int(ruleType));
+        rule.notes = "Note";
+        rule.ruleText = "tcp(443)";
+        ASSERT_TRUE(m_confRuleManager.addOrUpdateRule(rule));
+    }
+
+    const QStringList lines = list(ControlCommandRule());
+    ASSERT_EQ(lines.size(), 2);
+    ASSERT_TRUE(lines[0].contains(" id=1 "));
+    ASSERT_TRUE(lines[0].contains(" name=\"Rule 0\" notes=Note "));
+    ASSERT_TRUE(lines[0].contains(" type=app"));
+    ASSERT_TRUE(lines[1].contains(" type=global-before"));
+    ASSERT_FALSE(lines[0].contains("443"));
+
+    ASSERT_EQ(process(ControlCommandRule(), { "get", "Rule 0" }).errorMessage, lines[0]);
+
+    // The report's codes stay
+    ASSERT_EQ(int(process(ControlCommandRule(), { "report", "Rule 0" }).commandResult), 70);
+}
+
+TEST_F(ControlCommandListTest, proxy)
+{
+    ASSERT_TRUE(list(ControlCommandProxy()).isEmpty());
+
+    for (const char *name : { "A", "B" }) {
+        Proxy proxy;
+        proxy.name = name;
+        proxy.host = "127.0.0.1";
+        proxy.port = 1080;
+        proxy.userName = "user";
+        proxy.password = "secret";
+        ASSERT_TRUE(m_confProxyManager.addOrUpdateProxy(proxy));
+    }
+
+    Fort::conf().setDefaultProxyId(2);
+
+    // Without the password
+    const QString line = "acceptZones= default=%1 filterLocalhost=0 host=127.0.0.1 id=%2 name=%3"
+                         " notes= port=1080 proxyDns=0 proxyIPv6=1 proxyLocals=0 proxyUdp=1"
+                         " rejectZones= type=socks5 userName=user";
+
+    ASSERT_EQ(list(ControlCommandProxy()),
+            QStringList({ line.arg("0", "1", "A"), line.arg("1", "2", "B") }));
+
+    ASSERT_EQ(process(ControlCommandProxy(), { "get", "2" }).errorMessage, line.arg("1", "2", "B"));
+
+    const QJsonObject proxyObject = json(ControlCommandProxy(), { "get", "2" }).object();
+    ASSERT_EQ(proxyObject["userName"].toString(), "user");
+    ASSERT_EQ(proxyObject["port"].toInt(), 1080);
+    ASSERT_FALSE(proxyObject.contains("password"));
+
+    for (const char *proxyId : { "3", "0", "A" }) {
+        const ProcessCommandResult r = process(ControlCommandProxy(), { "get", proxyId });
+        ASSERT_TRUE(r.ok) << proxyId;
+        ASSERT_EQ(r.commandResult, Control::CommandResultError) << proxyId;
+        ASSERT_EQ(r.errorMessage, "Proxy not found") << proxyId;
+    }
+
+    // The proxy id is required
+    ASSERT_FALSE(process(ControlCommandProxy(), { "get" }).ok);
+}
+
+TEST_F(ControlCommandListTest, zone)
+{
+    ASSERT_TRUE(list(ControlCommandZone()).isEmpty());
+
+    Zone zone;
+    zone.zoneName = "My Zone";
+    zone.sourceCode = "text";
+    zone.enabled = false;
+    zone.textInline = "10.0.0.1";
+    ASSERT_TRUE(m_confZoneManager.addOrUpdateZone(zone));
+
+    // Without the text
+    const QString line = "customUrl=0 enabled=0 formData= id=1 jsonFilter= name=\"My Zone\""
+                         " source=text url=";
+
+    ASSERT_EQ(list(ControlCommandZone()), QStringList(line));
+
+    ASSERT_EQ(process(ControlCommandZone(), { "get", "1" }).errorMessage, line);
+
+    for (const char *action : { "get", "del" }) {
+        for (const char *zoneId : { "2", "0", "257", "A" }) {
+            const ProcessCommandResult r = process(ControlCommandZone(), { action, zoneId });
+            ASSERT_TRUE(r.ok) << action << zoneId;
+            ASSERT_EQ(r.commandResult, Control::CommandResultError) << action << zoneId;
+            ASSERT_EQ(r.errorMessage, "Zone not found") << action << zoneId;
+        }
+    }
+
+    // The zone id is required
+    ASSERT_FALSE(process(ControlCommandZone(), { "get" }).ok);
+}
+
+TEST_F(ControlCommandListTest, zoneText)
+{
+    // The cache's folder is relative to the current one
+    const QString currentPath = QDir::currentPath();
+    const auto currentPathGuard = qScopeGuard([&] { QDir::setCurrent(currentPath); });
+    ASSERT_TRUE(QDir::setCurrent(m_dir.path()));
+    ASSERT_TRUE(FileUtil::makePath("zones/"));
+
+    m_zoneListModel.setUp();
+
+    const auto getText = [](int zoneId) {
+        return process(ControlCommandZone(), { "get-text", zoneId, "zone.txt" });
+    };
+
+    // The inline text as is
+    Zone zone;
+    zone.zoneName = "Inline";
+    zone.sourceCode = "text";
+    zone.textInline = "# Comment\n10.0.0.1\n";
+    ASSERT_TRUE(m_confZoneManager.addOrUpdateZone(zone));
+    ASSERT_EQ(getText(zone.zoneId).errorMessage, zone.textInline);
+
+    // The addresses of a URL: the inline text isn't used
+    Zone urlZone;
+    urlZone.zoneName = "URL";
+    urlZone.sourceCode = "tasix";
+    urlZone.textInline = "10.0.0.1";
+    ASSERT_TRUE(m_confZoneManager.addOrUpdateZone(urlZone));
+
+    ProcessCommandResult r = getText(urlZone.zoneId);
+    ASSERT_FALSE(r.ok);
+    ASSERT_EQ(r.errorMessage, "The Zone's addresses aren't loaded");
+
+    TaskZoneDownloader worker;
+    worker.setZoneId(urlZone.zoneId);
+    worker.setCachePath("zones/");
+    ASSERT_TRUE(worker.storeAddresses({ u"10.0.0.2", u"10.0.0.4" }));
+
+    // The file being rewritten isn't removed
+    ASSERT_FALSE(getText(urlZone.zoneId).ok);
+    ASSERT_TRUE(FileUtil::fileExists(worker.cacheFileBinPath()));
+
+    urlZone.binChecksum = worker.binChecksum();
+    ASSERT_TRUE(m_confZoneManager.updateZoneResult(urlZone));
+
+    r = getText(urlZone.zoneId);
+    ASSERT_TRUE(r.ok);
+    ASSERT_EQ(r.errorMessage.split('\n', Qt::SkipEmptyParts),
+            QStringList({ "10.0.0.2", "10.0.0.4" }));
+
+    r = getText(3);
+    ASSERT_TRUE(r.ok);
+    ASSERT_EQ(r.commandResult, Control::CommandResultError);
+
+    // The file path is required
+    ASSERT_FALSE(process(ControlCommandZone(), { "get-text", "1" }).ok);
+}
+
+TEST_F(ControlCommandListTest, group)
+{
+    ASSERT_TRUE(list(ControlCommandGroup()).isEmpty());
+
+    Group group;
+    group.groupName = "Main";
+    group.enabled = false;
+    ASSERT_TRUE(m_confGroupManager.addOrUpdateGroup(group));
+
+    ASSERT_EQ(list(ControlCommandGroup()),
+            QStringList("enabled=0 exclusive=0 id=1 name=Main notes= period=0 periodEnabled=1"
+                        " rule="));
+
+    // The report's codes stay
+    ASSERT_EQ(int(process(ControlCommandGroup(), { "report", "1" }).commandResult), 71);
+}
+
+TEST_F(ControlCommandListTest, backupClientPath)
+{
+    class BackupCommand : public ControlCommandBackup
+    {
+    public:
+        using ControlCommandBackup::prepareClientArgs;
+    };
+
+    ProcessCommandResult r;
+
+    QVariantList args { "export", "my backup" };
+    ASSERT_TRUE(BackupCommand().prepareClientArgs(args, r));
+    ASSERT_EQ(args.value(1).toString(), QDir::current().absoluteFilePath("my backup"));
+
+    // An absolute path as is
+    args = { "import", m_dir.path() };
+    ASSERT_TRUE(BackupCommand().prepareClientArgs(args, r));
+    ASSERT_EQ(args.value(1).toString(), m_dir.path());
+
+    // The folder is required
+    for (const QVariantList &badArgs :
+            { QVariantList { "export" }, { "import", "" }, { "A", "B" } }) {
+        args = badArgs;
+        ASSERT_FALSE(BackupCommand().prepareClientArgs(args, r));
+        ASSERT_FALSE(process(ControlCommandBackup(), badArgs).ok);
+    }
+}
+
+TEST_F(ControlCommandListTest, backupNeedsWindows)
+{
+    // The service has no User Ini
+    for (const char *action : { "export", "import" }) {
+        ASSERT_TRUE(ControlCommandBackup().needsWindows({ action, m_dir.path() })) << action;
+    }
+}
+
+class ControlCommandBackupTest : public ControlCommandListTest
+{
+protected:
+    class UserFileSettings : public UserSettings
+    {
+    public:
+        explicit UserFileSettings(const QString &filePath) { setupIni(filePath); }
+    };
+
+    void SetUp() override;
+
+    bool process(const char *action) const;
+
+    bool spoilBackupFile(const char *fileName) const;
+    // The root page of the programs' table only: the DB's header and schema stay
+    bool spoilBackupPage(const char *fileName) const;
+
+    bool setTraffic(int bytes);
+    int traffic();
+
+    // A program of the options
+    bool addApp();
+    int appCount() const { return list(ControlCommandProg()).size(); }
+
+protected:
+    int m_closeCount = 0; // of the windows
+
+    const QString m_backupPath = m_dir.filePath("backup/");
+
+    UserFileSettings m_userSettings { m_dir.filePath("test.user.ini") };
+    StatManager m_statManager { m_dir.filePath("test.stat") };
+};
+
+void ControlCommandBackupTest::SetUp()
+{
+    ControlCommandListTest::SetUp();
+
+    m_ioc.set<UserSettings>(m_userSettings);
+    m_ioc.set<StatManager>(m_statManager);
+
+    m_statManager.setUp();
+
+    // The exported files
+    ASSERT_TRUE(FileUtil::writeFileData(m_settings.filePath(), "[base]\n"));
+    ASSERT_TRUE(FileUtil::writeFileData(m_userSettings.filePath(), "[base]\n"));
+
+    QObject::connect(&m_windowManager, &WindowManager::aboutToCloseAllWindows, &m_windowManager,
+            [&] { ++m_closeCount; });
+}
+
+bool ControlCommandBackupTest::process(const char *action) const
+{
+    const ProcessCommandResult r =
+            ControlCommandListTest::process(ControlCommandBackup(), { action, m_backupPath });
+
+    EXPECT_EQ(r.errorMessage, r.ok ? QString() : QString("Cannot %1 the backup").arg(action));
+
+    return r.ok;
+}
+
+bool ControlCommandBackupTest::spoilBackupFile(const char *fileName) const
+{
+    return FileUtil::writeFileData(
+            m_backupPath + fileName, QByteArray("Not a database. ").repeated(256));
+}
+
+bool ControlCommandBackupTest::spoilBackupPage(const char *fileName) const
+{
+    constexpr int pageSize = 4096;
+
+    const QString filePath = m_backupPath + fileName;
+
+    int rootPage = 0;
+    {
+        SqliteDb db(filePath, SqliteDb::OpenDefaultReadOnly);
+        if (!db.open())
+            return false;
+
+        rootPage = DbQuery(&db)
+                           .sql("SELECT rootpage FROM main.sqlite_master WHERE name = 'app';")
+                           .execute()
+                           .toInt();
+    }
+
+    QFile file(filePath);
+
+    return rootPage > 1 && file.open(QFile::ReadWrite) && file.seek((rootPage - 1) * pageSize)
+            && file.write(QByteArray(pageSize, '\xA5')) == pageSize;
+}
+
+bool ControlCommandBackupTest::setTraffic(int bytes)
+{
+    return DbQuery(m_statManager.sqliteDb())
+            .sql("INSERT OR REPLACE INTO traffic_day(traf_time, in_bytes, out_bytes)"
+                 " VALUES(1, ?1, 0);")
+            .vars({ bytes })
+            .executeOk();
+}
+
+int ControlCommandBackupTest::traffic()
+{
+    return DbQuery(m_statManager.sqliteDb())
+            .sql("SELECT in_bytes FROM traffic_day WHERE traf_time = 1;")
+            .execute()
+            .toInt();
+}
+
+bool ControlCommandBackupTest::addApp()
+{
+    App app;
+    app.appOriginPath = app.appPath = "C:\\test\\app1.exe";
+
+    return m_confAppManager.addOrUpdateApp(app);
+}
+
+TEST_F(ControlCommandBackupTest, exportImport)
+{
+    ASSERT_TRUE(setTraffic(1));
+    ASSERT_TRUE(process("export"));
+
+    ASSERT_TRUE(setTraffic(2));
+    ASSERT_TRUE(addApp());
+
+    // The windows are closed after the statistics' import
+    int closedTraffic = 0;
+    QObject::connect(&m_windowManager, &WindowManager::aboutToCloseAllWindows, &m_windowManager,
+            [&] { closedTraffic = traffic(); });
+
+    ASSERT_TRUE(process("import"));
+    ASSERT_EQ(traffic(), 1);
+    ASSERT_EQ(closedTraffic, 1);
+    ASSERT_EQ(appCount(), 0);
+    ASSERT_EQ(m_closeCount, 1);
+}
+
+TEST_F(ControlCommandBackupTest, importNoConf)
+{
+    ASSERT_TRUE(setTraffic(1));
+    ASSERT_TRUE(process("export"));
+    ASSERT_TRUE(FileUtil::removeFile(m_backupPath + "test.config"));
+
+    ASSERT_TRUE(setTraffic(2));
+
+    // Neither the statistics are imported, nor the windows are closed
+    ASSERT_FALSE(process("import"));
+    ASSERT_EQ(traffic(), 2);
+    ASSERT_EQ(m_closeCount, 0);
+}
+
+TEST_F(ControlCommandBackupTest, importBadConf)
+{
+    ASSERT_TRUE(setTraffic(1));
+    ASSERT_TRUE(process("export"));
+
+    ASSERT_TRUE(setTraffic(2));
+    ASSERT_TRUE(addApp());
+
+    // A damaged page with the readable version of the DB, then not a DB at all
+    for (const bool isWhole : { false, true }) {
+        ASSERT_TRUE(isWhole ? spoilBackupFile("test.config") : spoilBackupPage("test.config"));
+
+        // Neither the statistics and options are imported, nor the windows are closed
+        ASSERT_FALSE(process("import"));
+        ASSERT_EQ(traffic(), 2);
+        ASSERT_EQ(appCount(), 1);
+        ASSERT_EQ(m_closeCount, 0);
+    }
+}
+
+TEST_F(ControlCommandBackupTest, importNoStat)
+{
+    ASSERT_TRUE(process("export"));
+    ASSERT_TRUE(FileUtil::removeFile(m_backupPath + "test.stat"));
+
+    ASSERT_TRUE(setTraffic(2));
+    ASSERT_TRUE(addApp());
+
+    // The options of an old backup are imported
+    ASSERT_TRUE(process("import"));
+    ASSERT_EQ(traffic(), 2);
+    ASSERT_EQ(appCount(), 0);
+}
+
+TEST_F(ControlCommandBackupTest, importBadStat)
+{
+    ASSERT_TRUE(process("export"));
+    ASSERT_TRUE(spoilBackupFile("test.stat"));
+
+    ASSERT_TRUE(setTraffic(2));
+    ASSERT_TRUE(addApp());
+
+    // Neither the options are imported, nor the windows are closed
+    ASSERT_FALSE(process("import"));
+    ASSERT_EQ(traffic(), 2);
+    ASSERT_EQ(appCount(), 1);
+    ASSERT_EQ(m_closeCount, 0);
+}
+
+TEST_F(ControlCommandBackupTest, exportStatFailed)
+{
+    // The file can't be replaced
+    ASSERT_TRUE(FileUtil::makePath(m_backupPath + "test.stat"));
+
+    ASSERT_FALSE(process("export"));
+
+    // The options are exported anyway
+    for (const char *fileName : { "test.config", "test.ini", "test.user.ini" }) {
+        ASSERT_TRUE(FileUtil::fileExists(m_backupPath + fileName)) << fileName;
+    }
+}
+
+// The UI client's DB of a running Service
+TEST_F(ControlCommandListTest, readOnlyDb)
+{
+    App app;
+    app.appOriginPath = app.appPath = "C:\\test\\app1.exe";
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    Rule rule;
+    rule.ruleName = "Rule";
+    ASSERT_TRUE(m_confRuleManager.addOrUpdateRule(rule));
+
+    Proxy proxy;
+    proxy.name = "Proxy";
+    proxy.host = "127.0.0.1";
+    proxy.port = 1080;
+    ASSERT_TRUE(m_confProxyManager.addOrUpdateProxy(proxy));
+
+    Zone zone;
+    zone.zoneName = "Zone";
+    zone.sourceCode = "text";
+    ASSERT_TRUE(m_confZoneManager.addOrUpdateZone(zone));
+
+    Group group;
+    group.groupName = "Group";
+    ASSERT_TRUE(m_confGroupManager.addOrUpdateGroup(group));
+
+    ConfManager clientConfManager(
+            m_dir.filePath("test.config"), /*parent=*/nullptr, SqliteDb::OpenDefaultReadOnly);
+    m_ioc.set<ConfManager>(clientConfManager);
+    clientConfManager.setUp();
+    ASSERT_TRUE(m_confAppManager.sqliteDb()->isReadOnly());
+
+    ASSERT_EQ(list(ControlCommandProg()).size(), 1);
+    ASSERT_EQ(list(ControlCommandRule()).size(), 1);
+    ASSERT_EQ(list(ControlCommandProxy()).size(), 1);
+    ASSERT_EQ(list(ControlCommandZone()).size(), 1);
+    ASSERT_EQ(list(ControlCommandGroup()).size(), 1);
+
+    m_ioc.set<ConfManager>(m_confManager);
+}

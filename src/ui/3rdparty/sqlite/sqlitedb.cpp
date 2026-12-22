@@ -301,6 +301,32 @@ bool SqliteDb::setUserVersion(int v)
     return executeStr(sql);
 }
 
+bool SqliteDb::quickCheck()
+{
+    const QString result = DbQuery(this).sql("PRAGMA quick_check(1);").execute().toString();
+    const bool ok = (result == "ok");
+
+    if (!ok) {
+        qCWarning(LC) << "Check error:" << filePath()
+                      << (result.isEmpty() ? errorMessage() : result);
+    }
+
+    return ok;
+}
+
+int SqliteDb::fileUserVersion(const QString &filePath, bool checkPages)
+{
+    SqliteDb db(filePath, SqliteDb::OpenDefaultReadOnly);
+
+    if (!db.open())
+        return 0;
+
+    if (checkPages && !db.quickCheck())
+        return 0;
+
+    return db.userVersion();
+}
+
 QString SqliteDb::encoding()
 {
     return DbQuery(this).sql("PRAGMA encoding;").execute().toString();
@@ -390,13 +416,9 @@ QStringList SqliteDb::columnNames(const QString &tableName, const QString &schem
 bool SqliteDb::import(SqliteDb::MigrateOptions &opt)
 {
     // Get the importing DB version
-    {
-        SqliteDb db(opt.backupFilePath, SqliteDb::OpenDefaultReadOnly);
-        if (!db.open())
-            return false;
-
-        opt.userVersion = db.userVersion();
-    }
+    opt.userVersion = fileUserVersion(opt.backupFilePath);
+    if (opt.userVersion == 0)
+        return false;
 
     if (!importDb(opt))
         return false;

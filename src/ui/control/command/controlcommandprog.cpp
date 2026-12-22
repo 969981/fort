@@ -9,6 +9,8 @@
 #include <fortglobal.h>
 #include <manager/windowmanager.h>
 #include <util/conf/confutil.h>
+#include <util/fileutil.h>
+#include <util/variantutil.h>
 
 #include "controlcommandutil.h"
 
@@ -23,6 +25,7 @@ enum ProgAction : qint8 {
     ProgActionKill,
     ProgActionAsk,
     ProgActionAdd,
+    ProgActionList,
     ProgActionDel,
     ProgActionGet,
     ProgActionSet,
@@ -35,7 +38,7 @@ enum ProgAction : qint8 {
 QStringList progActionNames()
 {
     // Sync with enum ProgAction
-    return { "allow", "block", "kill", "ask", "add", "del", "get", "set", "set-filters",
+    return { "allow", "block", "kill", "ask", "add", "list", "del", "get", "set", "set-filters",
         "get-filters", "set-rules", "get-rules" };
 }
 
@@ -66,6 +69,11 @@ int progActionArgsCount(ProgAction progAction)
 {
     // The set actions have the fields or the <file-path> argument
     return (progAction >= ProgActionSet) ? 3 : 1;
+}
+
+bool isAppPathRequired(ProgAction progAction)
+{
+    return progAction != ProgActionAdd && progAction != ProgActionList;
 }
 
 ProgAction clientProgAction(const QVariantList &args)
@@ -216,11 +224,34 @@ bool setAppFields(ProcessCommandResult &r, App &app, const QVariantList &args)
     return confAppManager()->updateApp(app);
 }
 
+// The JSON has also the texts of many lines and the lists
+QVariantMap appObject(const App &app, bool isJson)
+{
+    QVariantMap fields = appFields(app);
+    fields.insert("path", isJson ? FileUtil::normalizePath(app.appOriginPath) : app.appPath);
+    fields.insert("id", app.appId);
+
+    if (isJson) {
+        QVariantList ruleIds;
+        VariantUtil::vectorToList(app.ruleSet, ruleIds);
+
+        fields.insert("filters", app.filtersText);
+        fields.insert("rules", ruleIds);
+    }
+
+    return fields;
+}
+
 bool getAppFields(ProcessCommandResult &r, const App &app)
 {
-    r.errorMessage = ControlCommandUtil::fieldsToTextWithId(appFields(app), app.appId);
+    return ControlCommandUtil::setObjectResult(r, appObject(app, r.isJson));
+}
 
-    return true;
+bool listApps(ProcessCommandResult &r)
+{
+    return ControlCommandUtil::listObjects(
+            r, [](const auto &func) { return confAppManager()->walkApps(func); },
+            [&](const App &app) { return appObject(app, r.isJson); });
 }
 
 bool setAppFilters(ProcessCommandResult &r, App &app, const QString &filtersText)
@@ -362,6 +393,9 @@ bool processCommandProgAction(
     case ProgActionAdd: {
         return windowManager()->showProgramEditForm(appPath);
     }
+    case ProgActionList: {
+        return listApps(r);
+    }
     default: // Allow, Block, Kill or Ask
         return confAppManager()->addOrUpdateAppPath(appPath, appActionByProg(progAction));
     }
@@ -379,11 +413,12 @@ bool ControlCommandProg::processCommand(const ProcessCommandArgs &p, ProcessComm
         r.errorMessage = "Usage: prog allow|block|kill|ask|add|del|report|get <app-path>"
                          " | prog set <app-path> <key>=<value>..."
                          " | prog set-filters|get-filters|set-rules|get-rules <app-path>"
-                         " <file-path>";
+                         " <file-path>"
+                         " | prog list";
         return false;
     }
 
-    if (progAction != ProgActionAdd && argAppPath(p.args).isEmpty()) {
+    if (isAppPathRequired(progAction) && argAppPath(p.args).isEmpty()) {
         r.errorMessage = "<app-path> is empty";
         return false;
     }
@@ -399,6 +434,14 @@ bool ControlCommandProg::needsWindows(const QVariantList &args) const
     // The add action shows the program's edit form
     bool report = false;
     return progActionByText(args.value(0).toString(), report) == ProgActionAdd;
+}
+
+bool ControlCommandProg::supportsJson(const QVariantList &args) const
+{
+    bool report = false;
+    const ProgAction progAction = progActionByText(args.value(0).toString(), report);
+
+    return progAction == ProgActionGet || progAction == ProgActionList;
 }
 
 ControlCommandBase::ClientFileArg ControlCommandProg::clientFileArg(const QVariantList &args) const

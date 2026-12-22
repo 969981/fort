@@ -7,7 +7,6 @@
 #include <model/zonesourcewrapper.h>
 #include <task/taskinfozonedownloader.h>
 #include <task/taskmanager.h>
-#include <util/conf/confutil.h>
 #include <util/json/jsonfilter.h>
 
 #include "controlcommandutil.h"
@@ -21,12 +20,15 @@ enum ZoneAction : qint8 {
     ZoneActionUpdate = 0,
     ZoneActionAdd,
     ZoneActionDel,
+    ZoneActionGet,
+    ZoneActionGetText,
+    ZoneActionList,
 };
 
 QStringList zoneActionNames()
 {
     // Sync with enum ZoneAction
-    return { "update", "add", "del" };
+    return { "update", "add", "del", "get", "get-text", "list" };
 }
 
 ZoneAction zoneActionByText(const QString &commandText)
@@ -36,11 +38,13 @@ ZoneAction zoneActionByText(const QString &commandText)
 
 int zoneActionArgsCount(ZoneAction zoneAction)
 {
-    // The add action has the <file-path> argument
+    // The add and get-text actions have the <file-path> argument
     switch (zoneAction) {
     case ZoneActionAdd:
+    case ZoneActionGetText:
         return 3;
     case ZoneActionDel:
+    case ZoneActionGet:
         return 2;
     default:
         return 1;
@@ -53,6 +57,18 @@ ZoneAction validZoneAction(const QVariantList &args)
     const ZoneAction zoneAction = zoneActionByText(args.value(0).toString());
 
     return (args.size() >= zoneActionArgsCount(zoneAction)) ? zoneAction : ZoneActionInvalid;
+}
+
+QVariantMap zoneFields(const Zone &zone)
+{
+    return {
+        { "source", zone.sourceCode },
+        { "enabled", zone.enabled },
+        { "customUrl", zone.customUrl },
+        { "url", zone.url },
+        { "formData", zone.formData },
+        { "jsonFilter", zone.jsonFilter },
+    };
 }
 
 bool fillZoneSource(ProcessCommandResult &r, Zone &zone, const QString &sourceCode)
@@ -83,14 +99,7 @@ bool fillZoneJsonFilter(ProcessCommandResult &r, Zone &zone, const QString &json
 
 bool fillZoneFields(ProcessCommandResult &r, Zone &zone, const QVariantList &args, int index)
 {
-    QVariantMap fields = {
-        { "source", zone.sourceCode },
-        { "enabled", zone.enabled },
-        { "customUrl", zone.customUrl },
-        { "url", zone.url },
-        { "formData", zone.formData },
-        { "jsonFilter", zone.jsonFilter },
-    };
+    QVariantMap fields = zoneFields(zone);
 
     if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r.errorMessage))
         return false;
@@ -129,25 +138,84 @@ bool addZone(ProcessCommandResult &r, const QVariantList &args)
     return true;
 }
 
-quint8 argZoneId(const QVariantList &args)
+qint64 timeSecs(const QDateTime &time)
 {
-    const uint zoneId = args.value(1).toUInt();
+    return time.isNull() ? 0 : time.toSecsSinceEpoch();
+}
 
-    return (zoneId <= uint(ConfUtil::zoneMaxCount())) ? zoneId : 0;
+// The JSON has also the inline text and the download's results
+QVariantMap zoneObject(const Zone &zone, bool isJson)
+{
+    QVariantMap fields = zoneFields(zone);
+    fields.insert("name", zone.zoneName);
+    fields.insert("id", zone.zoneId);
+
+    if (!isJson)
+        return fields;
+
+    fields.insert("addressCount", zone.addressCount);
+    fields.insert("lastRun", timeSecs(zone.lastRun));
+    fields.insert("lastSuccess", timeSecs(zone.lastSuccess));
+
+    if (taskManager()->taskInfoZoneDownloader()->isInlineZone(zone)) {
+        fields.insert("text", zone.textInline);
+    }
+
+    return fields;
+}
+
+bool loadZoneByArg(ProcessCommandResult &r, Zone &zone, const QVariantList &args)
+{
+    if (!confZoneManager()->loadZoneById(zone, args.value(1).toInt())) {
+        ControlCommandUtil::setErrorResult(r, "Zone not found");
+        return false;
+    }
+
+    return true;
+}
+
+bool getZoneFields(ProcessCommandResult &r, const QVariantList &args)
+{
+    Zone zone;
+
+    if (loadZoneByArg(r, zone, args)) {
+        ControlCommandUtil::setObjectResult(r, zoneObject(zone, r.isJson));
+    }
+
+    return true;
+}
+
+bool getZoneText(ProcessCommandResult &r, const QVariantList &args)
+{
+    Zone zone;
+
+    if (!loadZoneByArg(r, zone, args))
+        return true;
+
+    // The client writes the text to the file
+    if (!taskManager()->taskInfoZoneDownloader()->loadZoneText(zone, r.errorMessage)) {
+        r.errorMessage = "The Zone's addresses aren't loaded";
+        return false;
+    }
+
+    return true;
+}
+
+bool listZones(ProcessCommandResult &r)
+{
+    return ControlCommandUtil::listObjects(
+            r, [](const auto &func) { return confZoneManager()->walkZones(func); },
+            [&](const Zone &zone) { return zoneObject(zone, r.isJson); });
 }
 
 bool deleteZone(ProcessCommandResult &r, const QVariantList &args)
 {
-    auto confZoneManager = Fort::confZoneManager();
+    Zone zone;
 
-    const quint8 zoneId = argZoneId(args);
-
-    if (zoneId == 0 || confZoneManager->zoneNameById(zoneId).isEmpty()) {
-        ControlCommandUtil::setErrorResult(r, "Zone not found");
+    if (!loadZoneByArg(r, zone, args))
         return true;
-    }
 
-    return confZoneManager->deleteZone(zoneId);
+    return confZoneManager()->deleteZone(zone.zoneId);
 }
 
 bool processCommandZoneAction(
@@ -160,6 +228,15 @@ bool processCommandZoneAction(
     }
     case ZoneActionAdd: {
         return addZone(r, args);
+    }
+    case ZoneActionGet: {
+        return getZoneFields(r, args);
+    }
+    case ZoneActionGetText: {
+        return getZoneText(r, args);
+    }
+    case ZoneActionList: {
+        return listZones(r);
     }
     default: // Del
         return deleteZone(r, args);
@@ -175,7 +252,9 @@ bool ControlCommandZone::processCommand(const ProcessCommandArgs &p, ProcessComm
     if (zoneAction == ZoneActionInvalid) {
         r.errorMessage = "Usage: zone update"
                          " | zone add <zone-name> <file-path> [<key>=<value>...]"
-                         " | zone del <zone-id>";
+                         " | zone del|get <zone-id>"
+                         " | zone get-text <zone-id> <file-path>"
+                         " | zone list";
         return false;
     }
 
@@ -185,7 +264,21 @@ bool ControlCommandZone::processCommand(const ProcessCommandArgs &p, ProcessComm
     return processCommandZoneAction(r, p.args, zoneAction);
 }
 
+bool ControlCommandZone::supportsJson(const QVariantList &args) const
+{
+    const ZoneAction zoneAction = zoneActionByText(args.value(0).toString());
+
+    return zoneAction == ZoneActionGet || zoneAction == ZoneActionList;
+}
+
 ControlCommandBase::ClientFileArg ControlCommandZone::clientFileArg(const QVariantList &args) const
 {
-    return (validZoneAction(args) == ZoneActionAdd) ? ClientFileRead : ClientFileNone;
+    switch (validZoneAction(args)) {
+    case ZoneActionAdd:
+        return ClientFileRead;
+    case ZoneActionGetText:
+        return ClientFileWrite;
+    default:
+        return ClientFileNone;
+    }
 }

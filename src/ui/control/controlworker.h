@@ -15,6 +15,8 @@ class ControlWorker : public QObject
 
 public:
     static constexpr int defaultWaitMsecs = 700;
+    // Over the usual copying of a large DB
+    static constexpr int backupWaitMsecs = 5 * 60 * 1000;
     static constexpr quint32 dataMaxSize = 1 * 1024 * 1024;
 
     explicit ControlWorker(QLocalSocket *socket, QObject *parent = nullptr);
@@ -48,6 +50,7 @@ public:
 
     static QByteArray buildCommandData(
             Control::Command command, quint32 requestId = 0, const QVariantList &args = {});
+    // Fails for a too large data: its receiver would close the connection
     bool sendCommandData(const QByteArray &commandData);
 
     bool sendCommand(Control::Command command, const QVariantList &args = {});
@@ -87,6 +90,7 @@ private:
     bool sendRequest(Control::Command command, quint32 requestId, const QVariantList &args);
 
     void clearRequest();
+    bool hasRequestData() const;
     bool readRequest();
     void dispatchRequest(Control::Command command, quint32 requestId, const QVariantList &args);
 

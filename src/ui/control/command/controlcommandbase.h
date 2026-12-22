@@ -19,15 +19,18 @@ public:
 
     virtual bool processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const = 0;
 
-    // The command shows the windows, which the service has none of
+    // The command works with the windows or their settings, which the service has none of
     virtual bool needsWindows(const QVariantList & /*args*/) const { return false; }
+
+    // The command's result can be a JSON
+    virtual bool supportsJson(const QVariantList & /*args*/) const { return false; }
 
     // Client: The msecs of ControlWorker::waitResult() for the command's result
     virtual int resultWaitMsecs(const QVariantList &args) const;
 
 protected:
     // Client: Read or write the files of the user
-    bool prepareClientArgs(QVariantList &args, ProcessCommandResult &r) const;
+    virtual bool prepareClientArgs(QVariantList &args, ProcessCommandResult &r) const;
     virtual bool processClientResult(const QVariantList &args, ProcessCommandResult &r) const;
 
     // Client: The <file-path> argument's file to send its text instead of the path,

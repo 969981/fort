@@ -17,9 +17,9 @@
 #include <hostinfo/hostinfocache.h>
 #include <manager/translationmanager.h>
 #include <stat/statconnmanager.h>
-#include <util/compareutil.h>
 #include <util/conf/filterlinetext.h>
 #include <util/dateutil.h>
+#include <util/fileutil.h>
 #include <util/guiutil.h>
 #include <util/iconcache.h>
 #include <util/iconutil.h>
@@ -72,6 +72,16 @@ QString actionIconPath(const ConnRow &connRow)
 QVariant dataDisplayAppName(const ConnRow &connRow, int /*role*/)
 {
     return appInfoCache()->appName(connRow.appPath);
+}
+
+QVariant dataDisplayFileName(const ConnRow &connRow, int /*role*/)
+{
+    return FileUtil::fileName(connRow.appPath);
+}
+
+QVariant dataDisplayFilePath(const ConnRow &connRow, int /*role*/)
+{
+    return connRow.appPath;
 }
 
 QVariant dataDisplayProcessId(const ConnRow &connRow, int /*role*/)
@@ -184,6 +194,8 @@ using dataDisplay_func = QVariant (*)(const ConnRow &connRow, int role);
 
 static const dataDisplay_func dataDisplay_funcList[] = {
     &dataDisplayAppName,
+    &dataDisplayFileName,
+    &dataDisplayFilePath,
     &dataDisplayProcessId,
     &dataDisplayProtocolName,
     &dataDisplayLocalHostName,
@@ -198,112 +210,6 @@ static const dataDisplay_func dataDisplay_funcList[] = {
     &dataDisplayReason,
     &dataDisplayTime,
 };
-
-int compareDisplayTexts(dataDisplay_func func, const ConnRow &a, const ConnRow &b)
-{
-    return QString::compare(func(a, Qt::DisplayRole).toString(),
-            func(b, Qt::DisplayRole).toString(), Qt::CaseInsensitive);
-}
-
-int compareIps(const ConnRow &a, const ConnRow &b, ip_addr_t Conn::*ip)
-{
-    return NetUtil::compareIps(a.*ip, a.isIPv6, b.*ip, b.isIPv6);
-}
-
-int compareAppNames(const ConnRow &a, const ConnRow &b)
-{
-    return compareDisplayTexts(&dataDisplayAppName, a, b);
-}
-
-int compareProcessIds(const ConnRow &a, const ConnRow &b)
-{
-    return CompareUtil::compareValues(a.pid, b.pid);
-}
-
-int compareProtocolNames(const ConnRow &a, const ConnRow &b)
-{
-    return compareDisplayTexts(&dataDisplayProtocolName, a, b);
-}
-
-int compareLocalHostNames(const ConnRow &a, const ConnRow &b)
-{
-    return compareDisplayTexts(&dataDisplayLocalHostName, a, b);
-}
-
-int compareLocalIps(const ConnRow &a, const ConnRow &b)
-{
-    return compareIps(a, b, &Conn::localIp);
-}
-
-int compareLocalPorts(const ConnRow &a, const ConnRow &b)
-{
-    return CompareUtil::compareValues(a.localPort, b.localPort);
-}
-
-int compareRemoteHostNames(const ConnRow &a, const ConnRow &b)
-{
-    return compareDisplayTexts(&dataDisplayRemoteHostName, a, b);
-}
-
-int compareRemoteIps(const ConnRow &a, const ConnRow &b)
-{
-    return compareIps(a, b, &Conn::remoteIp);
-}
-
-int compareRemotePorts(const ConnRow &a, const ConnRow &b)
-{
-    return CompareUtil::compareValues(a.remotePort, b.remotePort);
-}
-
-int compareCountries(const ConnRow &a, const ConnRow &b)
-{
-    return CompareUtil::compareValues(a.country, b.country);
-}
-
-int compareDirections(const ConnRow &a, const ConnRow &b)
-{
-    return CompareUtil::compareValues(a.inbound, b.inbound);
-}
-
-int compareActions(const ConnRow &a, const ConnRow &b)
-{
-    // Allowed, Blocked, Dropped
-    if (a.blocked != b.blocked) {
-        return CompareUtil::compareValues(a.blocked, b.blocked);
-    }
-
-    return CompareUtil::compareValues(a.dropped, b.dropped);
-}
-
-int compareReasons(const ConnRow &a, const ConnRow &b)
-{
-    return CompareUtil::compareValues(a.reason, b.reason);
-}
-
-int compareTimes(const ConnRow &a, const ConnRow &b)
-{
-    return CompareUtil::compareValues(a.connId, b.connId);
-}
-
-using compareConnRows_func = int (*)(const ConnRow &a, const ConnRow &b);
-
-static const compareConnRows_func compareConnRows_funcList[] = {
-    &compareAppNames,
-    &compareProcessIds,
-    &compareProtocolNames,
-    &compareLocalHostNames,
-    &compareLocalIps,
-    &compareLocalPorts,
-    &compareRemoteHostNames,
-    &compareRemoteIps,
-    &compareRemotePorts,
-    &compareCountries,
-    &compareDirections,
-    &compareActions,
-    &compareReasons,
-    &compareTimes,
-};
-static_assert(std::size(compareConnRows_funcList) == int(ConnListColumn::Count));
 
 }
 
@@ -458,13 +364,6 @@ const ConnRow &ConnListModel::connRowAt(int row) const
     updateRowCache(row);
 
     return m_connRow;
-}
-
-int ConnListModel::compareConnRows(const ConnRow &a, const ConnRow &b, ConnListColumn column)
-{
-    const compareConnRows_func func = compareConnRows_funcList[int(column)];
-
-    return func(a, b);
 }
 
 QString ConnListModel::rowsAsFilter(const QVector<int> &rows) const
@@ -992,11 +891,15 @@ QString ConnListModel::columnName(const ConnListColumn column, int role)
 
         g_columnTooltips = {
             QString(),
+            QString(),
+            QString(),
             tr("Process ID"),
         };
 
         g_columnNames = {
             tr("Program"),
+            tr("File Name"),
+            tr("File Path"),
             "PID",
             tr("Protocol"),
             tr("Local Host Name"),

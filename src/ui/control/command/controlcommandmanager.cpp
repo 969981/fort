@@ -104,14 +104,34 @@ bool checkCommandWindows(
 bool ControlCommandManager::processCommandClient(
         Control::Command command, QVariantList &args, ProcessCommandResult &r)
 {
-    return commandByType(command)->processCommandClient(command, args, r);
+    const ControlCommandBase *controlCommand = commandByType(command);
+
+    if (Fort::settings()->isJson() && !controlCommand->supportsJson(args)) {
+        r.errorMessage = "The command has no JSON output";
+        return false;
+    }
+
+    return controlCommand->processCommandClient(command, args, r);
 }
 
 bool ControlCommandManager::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r)
 {
     const ControlCommandBase *command = commandByType(p.command);
 
-    const bool ok = checkCommandWindows(command, p.args, r) && command->processCommand(p, r);
+    QVariantList args = p.args;
+
+    // The RPC's arguments are its own
+    r.isJson = (command != &commandRpc) && ControlCommandUtil::takeJsonArg(args);
+
+    const ProcessCommandArgs commandArgs = {
+        .worker = p.worker,
+        .command = p.command,
+        .requestId = p.requestId,
+        .args = args,
+    };
+
+    const bool ok =
+            checkCommandWindows(command, args, r) && command->processCommand(commandArgs, r);
 
     if (!ok && r.errorMessage.isEmpty()) {
         r.errorMessage = "Invalid command";
@@ -138,5 +158,8 @@ bool ControlCommandManager::processCommand(const ProcessCommandArgs &p, ProcessC
 void ControlCommandManager::sendResult(
         ControlWorker *w, quint32 requestId, const ProcessCommandResult &r)
 {
-    w->sendResult(requestId, r.ok, { r.commandResult, r.errorMessage });
+    if (w->sendResult(requestId, r.ok, { r.commandResult, r.errorMessage }))
+        return;
+
+    w->sendResult(requestId, /*ok=*/false, { Control::CommandResultNone, "Too large result" });
 }
