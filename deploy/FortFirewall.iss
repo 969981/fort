@@ -92,12 +92,13 @@ Name: "{group}\{cm:UninstallProgram,{#APP_NAME}}"; Filename: "{uninstallexe}"; T
 
 ; Desktop shortcut
 Name: "{commondesktop}\{#APP_NAME}"; Filename: "{#APP_EXE}"; WorkingDir: "{app}"; \
-  Parameters: "--lang {code:LanguageName}"; Tasks: desktopicon
+  Parameters: "--lang {code:LanguageName}"; Tasks: desktopicon; Check: not HasDesktopIcon
 
 [Run]
 ; 1. Uninstall -> 2. Install Driver -> 3. Portable -> 4. Service
 
-Filename: "{#APP_EXE}"; Parameters: "-u explorer"; Flags: runasoriginaluser
+Filename: "{#APP_EXE}"; Parameters: "-u explorer"; Flags: runasoriginaluser; \
+  BeforeInstall: ShowMarqueeProgress
 Filename: "{#APP_EXE}"; Parameters: "-u most"; AfterInstall: ReinstallDriver
 
 Filename: "{#APP_EXE}"; Parameters: "-i portable"; Tasks: portable
@@ -187,6 +188,12 @@ begin
     SetEnvironmentVariable('FORT_DRIVER_LOG_DIR', ExtractFileDir(LogPath));
 end;
 
+procedure ShowMarqueeProgress();
+begin
+  { The [Run] entries' duration is unknown: the gauge filled by the files would look finished }
+  WizardForm.ProgressGauge.Style := npbstMarquee;
+end;
+
 procedure ReinstallDriver();
 var
   LogDir: String;
@@ -273,6 +280,14 @@ end;
 function IsUpgrade(): Boolean;
 begin
   Result := IsUpgradeVar;
+end;
+
+function HasDesktopIcon(): Boolean;
+begin
+  { Setup deletes and re-creates an existing shortcut, which resets its position on the desktop:
+    keep the one of the previous install in the same directory }
+  Result := (CompareText(WizardForm.PrevAppDir, ExpandConstant('{app}')) = 0)
+      and FileExists(ExpandConstant('{commondesktop}\{#APP_NAME}.lnk'));
 end;
 
 function IsWindows10OrNewer(): Boolean;
