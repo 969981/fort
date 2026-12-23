@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -130,6 +141,10 @@
     </message>
     <message>
         <source>Expand All</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Graph</source>
         <translation></translation>
     </message>
     <message>
@@ -439,6 +454,17 @@ Make sure that you have a fresh backup.</source>
     </message>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
         <translation></translation>
     </message>
 </context>
@@ -3004,6 +3030,29 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
         <translation></translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation></translation>
     </message>
@@ -3031,10 +3080,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
         <translation></translation>
     </message>
     <message>
@@ -3155,10 +3200,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
     <message>
         <source>Speed Limiter Enabled</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
         <translation></translation>
     </message>
     <message>

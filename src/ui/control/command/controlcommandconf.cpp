@@ -75,23 +75,32 @@ bool processCommandConfAction(
 
 }
 
-bool ControlCommandConf::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
+bool ControlCommandConf::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
-    const ConfAction confAction = confActionByText(p.args.value(0).toString());
+    const ConfAction confAction = confActionByText(args.value(0).toString());
 
-    const bool isSetEmpty = (confAction == ConfActionSet && p.args.size() < 2);
+    const bool isSetEmpty = (confAction == ConfActionSet && args.size() < 2);
     if (confAction == ConfActionNone || isSetEmpty) {
         r.errorMessage = "Usage: conf update-driver | conf set <key>=<value>... | conf get";
         return false;
     }
 
-    if (!ControlCommandUtil::checkCommandActionPassword(r, confAction, ConfActionUpdateDriver))
-        return false;
+    return true;
+}
+
+bool ControlCommandConf::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
+{
+    const ConfAction confAction = confActionByText(p.args.value(0).toString());
 
     return processCommandConfAction(r, p.args, confAction);
 }
 
-bool ControlCommandConf::supportsJson(const QVariantList &args) const
+bool ControlCommandConf::isReadOnly(const QVariantList &args) const
 {
     return confActionByText(args.value(0).toString()) == ConfActionGet;
+}
+
+bool ControlCommandConf::supportsJson(const QVariantList &args) const
+{
+    return isReadOnly(args);
 }

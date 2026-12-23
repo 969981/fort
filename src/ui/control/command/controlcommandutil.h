@@ -40,9 +40,9 @@ public:
         return setListResult(r, ok, objects);
     }
 
+    // The command is allowed by the command line's mode and the password.
     // The password is checked temporarily: unchecked after the command by its manager
-    static bool checkCommandActionPassword(
-            ProcessCommandResult &r, quint32 action, quint32 passwordNotRequiredActions = 0);
+    static bool checkCommandActionPassword(const ProcessCommandArgs &p, ProcessCommandResult &r);
 
     static void uncheckCommandActionPassword();
 
@@ -79,6 +79,10 @@ public:
 
     // The fields' text with every text escaped by escapedText(), quoted or not
     static QString escapedFieldsToText(const QVariantMap &fields);
+
+    // The command as in the command line, to show it to the user: the invisible characters and
+    // the ones changing the text's direction are replaced with <U+XXXX>
+    static QString commandText(Control::Command command, const QVariantList &args);
 
     // Client: The absolute path of the user's path, relative to the working directory
     static QString clientFilePath(const QString &path);

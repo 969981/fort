@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>Tutto il traffico</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>Picco: Entr %1, Usc %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>Espandi tutto</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>Grafico</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Assicurati di avere un nuovo backup.</translation>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>Solo i nuovi programmi saranno aggiunti dopo aver effettuato l&apos;importazione. Continuare?</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>Consentire questo comando dalla riga di comando?</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>Conferma del comando</translation>
     </message>
 </context>
 <context>
@@ -3061,6 +3087,32 @@ O sposta qui una finestra con la voce &quot;Aggancia a Il mio forte&quot; del su
         <translation>Per quanto tempo il filtro resta disabilitato, poi viene riabilitato (Disabilitato: nessun limite)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>Riga di comando:</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>Completo</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>Con conferma</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>Sola lettura</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>Con conferma: chiedi la password per ogni comando di controllo che modifica qualcosa, consenti gli altri come in &quot;Sola lettura&quot;. Richiede che la password sia impostata.
+Sola lettura: consenti solo i comandi di controllo che non modificano nulla, senza la password: tutti gli utenti del computer possono leggere le impostazioni, le statistiche e le connessioni.
+Disabilitato: rifiuta i comandi di controllo.
+L&apos;integrazione con Windows Explorer funziona solo nelle modalità &quot;Completo&quot; e &quot;Con conferma&quot;.</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>Durata dell&apos;auto-apprendimento:</translation>
     </message>
@@ -3091,10 +3143,6 @@ così il traffico è bloccato prima dell&apos;avvio del firewall e mentre è fer
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>Non consentire di arrestare o sospendere il servizio</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>Rifiuta i comandi di controllo dalla riga di comando</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ così il traffico è bloccato prima dell&apos;avvio del firewall e mentre è fer
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>Limitatore di velocità abilitato</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>Disabilita la gestione della riga di comando</translation>
     </message>
     <message>
         <source>Custom</source>

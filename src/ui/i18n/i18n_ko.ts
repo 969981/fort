@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>모든 트래픽</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>최고: 인 %1, 아웃 %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>모두 펼치기</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>그래프</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Make sure that you have a fresh backup.</source>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>가져오기가 성공하면 새 프로그램만 추가됩니다. 계속하시겠습니까?</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>명령줄의 이 명령을 허용하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>명령 확인</translation>
     </message>
 </context>
 <context>
@@ -3061,6 +3087,32 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
         <translation>필터가 비활성화된 채로 유지되는 시간, 그 후 다시 활성화됨 (비활성화: 제한 없음)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>명령줄:</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>확인 후 허용</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>읽기 전용</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>확인 후 허용: 무언가를 변경하는 제어 명령마다 암호를 묻고, 나머지는 &quot;읽기 전용&quot;과 같이 허용합니다. 암호가 설정되어 있어야 합니다.
+읽기 전용: 아무것도 변경하지 않는 제어 명령만 암호 없이 허용합니다. 컴퓨터의 모든 사용자가 설정, 통계 및 연결을 읽을 수 있습니다.
+비활성화: 제어 명령을 거부합니다.
+Windows 탐색기와의 통합은 &quot;전체&quot; 및 &quot;확인 후 허용&quot; 모드에서만 작동합니다.</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>자동 학습 지속 시간:</translation>
     </message>
@@ -3091,10 +3143,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>서비스의 중지 또는 일시 중지를 허용하지 않음</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>명령줄의 제어 명령 거부</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>속도 제한 기능 포함</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>명령줄 관리 사용 안 함</translation>
     </message>
     <message>
         <source>Custom</source>

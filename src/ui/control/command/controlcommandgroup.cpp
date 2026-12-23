@@ -175,13 +175,13 @@ bool processCommandGroupAction(
 
 }
 
-bool ControlCommandGroup::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
+bool ControlCommandGroup::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
     bool report = false;
-    const GroupAction groupAction = groupActionByText(p.args.value(0).toString(), report);
+    const GroupAction groupAction = groupActionByText(args.value(0).toString(), report);
 
     const bool isValidAction = (groupAction != GroupActionInvalid || report);
-    if (!isValidAction || p.args.size() < groupActionArgsCount(groupAction)) {
+    if (!isValidAction || args.size() < groupActionArgsCount(groupAction)) {
         r.errorMessage = "Usage: group on|off|report|del <group-id>"
                          " | group add <group-name> [<key>=<value>...]"
                          " | group set <group-id> <key>=<value>..."
@@ -189,10 +189,23 @@ bool ControlCommandGroup::processCommand(const ProcessCommandArgs &p, ProcessCom
         return false;
     }
 
-    if (!ControlCommandUtil::checkCommandActionPassword(r, groupAction))
-        return false;
+    return true;
+}
+
+bool ControlCommandGroup::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
+{
+    bool report = false;
+    const GroupAction groupAction = groupActionByText(p.args.value(0).toString(), report);
 
     return processCommandGroupAction(r, p.args, groupAction, report);
+}
+
+bool ControlCommandGroup::isReadOnly(const QVariantList &args) const
+{
+    bool report = false;
+    const GroupAction groupAction = groupActionByText(args.value(0).toString(), report);
+
+    return report || groupAction == GroupActionList;
 }
 
 bool ControlCommandGroup::supportsJson(const QVariantList &args) const

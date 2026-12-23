@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>كافة حركة المرور</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>الذروة: استقبال %1، إرسال %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>توسيع الكل</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>المخطط</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Make sure that you have a fresh backup.</source>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>سيتم إضافة برامج جديدة فقط بعد الاستيراد بنجاح. هل تريد المتابعة؟</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>هل تريد السماح بهذا الأمر من سطر الأوامر؟</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>تأكيد الأمر</translation>
     </message>
 </context>
 <context>
@@ -2791,7 +2817,7 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
     <message>
         <source>Windows Explorer integration</source>
-        <translation>الاندماج مع مسكتشف Windows</translation>
+        <translation>الاندماج مع مستكشف Windows</translation>
     </message>
     <message>
         <source>Control Panel: Sounds integration</source>
@@ -3061,6 +3087,32 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
         <translation>المدة التي يبقى فيها المرشّح معطلاً، ثم يُفعَّل مجدداً (معطل: بلا حد)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>سطر الأوامر:</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>كامل</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>مع التأكيد</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>للقراءة فقط</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>مع التأكيد: طلب كلمة المرور عند كل أمر تحكم يغيّر أي شيء، والسماح بالأوامر الأخرى كما في &quot;للقراءة فقط&quot;. يتطلب تعيين كلمة المرور.
+للقراءة فقط: السماح فقط بأوامر التحكم التي لا تغيّر شيئًا، بدون كلمة المرور: يمكن لجميع مستخدمي الحاسوب قراءة الإعدادات والإحصائيات والاتصالات.
+عدم التفعيل: رفض أوامر التحكم.
+لا يعمل الاندماج مع مستكشف Windows إلا في الوضعين &quot;كامل&quot; و&quot;مع التأكيد&quot;.</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>مدة التعلم التلقائي:</translation>
     </message>
@@ -3091,10 +3143,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>عدم السماح بإيقاف الخدمة أو إيقافها مؤقتاً</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>رفض أوامر التحكم من سطر الأوامر</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>تفعيل محدد السرعة</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>تعطيل الإدارة عبر سطر الأوامر</translation>
     </message>
     <message>
         <source>Custom</source>

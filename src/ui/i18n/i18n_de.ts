@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>Gesamter Datenverkehr</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>Spitze: Eingehend %1, Ausgehend %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>Alle ausklappen</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>Diagramm</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Stellen Sie sicher, dass Sie eine neue Sicherung haben.</translation>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>Nach erfolgreichem Importieren werden nur neue Programme hinzugefügt. Fortfahren?</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>Diesen Befehl von der Befehlszeile zulassen?</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>Befehlsbestätigung</translation>
     </message>
 </context>
 <context>
@@ -3061,6 +3087,32 @@ Oder verschieben Sie ein Fenster mit dem Eintrag &quot;In Mein Fort andocken&quo
         <translation>Wie lange der Filter deaktiviert bleibt, danach wird er wieder aktiviert (Deaktiviert: unbegrenzt)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>Befehlszeile:</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>Vollständig</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>Mit Bestätigung</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>Nur Lesen</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>Mit Bestätigung: Bei jedem Steuerbefehl, der etwas ändert, nach dem Passwort fragen, die übrigen wie bei &quot;Nur Lesen&quot; zulassen. Dafür muss das Passwort festgelegt sein.
+Nur Lesen: Nur die Steuerbefehle zulassen, die nichts ändern, ohne Passwort: Alle Benutzer des Computers können die Einstellungen, die Statistiken und die Verbindungen lesen.
+Deaktiviert: Die Steuerbefehle ablehnen.
+Die Windows Explorer-Integration funktioniert nur in den Modi &quot;Vollständig&quot; und &quot;Mit Bestätigung&quot;.</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>Dauer des automatischen Lernens:</translation>
     </message>
@@ -3091,10 +3143,6 @@ damit der Datenverkehr vor dem Start der Firewall und während sie gestoppt ist 
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>Das Beenden oder Anhalten des Dienstes nicht erlauben</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>Steuerbefehle von der Befehlszeile ablehnen</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ damit der Datenverkehr vor dem Start der Firewall und während sie gestoppt ist 
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>Geschwindigkeitsbegrenzer aktiviert</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>Verwaltung über die Befehlszeile deaktivieren</translation>
     </message>
     <message>
         <source>Custom</source>

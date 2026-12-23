@@ -17,10 +17,20 @@ public:
     virtual bool processCommandClient(
             Control::Command command, QVariantList &args, ProcessCommandResult &r) const;
 
+    // The arguments are valid, else the usage or the invalid one
+    virtual bool checkArgs(const QVariantList &args, ProcessCommandResult &r) const = 0;
+
+    // Runs the allowed command with the arguments checked by checkArgs()
     virtual bool processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const = 0;
 
     // The command works with the windows or their settings, which the service has none of
     virtual bool needsWindows(const QVariantList & /*args*/) const { return false; }
+
+    // The command is allowed in any mode of the command line and without the password
+    virtual bool isAlwaysAllowed(const QVariantList & /*args*/) const { return false; }
+
+    // The command only reads: it changes nothing and shows no windows
+    virtual bool isReadOnly(const QVariantList & /*args*/) const { return false; }
 
     // The command's result can be a JSON
     virtual bool supportsJson(const QVariantList & /*args*/) const { return false; }
@@ -29,6 +39,9 @@ public:
     virtual int resultWaitMsecs(const QVariantList &args) const;
 
 protected:
+    // The command's action is "report"
+    static bool isReportAction(const QVariantList &args);
+
     // Client: Read or write the files of the user
     virtual bool prepareClientArgs(QVariantList &args, ProcessCommandResult &r) const;
     virtual bool processClientResult(const QVariantList &args, ProcessCommandResult &r) const;

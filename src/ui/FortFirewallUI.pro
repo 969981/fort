@@ -95,6 +95,7 @@ SOURCES += \
     form/conn/appconnswindow.cpp \
     form/conn/apppendingconnswindow.cpp \
     form/activity/activitycontroller.cpp \
+    form/activity/activitygraph.cpp \
     form/activity/activitywindow.cpp \
     form/conn/connectionscontroller.cpp \
     form/conn/connectionswindow.cpp \
@@ -157,6 +158,7 @@ SOURCES += \
     form/controls/treeview.cpp \
     form/controls/windowmenubutton.cpp \
     form/dialog/aboutdialog.cpp \
+    form/dialog/commandpassworddialog.cpp \
     form/dialog/dialogsizekeeper.cpp \
     form/dialog/dialogutil.cpp \
     form/dialog/passworddialog.cpp \
@@ -180,6 +182,7 @@ SOURCES += \
     form/graph/graphpoints.cpp \
     form/graph/graphpopup.cpp \
     form/graph/graphscontroller.cpp \
+    form/graph/graphsecondtimer.cpp \
     form/graph/graphspeeditem.cpp \
     form/graph/graphswindow.cpp \
     form/graph/graphview.cpp \
@@ -281,6 +284,7 @@ SOURCES += \
     manager/servicemanager.cpp \
     manager/translationmanager.cpp \
     manager/windowmanager.cpp \
+    model/activityhistory.cpp \
     model/activityservicenames.cpp \
     model/activitysnapshot.cpp \
     model/activitytreedata.cpp \
@@ -552,6 +556,7 @@ HEADERS += \
     form/conn/appconnswindow.h \
     form/conn/apppendingconnswindow.h \
     form/activity/activitycontroller.h \
+    form/activity/activitygraph.h \
     form/activity/activitywindow.h \
     form/conn/connectionscontroller.h \
     form/conn/connectionswindow.h \
@@ -614,6 +619,7 @@ HEADERS += \
     form/controls/treeview.h \
     form/controls/windowmenubutton.h \
     form/dialog/aboutdialog.h \
+    form/dialog/commandpassworddialog.h \
     form/dialog/dialogsizekeeper.h \
     form/dialog/dialogutil.h \
     form/dialog/passworddialog.h \
@@ -638,6 +644,7 @@ HEADERS += \
     form/graph/graphpoints.h \
     form/graph/graphpopup.h \
     form/graph/graphscontroller.h \
+    form/graph/graphsecondtimer.h \
     form/graph/graphspeeditem.h \
     form/graph/graphswindow.h \
     form/graph/graphview.h \
@@ -745,6 +752,7 @@ HEADERS += \
     manager/servicemanager.h \
     manager/translationmanager.h \
     manager/windowmanager.h \
+    model/activityhistory.h \
     model/activityservicenames.h \
     model/activitysnapshot.h \
     model/activitytreedata.h \

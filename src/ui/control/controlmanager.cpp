@@ -1,7 +1,6 @@
 #include "controlmanager.h"
 
 #include <QApplication>
-#include <QHash>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLoggingCategory>
@@ -107,38 +106,13 @@ void ControlManager::closeAllClients()
 
 bool ControlManager::processCommandClient(ProcessCommandResult &r)
 {
-    static QHash<QString, Control::Command> g_commandsMap = {
-        { "home", Control::CommandMain },
-        { "graph", Control::CommandGraph },
-        { "filter", Control::CommandFilter },
-        { "filter-mode", Control::CommandFilterMode },
-        { "block", Control::CommandBlock },
-        { "prog", Control::CommandProg },
-        { "group", Control::CommandGroup },
-        { "conf", Control::CommandConf },
-        { "backup", Control::CommandBackup },
-        { "zone", Control::CommandZone },
-        { "rule", Control::CommandRule },
-        { "addr", Control::CommandAddr },
-        { "dns", Control::CommandDns },
-        { "period", Control::CommandPeriod },
-        { "proxy", Control::CommandProxy },
-        { "simulate", Control::CommandSimulate },
-        { "conn", Control::CommandConn },
-        { "traffic", Control::CommandTraffic },
-        { "pending", Control::CommandPending },
-        { "window", Control::CommandWindow },
-        { "ui", Control::CommandUi },
-        { "report", Control::CommandReport },
-    };
-
     const auto settings = Fort::settings();
 
     ConsoleOutput out(settings->outputPath());
 
     const QString controlCommand = settings->controlCommand();
 
-    const Control::Command command = g_commandsMap.value(controlCommand, Control::CommandNone);
+    const Control::Command command = Control::commandByName(controlCommand);
 
     if (command == Control::CommandNone) {
         out.write({ "Unknown control command:", controlCommand });
@@ -193,7 +167,7 @@ bool ControlManager::postCommand(Control::Command command, const QVariantList &a
     }
 
     // Read response
-    if (!w.waitResult(commandOk, resultWaitMsecs)) {
+    if (!w.waitCommandResult(commandOk, resultWaitMsecs)) {
         return postCommandError(r, "No result from the running instance");
     }
 
@@ -267,7 +241,7 @@ bool ControlManager::processRequest(
     // XXX: OsUtil::setThreadIsBusy(true);
 
     ProcessCommandResult r;
-    r.disableCmdLine = ini().disableCmdLine();
+    r.cmdLineMode = Control::CmdLineMode(ini().cmdLineMode());
 
     const bool ok = ControlCommandManager::processCommand(
             {

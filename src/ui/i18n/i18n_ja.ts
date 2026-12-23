@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>すべてのトラフィック</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>ピーク: 受信 %1、送信 %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>すべて展開</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>グラフ</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Make sure that you have a fresh backup.</source>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>インポートが成功すると、新しいプログラムのみが追加されます。続行しますか?</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>コマンドラインからのこのコマンドを許可しますか?</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>コマンドの確認</translation>
     </message>
 </context>
 <context>
@@ -3061,6 +3087,32 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
         <translation>フィルターを無効にしておく時間。その後再び有効になります (無効: 無制限)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>コマンドライン :</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>フル</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>確認あり</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>読み取り専用</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>確認あり: 何かを変更する制御コマンドごとにパスワードを要求し、その他は「読み取り専用」と同様に許可します。パスワードの設定が必要です。
+読み取り専用: 何も変更しない制御コマンドのみをパスワードなしで許可します。コンピューターのすべてのユーザーが設定、統計、接続を読み取れます。
+無効: 制御コマンドを拒否します。
+Windowsエクスプローラーへの統合は、「フル」と「確認あり」のモードでのみ機能します。</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>自動学習の継続時間 :</translation>
     </message>
@@ -3091,10 +3143,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>サービスの停止と一時停止を許可しない</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>コマンド ラインからの制御コマンドを拒否</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>速度制限を有効にする</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>コマンドライン管理を無効にする</translation>
     </message>
     <message>
         <source>Custom</source>

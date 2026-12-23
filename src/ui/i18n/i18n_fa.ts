@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>همه ترافیک</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>اوج: ورودی %1، خروجی %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>گسترش همه</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>نمودار</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Make sure that you have a fresh backup.</source>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>پس از وارد کردن موفق، فقط برنامه‌های جدید افزوده خواهند شد. ادامه می‌دهید؟</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>این دستور از خط فرمان مجاز شود؟</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>تأیید دستور</translation>
     </message>
 </context>
 <context>
@@ -3061,6 +3087,32 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
         <translation>مدتی که فیلتر غیرفعال می‌ماند و سپس دوباره فعال می‌شود (غیرفعال: بدون محدودیت)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>خط فرمان:</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>کامل</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>با تأیید</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>فقط خواندنی</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>با تأیید: برای هر دستور کنترلی که چیزی را تغییر می‌دهد گذرواژه پرسیده می‌شود و بقیه مانند «فقط خواندنی» مجاز هستند. باید گذرواژه تنظیم شده باشد.
+فقط خواندنی: فقط دستورهای کنترلی که چیزی را تغییر نمی‌دهند، بدون گذرواژه مجاز هستند: همهٔ کاربران رایانه می‌توانند تنظیمات، آمار و اتصال‌ها را بخوانند.
+غیرفعال: دستورهای کنترلی رد می‌شوند.
+یکپارچه‌سازی با اکسپلورر ویندوز فقط در حالت‌های «کامل» و «با تأیید» کار می‌کند.</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>مدت یادگیری خودکار:</translation>
     </message>
@@ -3091,10 +3143,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>اجازه ندادن به توقف یا مکث سرویس</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>رد دستورهای کنترلی از خط فرمان</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>محدودکننده سرعت فعال</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>غیرفعال کردن مدیریت از خط فرمان</translation>
     </message>
     <message>
         <source>Custom</source>

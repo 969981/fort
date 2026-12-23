@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>Tüm Trafik</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>Tepe: Gelen %1, Giden %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>Tümünü genişlet</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>Tablo</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Yeni bir yedeğiniz olduğundan emin olun.</translation>
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>Yalnızca yeni programlar başarılı içe aktarma işleminden sonra eklenecektir. Devam edilsin mi?</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>Komut satırından gelen bu komuta izin verilsin mi?</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>Komut Onayı</translation>
     </message>
 </context>
 <context>
@@ -3061,6 +3087,32 @@ Veya bir pencereyi menüsündeki &quot;Fort&apos;a Yerleştir&quot; öğesiyle b
         <translation>Filtrenin ne kadar süre devre dışı kalacağı, sonra tekrar etkinleştirilir (Devre Dışı: sınırsız)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>Komut Satırı:</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>Tam</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>Onaylı</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>Salt Okunur</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>Onaylı: Bir şeyi değiştiren her denetim komutunda parolayı sorar, diğerlerine &quot;Salt Okunur&quot; modundaki gibi izin verir. Parolanın ayarlanmış olması gerekir.
+Salt Okunur: Yalnızca hiçbir şeyi değiştirmeyen denetim komutlarına parolasız izin verir: Bilgisayarın tüm kullanıcıları ayarları, istatistikleri ve bağlantıları okuyabilir.
+Devre Dışı: Denetim komutlarını reddeder.
+Windows Explorer entegrasyonu yalnızca &quot;Tam&quot; ve &quot;Onaylı&quot; modlarında çalışır.</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>Otomatik Öğrenme Süresi:</translation>
     </message>
@@ -3091,10 +3143,6 @@ böylece trafik güvenlik duvarı başlamadan önce ve durdurulmuşken engelleni
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>Hizmeti durdurmaya veya duraklatmaya izin verme</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>Komut satırından gelen denetim komutlarını reddet</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ böylece trafik güvenlik duvarı başlamadan önce ve durdurulmuşken engelleni
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>Hız Sınırlayıcı Etkin</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>Komut Satırı Yönetimini Devre Dışı Bırak </translation>
     </message>
     <message>
         <source>Custom</source>

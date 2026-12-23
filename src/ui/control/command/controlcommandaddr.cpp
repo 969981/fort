@@ -120,23 +120,34 @@ bool processCommandAddrAction(
 
 }
 
-bool ControlCommandAddr::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
+bool ControlCommandAddr::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
-    const AddrAction addrAction = addrActionByText(p.args.value(0).toString());
+    const AddrAction addrAction = addrActionByText(args.value(0).toString());
 
     const bool isValidAction = (addrAction != AddrActionInvalid
-            && addressListNames().contains(p.args.value(1).toString()));
-    if (!isValidAction || p.args.size() < addrActionArgsCount(addrAction)) {
+            && addressListNames().contains(args.value(1).toString()));
+    if (!isValidAction || args.size() < addrActionArgsCount(addrAction)) {
         r.errorMessage = "Usage: addr set-text|get-text <list> <file-path>"
                          " | addr set-zones <list> [<zone-id>,...] | addr get-zones <list>;"
                          " <list>: local-net|allow-inet|block-inet";
         return false;
     }
 
-    if (!ControlCommandUtil::checkCommandActionPassword(r, addrAction))
-        return false;
+    return true;
+}
+
+bool ControlCommandAddr::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
+{
+    const AddrAction addrAction = addrActionByText(p.args.value(0).toString());
 
     return processCommandAddrAction(r, p.args, addrAction);
+}
+
+bool ControlCommandAddr::isReadOnly(const QVariantList &args) const
+{
+    const AddrAction addrAction = addrActionByText(args.value(0).toString());
+
+    return addrAction == AddrActionGetText || addrAction == AddrActionGetZones;
 }
 
 ControlCommandBase::ClientFileArg ControlCommandAddr::clientFileArg(const QVariantList &args) const

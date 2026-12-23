@@ -36,6 +36,17 @@
     </message>
 </context>
 <context>
+    <name>ActivityGraph</name>
+    <message>
+        <source>All Traffic</source>
+        <translation>Tất cả lưu lượng</translation>
+    </message>
+    <message>
+        <source>Peak: In %1, Out %2</source>
+        <translation>Đỉnh: Đến %1, Đi %2</translation>
+    </message>
+</context>
+<context>
     <name>ActivityTreeModel</name>
     <message>
         <source>Process %1</source>
@@ -131,6 +142,10 @@
     <message>
         <source>Expand All</source>
         <translation>Mở rộng tất cả</translation>
+    </message>
+    <message>
+        <source>Graph</source>
+        <translation>Biểu đồ</translation>
     </message>
     <message>
         <source>Add Program</source>
@@ -442,6 +457,17 @@ Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation
     <message>
         <source>Only new Programs will be added after successful import. Continue?</source>
         <translation>Chỉ các Chương trình mới sẽ được thêm vào sau khi nhập thành công. Tiếp tục?</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPasswordDialog</name>
+    <message>
+        <source>Allow this command from the command line?</source>
+        <translation>Cho phép lệnh này từ dòng lệnh?</translation>
+    </message>
+    <message>
+        <source>Command confirmation</source>
+        <translation>Xác nhận lệnh</translation>
     </message>
 </context>
 <context>
@@ -3061,6 +3087,32 @@ Hoặc chuyển một cửa sổ vào đây bằng mục &quot;Gắn vào Fort c
         <translation>Bộ lọc bị tắt trong bao lâu, sau đó được bật lại (Đã tắt: không giới hạn)</translation>
     </message>
     <message>
+        <source>Command Line:</source>
+        <translation>Dòng lệnh:</translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation>Đầy đủ</translation>
+    </message>
+    <message>
+        <source>Confirmed</source>
+        <translation>Có xác nhận</translation>
+    </message>
+    <message>
+        <source>Read-only</source>
+        <translation>Chỉ đọc</translation>
+    </message>
+    <message>
+        <source>Confirmed: ask for the password on each control command which changes anything, allow the others as Read-only does. Requires the password to be set.
+Read-only: allow only the control commands which change nothing, without the password: all users of the computer can read the settings, the statistics and the connections.
+Disabled: reject the control commands.
+The Windows Explorer integration works only in the Full and Confirmed modes.</source>
+        <translation>Có xác nhận: hỏi mật khẩu cho mỗi lệnh điều khiển có thay đổi bất cứ điều gì, cho phép các lệnh khác như ở chế độ &quot;Chỉ đọc&quot;. Yêu cầu đã đặt mật khẩu.
+Chỉ đọc: chỉ cho phép các lệnh điều khiển không thay đổi gì, không cần mật khẩu: mọi người dùng của máy tính đều có thể đọc cài đặt, thống kê và kết nối.
+Đã tắt: từ chối các lệnh điều khiển.
+Tích hợp Windows Explorer chỉ hoạt động ở chế độ &quot;Đầy đủ&quot; và &quot;Có xác nhận&quot;.</translation>
+    </message>
+    <message>
         <source>Auto-learn duration:</source>
         <translation>Thời lượng tự học:</translation>
     </message>
@@ -3091,10 +3143,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t allow to stop or pause the Service</source>
         <translation>Không cho phép dừng hoặc tạm dừng dịch vụ</translation>
-    </message>
-    <message>
-        <source>Reject the control commands from the command line</source>
-        <translation>Từ chối các lệnh điều khiển từ dòng lệnh</translation>
     </message>
     <message>
         <source>Password:</source>
@@ -3215,10 +3263,6 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Speed Limiter Enabled</source>
         <translation>Đã bật bộ giới hạn tốc độ</translation>
-    </message>
-    <message>
-        <source>Disable command line management</source>
-        <translation>Vô hiệu hóa quản lý bằng dòng lệnh</translation>
     </message>
     <message>
         <source>Custom</source>

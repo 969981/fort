@@ -36,6 +36,7 @@ static const QHash<Command, const char *> g_commandNames = {
 
     CASE_STRING(Rpc_Result_Ok),
     CASE_STRING(Rpc_Result_Error),
+    CASE_STRING(Rpc_Result_PasswordWait),
 
     CASE_STRING(Rpc_RpcManager_initClient),
 
@@ -184,6 +185,51 @@ const char *const commandString(Command cmd)
     return g_commandNames.value(cmd);
 }
 
+// The names in the command line
+static const char *const g_cmdLineNames[] = {
+    "home", // CommandMain,
+    "graph", // CommandGraph,
+    "filter", // CommandFilter,
+    "filter-mode", // CommandFilterMode,
+    "block", // CommandBlock,
+    "prog", // CommandProg,
+    "group", // CommandGroup,
+    "conf", // CommandConf,
+    "backup", // CommandBackup,
+    "zone", // CommandZone,
+    "rule", // CommandRule,
+    "addr", // CommandAddr,
+    "dns", // CommandDns,
+    "period", // CommandPeriod,
+    "proxy", // CommandProxy,
+    "simulate", // CommandSimulate,
+    "conn", // CommandConn,
+    "traffic", // CommandTraffic,
+    "pending", // CommandPending,
+    "window", // CommandWindow,
+    "ui", // CommandUi,
+    "report", // CommandReport,
+};
+
+static_assert(std::size(g_cmdLineNames) == CommandReport - CommandMain + 1);
+
+const char *commandName(Command cmd)
+{
+    const bool hasName = (cmd >= CommandMain && cmd <= CommandReport);
+
+    return hasName ? g_cmdLineNames[cmd - CommandMain] : "";
+}
+
+Command commandByName(const QString &name)
+{
+    for (int cmd = CommandMain; cmd <= CommandReport; ++cmd) {
+        if (name == QLatin1String(commandName(Command(cmd))))
+            return Command(cmd);
+    }
+
+    return CommandNone;
+}
+
 static const QHash<RpcManager, const char *> g_managerNames = {
     CASE_STRING(Rpc_NoneManager),
     CASE_STRING(Rpc_ActivityManager),
@@ -242,6 +288,7 @@ static const RpcManager g_commandManagers[] = {
 
     Rpc_NoneManager, // Rpc_Result_Ok,
     Rpc_NoneManager, // Rpc_Result_Error,
+    Rpc_NoneManager, // Rpc_Result_PasswordWait,
 
     Rpc_NoneManager, // Rpc_RpcManager_initClient,
 
@@ -421,6 +468,7 @@ static const qint8 g_commandValidations[] = {
 
     0, // Rpc_Result_Ok,
     0, // Rpc_Result_Error,
+    0, // Rpc_Result_PasswordWait,
 
     0, // Rpc_RpcManager_initClient,
 
@@ -519,7 +567,7 @@ static const qint8 g_commandValidations[] = {
 
     0, // Rpc_QuotaManager_alert,
 
-    true, // Rpc_StatManager_flushMasterTraffic,
+    0, // Rpc_StatManager_flushMasterTraffic,
     true, // Rpc_StatManager_deleteStatApp,
     true, // Rpc_StatManager_resetAppTrafTotals,
     true, // Rpc_StatManager_exportMasterBackup,
@@ -561,7 +609,7 @@ static const qint8 g_commandValidations[] = {
     0, // Rpc_TaskManager_zonesDownloaded,
 
     true, // Rpc_ReportManager_createReport,
-    true, // Rpc_ReportManager_removeReport,
+    0, // Rpc_ReportManager_removeReport,
     0, // Rpc_ReportManager_reportCreated,
 };
 
