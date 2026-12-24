@@ -2963,9 +2963,9 @@ sem grupos exclusivos, se QUALQUER um de seus grupos estiver ativado.</translati
         <translation>Sem senha</translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
-        <translation>Abra um painel pelos menus da barra de ferramentas.
+        <translation>Adicione um painel pelo menu &quot;Painéis&quot; (+) da barra de ferramentas.
 Ou mova uma janela para cá pelo item &quot;Acoplar ao Meu Forte&quot; do seu menu.</translation>
     </message>
     <message>
@@ -3325,6 +3325,13 @@ para que o tráfego seja bloqueado antes de o firewall iniciar e enquanto ele es
     <message>
         <source>Close</source>
         <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
+        <translation>Painéis</translation>
     </message>
 </context>
 <context>
@@ -5416,6 +5423,18 @@ Perda de pacotes: %2</translation>
         <translation>Unidades:</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Agrupar por programas</translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation>Somente os caminhos de um programa curinga são agrupados, após a próxima inicialização deles.
+
+Um caminho adicionado como programa próprio fica separado.</translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation>Gráfico</translation>
     </message>
@@ -5474,6 +5493,10 @@ Perda de pacotes: %2</translation>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
         <translation>Tem certeza que deseja remover as estatísticas do programa selecionado?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
+        <translation>Tem certeza que deseja remover as estatísticas de todos os caminhos do programa selecionado?</translation>
     </message>
     <message>
         <source>Traffic</source>

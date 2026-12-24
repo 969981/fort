@@ -2963,9 +2963,9 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation>Нет пароля</translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
-        <translation>Откройте панель через меню на панели инструментов.
+        <translation>Добавьте панель через меню &quot;Панели&quot; (+) на панели инструментов.
 Или переместите сюда окно пунктом его меню &quot;Встроить в Мой Форт&quot;.</translation>
     </message>
     <message>
@@ -3325,6 +3325,13 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Close</source>
         <translation>Закрыть</translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
+        <translation>Панели</translation>
     </message>
 </context>
 <context>
@@ -5416,6 +5423,18 @@ Packet loss: %2</source>
         <translation>Единицы:</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Группировать по программам</translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation>Группируются только пути программы с маской, после их следующего запуска.
+
+Путь, добавленный отдельной программой, в группу не входит.</translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation>График</translation>
     </message>
@@ -5474,6 +5493,10 @@ Packet loss: %2</source>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
         <translation>Удалить статистику для выбранной программы?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
+        <translation>Удалить статистику для всех путей выбранной программы?</translation>
     </message>
     <message>
         <source>Traffic</source>

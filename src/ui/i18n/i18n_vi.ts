@@ -2963,9 +2963,9 @@ hoặc nếu không có nhóm độc quyền, BẤT KỲ nhóm nào của nó đ
         <translation>Không có mật khẩu</translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
-        <translation>Mở một bảng từ các menu của thanh công cụ.
+        <translation>Thêm một bảng từ menu &quot;Bảng&quot; (+) của thanh công cụ.
 Hoặc chuyển một cửa sổ vào đây bằng mục &quot;Gắn vào Fort của tôi&quot; trong menu của nó.</translation>
     </message>
     <message>
@@ -3325,6 +3325,13 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Close</source>
         <translation>Đóng</translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
+        <translation>Bảng</translation>
     </message>
 </context>
 <context>
@@ -5416,6 +5423,18 @@ Mất gói tin: %2</translation>
         <translation>Đơn vị:</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Nhóm theo chương trình</translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation>Chỉ các đường dẫn của chương trình đại diện được nhóm, sau lần khởi động tiếp theo của chúng.
+
+Đường dẫn được thêm thành chương trình riêng sẽ nằm ngoài nhóm.</translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation>Biểu đồ</translation>
     </message>
@@ -5474,6 +5493,10 @@ Mất gói tin: %2</translation>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
         <translation>Bạn có chắc chắn muốn gỡ bỏ thống kê cho chương trình đã chọn không?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
+        <translation>Bạn có chắc chắn muốn gỡ bỏ thống kê cho tất cả đường dẫn của chương trình đã chọn không?</translation>
     </message>
     <message>
         <source>Traffic</source>

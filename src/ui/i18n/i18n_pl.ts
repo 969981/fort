@@ -2963,9 +2963,9 @@ lub, bez grup wyłącznych, DOWOLNA z jego grup jest włączona.</translation>
         <translation>Brak hasła</translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
-        <translation>Otwórz panel z menu paska narzędzi.
+        <translation>Dodaj panel z menu &quot;Panele&quot; (+) paska narzędzi.
 Lub przenieś tu okno pozycją &quot;Zadokuj w Moim Forcie&quot; jego menu.</translation>
     </message>
     <message>
@@ -3325,6 +3325,13 @@ aby ruch był blokowany przed startem zapory i gdy jest zatrzymana</translation>
     <message>
         <source>Close</source>
         <translation>Zamknij</translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
+        <translation>Panele</translation>
     </message>
 </context>
 <context>
@@ -5416,6 +5423,18 @@ Utrata pakietów: %2</translation>
         <translation>Jednostki:</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Grupuj według programów</translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation>Grupowane są tylko ścieżki programu wieloznacznego, po ich następnym uruchomieniu.
+
+Ścieżka dodana jako osobny program pozostaje oddzielnie.</translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation>Wykres</translation>
     </message>
@@ -5474,6 +5493,10 @@ Utrata pakietów: %2</translation>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
         <translation>Czy na pewno usunąć statystyki dla wybranego programu?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
+        <translation>Czy na pewno usunąć statystyki dla wszystkich ścieżek wybranego programu?</translation>
     </message>
     <message>
         <source>Traffic</source>

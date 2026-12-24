@@ -5,7 +5,9 @@ class StatSql
 {
 public:
     static const char *const sqlSelectAppId;
+    static const char *const sqlSelectStatAppIds;
     static const char *const sqlInsertAppId;
+    static const char *const sqlUpdateConfAppId;
     static const char *const sqlDeleteAppId;
 
     static const char *const sqlAddTrafAppHour;

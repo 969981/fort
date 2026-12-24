@@ -22,7 +22,9 @@ SOURCES += \
     appinfo/appnamecache.cpp \
     conf/addressgroup.cpp \
     conf/app.cpp \
+    conf/confappbackup.cpp \
     conf/confappmanager.cpp \
+    conf/confappsql.cpp \
     conf/confgroupmanager.cpp \
     conf/confmanager.cpp \
     conf/confmanagerbase.cpp \
@@ -198,6 +200,7 @@ SOURCES += \
     form/main/maintoolbar.cpp \
     form/main/mainwindow.cpp \
     form/main/paneldock.cpp \
+    form/main/panelsmenu.cpp \
     form/main/reportcontroller.cpp \
     form/opt/optionscontroller.cpp \
     form/opt/optionswindow.cpp \
@@ -481,7 +484,9 @@ HEADERS += \
     appinfo/appnamecache.h \
     conf/addressgroup.h \
     conf/app.h \
+    conf/confappbackup.h \
     conf/confappmanager.h \
+    conf/confappsql.h \
     conf/confgroupmanager.h \
     conf/confmanager.h \
     conf/confmanagerbase.h \
@@ -660,6 +665,7 @@ HEADERS += \
     form/main/maintoolbar.h \
     form/main/mainwindow.h \
     form/main/paneldock.h \
+    form/main/panelsmenu.h \
     form/main/reportcontroller.h \
     form/opt/optionscontroller.h \
     form/opt/optionswindow.h \
@@ -824,6 +830,7 @@ HEADERS += \
     stat/optimizeconndbjob.h \
     stat/pendingconnmanager.h \
     stat/quotamanager.h \
+    stat/statapp.h \
     stat/statconnbasejob.h \
     stat/statconnmanager.h \
     stat/statconnworker.h \

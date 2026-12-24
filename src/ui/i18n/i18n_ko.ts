@@ -2963,9 +2963,9 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation>암호 없음</translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
-        <translation>도구 모음의 메뉴에서 패널을 여세요.
+        <translation>도구 모음의 &quot;패널&quot; 메뉴(+)에서 패널을 추가하세요.
 또는 창 자체 메뉴의 &quot;내 Fort에 도킹&quot; 항목으로 창을 여기로 옮기세요.</translation>
     </message>
     <message>
@@ -3325,6 +3325,13 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Close</source>
         <translation>닫기</translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
+        <translation>패널</translation>
     </message>
 </context>
 <context>
@@ -5416,6 +5423,18 @@ Packet loss: %2</source>
         <translation>단위:</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>프로그램별 그룹화</translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation>와일드카드 프로그램의 경로만 다음 실행 후부터 그룹화됩니다.
+
+별도의 프로그램으로 추가된 경로는 그룹에 포함되지 않습니다.</translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation>그래프</translation>
     </message>
@@ -5474,6 +5493,10 @@ Packet loss: %2</source>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
         <translation>선택한 프로그램의 통계를 제거하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
+        <translation>선택한 프로그램의 모든 경로의 통계를 제거하시겠습니까?</translation>
     </message>
     <message>
         <source>Traffic</source>

@@ -27,6 +27,12 @@ bool processStatManager_appCreated(StatManager *statManager, const ProcessComman
     return true;
 }
 
+bool processStatManager_appUpdated(StatManager *statManager, const ProcessCommandArgs &p)
+{
+    emit statManager->appUpdated(p.args.value(0).toLongLong());
+    return true;
+}
+
 bool processStatManager_trafficAdded(StatManager *statManager, const ProcessCommandArgs &p)
 {
     emit statManager->trafficAdded(p.args.value(0).toLongLong(), p.args.value(1).toULongLong(),
@@ -48,6 +54,7 @@ static const processStatManagerSignal_func processStatManagerSignal_funcList[] =
     &processStatManager_trafficCleared, // Rpc_StatManager_trafficCleared,
     &processStatManager_appStatRemoved, // Rpc_StatManager_appStatRemoved,
     &processStatManager_appCreated, // Rpc_StatManager_appCreated,
+    &processStatManager_appUpdated, // Rpc_StatManager_appUpdated,
     &processStatManager_trafficAdded, // Rpc_StatManager_trafficAdded,
     &processStatManager_appTrafTotalsResetted, // Rpc_StatManager_appTrafTotalsResetted,
 };
@@ -67,7 +74,8 @@ inline bool processStatManagerRpcResult(StatManager *statManager, const ProcessC
     case Control::Rpc_StatManager_flushMasterTraffic:
         return statManager->flushMasterTraffic();
     case Control::Rpc_StatManager_deleteStatApp:
-        return statManager->deleteStatApp(p.args.value(0).toLongLong());
+        return statManager->deleteStatApp({ .appId = p.args.value(0).toLongLong(),
+                .confAppId = p.args.value(1).toLongLong() });
     case Control::Rpc_StatManager_resetAppTrafTotals:
         return statManager->resetAppTrafTotals();
     case Control::Rpc_StatManager_exportMasterBackup:
@@ -93,9 +101,10 @@ bool StatManagerRpc::flushMasterTraffic()
     return rpcManager()->doOnServer(Control::Rpc_StatManager_flushMasterTraffic);
 }
 
-bool StatManagerRpc::deleteStatApp(qint64 appId)
+bool StatManagerRpc::deleteStatApp(const StatApp &app)
 {
-    return rpcManager()->doOnServer(Control::Rpc_StatManager_deleteStatApp, { appId });
+    return rpcManager()->doOnServer(
+            Control::Rpc_StatManager_deleteStatApp, { app.appId, app.confAppId });
 }
 
 bool StatManagerRpc::resetAppTrafTotals()
@@ -128,6 +137,7 @@ bool StatManagerRpc::processServerCommand(const ProcessCommandArgs &p, ProcessCo
     case Control::Rpc_StatManager_trafficCleared:
     case Control::Rpc_StatManager_appStatRemoved:
     case Control::Rpc_StatManager_appCreated:
+    case Control::Rpc_StatManager_appUpdated:
     case Control::Rpc_StatManager_trafficAdded:
     case Control::Rpc_StatManager_appTrafTotalsResetted: {
         return processStatManagerRpcSignal(statManager, p);
@@ -154,6 +164,9 @@ void StatManagerRpc::setupServerSignals(RpcManager *rpcManager)
                 rpcManager->invokeOnClients(
                         Control::Rpc_StatManager_appCreated, { appId, appPath });
             });
+    connect(statManager, &StatManager::appUpdated, rpcManager, [=](qint64 appId) {
+        rpcManager->invokeOnClients(Control::Rpc_StatManager_appUpdated, { appId });
+    });
     connect(statManager, &StatManager::trafficAdded, rpcManager,
             [=](qint64 unixTime, quint64 inBytes, quint64 outBytes) {
                 rpcManager->invokeOnClients(

@@ -2963,9 +2963,9 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation>无密码</translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
-        <translation>从工具栏的菜单打开面板。
+        <translation>从工具栏的&quot;面板&quot;菜单 (+) 添加面板。
 或者通过窗口自身菜单中的&quot;停靠到我的堡垒&quot;项将窗口移到此处。</translation>
     </message>
     <message>
@@ -3325,6 +3325,13 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
+        <translation>面板</translation>
     </message>
 </context>
 <context>
@@ -5416,6 +5423,18 @@ Packet loss: %2</source>
         <translation>单元：</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>按应用程序分组</translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation>仅对通配符应用程序的路径分组，在其下次启动后生效。
+
+单独添加为应用程序的路径不会并入分组。</translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation>图表</translation>
     </message>
@@ -5474,6 +5493,10 @@ Packet loss: %2</source>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
         <translation>您确定要删除所选应用程序的统计信息吗？</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
+        <translation>您确定要删除所选应用程序所有路径的统计信息吗？</translation>
     </message>
     <message>
         <source>Traffic</source>

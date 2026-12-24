@@ -2907,7 +2907,7 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
         <translation></translation>
     </message>
@@ -3262,6 +3262,13 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <name>PanelDock</name>
     <message>
         <source>Close</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
         <translation></translation>
     </message>
 </context>
@@ -5323,6 +5330,16 @@ Packet loss: %2</source>
         <translation></translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation></translation>
     </message>
@@ -5380,6 +5397,10 @@ Packet loss: %2</source>
     </message>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
         <translation></translation>
     </message>
     <message>

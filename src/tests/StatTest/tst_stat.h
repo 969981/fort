@@ -274,8 +274,8 @@ TEST_F(StatTest, importAppIds)
     ASSERT_TRUE(statManager.logStatTraf(LogEntryStatTraf(1, trafBytes)));
     ASSERT_TRUE(statManager.flushTraffic());
 
-    const TrafBytes bytes =
-            statManager.getTraffic(StatSql::sqlSelectTrafAppTotal, /*trafTime=*/1, backupAppId);
+    const TrafBytes bytes = statManager.getTraffic(
+            StatSql::sqlSelectTrafAppTotal, /*trafTime=*/1, { .appId = backupAppId });
     ASSERT_EQ(bytes.inBytes, 100);
     ASSERT_EQ(bytes.outBytes, 200);
 }
@@ -427,11 +427,123 @@ TEST_F(StatTrafficTest, readPending)
     ASSERT_EQ(m_statManager.getTrafficMonth().inBytes, 120);
 }
 
+TEST_F(StatTrafficTest, confAppId)
+{
+    constexpr quint32 confAppId = 5;
+    constexpr quint32 parentConfAppId = 7;
+
+    const char *const sqlConfAppId = "SELECT conf_app_id FROM app;";
+
+    QSignalSpy appUpdatedSpy(&m_statManager, &StatManager::appUpdated);
+
+    const auto logProc = [&](quint32 appId, const QString &inheritPath = {}) {
+        LogEntryProcNew entry(procId, m_appPath);
+        entry.setAppId(appId);
+        entry.setInheritKernelPath(inheritPath);
+        return m_statManager.logProcNew(entry);
+    };
+
+    // The program is added after its path
+    ASSERT_EQ(dbValue(sqlConfAppId), 0);
+    ASSERT_TRUE(logProc(confAppId));
+    ASSERT_EQ(dbValue(sqlConfAppId), confAppId);
+    ASSERT_EQ(appUpdatedSpy.size(), 1);
+
+    ASSERT_TRUE(logProc(confAppId));
+    ASSERT_EQ(appUpdatedSpy.size(), 1);
+
+    // The parent's program isn't of the child's path
+    ASSERT_TRUE(logProc(parentConfAppId, "C:\\test\\parent.exe"));
+    ASSERT_EQ(dbValue(sqlConfAppId), confAppId);
+
+    // The path has no program anymore
+    ASSERT_TRUE(logProc(/*appId=*/0));
+    ASSERT_EQ(dbValue("SELECT count(*) FROM app WHERE conf_app_id IS NULL;"), 1);
+    ASSERT_EQ(appUpdatedSpy.size(), 2);
+
+    ASSERT_TRUE(logProc(parentConfAppId, m_appPath));
+    ASSERT_EQ(dbValue(sqlConfAppId), parentConfAppId);
+
+    // The running process's removed app is created again with its program
+    ASSERT_TRUE(m_statManager.deleteStatApp({ .appId = m_statManager.getAppId(m_appPath) }));
+    ASSERT_TRUE(logTraf(100, startTime));
+    ASSERT_EQ(dbValue(sqlConfAppId), parentConfAppId);
+}
+
+TEST_F(StatTrafficTest, programApps)
+{
+    constexpr quint32 confAppId = 5;
+    constexpr quint32 procId2 = 20;
+    constexpr quint32 otherProcId = 30;
+
+    // Two versions of the program and another one
+    const auto logProc = [&](quint32 pid, const QString &path, quint32 appId) {
+        LogEntryProcNew entry(pid, path);
+        entry.setAppId(appId);
+        return m_statManager.logProcNew(entry);
+    };
+
+    const QString appPath2 = "C:\\test2\\test.exe";
+    const QString otherPath = "C:\\test\\other.exe";
+
+    ASSERT_TRUE(logProc(procId, m_appPath, confAppId));
+    ASSERT_TRUE(logProc(procId2, appPath2, confAppId));
+    ASSERT_TRUE(logProc(otherProcId, otherPath, confAppId + 1));
+
+    const quint32 trafBytes[3 * 3] = { procId, 100, 1, procId2, 20, 2, otherProcId, 3, 3 };
+    ASSERT_TRUE(m_statManager.logStatTraf(LogEntryStatTraf(3, trafBytes), startTime));
+    ASSERT_TRUE(logTraf(1000, startTime + 3600));
+    ASSERT_TRUE(m_statManager.flushTraffic());
+
+    const qint32 hour = DateUtil::getUnixHour(startTime);
+
+    const StatApp app = { .appId = m_statManager.getAppId(m_appPath) };
+    const StatApp programApp = { .appId = app.appId, .confAppId = confAppId };
+
+    const auto hourBytes = [&](const StatApp &v) {
+        return m_statManager.getTraffic(StatSql::sqlSelectTrafAppHour, hour, v).inBytes;
+    };
+
+    ASSERT_EQ(hourBytes(app), 100);
+    ASSERT_EQ(hourBytes(programApp), 120);
+
+    const auto periods = m_statManager.getTrafficRange(
+            StatSql::sqlSelectTrafAppHourRange, hour, hour + 1, programApp);
+    ASSERT_EQ(periods.size(), 2);
+    ASSERT_EQ(periods.at(0).bytes.inBytes, 1000);
+    ASSERT_EQ(periods.at(1).bytes.inBytes, 120);
+    ASSERT_EQ(periods.at(1).bytes.outBytes, 3);
+
+    // The pending traffic is removed too
+    ASSERT_TRUE(logTraf(1, startTime + 3600));
+    ASSERT_TRUE(m_statManager.deleteStatApp(programApp));
+    ASSERT_TRUE(m_statManager.flushTraffic());
+    ASSERT_EQ(m_statManager.getAppId(m_appPath), -1);
+    ASSERT_EQ(m_statManager.getAppId(appPath2), -1);
+    ASSERT_NE(m_statManager.getAppId(otherPath), -1);
+    ASSERT_EQ(dbValue("SELECT count(*) FROM traffic_app_hour;"), 1);
+}
+
+TEST_F(StatTrafficTest, deleteNullApp)
+{
+    ASSERT_TRUE(logTraf(100, startTime));
+
+    const qint64 appId = m_statManager.getAppId(m_appPath);
+    ASSERT_TRUE(m_statManager.deleteStatApp({ .appId = appId }));
+
+    // The removed app's id is used again
+    ASSERT_TRUE(logTraf(100, startTime));
+    ASSERT_EQ(m_statManager.getAppId(m_appPath), appId);
+
+    ASSERT_FALSE(m_statManager.deleteStatApp({}));
+    ASSERT_EQ(m_statManager.getAppId(m_appPath), appId);
+}
+
 TEST_F(StatTrafficTest, removePending)
 {
     // The deleted program's traffic stays in the sums only
     ASSERT_TRUE(logTraf(100, startTime));
-    ASSERT_TRUE(m_statManager.deleteStatApp(m_statManager.getAppId(m_appPath)));
+    ASSERT_TRUE(m_statManager.deleteStatApp({ .appId = m_statManager.getAppId(m_appPath) }));
     ASSERT_TRUE(m_statManager.flushTraffic());
     ASSERT_EQ(dbValue("SELECT count(*) FROM traffic_app;"), 0);
     ASSERT_EQ(dbValue("SELECT in_bytes FROM traffic_hour;"), 100);

@@ -2963,9 +2963,9 @@ fără grupuri exclusive, ORICARE dintre grupurile sale este activat.</translati
         <translation>Fără parolă</translation>
     </message>
     <message>
-        <source>Open a panel from the tool bar&apos;s menus.
+        <source>Add a panel from the tool bar&apos;s &quot;Panels&quot; menu (+).
 Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</source>
-        <translation>Deschideți un panou din meniurile barei de instrumente.
+        <translation>Adăugați un panou din meniul &quot;Panouri&quot; (+) al barei de instrumente.
 Sau mutați aici o fereastră cu elementul &quot;Andochează în Fortul meu&quot; din meniul său.</translation>
     </message>
     <message>
@@ -3325,6 +3325,13 @@ astfel încât traficul să fie blocat înainte de pornirea firewall-ului și c�
     <message>
         <source>Close</source>
         <translation>Închide</translation>
+    </message>
+</context>
+<context>
+    <name>PanelsMenu</name>
+    <message>
+        <source>Panels</source>
+        <translation>Panouri</translation>
     </message>
 </context>
 <context>
@@ -5416,6 +5423,18 @@ Pierdere de pachete: %2</translation>
         <translation>Unități:</translation>
     </message>
     <message>
+        <source>Group by Programs</source>
+        <translation>Grupare după programe</translation>
+    </message>
+    <message>
+        <source>Only the paths of a wildcard Program are grouped, after their next start.
+
+A path added as a Program of its own stays apart.</source>
+        <translation>Se grupează doar căile unui program cu șablon, după următoarea lor pornire.
+
+O cale adăugată ca program propriu rămâne separată.</translation>
+    </message>
+    <message>
         <source>Graph</source>
         <translation>Grafic</translation>
     </message>
@@ -5474,6 +5493,10 @@ Pierdere de pachete: %2</translation>
     <message>
         <source>Are you sure to remove statistics for selected program?</source>
         <translation>Sigur doriți să eliminați statisticile programului selectat?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove statistics for all paths of selected program?</source>
+        <translation>Sigur doriți să eliminați statisticile tuturor căilor programului selectat?</translation>
     </message>
     <message>
         <source>Traffic</source>
