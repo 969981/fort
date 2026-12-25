@@ -57,6 +57,7 @@ SOURCES += \
     control/command/controlcommandfiltermode.cpp \
     control/command/controlcommandgraph.cpp \
     control/command/controlcommandgroup.cpp \
+    control/command/controlcommandhistory.cpp \
     control/command/controlcommandmain.cpp \
     control/command/controlcommandmanager.cpp \
     control/command/controlcommandpending.cpp \
@@ -104,7 +105,11 @@ SOURCES += \
     form/conn/connectionscontroller.cpp \
     form/conn/connectionswindow.cpp \
     form/conn/connfilterarea.cpp \
+    form/conn/connhistorycontroller.cpp \
+    form/conn/connhistoryfilterarea.cpp \
+    form/conn/connhistorywindow.cpp \
     form/conn/flagmenu.cpp \
+    form/conn/trafhistorygraph.cpp \
     form/controls/actioncheckbox.cpp \
     form/controls/appinforow.cpp \
     form/controls/appstyle.cpp \
@@ -217,6 +222,7 @@ SOURCES += \
     form/opt/pages/schedulepage.cpp \
     form/opt/pages/statisticspage.cpp \
     form/prog/pages/progbasepage.cpp \
+    form/prog/pages/general/networkpathfield.cpp \
     form/prog/pages/proggeneralpage.cpp \
     form/prog/pages/progmainpage.cpp \
     form/prog/pages/progmorepage.cpp \
@@ -302,12 +308,15 @@ SOURCES += \
     model/applistmodelheaderdata.cpp \
     model/apppendingconnsearchmodel.cpp \
     model/appstatmodel.cpp \
+    model/connhistoryfilter.cpp \
+    model/connhistorymodel.cpp \
     model/connlistmodel.cpp \
     model/connrowcomparator.cpp \
     model/connsearchmodel.cpp \
     model/conntextmatcher.cpp \
     model/graphlistmodel.cpp \
     model/grouplistmodel.cpp \
+    model/historymodel.cpp \
     model/pendingconnsearchmodel.cpp \
     model/proxylistmodel.cpp \
     model/rulelistmodel.cpp \
@@ -315,6 +324,7 @@ SOURCES += \
     model/servicelistmodel.cpp \
     model/speedlimitlistmodel.cpp \
     model/timeperiodlistmodel.cpp \
+    model/trafhistorymodel.cpp \
     model/traflistmodel.cpp \
     model/trafunittype.cpp \
     model/usagesmodel.cpp \
@@ -335,6 +345,7 @@ SOURCES += \
     rpc/confspeedlimitmanagerrpc.cpp \
     rpc/conftimeperiodmanagerrpc.cpp \
     rpc/confzonemanagerrpc.cpp \
+    rpc/conntrafmanagerrpc.cpp \
     rpc/dberrormanagerrpc.cpp \
     rpc/dnsmanagerrpc.cpp \
     rpc/drivermanagerrpc.cpp \
@@ -349,6 +360,9 @@ SOURCES += \
     rpc/statmanagerrpc.cpp \
     rpc/taskmanagerrpc.cpp \
     rpc/windowmanagerfake.cpp \
+    stat/conntrafids.cpp \
+    stat/conntrafmanager.cpp \
+    stat/conntrafsql.cpp \
     stat/deleteappconnsjob.cpp \
     stat/deleteconnidsjob.cpp \
     stat/deleteconnjob.cpp \
@@ -525,6 +539,7 @@ HEADERS += \
     control/command/controlcommandfiltermode.h \
     control/command/controlcommandgraph.h \
     control/command/controlcommandgroup.h \
+    control/command/controlcommandhistory.h \
     control/command/controlcommandmain.h \
     control/command/controlcommandmanager.h \
     control/command/controlcommandpending.h \
@@ -573,7 +588,11 @@ HEADERS += \
     form/conn/connectionscontroller.h \
     form/conn/connectionswindow.h \
     form/conn/connfilterarea.h \
+    form/conn/connhistorycontroller.h \
+    form/conn/connhistoryfilterarea.h \
+    form/conn/connhistorywindow.h \
     form/conn/flagmenu.h \
+    form/conn/trafhistorygraph.h \
     form/controls/actioncheckbox.h \
     form/controls/appinforow.h \
     form/controls/appstyle.h \
@@ -687,6 +706,7 @@ HEADERS += \
     form/opt/pages/schedulepage.h \
     form/opt/pages/statisticspage.h \
     form/prog/pages/progbasepage.h \
+    form/prog/pages/general/networkpathfield.h \
     form/prog/pages/proggeneralpage.h \
     form/prog/pages/progmainpage.h \
     form/prog/pages/progmorepage.h \
@@ -780,6 +800,9 @@ HEADERS += \
     model/apppendingconnsearchmodel.h \
     model/appstatcolumn.h \
     model/appstatmodel.h \
+    model/connhistorycolumn.h \
+    model/connhistoryfilter.h \
+    model/connhistorymodel.h \
     model/connlistcolumn.h \
     model/connlistmodel.h \
     model/connrowcomparator.h \
@@ -787,6 +810,7 @@ HEADERS += \
     model/conntextmatcher.h \
     model/graphlistmodel.h \
     model/grouplistmodel.h \
+    model/historymodel.h \
     model/pendingconnsearchmodel.h \
     model/proxylistmodel.h \
     model/rulelistmodel.h \
@@ -794,6 +818,8 @@ HEADERS += \
     model/servicelistmodel.h \
     model/speedlimitlistmodel.h \
     model/timeperiodlistmodel.h \
+    model/trafhistorycolumn.h \
+    model/trafhistorymodel.h \
     model/traflistcolumn.h \
     model/traflistmodel.h \
     model/trafunittype.h \
@@ -816,6 +842,7 @@ HEADERS += \
     rpc/confspeedlimitmanagerrpc.h \
     rpc/conftimeperiodmanagerrpc.h \
     rpc/confzonemanagerrpc.h \
+    rpc/conntrafmanagerrpc.h \
     rpc/dberrormanagerrpc.h \
     rpc/dnsmanagerrpc.h \
     rpc/drivermanagerrpc.h \
@@ -830,6 +857,10 @@ HEADERS += \
     rpc/statmanagerrpc.h \
     rpc/taskmanagerrpc.h \
     rpc/windowmanagerfake.h \
+    stat/conntrafflow.h \
+    stat/conntrafids.h \
+    stat/conntrafmanager.h \
+    stat/conntrafsql.h \
     stat/deleteappconnsjob.h \
     stat/deleteconnidsjob.h \
     stat/deleteconnjob.h \

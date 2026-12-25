@@ -44,6 +44,7 @@
 #include <rpc/confspeedlimitmanagerrpc.h>
 #include <rpc/conftimeperiodmanagerrpc.h>
 #include <rpc/confzonemanagerrpc.h>
+#include <rpc/conntrafmanagerrpc.h>
 #include <rpc/dberrormanagerrpc.h>
 #include <rpc/dnsmanagerrpc.h>
 #include <rpc/drivermanagerrpc.h>
@@ -59,6 +60,7 @@
 #include <rpc/taskmanagerrpc.h>
 #include <rpc/windowmanagerfake.h>
 #include <sqlite/sqlitedb.h>
+#include <stat/conntrafmanager.h>
 #include <task/taskinfozonedownloader.h>
 #include <theme/iconsettings.h>
 #include <user/iniuser.h>
@@ -150,6 +152,7 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new StatManager(settings->statFilePath()));
     ioc->setService(new StatConnManager(settings->statConnFilePath()));
     ioc->setService(new PendingConnManager(settings->pendingConnFilePath()));
+    ioc->setService(new ConnTrafManager(settings->historyFilePath()));
     ioc->setService(new AutoUpdateManager(settings->updatePath()));
     ioc->setService(new DriverManager());
     ioc->setService(new AppInfoManager(settings->cacheFilePath()));
@@ -179,6 +182,7 @@ inline void setupClientServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService<StatManager>(new StatManagerRpc(settings->statFilePath()));
     ioc->setService<StatConnManager>(new StatConnManagerRpc(settings->statConnFilePath()));
     ioc->setService<PendingConnManager>(new PendingConnManagerRpc(settings->pendingConnFilePath()));
+    ioc->setService<ConnTrafManager>(new ConnTrafManagerRpc(settings->historyFilePath()));
 #if !defined(FORT_WIN7_COMPAT)
     ioc->setService<ProxyManager>(new ProxyManagerRpc());
 #endif

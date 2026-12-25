@@ -29,6 +29,7 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(CommandSimulate),
     CASE_STRING(CommandConn),
     CASE_STRING(CommandTraffic),
+    CASE_STRING(CommandHistory),
     CASE_STRING(CommandPending),
     CASE_STRING(CommandWindow),
     CASE_STRING(CommandUi),
@@ -160,6 +161,10 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(Rpc_PendingConnManager_connCleared),
     CASE_STRING(Rpc_PendingConnManager_connHostsChanged),
 
+    CASE_STRING(Rpc_ConnTrafManager_clearHistory),
+    CASE_STRING(Rpc_ConnTrafManager_clearAppHistory),
+    CASE_STRING(Rpc_ConnTrafManager_historyChanged),
+
     CASE_STRING(Rpc_ProxyManager_updateState),
 
     CASE_STRING(Rpc_ServiceInfoManager_trackService),
@@ -205,6 +210,7 @@ static const char *const g_cmdLineNames[] = {
     "simulate", // CommandSimulate,
     "conn", // CommandConn,
     "traffic", // CommandTraffic,
+    "history", // CommandHistory,
     "pending", // CommandPending,
     "window", // CommandWindow,
     "ui", // CommandUi,
@@ -249,6 +255,7 @@ static const QHash<RpcManager, const char *> g_managerNames = {
     CASE_STRING(Rpc_StatManager),
     CASE_STRING(Rpc_StatConnManager),
     CASE_STRING(Rpc_PendingConnManager),
+    CASE_STRING(Rpc_ConnTrafManager),
     CASE_STRING(Rpc_ProxyManager),
     CASE_STRING(Rpc_ServiceInfoManager),
     CASE_STRING(Rpc_TaskManager),
@@ -281,6 +288,7 @@ static const RpcManager g_commandManagers[] = {
     Rpc_NoneManager, // CommandSimulate,
     Rpc_NoneManager, // CommandConn,
     Rpc_NoneManager, // CommandTraffic,
+    Rpc_NoneManager, // CommandHistory,
     Rpc_NoneManager, // CommandPending,
     Rpc_NoneManager, // CommandWindow,
     Rpc_NoneManager, // CommandUi,
@@ -413,6 +421,10 @@ static const RpcManager g_commandManagers[] = {
     Rpc_PendingConnManager, // Rpc_PendingConnManager_connCleared,
     Rpc_PendingConnManager, // Rpc_PendingConnManager_connHostsChanged,
 
+    Rpc_ConnTrafManager, // Rpc_ConnTrafManager_clearHistory,
+    Rpc_ConnTrafManager, // Rpc_ConnTrafManager_clearAppHistory,
+    Rpc_ConnTrafManager, // Rpc_ConnTrafManager_historyChanged,
+
     Rpc_ProxyManager, // Rpc_ProxyManager_updateState,
 
     Rpc_ServiceInfoManager, // Rpc_ServiceInfoManager_trackService,
@@ -461,6 +473,7 @@ static const qint8 g_commandValidations[] = {
     0, // CommandSimulate,
     0, // CommandConn,
     0, // CommandTraffic,
+    0, // CommandHistory,
     0, // CommandPending,
     0, // CommandWindow,
     0, // CommandUi,
@@ -592,6 +605,10 @@ static const qint8 g_commandValidations[] = {
     0, // Rpc_PendingConnManager_connChanged,
     0, // Rpc_PendingConnManager_connCleared,
     0, // Rpc_PendingConnManager_connHostsChanged,
+
+    true, // Rpc_ConnTrafManager_clearHistory,
+    true, // Rpc_ConnTrafManager_clearAppHistory,
+    0, // Rpc_ConnTrafManager_historyChanged,
 
     0, // Rpc_ProxyManager_updateState,
 
