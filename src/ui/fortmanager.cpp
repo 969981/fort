@@ -64,6 +64,7 @@
 #include <user/iniuser.h>
 #include <user/usersettings.h>
 #include <util/dateutil.h>
+#include <util/filesecurityutil.h>
 #include <util/fileutil.h>
 #include <util/ioc/ioccontainer.h>
 #include <util/osutil.h>
@@ -277,6 +278,7 @@ void FortManager::initialize()
 
     setupThreadPool();
     setupLogger();
+    setupProfile();
 
     createManagers();
 
@@ -324,6 +326,25 @@ void FortManager::setupLogger()
     logger->setHasService(settings->hasService());
     logger->setPath(settings->logsPath());
     logger->setForceDebug(settings->forceDebug());
+}
+
+void FortManager::setupProfile()
+{
+    const auto settings = Fort::settings();
+
+    // The clients may not create the files in the service's profile, also when it is stopped
+    SqliteDb::setWalPersistent(settings->hasService());
+
+    if (settings->isProfileLinkRemoved()) {
+        qCWarning(LC) << "Profile folder was a link, removed:" << settings->profilePath();
+    }
+
+    if (settings->isServiceProfilePath()) {
+        FileSecurityUtil::protectDir(settings->profilePath());
+
+        // Instead of the removed links
+        settings->createPaths();
+    }
 }
 
 void FortManager::updateLogger()

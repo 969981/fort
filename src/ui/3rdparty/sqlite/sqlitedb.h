@@ -74,6 +74,7 @@ public:
         bool recreate = true;
         bool importOldData = true;
         bool autoCopyTables = true;
+        bool isRetry = false; // of the migration unfinished by the previous start
 
         QString backupFilePath;
 
@@ -136,10 +137,6 @@ public:
     // Blocks the DB on SQLITE_PROTOCOL of a statement's preparing, execution or step
     void checkProtocolError(int resCode);
 
-    bool beginSavepoint(const char *name = nullptr);
-    bool releaseSavepoint(const char *name = nullptr);
-    bool rollbackSavepoint(const char *name = nullptr);
-
     int errorCode() const;
     QString errorMessage() const;
 
@@ -182,9 +179,16 @@ public:
 
     static bool setErrorLogCallback(SQLITEDB_ERRORLOG_FUNC errorLogFunc, void *context = nullptr);
 
+    /* Of the DBs opened after it: the last connection's close leaves the emptied WAL's and the
+     * SHM's files. Without them a read-only connection creates them, or fails to open the DB if
+     * it may not. */
+    static void setWalPersistent(bool v);
+
 private:
     bool canMigrate(const MigrateOptions &opt) const;
+    bool isMigrationUnfinished(const MigrateOptions &opt);
     bool migrateDb(const MigrateOptions &opt, int userVersion, bool isNewDb);
+    bool migrateSchema(const MigrateOptions &opt, int userVersion, bool isNewDb);
     bool migrateSqlScripts(const MigrateOptions &opt, int userVersion, bool isNewDb);
     bool migrateSqlScript(const QDir &sqlDir, int userVersion);
 
@@ -195,6 +199,7 @@ private:
     bool createFtsTable(const FtsTable &ftsTable);
 
     bool clearWithBackup(const MigrateOptions &opt);
+    bool restoreBackup(const MigrateOptions &opt);
     bool importBackup(const MigrateOptions &opt);
 
     QString backupFilePath() const;
@@ -204,8 +209,13 @@ private:
     bool copyTable(const QString &srcSchema, const QString &dstSchema, const QString &tableName);
     bool clearTable(const QString &dstSchema, const QString &tableName);
 
+    void setupPersistentWal();
+    void truncatePersistentWal();
+
+    // Writes the committed data to the disk: a commit itself doesn't wait for it (SyncNormal)
+    bool flushWal();
+
     bool execAlways(const char *sql);
-    bool execStrAlways(const QString &sql);
 
     void blockOnProtocolError();
 

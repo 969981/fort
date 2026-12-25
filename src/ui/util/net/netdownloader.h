@@ -21,6 +21,10 @@ public:
     bool aborted() const { return m_aborted; }
     void setAborted(bool v) { m_aborted = v; }
 
+    // For a user's own URL only: its server may have a self-signed certificate
+    bool ignoreSslErrors() const { return m_ignoreSslErrors; }
+    void setIgnoreSslErrors(bool v) { m_ignoreSslErrors = v; }
+
     QString url() const { return m_url; }
     void setUrl(const QString &url) { m_url = url; }
 
@@ -34,6 +38,8 @@ public:
 
     QList<QNetworkReply::RawHeaderPair> replyHeaders() const { return m_replyHeaders; }
     QByteArray replyHeader(const QByteArray &name) const;
+
+    QString errorString() const { return m_errorString; }
 
     QByteArray buffer() const { return m_buffer; }
     void setBuffer(const QByteArray &buffer) { m_buffer = buffer; }
@@ -63,6 +69,7 @@ private:
 private:
     bool m_started : 1 = false;
     bool m_aborted : 1 = false;
+    bool m_ignoreSslErrors : 1 = false;
 
     int m_statusCode = 0;
 
@@ -71,6 +78,8 @@ private:
 
     QList<QNetworkReply::RawHeaderPair> m_requestHeaders;
     QList<QNetworkReply::RawHeaderPair> m_replyHeaders;
+
+    QString m_errorString;
 
     QByteArray m_buffer;
 

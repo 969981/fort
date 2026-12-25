@@ -1,3 +1,4 @@
+#include "tst_autoupdate.h"
 #include "tst_bitutil.h"
 #include "tst_confutil.h"
 #include "tst_connfilter.h"
@@ -11,6 +12,7 @@
 #include "tst_cryptutil.h"
 #include "tst_dateutil.h"
 #include "tst_expiringhash.h"
+#include "tst_filesecurityutil.h"
 #include "tst_fileutil.h"
 #include "tst_filterline.h"
 #include "tst_formatutil.h"

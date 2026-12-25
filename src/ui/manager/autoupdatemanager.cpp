@@ -1,6 +1,5 @@
 #include "autoupdatemanager.h"
 
-#include <QFileInfo>
 #include <QLoggingCategory>
 #include <QProcess>
 #include <QTimer>
@@ -16,6 +15,7 @@
 #include <util/fileutil.h>
 #include <util/net/netdownloader.h>
 #include <util/osutil.h>
+#include <util/stringutil.h>
 
 using namespace Fort;
 
@@ -54,9 +54,17 @@ void AutoUpdateManager::setFileName(const QString &v)
     }
 }
 
+void AutoUpdateManager::setErrorText(const QString &v)
+{
+    if (m_errorText != v) {
+        m_errorText = v;
+        emit errorTextChanged();
+    }
+}
+
 int AutoUpdateManager::bytesReceived() const
 {
-    return downloader() ? downloader()->buffer().size() : m_downloadSize;
+    return downloader() ? downloader()->buffer().size() : m_installer.size;
 }
 
 void AutoUpdateManager::setUp()
@@ -138,10 +146,12 @@ bool AutoUpdateManager::setupDownloader()
 {
     TaskDownloader::setupDownloader();
 
-    downloader()->setUrl(m_downloadUrl);
+    downloader()->setUrl(m_installer.url);
 
     connect(downloader(), &NetDownloader::dataReceived, this,
             &AutoUpdateManager::bytesReceivedChanged);
+
+    setErrorText({});
 
     setIsDownloaded(false);
     setIsDownloading(true);
@@ -156,10 +166,12 @@ void AutoUpdateManager::downloadFinished(const QByteArray &data, bool success)
 
         setIsDownloaded(success);
 
-        if (autoInstall()) {
+        if (success && autoInstall()) {
             QMetaObject::invokeMethod(
                     this, [this] { runInstaller(/*silent=*/true); }, Qt::QueuedConnection);
         }
+    } else {
+        setErrorText("Download failed: " + downloader()->errorString());
     }
 
     setIsDownloading(false);
@@ -174,17 +186,19 @@ void AutoUpdateManager::setupByTaskInfo(TaskInfoUpdateChecker *taskInfo)
     if (!hasUpdate())
         return;
 
-    m_downloadUrl = taskInfo->downloadUrl();
-    m_downloadSize = taskInfo->downloadSize();
-    if (m_downloadUrl.isEmpty() || m_downloadSize <= 0)
+    m_installer = taskInfo->installer();
+    if (m_installer.url.isEmpty() || m_installer.size <= 0)
         return;
 
-    setFileName(QUrl(m_downloadUrl).fileName());
+    setFileName(QUrl(m_installer.url).fileName());
 
-    const QFileInfo fi(installerPath());
-    const bool downloaded = (fi.exists() && fi.size() == m_downloadSize);
+    const bool downloaded = isInstallerSaved();
 
     qCDebug(LC) << "Check:" << fileName() << "downloaded:" << downloaded;
+
+    if (downloaded) {
+        setErrorText({});
+    }
 
     setIsDownloaded(downloaded);
 
@@ -218,20 +232,68 @@ void AutoUpdateManager::clearUpdateDir()
     }
 }
 
+bool AutoUpdateManager::isInstallerSaved() const
+{
+    if (FileUtil::fileSize(installerPath()) != m_installer.size)
+        return false;
+
+    QString checksum;
+    return FileUtil::fileChecksum(installerPath(), checksum) && checkInstallerChecksum(checksum);
+}
+
 bool AutoUpdateManager::saveInstaller(const QByteArray &fileData)
 {
-    if (fileData.size() != m_downloadSize) {
+    if (fileData.size() != m_installer.size) {
         qCWarning(LC) << "Installer size mismatch error:" << fileData.size()
-                      << "Expected:" << m_downloadSize << fileName();
+                      << "Expected:" << m_installer.size << fileName();
+
+        setErrorText(QString("Installer size mismatch: %1, expected: %2")
+                        .arg(QString::number(fileData.size()), QString::number(m_installer.size)));
+        return false;
+    }
+
+    if (!checkInstallerChecksum(StringUtil::cryptoChecksum(fileData))) {
+        setErrorText("Installer checksum mismatch");
         return false;
     }
 
     if (!FileUtil::writeFileData(installerPath(), fileData)) {
         qCWarning(LC) << "Installer save error:" << installerPath();
+
+        setErrorText("Installer save error: " + FileUtil::toNativeSeparators(installerPath()));
         return false;
     }
 
     qCDebug(LC) << "Installer saved:" << installerPath();
+
+    return true;
+}
+
+bool AutoUpdateManager::checkInstallerFile()
+{
+    QString checksum;
+    if (!FileUtil::fileChecksum(installerPath(), checksum)) {
+        qCWarning(LC) << "Installer open error:" << installerPath();
+
+        setErrorText("Installer open error: " + FileUtil::toNativeSeparators(installerPath()));
+        return false;
+    }
+
+    if (!checkInstallerChecksum(checksum)) {
+        setErrorText("Installer checksum mismatch");
+        return false;
+    }
+
+    return true;
+}
+
+bool AutoUpdateManager::checkInstallerChecksum(const QString &checksum) const
+{
+    if (checksum != m_installer.checksum) {
+        qCWarning(LC) << "Installer checksum mismatch error:" << checksum
+                      << "Expected:" << m_installer.checksum << fileName();
+        return false;
+    }
 
     return true;
 }
@@ -247,13 +309,24 @@ void AutoUpdateManager::setupByConfIni()
 
 bool AutoUpdateManager::runInstaller(bool silent)
 {
+    const QString installerPath = this->installerPath();
+
+    if (!checkInstallerFile()) {
+        setIsDownloaded(false);
+        return false;
+    }
+
     auto settings = Fort::settings();
 
-    const QString installerPath = this->installerPath();
     const QStringList args = installerArgs(settings, silent);
 
     if (!QProcess::startDetached(installerPath, args)) {
         qCWarning(LC) << "Run Installer error:" << installerPath << args;
+
+        // The wizard's elevation may be cancelled by the user
+        if (silent) {
+            setErrorText("Installer start error: " + FileUtil::toNativeSeparators(installerPath));
+        }
         return false;
     }
 

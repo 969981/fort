@@ -330,6 +330,23 @@ QToolButton *ControlUtil::createCheckableIconToolButton(
     return c;
 }
 
+QToolButton *ControlUtil::createFlagToolButton(
+        const QString &iconPath, const std::function<void()> &onClicked)
+{
+    auto c = createIconToolButton(QString(), onClicked);
+    c->setCheckable(true);
+    c->setIcon(IconUtil::grayUncheckedIcon(iconPath, QSize(16, 16)));
+
+    return c;
+}
+
+void ControlUtil::setFlagToolButton(
+        QToolButton *c, bool checked, const QString &onText, const QString &offText)
+{
+    c->setChecked(checked);
+    c->setToolTip(checked ? onText : offText);
+}
+
 QToolButton *ControlUtil::createClearButton(const std::function<void()> &onClicked)
 {
     auto c = createIconToolButton(QString(), onClicked);
@@ -372,6 +389,17 @@ QLabel *ControlUtil::createIconLabel(const QString &iconPath, const QSize &size)
     auto c = createIconLabel(size);
     c->setPixmap(IconCache::pixmap(iconPath, size));
     return c;
+}
+
+QWidget *ControlUtil::createWarning(QLabel *label)
+{
+    auto iconWarning = createIconLabel(":/icons/error.png", QSize(16, 16));
+
+    label->setWordWrap(true);
+
+    auto layout = createHLayoutByWidgets({ iconWarning, label }, /*margin=*/0);
+
+    return wrapToWidget(layout);
 }
 
 QLineEdit *ControlUtil::createLineLabel()

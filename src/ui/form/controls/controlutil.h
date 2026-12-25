@@ -93,6 +93,12 @@ public:
     static QToolButton *createCheckableIconToolButton(
             const QString &iconPath, const QString &checkedIconPath);
 
+    // Shows a flag: grayed, while it's unchecked
+    static QToolButton *createFlagToolButton(
+            const QString &iconPath, const std::function<void()> &onClicked);
+    static void setFlagToolButton(
+            QToolButton *c, bool checked, const QString &onText, const QString &offText);
+
     // As the line edits' Clear button
     static QToolButton *createClearButton(const std::function<void()> &onClicked);
 
@@ -104,6 +110,10 @@ public:
     static QLabel *createLabel(const QString &text = {});
     static QLabel *createIconLabel(const QSize &size);
     static QLabel *createIconLabel(const QString &iconPath, const QSize &size);
+
+    // The warning's icon with the label
+    static QWidget *createWarning(QLabel *label);
+
     static QLineEdit *createLineLabel();
     static QLineEdit *createLineEdit(
             const QString &text, const std::function<void(const QString &text)> &onChanged);

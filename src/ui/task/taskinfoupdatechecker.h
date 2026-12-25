@@ -2,6 +2,7 @@
 #define TASKINFOUPDATECHECKER_H
 
 #include "taskinfo.h"
+#include "updateinstaller.h"
 
 class TaskUpdateChecker;
 
@@ -15,11 +16,12 @@ public:
     bool isNewVersion() const;
     QString version() const { return m_version; }
     QString releaseText() const { return m_releaseText; }
-    QString downloadUrl() const { return m_downloadUrl; }
-    int downloadSize() const { return m_downloadSize; }
+    const UpdateInstaller &installer() const { return m_installer; }
 
     QByteArray data() const override;
     void setData(const QByteArray &data) override;
+
+    QString lastErrorText() const override { return m_errorText; }
 
     TaskUpdateChecker *updateChecker() const;
 
@@ -33,8 +35,9 @@ private:
     QString m_version;
     QString m_releaseText;
 
-    QString m_downloadUrl;
-    int m_downloadSize = 0;
+    UpdateInstaller m_installer;
+
+    QString m_errorText;
 };
 
 #endif // TASKINFOUPDATECHECKER_H

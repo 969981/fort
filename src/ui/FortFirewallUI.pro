@@ -99,9 +99,12 @@ SOURCES += \
     form/activity/activitycontroller.cpp \
     form/activity/activitygraph.cpp \
     form/activity/activitywindow.cpp \
+    form/conn/connbasefilterarea.cpp \
+    form/conn/connbasewindow.cpp \
     form/conn/connectionscontroller.cpp \
     form/conn/connectionswindow.cpp \
     form/conn/connfilterarea.cpp \
+    form/conn/flagmenu.cpp \
     form/controls/actioncheckbox.cpp \
     form/controls/appinforow.cpp \
     form/controls/appstyle.cpp \
@@ -248,6 +251,7 @@ SOURCES += \
     form/timeperiod/timeperiodintervaledit.cpp \
     form/timeperiod/timeperiodscontroller.cpp \
     form/timeperiod/timeperiodswindow.cpp \
+    form/traf/trafficbasegraph.cpp \
     form/traf/trafficcontroller.cpp \
     form/traf/trafficgraph.cpp \
     form/traf/trafficwindow.cpp \
@@ -397,6 +401,7 @@ SOURCES += \
     util/dateutil.cpp \
     util/device.cpp \
     util/dirinfo.cpp \
+    util/filesecurityutil.cpp \
     util/fileutil.cpp \
     util/formatutil.cpp \
     util/gziputil.cpp \
@@ -435,7 +440,7 @@ SOURCES += \
     util/net/portrange.cpp \
     util/net/profilerange.cpp \
     util/net/protorange.cpp \
-    util/net/tcplistenertable.cpp \
+    util/net/tcptable.cpp \
     util/net/textrange.cpp \
     util/net/valuerange.cpp \
     util/net/valuerangeutil.cpp \
@@ -563,9 +568,12 @@ HEADERS += \
     form/activity/activitycontroller.h \
     form/activity/activitygraph.h \
     form/activity/activitywindow.h \
+    form/conn/connbasefilterarea.h \
+    form/conn/connbasewindow.h \
     form/conn/connectionscontroller.h \
     form/conn/connectionswindow.h \
     form/conn/connfilterarea.h \
+    form/conn/flagmenu.h \
     form/controls/actioncheckbox.h \
     form/controls/appinforow.h \
     form/controls/appstyle.h \
@@ -713,6 +721,7 @@ HEADERS += \
     form/timeperiod/timeperiodintervaledit.h \
     form/timeperiod/timeperiodscontroller.h \
     form/timeperiod/timeperiodswindow.h \
+    form/traf/trafficbasegraph.h \
     form/traf/trafficcontroller.h \
     form/traf/trafficgraph.h \
     form/traf/trafficwindow.h \
@@ -853,6 +862,7 @@ HEADERS += \
     task/taskupdatechecker.h \
     task/taskworker.h \
     task/taskzonedownloader.h \
+    task/updateinstaller.h \
     theme/iconsettings.h \
     theme/iniicon.h \
     user/inigraph.h \
@@ -886,6 +896,7 @@ HEADERS += \
     util/device.h \
     util/dirinfo.h \
     util/expiringhash.h \
+    util/filesecurityutil.h \
     util/fileutil.h \
     util/formatutil.h \
     util/gziputil.h \
@@ -927,8 +938,9 @@ HEADERS += \
     util/net/processipkey.h \
     util/net/profilerange.h \
     util/net/protorange.h \
+    util/net/tcpconn.h \
     util/net/tcplistener.h \
-    util/net/tcplistenertable.h \
+    util/net/tcptable.h \
     util/net/textrange.h \
     util/net/valuerange.h \
     util/net/valuerangeutil.h \
