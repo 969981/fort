@@ -359,7 +359,7 @@ FORT_API PFORT_CONF_REF fort_conf_ref_take(PFORT_DEVICE_CONF device_conf)
     return conf_ref;
 }
 
-static void fort_device_flags_conf_copy(FORT_CONF_FLAGS *conf_flags, const UINT16 flags)
+static void fort_device_flags_conf_copy(FORT_CONF_FLAGS *conf_flags, const UINT32 flags)
 {
     RtlZeroMemory(conf_flags, sizeof(FORT_CONF_FLAGS));
     conf_flags->boot_filter = (flags & FORT_DEVICE_BOOT_FILTER) != 0;
@@ -398,7 +398,7 @@ FORT_API void fort_conf_ref_set(PFORT_DEVICE_CONF device_conf, PFORT_CONF_REF co
         if (old_conf_ref != NULL) {
             old_conf_flags = old_conf_ref->conf.flags;
         } else {
-            const UINT16 flags = fort_device_flags(device_conf);
+            const UINT32 flags = fort_device_flags(device_conf);
 
             fort_device_flags_conf_copy(&old_conf_flags, flags);
         }
@@ -414,8 +414,10 @@ FORT_API void fort_conf_ref_set(PFORT_DEVICE_CONF device_conf, PFORT_CONF_REF co
             fort_device_flag_set(device_conf, FORT_DEVICE_TRACE_EVENTS, conf_flags.trace_events);
             fort_device_flag_set(
                     device_conf, FORT_DEVICE_FILTER_LOOPBACK, conf->proxies.loopback_mask != 0);
+            fort_device_flag_set(device_conf, FORT_DEVICE_BIND_APPS, conf->bind_apps);
         } else {
-            fort_device_flag_set(device_conf, FORT_DEVICE_FILTER_LOOPBACK, FALSE);
+            fort_device_flag_set(
+                    device_conf, FORT_DEVICE_FILTER_LOOPBACK | FORT_DEVICE_BIND_APPS, FALSE);
 
             RtlZeroMemory((void *) &conf_flags, sizeof(FORT_CONF_FLAGS));
             conf_flags.boot_filter = old_conf_flags.boot_filter;
@@ -453,7 +455,7 @@ FORT_API void fort_conf_ref_flags_set(PFORT_DEVICE_CONF device_conf, FORT_CONF_F
 
             fort_device_flag_set(device_conf, FORT_DEVICE_TRACE_EVENTS, conf_flags.trace_events);
         } else {
-            const UINT16 flags = fort_device_flags(device_conf);
+            const UINT32 flags = fort_device_flags(device_conf);
 
             fort_device_flags_conf_copy(&old_conf_flags, flags);
 

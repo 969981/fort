@@ -4,6 +4,7 @@
 #include <appinfo/appinfocache.h>
 #include <appinfo/appinfomanager.h>
 #include <conf/confappmanager.h>
+#include <conf/confbindmanager.h>
 #include <conf/confgroupmanager.h>
 #include <conf/confmanager.h>
 #include <conf/confproxymanager.h>
@@ -28,6 +29,7 @@
 #include <manager/servicemanager.h>
 #include <manager/translationmanager.h>
 #include <manager/windowmanager.h>
+#include <model/bindlistmodel.h>
 #include <model/grouplistmodel.h>
 #include <model/proxylistmodel.h>
 #include <model/speedlimitlistmodel.h>
@@ -85,6 +87,11 @@ ConfManager *confManager()
 ConfProxyManager *confProxyManager()
 {
     return IoC<ConfProxyManager>();
+}
+
+ConfBindManager *confBindManager()
+{
+    return IoC<ConfBindManager>();
 }
 
 ConfRuleManager *confRuleManager()
@@ -210,6 +217,11 @@ PendingConnManager *pendingConnManager()
 ProxyListModel *proxyListModel()
 {
     return IoC<ProxyListModel>();
+}
+
+BindListModel *bindListModel()
+{
+    return IoC<BindListModel>();
 }
 
 ProxyManager *proxyManager()

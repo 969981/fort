@@ -13,12 +13,45 @@
 #include <fortglobal.h>
 #include <manager/translationmanager.h>
 #include <util/conf/confutil.h>
+#include <util/fileutil.h>
 #include <util/net/netutil.h>
 
 #include "applistmodeldata.h"
 #include "applistmodelheaderdata.h"
 
 using namespace Fort;
+
+namespace {
+
+QString sqlText(QString text)
+{
+    return '\'' + text.replace('\'', "''") + '\'';
+}
+
+// Not by LIKE: the paths have its "%" and "_"
+QString sqlPathStartsWith(const QString &prefix)
+{
+    const QString prefixText = sqlText(prefix);
+
+    return "substr(t.path, 1, length(" + prefixText + ")) = " + prefixText;
+}
+
+QString makeSqlSystemApp()
+{
+    const QStringList list = {
+        "t.path = " + sqlText(FileUtil::systemApp()),
+        sqlPathStartsWith(FileUtil::svcHostPrefix()),
+        sqlPathStartsWith(FileUtil::normalizePath(FileUtil::systemWindowsPath()) + '\\'),
+        // The environment variables are stored not expanded
+        sqlPathStartsWith(R"(%systemroot%\)"),
+        sqlPathStartsWith(R"(%windir%\)"),
+    };
+
+    // The path is NULL, if the first line of a wildcard program is empty
+    return "coalesce(" + list.join(" OR ") + ", 0)";
+}
+
+}
 
 AppListModel::AppListModel(QObject *parent) : FtsTableSqlModel(parent) { }
 
@@ -270,14 +303,15 @@ bool AppListModel::updateTableRow(const QVariantHash &vars, int /*row*/) const
     m_appRow.speedLimits.in_limit_id = stmt.columnUInt(24);
     m_appRow.speedLimits.out_limit_id = stmt.columnUInt(25);
     m_appRow.proxyId = stmt.columnUInt(26);
-    m_appRow.zones.accept_mask = stmt.columnUInt(27);
-    m_appRow.zones.reject_mask = stmt.columnUInt(28);
-    m_appRow.filtersText = stmt.columnText(29);
-    m_appRow.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(30));
-    m_appRow.scheduleAction = stmt.columnInt(31);
-    m_appRow.scheduleTime = stmt.columnDateTime(32);
-    m_appRow.creatTime = stmt.columnDateTime(33);
-    m_appRow.alerted = stmt.columnBool(34);
+    m_appRow.bindId = stmt.columnUInt(27);
+    m_appRow.zones.accept_mask = stmt.columnUInt(28);
+    m_appRow.zones.reject_mask = stmt.columnUInt(29);
+    m_appRow.filtersText = stmt.columnText(30);
+    m_appRow.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(31));
+    m_appRow.scheduleAction = stmt.columnInt(32);
+    m_appRow.scheduleTime = stmt.columnDateTime(33);
+    m_appRow.creatTime = stmt.columnDateTime(34);
+    m_appRow.alerted = stmt.columnBool(35);
 
     return true;
 }
@@ -312,6 +346,7 @@ QString AppListModel::sqlBase() const
            "    t.in_limit_id,"
            "    t.out_limit_id,"
            "    t.proxy_id,"
+           "    t.bind_id,"
            "    t.accept_zones,"
            "    t.reject_zones,"
            "    t.filters_text,"
@@ -331,6 +366,8 @@ QString AppListModel::sqlWhere() const
 {
     QString sql = FtsTableSqlModel::sqlWhere();
 
+    static const QString sqlSystemApp = makeSqlSystemApp();
+
     QStringList list;
 
     if (filters() != FilterNone) {
@@ -340,6 +377,7 @@ QString AppListModel::sqlWhere() const
         addSqlFilter(list, "t.ask", FilterAsk);
         addSqlFilter(list, "t.kill_process", FilterKillProcess);
         addSqlObsoleteFilter(list);
+        addSqlFilter(list, sqlSystemApp, FilterSystem);
     }
 
     if (filterGroups() != 0) {

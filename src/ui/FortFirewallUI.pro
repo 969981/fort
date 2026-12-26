@@ -22,9 +22,11 @@ SOURCES += \
     appinfo/appnamecache.cpp \
     conf/addressgroup.cpp \
     conf/app.cpp \
+    conf/bind.cpp \
     conf/confappbackup.cpp \
     conf/confappmanager.cpp \
     conf/confappsql.cpp \
+    conf/confbindmanager.cpp \
     conf/confgroupmanager.cpp \
     conf/confmanager.cpp \
     conf/confmanagerbase.cpp \
@@ -94,6 +96,9 @@ SOURCES += \
     driver/drivermanager.cpp \
     driver/driverworker.cpp \
     form/basecontroller.cpp \
+    form/bind/bindeditdialog.cpp \
+    form/bind/bindscontroller.cpp \
+    form/bind/bindswindow.cpp \
     form/conn/allowprocessbutton.cpp \
     form/conn/appalertconnswindow.cpp \
     form/conn/appalertpendingconnswindow.cpp \
@@ -314,6 +319,7 @@ SOURCES += \
     model/applistmodelheaderdata.cpp \
     model/apppendingconnsearchmodel.cpp \
     model/appstatmodel.cpp \
+    model/bindlistmodel.cpp \
     model/connhistoryfilter.cpp \
     model/connhistorymodel.cpp \
     model/connlistmodel.cpp \
@@ -345,6 +351,7 @@ SOURCES += \
     rpc/appinfomanagerrpc.cpp \
     rpc/autoupdatemanagerrpc.cpp \
     rpc/confappmanagerrpc.cpp \
+    rpc/confbindmanagerrpc.cpp \
     rpc/confgroupmanagerrpc.cpp \
     rpc/confmanagerrpc.cpp \
     rpc/confproxymanagerrpc.cpp \
@@ -453,6 +460,8 @@ SOURCES += \
     util/net/iprange.cpp \
     util/net/ipverrange.cpp \
     util/net/myipfetcher.cpp \
+    util/net/netadapter.cpp \
+    util/net/netaddresswatcher.cpp \
     util/net/netdbutil.cpp \
     util/net/netdownloader.cpp \
     util/net/netformatutil.cpp \
@@ -511,9 +520,11 @@ HEADERS += \
     appinfo/appnamecache.h \
     conf/addressgroup.h \
     conf/app.h \
+    conf/bind.h \
     conf/confappbackup.h \
     conf/confappmanager.h \
     conf/confappsql.h \
+    conf/confbindmanager.h \
     conf/confgroupmanager.h \
     conf/confmanager.h \
     conf/confmanagerbase.h \
@@ -585,6 +596,9 @@ HEADERS += \
     driver/drivermanager.h \
     driver/driverworker.h \
     form/basecontroller.h \
+    form/bind/bindeditdialog.h \
+    form/bind/bindscontroller.h \
+    form/bind/bindswindow.h \
     form/conn/allowprocessbutton.h \
     form/conn/appalertconnswindow.h \
     form/conn/appalertpendingconnswindow.h \
@@ -814,6 +828,7 @@ HEADERS += \
     model/apppendingconnsearchmodel.h \
     model/appstatcolumn.h \
     model/appstatmodel.h \
+    model/bindlistmodel.h \
     model/connhistorycolumn.h \
     model/connhistoryfilter.h \
     model/connhistorymodel.h \
@@ -850,6 +865,7 @@ HEADERS += \
     rpc/appinfomanagerrpc.h \
     rpc/autoupdatemanagerrpc.h \
     rpc/confappmanagerrpc.h \
+    rpc/confbindmanagerrpc.h \
     rpc/confgroupmanagerrpc.h \
     rpc/confmanagerrpc.h \
     rpc/confproxymanagerrpc.h \
@@ -975,6 +991,8 @@ HEADERS += \
     util/net/iprange.h \
     util/net/ipverrange.h \
     util/net/myipfetcher.h \
+    util/net/netadapter.h \
+    util/net/netaddresswatcher.h \
     util/net/netdbutil.h \
     util/net/netdownloader.h \
     util/net/netformatutil.h \

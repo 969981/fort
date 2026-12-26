@@ -74,7 +74,7 @@ FORT_API NTSTATUS fort_device_create(PDEVICE_OBJECT device, PIRP irp)
     NTSTATUS status = STATUS_SUCCESS;
 
     /* Device opened */
-    const UINT16 flags = fort_device_flag_set(&fort_device()->conf, FORT_DEVICE_IS_OPENED, TRUE);
+    const UINT32 flags = fort_device_flag_set(&fort_device()->conf, FORT_DEVICE_IS_OPENED, TRUE);
     if ((flags & FORT_DEVICE_IS_OPENED) != 0) {
         status = STATUS_SHARING_VIOLATION; /* Only one client may connect */
     }
@@ -245,6 +245,11 @@ inline static NTSTATUS fort_device_control_app_conf(
     if (is_adding) {
         if (app_entry->app_data.proxy_id != 0) {
             conf_ref->conf.proxy_apps = TRUE;
+        }
+
+        if (app_entry->app_data.bind_id != 0) {
+            conf_ref->conf.bind_apps = TRUE;
+            fort_device_flag_set(&fort_device()->conf, FORT_DEVICE_BIND_APPS, TRUE);
         }
 
         return fort_conf_ref_exe_add_entry(conf_ref, app_entry, /*locked=*/FALSE);
@@ -698,7 +703,7 @@ static NTSTATUS fort_device_register_provider(void)
     status = fort_prov_trans_close(engine, status);
 
     if (NT_SUCCESS(status)) {
-        const UINT16 prov_flags = fort_device_prov_flags_by_conf(&fort_device()->conf, conf_flags);
+        const UINT32 prov_flags = fort_device_prov_flags_by_conf(&fort_device()->conf, conf_flags);
 
         fort_device_prov_flags_set(&fort_device()->conf, prov_flags);
     }

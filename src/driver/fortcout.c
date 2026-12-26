@@ -6,6 +6,7 @@
 #include "common/fortprov.h"
 
 #include "fortcout_ale.h"
+#include "fortcout_bind.h"
 #include "fortcout_pkt.h"
 #include "fortcout_redir.h"
 #include "fortdbg.h"
@@ -47,6 +48,18 @@ FORT_API void fort_callout_classify_permit_hard(FWPS_CLASSIFY_OUT0 *classifyOut)
 FORT_API void fort_callout_classify_continue(FWPS_CLASSIFY_OUT0 *classifyOut)
 {
     classifyOut->actionType = FWP_ACTION_CONTINUE;
+}
+
+FORT_API void fort_callout_set_address_ip(
+        SOCKADDR_STORAGE *address, BOOL isIPv6, const ip_addr_t *ip)
+{
+    if (isIPv6) {
+        SOCKADDR_IN6 *sa = (SOCKADDR_IN6 *) address;
+        RtlCopyMemory(&sa->sin6_addr, ip->v6.data, sizeof(sa->sin6_addr));
+    } else {
+        SOCKADDR_IN *sa = (SOCKADDR_IN *) address;
+        sa->sin_addr.s_addr = RtlUlongByteSwap(ip->v4);
+    }
 }
 
 static NTSTATUS NTAPI fort_callout_notify(
@@ -128,6 +141,34 @@ static NTSTATUS fort_callout_register(
     return FwpsCalloutRegister0(device, &callout, calloutId);
 }
 
+static NTSTATUS NTAPI fort_callout_redirect_notify(
+        FWPS_CALLOUT_NOTIFY_TYPE notifyType, const GUID *filterKey, FWPS_FILTER1 *filter)
+{
+    UNUSED(notifyType);
+    UNUSED(filterKey);
+    UNUSED(filter);
+
+    return STATUS_SUCCESS;
+}
+
+FORT_API NTSTATUS fort_callout_register_redirect(
+        PDEVICE_OBJECT device, PCFORT_REDIRECT_CALLOUT rc, PUINT32 calloutId, UINT32 index)
+{
+    const FWPS_CALLOUT1 callout = {
+        .calloutKey = *rc->key,
+        .classifyFn = rc->classifyFn,
+        .notifyFn = &fort_callout_redirect_notify,
+    };
+
+    const NTSTATUS status = FwpsCalloutRegister1(device, &callout, calloutId);
+    if (!NT_SUCCESS(status)) {
+        LOG("Callout Redirect Register: Error: %x\n", status);
+        TRACE(FORT_CALLOUT_REGISTER_ERROR, status, index, 0);
+    }
+
+    return status;
+}
+
 FORT_API NTSTATUS fort_callout_install(PDEVICE_OBJECT device)
 {
     FORT_CHECK_STACK(FORT_CALLOUT_INSTALL);
@@ -148,6 +189,8 @@ FORT_API NTSTATUS fort_callout_install(PDEVICE_OBJECT device)
     fort_callout_redir_install(&fort_device()->redirect, device);
 #endif
 
+    fort_callout_bind_install(&fort_device()->bind, device);
+
     return STATUS_SUCCESS;
 }
 
@@ -167,6 +210,8 @@ FORT_API void fort_callout_remove(void)
 
     PFORT_STAT stat = &fort_device()->stat;
 
+    fort_callout_bind_remove(&fort_device()->bind);
+
 #if !defined(FORT_WIN7_COMPAT)
     fort_callout_redir_remove(&fort_device()->redirect);
 #endif
@@ -177,7 +222,7 @@ FORT_API void fort_callout_remove(void)
 }
 
 inline static NTSTATUS fort_callout_force_reauth_prov_recreate(
-        HANDLE engine, const FORT_CONF_FLAGS conf_flags, UINT16 changed_flags)
+        HANDLE engine, const FORT_CONF_FLAGS conf_flags, UINT32 changed_flags)
 {
     if ((changed_flags & FORT_CALLOUT_PROV_RECREATE_MASK) == 0)
         return STATUS_SUCCESS;
@@ -192,7 +237,7 @@ inline static NTSTATUS fort_callout_force_reauth_prov_recreate(
 }
 
 inline static NTSTATUS fort_callout_force_reauth_prov_conf_filters(
-        HANDLE engine, UINT16 prov_flags, UINT16 changed_flags)
+        HANDLE engine, UINT32 prov_flags, UINT32 changed_flags)
 {
     /* The provider's re-registration deletes the conf's filters too */
     if (changed_flags == 0)
@@ -201,6 +246,7 @@ inline static NTSTATUS fort_callout_force_reauth_prov_conf_filters(
     fort_prov_flow_unregister(engine);
     fort_prov_redirect_unregister(engine);
     fort_prov_closure_unregister(engine);
+    fort_prov_bind_unregister(engine);
 
     NTSTATUS status;
 
@@ -214,11 +260,14 @@ inline static NTSTATUS fort_callout_force_reauth_prov_conf_filters(
     if ((prov_flags & FORT_DEVICE_CLOSURE_FILTERS) && (status = fort_prov_closure_register(engine)))
         return status;
 
+    if ((prov_flags & FORT_DEVICE_BIND_FILTERS) && (status = fort_prov_bind_register(engine)))
+        return status;
+
     return STATUS_SUCCESS;
 }
 
 inline static NTSTATUS fort_callout_force_reauth_prov_filters(
-        HANDLE engine, const FORT_CONF_FLAGS conf_flags, UINT16 prov_flags, UINT16 changed_flags)
+        HANDLE engine, const FORT_CONF_FLAGS conf_flags, UINT32 prov_flags, UINT32 changed_flags)
 {
     NTSTATUS status;
 
@@ -245,8 +294,8 @@ inline static NTSTATUS fort_callout_force_reauth_prov(const FORT_CONF_FLAGS conf
     PFORT_DEVICE_CONF device_conf = &fort_device()->conf;
 
     /* Compare with the registered provider's state, so the failed changes are retried */
-    const UINT16 prov_flags = fort_device_prov_flags_by_conf(device_conf, conf_flags);
-    const UINT16 changed_flags =
+    const UINT32 prov_flags = fort_device_prov_flags_by_conf(device_conf, conf_flags);
+    const UINT32 changed_flags =
             (fort_device_flags(device_conf) & FORT_DEVICE_PROV_MASK) ^ prov_flags;
 
     HANDLE engine;

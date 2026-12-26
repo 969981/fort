@@ -9,6 +9,7 @@
 
 #include <activity/activitymanager.h>
 #include <appinfo/appinfocache.h>
+#include <conf/confbindmanager.h>
 #include <conf/confproxymanager.h>
 #include <conf/firewallconf.h>
 #include <conf/proxy.h>
@@ -27,6 +28,7 @@
 #include <manager/nativeeventfilter.h>
 #include <manager/servicemanager.h>
 #include <manager/translationmanager.h>
+#include <model/bindlistmodel.h>
 #include <model/grouplistmodel.h>
 #include <model/proxylistmodel.h>
 #include <model/speedlimitlistmodel.h>
@@ -37,6 +39,7 @@
 #include <rpc/appinfomanagerrpc.h>
 #include <rpc/autoupdatemanagerrpc.h>
 #include <rpc/confappmanagerrpc.h>
+#include <rpc/confbindmanagerrpc.h>
 #include <rpc/confgroupmanagerrpc.h>
 #include <rpc/confmanagerrpc.h>
 #include <rpc/confproxymanagerrpc.h>
@@ -148,6 +151,7 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new ConfGroupManager());
     ioc->setService(new ConfSpeedLimitManager());
     ioc->setService(new ConfProxyManager());
+    ioc->setService(new ConfBindManager());
     ioc->setService(new QuotaManager());
     ioc->setService(new StatManager(settings->statFilePath()));
     ioc->setService(new StatConnManager(settings->statConnFilePath()));
@@ -178,6 +182,7 @@ inline void setupClientServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService<ConfGroupManager>(new ConfGroupManagerRpc());
     ioc->setService<ConfSpeedLimitManager>(new ConfSpeedLimitManagerRpc());
     ioc->setService<ConfProxyManager>(new ConfProxyManagerRpc());
+    ioc->setService<ConfBindManager>(new ConfBindManagerRpc());
     ioc->setService<QuotaManager>(new QuotaManagerRpc());
     ioc->setService<StatManager>(new StatManagerRpc(settings->statFilePath()));
     ioc->setService<StatConnManager>(new StatConnManagerRpc(settings->statConnFilePath()));
@@ -232,6 +237,7 @@ inline void setupServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new GroupListModel());
     ioc->setService(new SpeedLimitListModel());
     ioc->setService(new ProxyListModel());
+    ioc->setService(new BindListModel());
     ioc->setService(new TimePeriodListModel());
 }
 
@@ -291,6 +297,7 @@ void FortManager::initialize()
     setupConfGroupManager();
     setupConfSpeedLimitManager();
     setupConfProxyManager();
+    setupConfBindManager();
     setupProxyManager();
     setupConfZoneManager();
     setupDnsManager();
@@ -752,6 +759,17 @@ void FortManager::setupConfProxyManager()
             });
 
     connect(confProxyManager, &ConfProxyManager::proxyMasksChanged, this,
+            [&] { updateDriverConf(); });
+}
+
+void FortManager::setupConfBindManager()
+{
+    auto confBindManager = Fort::confBindManager();
+
+    // The deleted Bind's id can be reused: clear it from the driver's apps
+    connect(confBindManager, &ConfBindManager::bindRemoved, this, [&] { updateDriverConf(); });
+
+    connect(confBindManager, &ConfBindManager::driverBindsChanged, this,
             [&] { updateDriverConf(); });
 }
 

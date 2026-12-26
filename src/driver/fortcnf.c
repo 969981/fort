@@ -25,36 +25,38 @@ FORT_API void fort_device_conf_open(PFORT_DEVICE_CONF device_conf)
     KeInitializeSpinLock(&device_conf->ref_lock);
 }
 
-FORT_API UINT16 fort_device_flag_set(PFORT_DEVICE_CONF device_conf, UINT16 flag, BOOL on)
+FORT_API UINT32 fort_device_flag_set(PFORT_DEVICE_CONF device_conf, UINT32 flag, BOOL on)
 {
-    return on ? InterlockedOr16(&device_conf->flags, flag)
-              : InterlockedAnd16(&device_conf->flags, ~flag);
+    return on ? InterlockedOr((volatile LONG *) &device_conf->flags, flag)
+              : InterlockedAnd((volatile LONG *) &device_conf->flags, ~flag);
 }
 
-FORT_API UINT16 fort_device_flags(PFORT_DEVICE_CONF device_conf)
+FORT_API UINT32 fort_device_flags(PFORT_DEVICE_CONF device_conf)
 {
     return fort_device_flag_set(device_conf, 0, TRUE);
 }
 
-FORT_API UINT16 fort_device_flag(PFORT_DEVICE_CONF device_conf, UINT16 flag)
+FORT_API UINT32 fort_device_flag(PFORT_DEVICE_CONF device_conf, UINT32 flag)
 {
     return fort_device_flags(device_conf) & flag;
 }
 
-FORT_API UINT16 fort_device_prov_flags_by_conf(
+FORT_API UINT32 fort_device_prov_flags_by_conf(
         PFORT_DEVICE_CONF device_conf, const FORT_CONF_FLAGS conf_flags)
 {
     const BOOL proxy_used = (fort_device_flag(device_conf, FORT_DEVICE_PROXY_USED) != 0);
+    const BOOL bind_apps = (fort_device_flag(device_conf, FORT_DEVICE_BIND_APPS) != 0);
 
     return FORT_DEVICE_PROVIDER | (conf_flags.boot_filter ? FORT_DEVICE_BOOT_FILTER : 0)
             | (conf_flags.stealth_mode ? FORT_DEVICE_STEALTH_MODE : 0)
             | (conf_flags.filter_locals ? FORT_DEVICE_FILTER_LOCALS : 0)
             | (conf_flags.log_stat ? FORT_DEVICE_FLOW_FILTERS : 0)
             | (conf_flags.proxy_enabled ? FORT_DEVICE_REDIRECT_FILTERS : 0)
-            | (proxy_used ? FORT_DEVICE_CLOSURE_FILTERS : 0);
+            | (proxy_used ? FORT_DEVICE_CLOSURE_FILTERS : 0)
+            | (bind_apps ? FORT_DEVICE_BIND_FILTERS : 0);
 }
 
-FORT_API void fort_device_prov_flags_set(PFORT_DEVICE_CONF device_conf, UINT16 prov_flags)
+FORT_API void fort_device_prov_flags_set(PFORT_DEVICE_CONF device_conf, UINT32 prov_flags)
 {
     fort_device_flag_set(device_conf, (FORT_DEVICE_PROV_MASK & ~prov_flags), FALSE);
     fort_device_flag_set(device_conf, prov_flags, TRUE);
