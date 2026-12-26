@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>Permitir el proceso hasta que finalice o durante el tiempo elegido en el menú</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>Permitir proceso</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 segundos</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 segundos</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minuto</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 minutos</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 minutos</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 minutos</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 hora</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 horas</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 horas</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>Zonas Bloqueadas:</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>Bloquear conexiones entrantes</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>Bloquear conexiones salientes</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Tiempo restante: %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>Conexiones en pausa</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>Permitir el proceso hasta que finalice o durante el tiempo elegido en el menú</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>Continuar según las reglas actuales: las conexiones que sigan en pausa se bloquean</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>Permitir una vez</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>Permitir proceso</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 segundos</translation>
+        <source>No Publisher</source>
+        <translation>Sin editor</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 segundos</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 minuto</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 minutos</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 minutos</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 minutos</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 hora</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 horas</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 horas</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Editor según la información de versión del archivo</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Asegúrese de tener una copia de seguridad reciente.</translation>
         <translation>Conexiones</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>Tráfico</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>Agrupar por:</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>Programas</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>Hosts</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>Detalles</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>Por programa, host, puerto, protocolo y dirección</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Asegúrese de tener una copia de seguridad reciente.</translation>
         <translation>Se eliminarán todas las conexiones y el tráfico por horas.</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>El historial de conexiones está activado</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>Se escribe una vez por minuto: una conexión nueva aparece en 1-2 minutos</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>Las conexiones abiertas antes de activarlo no se registran hasta reiniciar el servicio</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>Actívelo en la página &quot;Estadísticas&quot; de las Opciones.</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Asegúrese de tener una copia de seguridad reciente.</translation>
         <translation>Aún no hay historial: las primeras conexiones aparecerán en 1-2 minutos.</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>Puertos</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>Tráfico por programa</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>Tráfico por host</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>Tráfico por programa, host, puerto, protocolo y dirección</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>Si no aparecen, el archivo del historial no se puede abrir: consulte el registro.</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>No se registra el historial de conexiones.</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>Actívelo con el botón del encabezado de la ventana o en la página &quot;Estadísticas&quot; de las Opciones.</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ para que el tráfico se bloquee antes de que se inicie el cortafuegos y mientras
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>Editar programa</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>Proceso:</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>ID del Proceso</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>Dirección:</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Anterior</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>Conexiones en pausa</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Siguiente</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Conexión</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>Permitir una vez</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>Permitir solo esta conexión en pausa</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>Bloquear una vez</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>Bloquear solo esta conexión en pausa</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>Continuar según las reglas actuales: las conexiones que sigan en pausa se bloquean</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>Añadir filtro</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>Añadir un filtro según la conexión a los filtros de red del programa</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programa</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Permitir</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>Permitir el programa y guardar, o durante el tiempo del menú</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Bloquear</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>Bloquear el programa y guardar</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>Regla</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>Añadir una regla al programa, permitirlo y guardar</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>Preguntado por una regla: la acción del programa no decide la conexión</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>Programa de alerta</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>Conexión en pausa</translation>
     </message>
 </context>
 <context>
@@ -5028,8 +5144,40 @@ Si no lo necesita, déjelo desactivado.</translation>
         <translation>Proveedor de DNS:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>No se pueden añadir las Zonas: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>Publicidad, rastreadores y malware.</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>Publicidad y malware. OISD Big ya contiene la mayoría de sus nombres.</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Telemetría y publicidad de Windows y Office.</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>Sitios para adultos populares.</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>Sitios de apuestas.</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>Bloquear los nombres de las listas:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>Los servidores DNS de los adaptadores son los de su red. Los proveedores reciben los nombres mediante una conexión cifrada.</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>Las listas marcadas se añaden a las Zonas y se descargan al pulsar &quot;Finalizar&quot;; después las actualiza la tarea &quot;Descarga de zonas&quot; según la programación.</translation>
     </message>
 </context>
 <context>
@@ -5139,6 +5287,47 @@ Los marcados se añaden a la lista de Programas como permitidos, por lo que no s
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>Comprueba los certificados de los sitios y las firmas de los programas, actualizando las listas de los de confianza y los revocados.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>Estadísticas</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall puede recopilar el tráfico y las conexiones de los programas para mostrarlos más tarde. Los datos permanecen en este equipo.
+
+El tiempo de su conservación está en la pestaña Estadísticas de las Opciones.</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>Registrar estadísticas de tráfico</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>Registrar conexiones bloqueadas</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>Registrar historial de conexiones</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>El tráfico de los programas por horas, días y meses: se muestra en la ventana Tráfico.</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>La ventana Conexiones muestra qué se bloqueó y por qué.</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>Las conexiones permitidas con su tráfico, conservadas después de cerrarse: de forma predeterminada %1 días, y el tráfico de los hosts %2 días.
+Con el Servicio de Windows instalado, los demás usuarios de este equipo pueden leerlas.</translation>
     </message>
 </context>
 <context>
@@ -5362,6 +5551,14 @@ Paquetes perdidos: %2</translation>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>Conservar las conexiones permitidas con su tráfico y el tráfico de los hosts por horas</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>Se escribe una vez por minuto: una conexión nueva aparece en 1-2 minutos</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>Las conexiones abiertas antes de activarlo no se registran hasta reiniciar el servicio</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6235,6 +6432,18 @@ Vacío o *: todas las cadenas</translation>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

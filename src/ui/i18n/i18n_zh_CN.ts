@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>允许该进程直到其退出，或按菜单中的时长允许</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>允许进程</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 秒</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 秒</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 分钟</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 分钟</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 分钟</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 分钟</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 小时</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 小时</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 小时</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>已阻止的区域：</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>阻止入站连接</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>阻止出站连接</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>剩余时间：%1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>已暂停的连接</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>允许该进程直到其退出，或按菜单中的时长允许</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>按当前规则继续：仍处于暂停状态的连接将被阻止</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>允许一次</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>允许进程</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>继续</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 秒</translation>
+        <source>No Publisher</source>
+        <translation>无发布者</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 秒</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 分钟</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 分钟</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 分钟</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 分钟</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 小时</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 小时</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 小时</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>根据文件版本信息的发布者</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Make sure that you have a fresh backup.</source>
         <translation>连接</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>流量</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>分组方式：</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>应用程序</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>主机</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>详细信息</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>按应用程序、主机、端口、协议和方向</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Make sure that you have a fresh backup.</source>
         <translation>所有连接和每小时流量将被删除。</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>连接历史记录已启用</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>每分钟写入一次：新连接会在 1-2 分钟后出现</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>启用前已打开的连接在重启服务之前不会被收集</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>请在选项的“统计数据”页面中启用。</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Make sure that you have a fresh backup.</source>
         <translation>暂无历史记录：首批连接会在 1-2 分钟后出现。</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>按应用程序统计的流量</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>按主机统计的流量</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>按应用程序、主机、端口、协议和方向统计的流量</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>如果没有出现，则无法打开历史记录文件：请查看日志。</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>未收集连接历史记录。</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>请通过窗口顶部的按钮或在选项的“统计数据”页面中启用。</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>编辑应用程序</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>进程：</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>进程 ID</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>地址：</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>上一个</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>已暂停的连接</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>下一个</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>连接</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>允许一次</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>仅允许此已暂停的连接</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>阻止一次</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>仅阻止此已暂停的连接</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>按当前规则继续：仍处于暂停状态的连接将被阻止</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>添加过滤器</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>将基于该连接的过滤器添加到程序的网络过滤器</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>应用程序</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>允许</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>允许该程序并保存，或按菜单中的时长允许</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>阻止</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>阻止该程序并保存</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>规则</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>为该程序添加规则，允许并保存</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>由规则询问：程序的操作不决定此连接</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>提示应用程序</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>已暂停的连接</translation>
     </message>
 </context>
 <context>
@@ -5025,8 +5141,40 @@ If you don&apos;t need it, leave it off.</source>
         <translation>DNS 提供商：</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>无法添加区域：%1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>广告、跟踪器和恶意软件。</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>广告和恶意软件。其中大部分名称已包含在 OISD Big 中。</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Windows 和 Office 的遥测与广告。</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>热门成人网站。</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>赌博网站。</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>阻止以下列表中的名称：</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>适配器的 DNS 服务器即您网络中的服务器。提供商通过加密连接接收名称。</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>勾选的列表会在点击“完成”后添加到区域并下载，之后由区域下载器按计划更新。</translation>
     </message>
 </context>
 <context>
@@ -5136,6 +5284,47 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>检查网站证书和应用程序签名，并更新受信任和已吊销的列表。</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>统计数据</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall 可以收集程序的流量和连接，以便日后显示。数据保留在这台计算机上。
+
+数据的保留时间位于选项的“统计数据”选项卡中。</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>收集流量统计数据</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>收集被阻止的连接</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>收集连接历史记录</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>程序按小时、按天和按月的流量：显示在“数据流量”窗口中。</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>“连接”窗口显示被阻止的内容及其原因。</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>已允许的连接及其流量，在连接关闭后仍会保留：默认 %1 天，主机的流量默认 %2 天。
+安装 Windows 服务后，这台计算机的其他用户可以读取它们。</translation>
     </message>
 </context>
 <context>
@@ -5359,6 +5548,14 @@ Packet loss: %2</source>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>保留已允许的连接及其流量，以及主机的每小时流量</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>每分钟写入一次：新连接会在 1-2 分钟后出现</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>启用前已打开的连接在重启服务之前不会被收集</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6232,6 +6429,18 @@ Empty or *: all strings</source>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

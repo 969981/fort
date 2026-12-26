@@ -3,6 +3,8 @@
 #include <QIcon>
 #include <QLoggingCategory>
 
+#include <ws2tcpip.h>
+
 #include <sqlite/dbquery.h>
 #include <sqlite/sqlitedb.h>
 #include <sqlite/sqlitestmt.h>
@@ -418,9 +420,14 @@ bool ConnListModel::updateTableRow(const QVariantHash & /*vars*/, int row) const
     if (!DbQuery(sqliteDb()).sql(sql()).vars({ connId }).prepareRow(stmt))
         return false;
 
-    fillConnRow(m_connRow, stmt);
+    loadConnRow(m_connRow, stmt);
 
     return true;
+}
+
+void ConnListModel::loadConnRow(ConnRow &connRow, const SqliteStmt &stmt) const
+{
+    fillConnRow(connRow, stmt);
 }
 
 void ConnListModel::fillConnRow(ConnRow &connRow, const SqliteStmt &stmt)
@@ -553,9 +560,10 @@ QString ConnListModel::sqlBase() const
            "    a.conf_app_id,"
            "    a.path,"
            "    ia.path"
-           "  FROM conn t"
-           "    JOIN app a ON a.app_id = t.app_id"
-           "    LEFT JOIN app ia ON ia.app_id = t.inherit_app_id";
+            + sqlExtraColumns()
+            + "  FROM conn t"
+              "    JOIN app a ON a.app_id = t.app_id"
+              "    LEFT JOIN app ia ON ia.app_id = t.inherit_app_id";
 }
 
 QString ConnListModel::sqlWhere() const
@@ -858,6 +866,15 @@ QString ConnListModel::countryToolTip(const Conn &conn)
         return code;
 
     return code + ' ' + QChar(0x2014) + ' ' + name;
+}
+
+QString ConnListModel::addressPortText(const QString &address, quint16 port, quint8 ipProto)
+{
+    const QString text = address + ':' + QString::number(port);
+    if (ipProto == IPPROTO_TCP)
+        return text;
+
+    return text + " (" + NetUtil::protocolName(ipProto) + ')';
 }
 
 QString ConnListModel::directionText(bool inbound)

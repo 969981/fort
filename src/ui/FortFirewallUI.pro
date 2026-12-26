@@ -78,6 +78,7 @@ SOURCES += \
     control/control.cpp \
     control/controlmanager.cpp \
     control/controlworker.cpp \
+    control/servicepipe.cpp \
     dns/dnsclientmanager.cpp \
     dns/dnshostsfile.cpp \
     dns/dnslocalnames.cpp \
@@ -93,6 +94,7 @@ SOURCES += \
     driver/drivermanager.cpp \
     driver/driverworker.cpp \
     form/basecontroller.cpp \
+    form/conn/allowprocessbutton.cpp \
     form/conn/appalertconnswindow.cpp \
     form/conn/appalertpendingconnswindow.cpp \
     form/conn/appconnswindow.cpp \
@@ -111,7 +113,9 @@ SOURCES += \
     form/conn/flagmenu.cpp \
     form/conn/trafhistorygraph.cpp \
     form/controls/actioncheckbox.cpp \
+    form/controls/allowtimebutton.cpp \
     form/controls/appinforow.cpp \
+    form/controls/appproductrow.cpp \
     form/controls/appstyle.cpp \
     form/controls/applinks.cpp \
     form/controls/checkspincombo.cpp \
@@ -227,6 +231,7 @@ SOURCES += \
     form/prog/pages/progmainpage.cpp \
     form/prog/pages/progmorepage.cpp \
     form/prog/pages/prognetworkpage.cpp \
+    form/prog/pages/progpendingpage.cpp \
     form/prog/pages/progrulespage.cpp \
     form/prog/programalertwindow.cpp \
     form/prog/programeditcontroller.cpp \
@@ -246,6 +251,7 @@ SOURCES += \
     form/setup/pages/setupfiltermodepage.cpp \
     form/setup/pages/setupschedulepage.cpp \
     form/setup/pages/setupservicespage.cpp \
+    form/setup/pages/setupstatisticspage.cpp \
     form/setup/setupwizardcontroller.cpp \
     form/setup/setupwizardwindow.cpp \
     form/speedlimit/speedlimiteditdialog.cpp \
@@ -317,6 +323,7 @@ SOURCES += \
     model/graphlistmodel.cpp \
     model/grouplistmodel.cpp \
     model/historymodel.cpp \
+    model/pendingconncards.cpp \
     model/pendingconnsearchmodel.cpp \
     model/proxylistmodel.cpp \
     model/rulelistmodel.cpp \
@@ -410,6 +417,7 @@ SOURCES += \
     util/conf/filterlinetext.cpp \
     util/conf/hostrefs.cpp \
     util/conf/ruletextparser.cpp \
+    util/consoleinput.cpp \
     util/consoleoutput.cpp \
     util/cryptutil.cpp \
     util/dateutil.cpp \
@@ -561,6 +569,7 @@ HEADERS += \
     control/control_types.h \
     control/controlmanager.h \
     control/controlworker.h \
+    control/servicepipe.h \
     dns/dnsclientmanager.h \
     dns/dnshostsfile.h \
     dns/dnslocalnames.h \
@@ -576,6 +585,7 @@ HEADERS += \
     driver/drivermanager.h \
     driver/driverworker.h \
     form/basecontroller.h \
+    form/conn/allowprocessbutton.h \
     form/conn/appalertconnswindow.h \
     form/conn/appalertpendingconnswindow.h \
     form/conn/appconnswindow.h \
@@ -594,7 +604,9 @@ HEADERS += \
     form/conn/flagmenu.h \
     form/conn/trafhistorygraph.h \
     form/controls/actioncheckbox.h \
+    form/controls/allowtimebutton.h \
     form/controls/appinforow.h \
+    form/controls/appproductrow.h \
     form/controls/appstyle.h \
     form/controls/applinks.h \
     form/controls/checkspincombo.h \
@@ -711,6 +723,7 @@ HEADERS += \
     form/prog/pages/progmainpage.h \
     form/prog/pages/progmorepage.h \
     form/prog/pages/prognetworkpage.h \
+    form/prog/pages/progpendingpage.h \
     form/prog/pages/progrulespage.h \
     form/prog/programalertwindow.h \
     form/prog/programeditcontroller.h \
@@ -730,6 +743,7 @@ HEADERS += \
     form/setup/pages/setupfiltermodepage.h \
     form/setup/pages/setupschedulepage.h \
     form/setup/pages/setupservicespage.h \
+    form/setup/pages/setupstatisticspage.h \
     form/setup/setupwizardcontroller.h \
     form/setup/setupwizardwindow.h \
     form/speedlimit/speedlimiteditdialog.h \
@@ -811,6 +825,7 @@ HEADERS += \
     model/graphlistmodel.h \
     model/grouplistmodel.h \
     model/historymodel.h \
+    model/pendingconncards.h \
     model/pendingconnsearchmodel.h \
     model/proxylistmodel.h \
     model/rulelistmodel.h \
@@ -922,6 +937,7 @@ HEADERS += \
     util/conf/filterlinetext.h \
     util/conf/hostrefs.h \
     util/conf/ruletextparser.h \
+    util/consoleinput.h \
     util/consoleoutput.h \
     util/dateutil.h \
     util/device.h \

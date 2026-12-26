@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>Permite procesul până la închiderea sa sau pentru timpul ales din meniu</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>Permite procesul</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 secunde</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 de secunde</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minut</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 minute</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 minute</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 de minute</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 oră</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 ore</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 ore</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>Zone blocate:</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>Blochează conexiunile de intrare</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>Blochează conexiunile de ieșire</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Timp rămas: %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>Conexiuni suspendate</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>Permite procesul până la închiderea sa sau pentru timpul ales din meniu</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>Continuă după regulile curente: cele încă suspendate sunt blocate</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>Permite o dată</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>Permite procesul</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>Continuă</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 secunde</translation>
+        <source>No Publisher</source>
+        <translation>Fără editor</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 de secunde</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 minut</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 minute</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 minute</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 de minute</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 oră</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 ore</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 ore</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Editor conform informațiilor de versiune ale fișierului</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
         <translation>Conexiuni</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>Trafic</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>Grupează după:</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>Programe</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>Gazde</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>Detalii</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>După program, gazdă, port, protocol și direcție</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
         <translation>Toate conexiunile și traficul pe ore vor fi eliminate.</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>Istoricul conexiunilor este activat</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>Este scris o dată pe minut: o conexiune nouă apare în 1-2 minute</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>Conexiunile deschise înainte de activarea lui nu sunt colectate până la repornirea serviciului</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>Activați-l în pagina „Statistici” din Opțiuni.</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
         <translation>Încă nu există istoric: primele conexiuni apar în 1-2 minute.</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>Porturi</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>Trafic după program</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>Trafic după gazdă</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>Trafic după program, gazdă, port, protocol și direcție</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>Dacă nu apar, fișierul istoricului nu poate fi deschis: consultați jurnalul.</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>Istoricul conexiunilor nu este colectat.</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>Activați-l prin butonul din antetul ferestrei sau în pagina „Statistici” din Opțiuni.</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ astfel încât traficul să fie blocat înainte de pornirea firewall-ului și c�
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>Editează programul</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>Proces:</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>ID proces</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>Adresă:</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Precedenta</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>Conexiuni suspendate</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Următoarea</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Conexiune</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>Permite o dată</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>Permite doar această conexiune suspendată</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>Blochează o dată</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>Blochează doar această conexiune suspendată</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuă</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>Continuă după regulile curente: cele încă suspendate sunt blocate</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>Adaugă filtru</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>Adaugă un filtru după conexiune la filtrele de rețea ale programului</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Program</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Permite</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>Permite programul și salvează, sau pentru timpul ales din meniu</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Blochează</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>Blochează programul și salvează</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>Regulă</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>Adaugă o Regulă programului, permite-l și salvează</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>Întrebare de la o Regulă: acțiunea programului nu decide conexiunea</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>Alertă de program</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>Conexiune suspendată</translation>
     </message>
 </context>
 <context>
@@ -5025,8 +5141,40 @@ Dacă nu aveți nevoie, lăsați-l dezactivat.</translation>
         <translation>Furnizor DNS:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>Nu se pot adăuga Zonele: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>Reclame, elemente de urmărire și malware.</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>Reclame și malware. OISD Big conține deja majoritatea numelor din ea.</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Telemetria și reclamele din Windows și Office.</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>Site-uri populare pentru adulți.</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>Site-uri de jocuri de noroc.</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>Blochează numele din liste:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>Serverele DNS ale adaptoarelor sunt cele ale rețelei dvs. Furnizorii primesc numele printr-o conexiune criptată.</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>Listele bifate sunt adăugate la Zone și descărcate la apăsarea butonului &quot;Terminare&quot;, apoi actualizate de Descărcătorul de zone conform planificării.</translation>
     </message>
 </context>
 <context>
@@ -5136,6 +5284,47 @@ Cele bifate sunt adăugate în lista Programe ca permise, deci nu sunt blocate �
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>Verifică certificatele site-urilor și semnăturile programelor, actualizând listele celor de încredere și revocate.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>Statistici</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall poate colecta traficul și conexiunile programelor pentru a le afișa mai târziu. Datele rămân pe acest computer.
+
+Durata păstrării lor este în fila Statistici din Opțiuni.</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>Colectează statisticile de trafic</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>Colectează conexiunile blocate</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>Colectează istoricul conexiunilor</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>Traficul programelor pe ore, zile și luni: este afișat în fereastra Trafic.</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>Fereastra Conexiuni arată ce a fost blocat și de ce.</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>Conexiunile permise cu traficul lor, păstrate după închidere: implicit %1 zile, iar traficul gazdelor %2 zile.
+Cu Serviciul Windows instalat, ceilalți utilizatori ai acestui computer le pot citi.</translation>
     </message>
 </context>
 <context>
@@ -5359,6 +5548,14 @@ Pierdere de pachete: %2</translation>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>Păstrează conexiunile permise cu traficul lor și traficul gazdelor pe ore</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>Este scris o dată pe minut: o conexiune nouă apare în 1-2 minute</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>Conexiunile deschise înainte de activarea lui nu sunt colectate până la repornirea serviciului</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6232,6 +6429,18 @@ Gol sau *: toate șirurile</translation>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

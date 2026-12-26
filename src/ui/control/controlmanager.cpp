@@ -4,6 +4,9 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLoggingCategory>
+#include <QTimer>
+
+#include <memory>
 
 #include <fort_version.h>
 
@@ -11,6 +14,7 @@
 #include <fortglobal.h>
 #include <fortsettings.h>
 #include <rpc/rpcmanager.h>
+#include <util/consoleinput.h>
 #include <util/consoleoutput.h>
 #include <util/osutil.h>
 #include <util/variantutil.h>
@@ -18,6 +22,7 @@
 #include "command/controlcommandmanager.h"
 #include "command/controlcommandutil.h"
 #include "controlworker.h"
+#include "servicepipe.h"
 
 using namespace Fort;
 
@@ -27,12 +32,44 @@ const QLoggingCategory LC("control");
 
 inline constexpr int maxClientsCount = 9;
 
+// The pipe's name may be taken by another process
+inline constexpr int listenRetryMsecs = 1000;
+
+// Over the tray process's wait for the service, which checks the password
+inline constexpr int passwordResultWaitMsecs = 2 * ControlWorker::defaultWaitMsecs;
+
 bool postCommandError(ProcessCommandResult *r, const char *errorMessage)
 {
     if (r) {
         ControlCommandUtil::setErrorResult(*r, errorMessage);
     }
     return false;
+}
+
+struct ClientCommand
+{
+    Control::Command command = Control::CommandNone;
+    int resultWaitMsecs = ControlWorker::defaultWaitMsecs;
+    QVariantList args;
+};
+
+// The worker's requestReady() sets the result's command
+bool runClientCommand(ControlWorker &w, const ClientCommand &c, Control::Command &resultCommand,
+        ProcessCommandResult *r)
+{
+    resultCommand = Control::CommandNone;
+
+    // Send data
+    if (!w.postCommand(c.command, c.args)) {
+        return postCommandError(r, "Cannot send the command");
+    }
+
+    // Read response
+    if (!w.waitCommandResult(resultCommand, c.resultWaitMsecs)) {
+        return postCommandError(r, "No result from the running instance");
+    }
+
+    return true;
 }
 
 }
@@ -57,6 +94,7 @@ ControlWorker *ControlManager::newServiceClient(QObject *parent) const
     socket->setParent(w);
     w->setupForAsync();
     w->setIsServiceClient(true);
+    w->setServerTrust(ControlWorker::TrustServiceServer);
 
     connect(w, &ControlWorker::requestReady, this, &ControlManager::processRequest);
 
@@ -67,30 +105,76 @@ ControlWorker *ControlManager::newServiceClient(QObject *parent) const
 
 bool ControlManager::listen()
 {
-    if (m_server) {
-        return m_server->isListening();
-    }
+    if (m_server)
+        return true;
 
-    const bool isService = settings()->isService();
-
-    m_server = new QLocalServer(this);
-    m_server->setMaxPendingConnections(maxClientsCount);
-
-    m_server->setSocketOptions(
-            isService ? QLocalServer::WorldAccessOption : QLocalServer::NoOptions);
-
-    if (!m_server->listen(getServerName(isService))) {
-        qCWarning(LC) << "Server listen error:" << m_server->errorString();
+    QString errorString;
+    if (!openServer(errorString)) {
+        startListenTimer(errorString);
         return false;
     }
+
+    stopListenTimer();
+
+    return true;
+}
+
+bool ControlManager::openServer(QString &errorString)
+{
+    const bool isService = settings()->isService();
+    const QString serverName = getServerName(isService);
+
+    ServicePipe servicePipe;
+    if (isService && !servicePipe.create(serverName)) {
+        errorString = servicePipe.errorString();
+        return false;
+    }
+
+    auto server = std::make_unique<QLocalServer>();
+    server->setMaxPendingConnections(maxClientsCount);
+
+    if (!server->listen(serverName)) {
+        errorString = server->errorString();
+        return false;
+    }
+
+    m_server = server.release();
+    m_server->setParent(this);
 
     connect(m_server, &QLocalServer::newConnection, this, &ControlManager::onNewConnection);
 
     return true;
 }
 
+void ControlManager::startListenTimer(const QString &errorString)
+{
+    if (m_listenTimer && m_listenTimer->isActive())
+        return;
+
+    // Once, not by each retry
+    qCWarning(LC) << "Server listen error:" << errorString;
+
+    if (!m_listenTimer) {
+        m_listenTimer = new QTimer(this);
+        m_listenTimer->setInterval(listenRetryMsecs);
+
+        connect(m_listenTimer, &QTimer::timeout, this, &ControlManager::listen);
+    }
+
+    m_listenTimer->start();
+}
+
+void ControlManager::stopListenTimer()
+{
+    if (m_listenTimer) {
+        m_listenTimer->stop();
+    }
+}
+
 void ControlManager::close()
 {
+    stopListenTimer();
+
     if (m_server) {
         m_server->close();
         m_server = nullptr;
@@ -99,7 +183,10 @@ void ControlManager::close()
 
 void ControlManager::closeAllClients()
 {
-    for (ControlWorker *w : m_clients) {
+    // A closed client is removed from the list
+    const auto clients = m_clients;
+
+    for (ControlWorker *w : clients) {
         w->close();
     }
 }
@@ -127,7 +214,8 @@ bool ControlManager::processCommandClient(ProcessCommandResult &r)
 
     OsUtil::allowOtherForegroundWindows(); // let the running instance to activate a window
 
-    const bool ok = ControlCommandManager::processCommandClient(command, args, r);
+    const bool ok =
+            readPassword(r) && ControlCommandManager::processCommandClient(command, args, r);
 
     if (!r.errorMessage.isEmpty()) {
         out.write(QStringList { r.errorMessage });
@@ -158,32 +246,78 @@ bool ControlManager::postCommand(Control::Command command, const QVariantList &a
 
     // Connect to UI process or Service
     if (!connectToAnyServer(w)) {
-        return postCommandError(r, "Cannot connect to the running instance");
+        return postCommandError(r,
+                w.isServerRejected() ? "Cannot verify the running instance"
+                                     : "Cannot connect to the running instance");
     }
 
-    // Send data
-    if (!w.postCommand(command, args)) {
-        return postCommandError(r, "Cannot send the command");
-    }
+    if (!postPassword(w, commandOk, r))
+        return false;
 
-    // Read response
-    if (!w.waitCommandResult(commandOk, resultWaitMsecs)) {
-        return postCommandError(r, "No result from the running instance");
-    }
+    const ClientCommand clientCommand = {
+        .command = command,
+        .resultWaitMsecs = resultWaitMsecs,
+        .args = args,
+    };
+
+    if (!runClientCommand(w, clientCommand, commandOk, r))
+        return false;
 
     w.closeForAsync();
 
     return (commandOk == Control::Rpc_Result_Ok);
 }
 
+bool ControlManager::readPassword(ProcessCommandResult &r)
+{
+    if (!settings()->isPasswordStdin())
+        return true;
+
+    if (!ConsoleInput::readLine(m_password) || m_password.isEmpty()) {
+        r.errorMessage = "No password in the standard input";
+        return false;
+    }
+
+    return true;
+}
+
+bool ControlManager::postPassword(
+        ControlWorker &w, Control::Command &resultCommand, ProcessCommandResult *r)
+{
+    if (m_password.isEmpty())
+        return true;
+
+    const ClientCommand clientCommand = {
+        .command = Control::Rpc_ConfManager_checkPassword,
+        .resultWaitMsecs = passwordResultWaitMsecs,
+        .args = { m_password },
+    };
+
+    if (!runClientCommand(w, clientCommand, resultCommand, r))
+        return false;
+
+    if (resultCommand == Control::Rpc_Result_Ok)
+        return true;
+
+    // The running instance may have failed to check it
+    if (r && !r->errorMessage.isEmpty())
+        return false;
+
+    return postCommandError(r, "Wrong password");
+}
+
 bool ControlManager::connectToAnyServer(ControlWorker &w)
 {
     // Connect to UI process server
+    w.setServerTrust(ControlWorker::TrustUserServer);
     w.setServerName(getServerName(/*isService=*/false));
     if (w.connectToServer())
         return true;
 
-    // Connect to Service server
+    // Connect to Service server.
+    // Not each user may query its process: checked only before sending the password.
+    w.setServerTrust(m_password.isEmpty() ? ControlWorker::TrustAnyServer
+                                          : ControlWorker::TrustServiceServer);
     w.setServerName(getServerName(/*isService=*/true));
     if (w.connectToServer())
         return true;

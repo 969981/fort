@@ -42,12 +42,22 @@ bool processConfManager_importMasterBackup(
 }
 
 bool processConfManager_checkPassword(
-        ConfManager *confManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
+        ConfManager *confManager, const ProcessCommandArgs &p, ProcessCommandResult &r)
 {
-    const bool ok = confManager->checkPassword(p.args.value(0).toString());
-    if (ok && !p.worker->isClientValidated()) {
+    const bool ok =
+            !settings()->hasPassword() || confManager->checkPassword(p.args.value(0).toString());
+
+    if (ok) {
         p.worker->setIsClientValidated(true);
+        p.worker->setPasswordHash(settings()->passwordHash());
     }
+
+    // The tray process checks the password by the service
+    if (!ok && !rpcManager()->errorMessage().isEmpty()) {
+        r.args = { Control::CommandResultNone,
+            "Cannot check the password: the service is not available" };
+    }
+
     return ok;
 }
 

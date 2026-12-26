@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation></translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation></translation>
     </message>
@@ -341,19 +399,11 @@
         <translation></translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation></translation>
     </message>
     <message>
         <source>Allow once</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
         <translation></translation>
     </message>
     <message>
@@ -364,40 +414,15 @@
         <source>Continue</source>
         <translation></translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
+        <source>No Publisher</source>
         <translation></translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>6 hours</source>
+        <source>Publisher by the file&apos;s version info</source>
         <translation></translation>
     </message>
 </context>
@@ -679,27 +704,11 @@ Make sure that you have a fresh backup.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation></translation>
     </message>
     <message>
         <source>Hosts</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
         <translation></translation>
     </message>
     <message>
@@ -723,15 +732,7 @@ Make sure that you have a fresh backup.</source>
         <translation></translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <source>Enable it in the Options&apos; Statistics page.</source>
         <translation></translation>
     </message>
     <message>
@@ -743,15 +744,27 @@ Make sure that you have a fresh backup.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation></translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
         <translation></translation>
     </message>
     <message>
@@ -3887,9 +3900,112 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
         <translation></translation>
     </message>
 </context>
@@ -4938,7 +5054,39 @@ If you don&apos;t need it, leave it off.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
         <translation></translation>
     </message>
 </context>
@@ -5042,6 +5190,44 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
     </message>
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
         <translation></translation>
     </message>
 </context>
@@ -5264,6 +5450,14 @@ Packet loss: %2</source>
     </message>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
         <translation></translation>
     </message>
     <message>
@@ -6134,6 +6328,18 @@ Empty or *: all strings</source>
     </message>
     <message>
         <source>StevenBlack Hosts</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
         <translation></translation>
     </message>
 </context>

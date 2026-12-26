@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>Dovoli proces do izhoda ali za čas, izbran v meniju</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>Dovoli proces</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 sekund</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 sekund</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minuta</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 minut</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 minut</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 minut</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 uro</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 ure</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 ur</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>Blokirana območja:</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>Blokiraj dohodne povezave</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>Blokiraj odhodne povezave</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Preostali čas: %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>Začasno ustavljene povezave</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>Dovoli proces do izhoda ali za čas, izbran v meniju</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>Nadaljuj po trenutnih pravilih: še vedno začasno ustavljene povezave se blokirajo</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>Dovoli enkrat</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>Dovoli proces</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>Nadaljuj</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 sekund</translation>
+        <source>No Publisher</source>
+        <translation>Brez izdajatelja</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 sekund</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 minuta</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 minut</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 minut</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 minut</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 uro</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 ure</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 ur</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Izdajatelj po podatkih o različici datoteke</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Prepričajte se, da imate svežo varnostno kopijo.</translation>
         <translation>Povezave</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>Promet</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>Združi po:</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>Programi</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>Gostitelji</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>Podrobnosti</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>Po programu, gostitelju, vratih, protokolu in smeri</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Prepričajte se, da imate svežo varnostno kopijo.</translation>
         <translation>Vse povezave in urni promet bodo odstranjeni.</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>Zgodovina povezav je omogočena</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>Zapiše se enkrat na minuto: nova povezava se pojavi v 1-2 minutah</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>Povezave, odprte pred njenim vklopom, se ne zbirajo do ponovnega zagona storitve</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>Omogočite jo na strani &quot;Statistika&quot; v Možnostih.</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Prepričajte se, da imate svežo varnostno kopijo.</translation>
         <translation>Zgodovine še ni: prve povezave se pojavijo v 1-2 minutah.</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>Vrata</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>Promet po programu</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>Promet po gostitelju</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>Promet po programu, gostitelju, vratih, protokolu in smeri</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>Če se ne pojavijo, datoteke zgodovine ni mogoče odpreti: glejte dnevnik.</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>Zgodovina povezav se ne zbira.</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>Omogočite jo z gumbom v glavi okna ali na strani &quot;Statistika&quot; v Možnostih.</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ da je promet blokiran pred zagonom požarnega zidu in medtem ko je ustavljen</tr
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>Uredi program</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>Proces:</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>ID procesa</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>Naslov:</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Prejšnja</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>Začasno ustavljene povezave</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Naslednja</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Povezava</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>Dovoli enkrat</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>Dovoli samo to začasno ustavljeno povezavo</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>Blokiraj enkrat</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>Blokiraj samo to začasno ustavljeno povezavo</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Nadaljuj</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>Nadaljuj po trenutnih pravilih: še vedno začasno ustavljene povezave se blokirajo</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>Dodaj filter</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>Dodaj filter po povezavi med omrežne filtre programa</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Program</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Dovoli</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>Dovoli program in shrani, ali za čas iz menija</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Blokiraj</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>Blokiraj program in shrani</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>Pravilo</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>Dodaj pravilo programu, ga dovoli in shrani</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>Vprašanje pravila: dejanje programa ne odloča o povezavi</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>Opozorilni program</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>Začasno ustavljena povezava</translation>
     </message>
 </context>
 <context>
@@ -5025,8 +5141,40 @@ If you don&apos;t need it, leave it off.</source>
         <translation>Ponudnik DNS:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>Področij ni mogoče dodati: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>Oglasi, sledilniki in zlonamerna programska oprema.</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>Oglasi in zlonamerna programska oprema. OISD Big že vsebuje večino teh imen.</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Telemetrija in oglasi sistema Windows in paketa Office.</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>Priljubljena spletna mesta za odrasle.</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>Spletna mesta z igrami na srečo.</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>Blokiraj imena s seznamov:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>Strežniki DNS vmesnikov so strežniki vašega omrežja. Ponudniki prejmejo imena po šifrirani povezavi.</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>Označeni seznami se dodajo med Področja in prenesejo ob kliku na &quot;Dokončaj&quot;, nato jih po urniku posodablja Prenašalnik področij.</translation>
     </message>
 </context>
 <context>
@@ -5136,6 +5284,47 @@ Označene se dodajo na seznam Programi kot dovoljene, zato v nobenem Načinu fil
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>Preverja potrdila spletnih mest in podpise programov ter posodablja sezname zaupanja vrednih in preklicanih.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>Statistika</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall lahko zbira promet in povezave programov, da jih pokaže pozneje. Podatki ostanejo na tem računalniku.
+
+Čas njihove hrambe je na zavihku Statistika v Možnostih.</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>Zberi statistiko prometa</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>Zberi blokirane povezave</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>Zbiraj zgodovino povezav</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>Promet programov po urah, dnevih in mesecih: prikazan je v oknu Promet.</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>Okno Povezave pokaže, kaj je bilo blokirano in zakaj.</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>Dovoljene povezave z njihovim prometom, shranjene tudi po zaprtju: privzeto %1 dni, promet gostiteljev pa %2 dni.
+Če je nameščena Storitev Windows, jih lahko berejo drugi uporabniki tega računalnika.</translation>
     </message>
 </context>
 <context>
@@ -5359,6 +5548,14 @@ Izguba paketov: %2</translation>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>Ohrani dovoljene povezave z njihovim prometom in promet gostiteljev po urah</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>Zapiše se enkrat na minuto: nova povezava se pojavi v 1-2 minutah</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>Povezave, odprte pred njenim vklopom, se ne zbirajo do ponovnega zagona storitve</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6232,6 +6429,18 @@ Prazno ali *: vsi nizi</translation>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

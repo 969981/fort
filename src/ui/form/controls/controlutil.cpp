@@ -12,6 +12,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QStandardItemModel>
+#include <QStyleOptionFrame>
 #include <QToolButton>
 
 #include <util/iconcache.h>
@@ -320,16 +321,6 @@ QToolButton *ControlUtil::createIconToolButton(
     return c;
 }
 
-QToolButton *ControlUtil::createCheckableIconToolButton(
-        const QString &iconPath, const QString &checkedIconPath)
-{
-    auto c = createIconToolButton(QString());
-    c->setCheckable(true);
-    c->setIcon(IconUtil::checkableIcon(iconPath, checkedIconPath));
-
-    return c;
-}
-
 QToolButton *ControlUtil::createFlagToolButton(
         const QString &iconPath, const std::function<void()> &onClicked)
 {
@@ -413,6 +404,28 @@ QLineEdit *ControlUtil::createLineLabel()
     c->setPalette(pal);
 
     return c;
+}
+
+int ControlUtil::lineEditTextIndent(const QLineEdit *c)
+{
+    constexpr int horizontalMargin = 2; // of QLineEditPrivate
+
+    const auto style = c->style();
+
+    QStyleOptionFrame opt;
+    opt.initFrom(c);
+    opt.lineWidth = c->hasFrame() ? style->pixelMetric(QStyle::PM_DefaultFrameWidth, &opt, c) : 0;
+
+    const QRect contentsRect = style->subElementRect(QStyle::SE_LineEditContents, &opt, c);
+
+    return contentsRect.left() - opt.rect.left() + c->textMargins().left() + horizontalMargin;
+}
+
+int ControlUtil::lineEditTextWidth(const QLineEdit *c)
+{
+    constexpr int cursorWidth = 1;
+
+    return c->fontMetrics().horizontalAdvance(c->text()) + 2 * lineEditTextIndent(c) + cursorWidth;
 }
 
 QLineEdit *ControlUtil::createLineEdit(

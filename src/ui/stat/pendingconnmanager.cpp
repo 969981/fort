@@ -117,6 +117,20 @@ bool PendingConnManager::decideConn(qint64 connId, ConnDecision decision)
     return true;
 }
 
+QVector<qint64> PendingConnManager::decideConns(
+        const QVector<qint64> &connIds, ConnDecision decision)
+{
+    QVector<qint64> decidedConnIds;
+
+    for (const qint64 connId : connIds) {
+        if (decideConn(connId, decision)) {
+            decidedConnIds.append(connId);
+        }
+    }
+
+    return decidedConnIds;
+}
+
 bool PendingConnManager::allowProcess(quint32 processId, quint32 seconds)
 {
     if (processId == 0)
@@ -215,10 +229,13 @@ void PendingConnManager::reauthApps(const QVector<qint64> &appIdList)
 
 void PendingConnManager::reauthAppConns(const App &app)
 {
+    // The blocked program's connections asked by a Rule are blocked too
+    const bool withRuleAsked = app.blocked;
+
     SqliteStmt stmt;
     if (!DbQuery(roSqliteDb())
                     .sql(StatSql::sqlSelectAppPendingConns)
-                    .vars({ app.appId, app.connFilterPath(), expireTime() })
+                    .vars({ app.appId, app.connFilterPath(), expireTime(), withRuleAsked })
                     .prepare(stmt))
         return;
 

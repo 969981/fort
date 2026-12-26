@@ -10,6 +10,7 @@ HEADERS += \
     tst_connfilterpath.h \
     tst_connfilterproxy.h \
     tst_connlistfilter.h \
+    tst_consoleinput.h \
     tst_controlcommandutil.h \
     tst_controlworkerrequest.h \
     tst_countrytable.h \
@@ -24,9 +25,11 @@ HEADERS += \
     tst_ioccontainer.h \
     tst_jsonfilter.h \
     tst_netutil.h \
+    tst_processinfo.h \
     tst_regvaluebackup.h \
     tst_ruletextparser.h \
     tst_serviceinfomanager.h \
+    tst_servicepipe.h \
     tst_sortedindexes.h \
     tst_stringutil.h \
     tst_timeperiod.h \

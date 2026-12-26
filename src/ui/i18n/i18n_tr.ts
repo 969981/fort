@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>İşleme çıkışına kadar veya menüdeki süre boyunca izin ver</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>İşleme İzin Ver</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 saniye</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 saniye</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 Dakika</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 dakika</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 dakika</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 Dakika</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 Saat</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 Saat</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 Saat</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>Engellenen Bölgeler:</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>Gelen Bağlantıları Engelle</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>Giden Bağlantıları Engelle</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Kalan Süre: %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>Duraklatılan Bağlantılar</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>İşleme çıkışına kadar veya menüdeki süre boyunca izin ver</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>Mevcut kurallarla devam et: hâlâ duraklatılmış olanlar engellenir</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>Bir kez izin ver</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>İşleme İzin Ver</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>Devam</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 saniye</translation>
+        <source>No Publisher</source>
+        <translation>Yayımcı Yok</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 saniye</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 Dakika</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 dakika</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 dakika</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 Dakika</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 Saat</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 Saat</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 Saat</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Dosyanın sürüm bilgisine göre yayımcı</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Yeni bir yedeğiniz olduğundan emin olun.</translation>
         <translation>Bağlantılar</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>Trafik</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>Gruplama:</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>Programlar</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>Sunucular</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>Ayrıntılar</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>Program, sunucu, port, protokol ve yöne göre</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Yeni bir yedeğiniz olduğundan emin olun.</translation>
         <translation>Tüm bağlantılar ve saatlik trafik kaldırılacak.</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>Bağlantı geçmişi etkin</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>Dakikada bir yazılır: yeni bir bağlantı 1-2 dakika içinde görünür</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>Etkinleştirilmeden önce açılan bağlantılar, hizmet yeniden başlatılana kadar toplanmaz</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>Ayarlar&apos;ın &quot;İstatistikler&quot; sayfasında etkinleştirin.</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Yeni bir yedeğiniz olduğundan emin olun.</translation>
         <translation>Henüz geçmiş yok: ilk bağlantılar 1-2 dakika içinde görünür.</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>Portlar</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>Programa göre trafik</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>Sunucuya göre trafik</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>Program, sunucu, port, protokol ve yöne göre trafik</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>Görünmezlerse geçmiş dosyası açılamıyordur: günlüğe bakın.</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>Bağlantı geçmişi toplanmıyor.</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>Pencerenin başlığındaki düğmeyle veya Ayarlar&apos;ın &quot;İstatistikler&quot; sayfasında etkinleştirin.</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ böylece trafik güvenlik duvarı başlamadan önce ve durdurulmuşken engelleni
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>Programı Düzenle</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>İşlem:</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>İşlem ID</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>Adres:</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Önceki</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>Duraklatılan Bağlantılar</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Sonraki</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Bağlantı</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>Bir kez izin ver</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>Yalnızca bu duraklatılan bağlantıya izin ver</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>Bir kez engelle</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>Yalnızca bu duraklatılan bağlantıyı engelle</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Devam</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>Mevcut kurallarla devam et: hâlâ duraklatılmış olanlar engellenir</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>Filtre Ekle</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>Bağlantıya göre bir filtreyi programın Ağ Filtrelerine ekle</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Program</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>İzin Ver</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>Programa İzin Ver ve Kaydet, veya menüden seçilen süre boyunca</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Engelle</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>Programı Engelle ve Kaydet</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>Kural</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>Programa bir Kural Ekle, izin ver ve Kaydet</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>Bir Kural soruyor: bağlantıya programın eylemi karar vermez</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>Program Uyarısı</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>Duraklatılan Bağlantı</translation>
     </message>
 </context>
 <context>
@@ -5024,8 +5140,40 @@ If you don&apos;t need it, leave it off.</source>
         <translation>DNS Sağlayıcısı:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>Bölgeler eklenemiyor: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>Reklamlar, izleyiciler ve kötü amaçlı yazılımlar.</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>Reklamlar ve kötü amaçlı yazılımlar. Adlarının çoğu OISD Big içinde zaten var.</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Windows ve Office telemetrisi ve reklamları.</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>Popüler yetişkin siteleri.</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>Kumar siteleri.</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>Listelerdeki adları engelle:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>Bağdaştırıcıların DNS sunucuları ağınızın sunucularıdır. Sağlayıcılar adları şifreli bir bağlantıyla alır.</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>İşaretli listeler &quot;Bitir&quot; ile Bölgelere eklenip indirilir, ardından Bölgesel İndirici tarafından zamanlamaya göre güncellenir.</translation>
     </message>
 </context>
 <context>
@@ -5135,6 +5283,47 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>Sitelerin sertifikalarını ve programların imzalarını denetler; güvenilen ve iptal edilenlerin listelerini günceller.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>İstatistikler</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall, programların trafiğini ve bağlantılarını daha sonra göstermek için toplayabilir. Veriler bu bilgisayarda kalır.
+
+Saklama süreleri Ayarlar&apos;ın İstatistikler sekmesindedir.</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>Trafik İstatistiklerini Topla</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>Engellenen Bağlantıları Topla</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>Bağlantı Geçmişini Topla</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>Programların saatlik, günlük ve aylık trafiği: Trafik penceresinde gösterilir.</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>Bağlantılar penceresi neyin neden engellendiğini gösterir.</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>İzin verilen bağlantılar trafikleriyle birlikte, kapandıktan sonra da saklanır: varsayılan olarak %1 gün, sunucuların trafiği %2 gün.
+Windows Hizmeti kuruluysa bu bilgisayarın diğer kullanıcıları bunları okuyabilir.</translation>
     </message>
 </context>
 <context>
@@ -5358,6 +5547,14 @@ Paket kaybı: %2</translation>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>İzin verilen bağlantıları trafikleriyle birlikte ve sunucuların saatlik trafiğini sakla</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>Dakikada bir yazılır: yeni bir bağlantı 1-2 dakika içinde görünür</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>Etkinleştirilmeden önce açılan bağlantılar, hizmet yeniden başlatılana kadar toplanmaz</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6231,6 +6428,18 @@ Boş veya *: tüm dizeler</translation>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>Cho phép tiến trình cho đến khi thoát hoặc theo thời gian từ menu</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>Cho phép tiến trình</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 giây</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 giây</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 phút</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 phút</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 phút</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 phút</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 giờ</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 giờ</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 giờ</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>Vùng bị chặn:</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>Chặn kết nối đến</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>Chặn kết nối đi</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Thời gian còn lại: %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>Các kết nối đang tạm dừng</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>Cho phép tiến trình cho đến khi thoát hoặc theo thời gian từ menu</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>Tiếp tục theo các quy tắc hiện tại: các kết nối vẫn đang tạm dừng sẽ bị chặn</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>Cho phép một lần</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>Cho phép tiến trình</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>Tiếp tục</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 giây</translation>
+        <source>No Publisher</source>
+        <translation>Không có nhà phát hành</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 giây</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 phút</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 phút</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 phút</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 phút</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 giờ</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 giờ</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 giờ</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Nhà phát hành theo thông tin phiên bản của tệp</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation
         <translation>Kết nối</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>Lưu lượng</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>Nhóm theo:</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>Chương trình</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>Máy</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>Chi tiết</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>Theo chương trình, máy, cổng, giao thức và hướng</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation
         <translation>Tất cả kết nối và lưu lượng theo giờ sẽ bị xóa.</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>Lịch sử kết nối đã được bật</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>Lịch sử được ghi mỗi phút một lần: kết nối mới xuất hiện sau 1-2 phút</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>Các kết nối được mở trước khi bật không được thu thập cho đến khi khởi động lại dịch vụ</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>Hãy bật trong trang &quot;Thống kê&quot; của Tùy chọn.</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation
         <translation>Chưa có lịch sử: các kết nối đầu tiên xuất hiện sau 1-2 phút.</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>Cổng</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>Lưu lượng theo chương trình</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>Lưu lượng theo máy</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>Lưu lượng theo chương trình, máy, cổng, giao thức và hướng</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>Nếu không xuất hiện, không thể mở tệp lịch sử: hãy xem nhật ký.</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>Lịch sử kết nối không được thu thập.</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>Hãy bật bằng nút ở phần đầu cửa sổ hoặc trong trang &quot;Thống kê&quot; của Tùy chọn.</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>Chỉnh sửa chương trình</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>Tiến trình:</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>ID tiến trình</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>Địa chỉ:</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Trước</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>Các kết nối đang tạm dừng</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Tiếp theo</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Kết nối</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>Cho phép một lần</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>Chỉ cho phép kết nối đang tạm dừng này</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>Chặn một lần</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>Chỉ chặn kết nối đang tạm dừng này</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Tiếp tục</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>Tiếp tục theo các quy tắc hiện tại: các kết nối vẫn đang tạm dừng sẽ bị chặn</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>Thêm bộ lọc</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>Thêm bộ lọc theo kết nối vào Bộ lọc mạng của chương trình</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Chương trình</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Cho phép</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>Cho phép chương trình và lưu, hoặc trong khoảng thời gian chọn từ menu</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Chặn</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>Chặn chương trình và lưu</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>Quy tắc</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>Thêm một Quy tắc cho chương trình, cho phép và lưu</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>Được hỏi bởi một Quy tắc: hành động của chương trình không quyết định kết nối</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>Chương trình cảnh báo</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>Kết nối đang tạm dừng</translation>
     </message>
 </context>
 <context>
@@ -5025,8 +5141,40 @@ Nếu bạn không cần, hãy để tắt.</translation>
         <translation>Nhà cung cấp DNS:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>Không thể thêm các Vùng: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>Quảng cáo, trình theo dõi và phần mềm độc hại.</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>Quảng cáo và phần mềm độc hại. OISD Big đã có hầu hết các tên này.</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Dữ liệu đo từ xa và quảng cáo của Windows và Office.</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>Các trang web người lớn phổ biến.</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>Các trang web cờ bạc.</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>Chặn các tên trong danh sách:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>Máy chủ DNS của các card mạng là máy chủ của mạng bạn. Các nhà cung cấp nhận tên qua một kết nối được mã hóa.</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>Các danh sách được chọn sẽ được thêm vào Vùng và tải xuống khi nhấn &quot;Hoàn tất&quot;, sau đó được Trình tải xuống vùng mạng cập nhật theo lịch trình.</translation>
     </message>
 </context>
 <context>
@@ -5136,6 +5284,47 @@ Các dịch vụ được chọn sẽ được thêm vào danh sách Chương tr
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>Kiểm tra chứng chỉ của trang web và chữ ký của chương trình, cập nhật danh sách tin cậy và bị thu hồi.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>Thống kê</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall có thể thu thập lưu lượng và kết nối của các chương trình để hiển thị sau này. Dữ liệu được giữ lại trên máy tính này.
+
+Thời gian lưu giữ nằm trong thẻ Thống kê của Tùy chọn.</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>Thu thập thống kê lưu lượng</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>Thu thập các kết nối bị chặn</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>Thu thập lịch sử kết nối</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>Lưu lượng của các chương trình theo giờ, ngày và tháng: được hiển thị trong cửa sổ Lưu lượng.</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>Cửa sổ Kết nối cho biết những gì đã bị chặn và tại sao.</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>Các kết nối được cho phép cùng lưu lượng của chúng, được giữ lại sau khi đóng: mặc định %1 ngày, và lưu lượng của các máy %2 ngày.
+Khi Dịch vụ Windows được cài đặt, những người dùng khác của máy tính này có thể đọc chúng.</translation>
     </message>
 </context>
 <context>
@@ -5359,6 +5548,14 @@ Mất gói tin: %2</translation>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>Giữ các kết nối được cho phép cùng lưu lượng của chúng và lưu lượng của các máy theo giờ</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>Lịch sử được ghi mỗi phút một lần: kết nối mới xuất hiện sau 1-2 phút</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>Các kết nối được mở trước khi bật không được thu thập cho đến khi khởi động lại dịch vụ</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6232,6 +6429,18 @@ Empty or *: all strings</source>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

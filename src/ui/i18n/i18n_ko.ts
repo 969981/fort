@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>프로세스가 종료될 때까지 또는 메뉴에서 지정한 시간 동안 기다리기</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>프로세스 허용</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10초</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30초</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1분</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5분</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10분</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30분</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 시간</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 시간</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 시간</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>차단 구역:</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>인바운드 연결 차단</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>아웃바운드 연결 차단</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>남은 시간: %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>일시 중지된 연결</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>프로세스가 종료될 때까지 또는 메뉴에서 지정한 시간 동안 기다리기</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>현재 규칙을 따르세요: 아직 중지된 항목은 차단됩니다</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>한 번만 허용</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>프로세스 허용</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>계속</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10초</translation>
+        <source>No Publisher</source>
+        <translation>게시자 없음</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30초</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1분</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5분</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10분</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30분</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 시간</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 시간</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 시간</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>파일의 버전 정보에 따른 게시자</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Make sure that you have a fresh backup.</source>
         <translation>연결</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>트래픽</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>그룹화 기준:</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>프로그램</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>호스트</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>세부 정보</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>프로그램, 호스트, 포트, 프로토콜 및 방향별</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Make sure that you have a fresh backup.</source>
         <translation>모든 연결과 시간별 트래픽이 제거됩니다.</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>연결 기록이 활성화됨</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>1분에 한 번 기록됩니다: 새 연결은 1-2분 후에 나타납니다</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>활성화하기 전에 열린 연결은 서비스를 다시 시작할 때까지 수집되지 않습니다</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>옵션의 &quot;통계&quot; 페이지에서 활성화하세요.</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Make sure that you have a fresh backup.</source>
         <translation>아직 기록이 없습니다: 첫 연결은 1-2분 후에 나타납니다.</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>포트</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>프로그램별 트래픽</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>호스트별 트래픽</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>프로그램, 호스트, 포트, 프로토콜 및 방향별 트래픽</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>나타나지 않으면 기록 파일을 열 수 없는 것입니다: 로그를 확인하세요.</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>연결 기록이 수집되지 않음.</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>창 상단의 버튼이나 옵션의 &quot;통계&quot; 페이지에서 활성화하세요.</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>프로그램 편집</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>프로세스:</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>프로세스 ID</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>주소:</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>이전</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>일시 중지된 연결</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>다음</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>연결</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>한 번만 허용</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>이 일시 중지된 연결만 허용</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>한 번 차단</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>이 일시 중지된 연결만 차단</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>계속</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>현재 규칙을 따르세요: 아직 중지된 항목은 차단됩니다</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>필터 추가</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>연결에 따른 필터를 프로그램의 네트워크 필터에 추가</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>프로그램</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>허용</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>프로그램 허용 및 저장, 또는 메뉴에서 선택한 시간 동안 허용</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>차단</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>프로그램 차단 및 저장</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>규칙</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>프로그램에 규칙을 추가하고 허용한 후 저장</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>규칙에서 요청함: 프로그램의 동작이 연결을 결정하지 않습니다</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>경고 프로그램</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>일시 중지된 연결</translation>
     </message>
 </context>
 <context>
@@ -5025,8 +5141,40 @@ If you don&apos;t need it, leave it off.</source>
         <translation>DNS 공급자:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>영역을 추가할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>광고, 추적기 및 악성코드.</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>광고 및 악성코드. 이름의 대부분이 OISD Big에 이미 있습니다.</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Windows 및 Office의 원격 분석과 광고.</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>인기 있는 성인 사이트.</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>도박 사이트.</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>다음 목록의 이름 차단:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>어댑터의 DNS 서버는 사용 중인 네트워크의 서버입니다. 공급자는 암호화된 연결로 이름을 받습니다.</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>선택한 목록은 &quot;마침&quot;을 누르면 영역에 추가되고 다운로드되며, 이후 대역 다운로더가 예약에 따라 업데이트합니다.</translation>
     </message>
 </context>
 <context>
@@ -5136,6 +5284,47 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>사이트의 인증서와 프로그램의 서명을 확인하고 신뢰 목록과 해지 목록을 업데이트합니다.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>통계</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall은 프로그램의 트래픽과 연결을 수집하여 나중에 보여줄 수 있습니다. 데이터는 이 컴퓨터에 남습니다.
+
+보관 기간은 옵션의 통계 탭에 있습니다.</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>트래픽 통계 집계</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>차단된 연결 집계</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>연결 기록 집계</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>프로그램의 시간별, 일별, 월별 트래픽입니다. 트래픽 창에 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>연결 창에서 무엇이 왜 차단되었는지 볼 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>허용된 연결과 그 트래픽을 연결이 닫힌 후에도 보관합니다. 기본값은 %1일이며, 호스트의 트래픽은 %2일입니다.
+Windows 서비스가 설치되어 있으면 이 컴퓨터의 다른 사용자도 읽을 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -5359,6 +5548,14 @@ Packet loss: %2</source>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>허용된 연결과 그 트래픽 및 호스트의 시간별 트래픽을 보관합니다</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>1분에 한 번 기록됩니다: 새 연결은 1-2분 후에 나타납니다</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>활성화하기 전에 열린 연결은 서비스를 다시 시작할 때까지 수집되지 않습니다</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6232,6 +6429,18 @@ Empty or *: all strings</source>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

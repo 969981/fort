@@ -20,6 +20,9 @@ inline constexpr int timerPeriodMsec = 1000;
 
 inline constexpr int connRowsMax = 100;
 
+// After the fillConnRow()'s ones
+inline constexpr int appAskedColumn = 31;
+
 }
 
 AppPendingConnSearchModel::AppPendingConnSearchModel(QObject *parent) : AppConnSearchModel(parent)
@@ -30,6 +33,13 @@ AppPendingConnSearchModel::AppPendingConnSearchModel(QObject *parent) : AppConnS
 bool AppPendingConnSearchModel::isConnPending(int row) const
 {
     return m_pendingConnIds.contains(connRowAt(row).connId);
+}
+
+void AppPendingConnSearchModel::loadApp(const App &app)
+{
+    if (setApp(app)) {
+        updateSearch();
+    }
 }
 
 QVariant AppPendingConnSearchModel::data(const QModelIndex &index, int role) const
@@ -49,6 +59,12 @@ QVariant AppPendingConnSearchModel::data(const QModelIndex &index, int role) con
 
 void AppPendingConnSearchModel::updateConnIdRange()
 {
+    // The first loading too: the next search filters the listed rows
+    if (!isListedApp()) {
+        updateSearch();
+        return;
+    }
+
     // Append the new pending connections
     QVector<ConnRow> connRows;
     loadConnRows(lastConnId(), connRows);
@@ -107,6 +123,18 @@ void AppPendingConnSearchModel::startSearch()
 StatConnManager *AppPendingConnSearchModel::connManager() const
 {
     return Fort::pendingConnManager();
+}
+
+QString AppPendingConnSearchModel::sqlExtraColumns() const
+{
+    return ", t.app_asked";
+}
+
+void AppPendingConnSearchModel::loadConnRow(ConnRow &connRow, const SqliteStmt &stmt) const
+{
+    AppConnSearchModel::loadConnRow(connRow, stmt);
+
+    connRow.appAsked = stmt.columnBool(appAskedColumn);
 }
 
 QString AppPendingConnSearchModel::sqlSearchConds() const
@@ -236,12 +264,18 @@ QString AppPendingConnSearchModel::actionToolTip(int row) const
 
 qint64 AppPendingConnSearchModel::timeoutSeconds(int row) const
 {
+    // Rounded up: the last second is shown till its end
+    return (timeoutMsecs(row) + 999) / 1000;
+}
+
+qint64 AppPendingConnSearchModel::timeoutMsecs(int row) const
+{
     const auto &connRow = connRowAt(row);
 
     const qint64 timeoutTime =
             connRow.connTime.toSecsSinceEpoch() + Fort::conf().askToConnectSeconds();
 
-    return qMax(timeoutTime - DateUtil::getUnixTime(), qint64(0));
+    return qMax(timeoutTime * 1000 - QDateTime::currentMSecsSinceEpoch(), qint64(0));
 }
 
 int AppPendingConnSearchModel::timeoutPercent(int row) const

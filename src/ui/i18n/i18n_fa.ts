@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>اجازه به فرایند تا پایان آن یا برای مدت انتخاب‌شده از منو</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>اجازه به فرایند</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 ثانیه</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 ثانیه</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 دقیقه</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 دقیقه</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 دقیقه</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 دقیقه</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 ساعت</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 ساعت</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 ساعت</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>مناطق مسدود:</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>مسدود کردن اتصال‌های ورودی</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>مسدود کردن اتصال‌های خروجی</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>زمان باقی‌مانده: %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>اتصال‌های متوقف‌شده</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>اجازه به فرایند تا پایان آن یا برای مدت انتخاب‌شده از منو</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>ادامه بر اساس قوانین فعلی: اتصال‌هایی که هنوز متوقف‌اند مسدود می‌شوند</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>یک بار اجازه</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>اجازه به فرایند</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>ادامه</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 ثانیه</translation>
+        <source>No Publisher</source>
+        <translation>بدون ناشر</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 ثانیه</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 دقیقه</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 دقیقه</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 دقیقه</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 دقیقه</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 ساعت</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 ساعت</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 ساعت</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>ناشر بر اساس اطلاعات نسخهٔ فایل</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Make sure that you have a fresh backup.</source>
         <translation>اتصال‌ها</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>ترافیک</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>گروه‌بندی بر اساس:</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>برنامه‌ها</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>میزبان‌ها</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>جزئیات</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>بر اساس برنامه، میزبان، پورت، پروتکل و جهت</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Make sure that you have a fresh backup.</source>
         <translation>همه اتصال‌ها و ترافیک ساعتی حذف خواهند شد.</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>تاریخچه اتصال‌ها فعال است</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>هر دقیقه یک بار نوشته می‌شود: اتصال جدید پس از 1-2 دقیقه ظاهر می‌شود</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>اتصال‌هایی که پیش از فعال‌سازی آن باز شده‌اند تا راه‌اندازی مجدد سرویس ثبت نمی‌شوند</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>آن را در صفحه «آمار» تنظیمات فعال کنید.</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Make sure that you have a fresh backup.</source>
         <translation>هنوز تاریخچه‌ای نیست: نخستین اتصال‌ها پس از 1-2 دقیقه ظاهر می‌شوند.</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>پورت‌ها</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>ترافیک بر اساس برنامه</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>ترافیک بر اساس میزبان</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>ترافیک بر اساس برنامه، میزبان، پورت، پروتکل و جهت</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>اگر ظاهر نشدند، پرونده تاریخچه را نمی‌توان باز کرد: گزارش را ببینید.</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>تاریخچه اتصال‌ها ثبت نمی‌شود.</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>آن را با دکمه بالای پنجره یا در صفحه «آمار» تنظیمات فعال کنید.</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>ویرایش برنامه</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>فرایند:</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>شناسه فرایند</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>نشانی:</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>قبلی</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>اتصال‌های متوقف‌شده</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>بعدی</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>اتصال</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>یک بار اجازه</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>اجازه فقط به این اتصال متوقف‌شده</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>یک بار مسدود</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>مسدود کردن فقط این اتصال متوقف‌شده</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>ادامه</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>ادامه بر اساس قوانین فعلی: اتصال‌هایی که هنوز متوقف‌اند مسدود می‌شوند</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>افزودن فیلتر</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>افزودن یک فیلتر بر اساس اتصال به فیلترهای شبکه برنامه</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>برنامه</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>اجازه</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>اجازه به برنامه و ذخیره، یا برای مدت زمان انتخابی از منو</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>مسدود</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>مسدود کردن برنامه و ذخیره</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>قانون</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>افزودن یک قانون به برنامه، اجازه به آن و ذخیره</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>پرسش از طرف یک قانون: عملکرد برنامه درباره اتصال تصمیم نمی‌گیرد</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>هشدار برنامه</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>اتصال متوقف‌شده</translation>
     </message>
 </context>
 <context>
@@ -5025,8 +5141,40 @@ If you don&apos;t need it, leave it off.</source>
         <translation>ارائه‌دهنده DNS:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>امکان افزودن مناطق نیست: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>تبلیغات، ردیاب‌ها و بدافزارها.</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>تبلیغات و بدافزارها. OISD Big بیشتر نام‌های آن را از قبل دارد.</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>تله‌متری و تبلیغات Windows و Office.</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>سایت‌های پرطرفدار بزرگسالان.</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>سایت‌های قمار.</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>مسدود کردن نام‌های فهرست‌ها:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>سرورهای DNS آداپتورها سرورهای شبکه شما هستند. ارائه‌دهندگان نام‌ها را از طریق اتصال رمزنگاری‌شده دریافت می‌کنند.</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>فهرست‌های انتخاب‌شده به مناطق افزوده و با زدن «پایان» دانلود می‌شوند، سپس «دانلودکننده مناطق» آن‌ها را طبق زمان‌بندی به‌روز می‌کند.</translation>
     </message>
 </context>
 <context>
@@ -5136,6 +5284,47 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>گواهی سایت‌ها و امضای برنامه‌ها را بررسی می‌کند و فهرست موارد معتبر و باطل‌شده را به‌روز می‌کند.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>آمار</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall می‌تواند ترافیک و اتصال‌های برنامه‌ها را جمع‌آوری کند تا بعداً نشان دهد. داده‌ها در همین رایانه می‌مانند.
+
+مدت نگهداری آن‌ها در زبانه آمار تنظیمات است.</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>جمع‌آوری آمار ترافیک</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>ثبت اتصال‌های مسدود</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>ثبت تاریخچه اتصال‌ها</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>ترافیک برنامه‌ها بر حسب ساعت، روز و ماه: در پنجره ترافیک نشان داده می‌شود.</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>پنجره اتصال‌ها نشان می‌دهد چه چیزی و چرا مسدود شده است.</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>اتصال‌های مجاز با ترافیک آن‌ها که پس از بسته شدن نیز نگهداری می‌شوند: به‌طور پیش‌فرض %1 روز، و ترافیک میزبان‌ها %2 روز.
+اگر سرویس ویندوز نصب باشد، کاربران دیگر این رایانه می‌توانند آن‌ها را بخوانند.</translation>
     </message>
 </context>
 <context>
@@ -5359,6 +5548,14 @@ Packet loss: %2</source>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>نگهداری اتصال‌های مجاز با ترافیک آن‌ها و ترافیک ساعتی میزبان‌ها</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>هر دقیقه یک بار نوشته می‌شود: اتصال جدید پس از 1-2 دقیقه ظاهر می‌شود</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>اتصال‌هایی که پیش از فعال‌سازی آن باز شده‌اند تا راه‌اندازی مجدد سرویس ثبت نمی‌شوند</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6232,6 +6429,18 @@ Empty or *: all strings</source>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>

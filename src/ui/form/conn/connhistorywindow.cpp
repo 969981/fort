@@ -38,7 +38,7 @@ using namespace Fort;
 
 namespace {
 
-inline constexpr int connsHeaderVersion = 1;
+inline constexpr int connsHeaderVersion = 2;
 inline constexpr int trafHeaderVersion = 1;
 
 const char *const connsHeaderName = "connsHeader";
@@ -87,7 +87,7 @@ void ConnHistoryWindow::restoreWindowState()
     restoreIniWindowHeader(m_trafView->horizontalHeader(), trafHeaderName, trafHeaderVersion);
 
     // The saved hidden columns may be of another group
-    updateTrafGroup();
+    updateTrafHeader();
 
     m_btGraph->setChecked(iniUser().connHistoryGraph());
 
@@ -135,7 +135,6 @@ void ConnHistoryWindow::retranslateUi()
     retranslateTabRow();
 
     updateHistEnabled();
-    updateTotals();
 
     connsModel()->refreshTexts();
     trafModel()->refreshTexts();
@@ -157,15 +156,13 @@ void ConnHistoryWindow::retranslateTrafUnits()
 void ConnHistoryWindow::retranslateTabRow()
 {
     m_tabBar->setTabText(TabConns, tr("Connections"));
-    m_tabBar->setTabText(TabTraffic, tr("Traffic"));
+    m_tabBar->setTabText(TabPrograms, tr("Programs"));
+    m_tabBar->setTabText(TabHosts, tr("Hosts"));
+    m_tabBar->setTabText(TabPorts, tr("Ports"));
 
-    m_labelTrafGroup->setText(tr("Group by:"));
-
-    // By the TrafHistoryGroup
-    ControlUtil::setComboBoxTexts(m_comboTrafGroup, { tr("Programs"), tr("Hosts"), tr("Details") },
-            int(trafModel()->group()));
-    m_comboTrafGroup->setItemData(int(TrafHistoryGroup::Details),
-            tr("By the program, host, port, protocol and direction"), Qt::ToolTipRole);
+    m_tabBar->setTabToolTip(TabPrograms, tr("Traffic by program"));
+    m_tabBar->setTabToolTip(TabHosts, tr("Traffic by host"));
+    m_tabBar->setTabToolTip(TabPorts, tr("Traffic by program, host, port, protocol and direction"));
 
     m_btGraph->setToolTip(tr("Graph"));
 }
@@ -214,7 +211,8 @@ void ConnHistoryWindow::setupUi()
 
     // Layout
     auto tabRow = ControlUtil::createHLayoutByWidgets(
-            { m_tabBar, m_filterArea->comboPeriod(), /*stretch*/ nullptr, m_trafOptionsRow },
+            { m_tabBar, m_filterArea->comboPeriod(), m_rowCountRow, /*stretch*/ nullptr,
+                    m_btGraph },
             /*margin=*/0);
 
     auto layout = ControlUtil::createVLayout(/*margin=*/6);
@@ -240,7 +238,6 @@ QLayout *ConnHistoryWindow::setupHeader()
     setupFilterArea();
     setupRefresh();
     setupTrafUnits();
-    setupHistEnabled();
 
     // Header buttons
     m_headerButtons = new HeaderButtons(OptMainPage::TabStatistics);
@@ -248,13 +245,12 @@ QLayout *ConnHistoryWindow::setupHeader()
 
     return ControlUtil::createHLayoutByWidgets({ editButton(), ControlUtil::createVSeparator(),
             editSearch(), m_filterArea, ControlUtil::createVSeparator(), m_btRefresh,
-            /*stretch*/ nullptr, m_btHistEnabled, ControlUtil::createVSeparator(), m_labelTrafUnits,
-            m_comboTrafUnit, m_headerButtons });
+            /*stretch*/ nullptr, m_labelTrafUnits, m_comboTrafUnit, m_headerButtons });
 }
 
 void ConnHistoryWindow::setupFilterActions(QMenu *menu)
 {
-    m_actFilterHost = menu->addAction(IconCache::icon(":/icons/hostname.png"), QString());
+    m_actFilterHost = menu->addAction(IconCache::icon(":/icons/dns.png"), QString());
     m_actFilterHost->setObjectName("actFilterHost");
 
     m_actShowConns = menu->addAction(IconCache::icon(":/icons/connect.png"), QString());
@@ -304,16 +300,6 @@ void ConnHistoryWindow::setupTrafUnits()
     m_comboTrafUnit->setMinimumWidth(100);
 }
 
-void ConnHistoryWindow::setupHistEnabled()
-{
-    m_btHistEnabled = ControlUtil::createFlagToolButton(":/icons/disk.png", [&] {
-        ctrl()->saveHistEnabled(m_btHistEnabled->isChecked());
-
-        updateHistEnabled();
-    });
-    m_btHistEnabled->setObjectName("btHistEnabled");
-}
-
 void ConnHistoryWindow::setupTabRow()
 {
     m_tabBar = new QTabBar();
@@ -321,23 +307,21 @@ void ConnHistoryWindow::setupTabRow()
     m_tabBar->setShape(QTabBar::RoundedNorth);
 
     m_tabBar->addTab(IconCache::icon(":/icons/connect.png"), QString());
-    m_tabBar->addTab(IconCache::icon(":/icons/chart_bar.png"), QString());
+    m_tabBar->addTab(IconCache::icon(":/icons/application.png"), QString());
+    m_tabBar->addTab(IconCache::icon(":/icons/dns.png"), QString());
+    m_tabBar->addTab(IconCache::icon(":/icons/direction_in_out.png"), QString());
 
-    setupTrafGroup();
+    setupRowCount();
     setupGraphButton();
-
-    m_trafOptionsRow = ControlUtil::wrapToWidget(ControlUtil::createHLayoutByWidgets(
-            { m_labelTrafGroup, m_comboTrafGroup, m_btGraph }, /*margin=*/0));
 }
 
-void ConnHistoryWindow::setupTrafGroup()
+void ConnHistoryWindow::setupRowCount()
 {
-    m_labelTrafGroup = ControlUtil::createLabel();
+    m_labelRowCount = ControlUtil::createLabel();
+    m_labelRowCount->setObjectName("labelRowCount");
 
-    m_comboTrafGroup = ControlUtil::createComboBox(
-            QStringList(), [&](int index) { setTrafGroup(TrafHistoryGroup(index)); });
-    m_comboTrafGroup->setObjectName("comboTrafGroup");
-    m_comboTrafGroup->setMinimumWidth(100);
+    m_rowCountRow = ControlUtil::wrapToWidget(ControlUtil::createHLayoutByWidgets(
+            { ControlUtil::createVSeparator(), m_labelRowCount }, /*margin=*/0));
 }
 
 void ConnHistoryWindow::setupGraphButton()
@@ -373,7 +357,7 @@ void ConnHistoryWindow::setupConnsHeader()
         { .column = ConnHistoryColumn::Protocol, .width = 60 },
         { .hidden = true, .column = ConnHistoryColumn::LocalIp, .width = 100 },
         { .hidden = true, .column = ConnHistoryColumn::LocalPort, .width = 80 },
-        { .column = ConnHistoryColumn::RemoteHostName, .width = 140 },
+        { .column = ConnHistoryColumn::RemoteHostName, .width = 155 },
         { .column = ConnHistoryColumn::RemoteIp, .width = 100 },
         { .column = ConnHistoryColumn::RemotePort, .width = 80 },
         { .column = ConnHistoryColumn::Country, .width = 30 },
@@ -382,8 +366,8 @@ void ConnHistoryWindow::setupConnsHeader()
         { .column = ConnHistoryColumn::Download, .width = 75 },
         { .column = ConnHistoryColumn::Upload, .width = 75 },
         { .column = ConnHistoryColumn::Sum, .width = 75 },
+        { .column = ConnHistoryColumn::Duration, .width = 65 },
         { .column = ConnHistoryColumn::Time, .width = 150 },
-        { .column = ConnHistoryColumn::Duration, .width = 80 },
     };
     static_assert(std::size(columnInfos) == int(ConnHistoryColumn::Count));
 
@@ -519,7 +503,12 @@ void ConnHistoryWindow::setupCurrentRowChanged()
 
 bool ConnHistoryWindow::isTrafTab() const
 {
-    return m_tabBar->currentIndex() == TabTraffic;
+    return m_tabBar->currentIndex() != TabConns;
+}
+
+TrafHistoryGroup ConnHistoryWindow::tabTrafGroup() const
+{
+    return TrafHistoryGroup(m_tabBar->currentIndex() - TabPrograms);
 }
 
 HistoryModel *ConnHistoryWindow::currentModel() const
@@ -575,6 +564,10 @@ void ConnHistoryWindow::activateTab(bool isShown)
 
 void ConnHistoryWindow::onTabChanged()
 {
+    if (isTrafTab()) {
+        updateTrafGroup();
+    }
+
     activateTab(isVisible());
 
     updateDbOpened();
@@ -585,17 +578,15 @@ void ConnHistoryWindow::onTabChanged()
     appInfoRow()->refresh();
 }
 
-void ConnHistoryWindow::setTrafGroup(TrafHistoryGroup group)
-{
-    trafModel()->setGroup(group);
-
-    updateTrafGroup();
-}
-
 void ConnHistoryWindow::updateTrafGroup()
 {
-    m_comboTrafGroup->setCurrentIndex(int(trafModel()->group()));
+    trafModel()->setGroup(tabTrafGroup());
 
+    updateTrafHeader();
+}
+
+void ConnHistoryWindow::updateTrafHeader()
+{
     auto header = m_trafView->horizontalHeader();
 
     for (int column = 0; column < int(TrafHistoryColumn::Count); ++column) {
@@ -633,11 +624,11 @@ void ConnHistoryWindow::showTrafDetails()
     if (trafModel()->group() == TrafHistoryGroup::Programs) {
         filterConnApp(row);
         m_filterArea->resetHostName();
-        setTrafGroup(TrafHistoryGroup::Hosts);
+        m_tabBar->setCurrentIndex(TabHosts);
     } else if (trafModel()->group() == TrafHistoryGroup::Hosts && !trafModel()->isOtherHost(row)) {
         m_filterArea->setHostName(row.remoteHost);
         m_filterArea->resetApp();
-        setTrafGroup(TrafHistoryGroup::Programs);
+        m_tabBar->setCurrentIndex(TabPrograms);
     }
 }
 
@@ -645,7 +636,7 @@ void ConnHistoryWindow::showConns(const ConnRow &row)
 {
     const QString hostName = currentHostName();
 
-    if (trafModel()->group() == TrafHistoryGroup::Details) {
+    if (trafModel()->group() == TrafHistoryGroup::Ports) {
         m_filterArea->setInbound(row.inbound);
     }
 
@@ -700,15 +691,8 @@ void ConnHistoryWindow::updateTrafUnit()
 
 void ConnHistoryWindow::updateHistEnabled()
 {
-    ControlUtil::setFlagToolButton(m_btHistEnabled, ini().histEnabled(),
-            tr("History of connections is enabled") + "\n\n"
-                    + tr("It's written once a minute: a new connection appears in 1-2 minutes")
-                    + "\n\n"
-                    + tr("Connections opened before it was enabled are not collected till the "
-                         "service's restart"),
-            tr("History of connections is not collected"));
-
     updateDbOpened();
+    updateTotals();
 }
 
 void ConnHistoryWindow::updateDbOpened()
@@ -717,6 +701,7 @@ void ConnHistoryWindow::updateDbOpened()
 
     clearAllAction()->setEnabled(isDbOpened);
     m_btRefresh->setEnabled(isDbOpened);
+    m_rowCountRow->setVisible(isDbOpened);
     m_labelTotals->setVisible(isDbOpened);
 
     updateHint();
@@ -730,9 +715,7 @@ void ConnHistoryWindow::updateHint()
                     ? tr("No history yet: the first connections appear in 1-2 minutes.") + "\n\n"
                             + tr("If they don't, the history's file can't be opened: see the log.")
                     : tr("History of connections is not collected.") + "\n\n"
-                            + tr("Enable it by the button in the window's header or in the "
-                                 "Options' "
-                                 "Statistics page."));
+                            + tr("Enable it in the Options' Statistics page."));
 }
 
 void ConnHistoryWindow::updateTotals()
@@ -746,42 +729,45 @@ void ConnHistoryWindow::updateTotals()
 
     const auto &bytes = currentModel()->totalBytes();
 
-    const QStringList texts = { totalsCountText(),
-        trafText(TrafHistoryColumn::Download, bytes.inBytes),
+    QStringList texts = { trafText(TrafHistoryColumn::Download, bytes.inBytes),
         trafText(TrafHistoryColumn::Upload, bytes.outBytes),
         trafText(TrafHistoryColumn::Sum, bytes.sum()) };
 
+    if (!ini().histEnabled()) {
+        texts << tr("History of connections is not collected");
+    }
+
     m_labelTotals->setText(texts.join("   "));
-    m_labelTotals->setToolTip(totalsToolTip());
+    m_labelTotals->setToolTip(isTrafTab()
+                    ? tr("Traffic of the period, from the start of its first hour")
+                    : tr("Traffic of the whole connections, not only of the period"));
+
+    updateRowCount();
 }
 
-QString ConnHistoryWindow::totalsCountText() const
+void ConnHistoryWindow::updateRowCount()
+{
+    m_labelRowCount->setText(rowCountText());
+    m_labelRowCount->setToolTip(tr("At most %1 first rows are shown by the sort")
+                    .arg(locale().toString(HistoryModel::maxRowCount)));
+}
+
+QString ConnHistoryWindow::rowCountText() const
 {
     const int rowCount = currentModel()->rowCount();
     const int totalCount = currentModel()->totalCount();
 
-    const QString rowCountText = locale().toString(rowCount);
+    const QString countText = locale().toString(rowCount);
 
     if (rowCount == totalCount) {
-        return tr("Shown: %1").arg(rowCountText);
+        return tr("Shown: %1").arg(countText);
     }
 
     if (totalCount < 0) {
-        return tr("Shown: first %1").arg(rowCountText);
+        return tr("Shown: first %1").arg(countText);
     }
 
-    return tr("Shown: %1 of %2").arg(rowCountText, locale().toString(totalCount));
-}
-
-QString ConnHistoryWindow::totalsToolTip() const
-{
-    const QString trafText = isTrafTab()
-            ? tr("Traffic of the period, from the start of its first hour")
-            : tr("Traffic of the whole connections, not only of the period");
-
-    return trafText + "\n\n"
-            + tr("At most %1 first rows are shown by the sort")
-                      .arg(locale().toString(HistoryModel::maxRowCount));
+    return tr("Shown: %1 of %2").arg(countText, locale().toString(totalCount));
 }
 
 void ConnHistoryWindow::updateRowActions()
@@ -806,5 +792,5 @@ void ConnHistoryWindow::updateTabActions()
     m_actShowConns->setVisible(isTrafTab());
 
     m_filterArea->setOnlyOpenedEnabled(!isTrafTab());
-    m_trafOptionsRow->setVisible(isTrafTab());
+    m_btGraph->setVisible(isTrafTab());
 }

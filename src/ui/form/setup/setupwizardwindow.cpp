@@ -16,6 +16,7 @@
 #include "pages/setupfiltermodepage.h"
 #include "pages/setupschedulepage.h"
 #include "pages/setupservicespage.h"
+#include "pages/setupstatisticspage.h"
 #include "setupwizardcontroller.h"
 
 using namespace Fort;
@@ -43,7 +44,7 @@ void SetupWizardWindow::saveWindowState(bool /*wasVisible*/)
 
 void SetupWizardWindow::restoreWindowState()
 {
-    restoreIniWindowGeometry(QSize(760, 560));
+    restoreIniWindowGeometry(QSize(760, 600));
 }
 
 void SetupWizardWindow::onWindowClosed()
@@ -108,11 +109,18 @@ void SetupWizardWindow::setupUi()
 
 void SetupWizardWindow::setupPages()
 {
+    auto dnsPage = new SetupDnsPage(ctrl());
+    auto schedulePage = new SetupSchedulePage(ctrl());
+
+    connect(dnsPage, &SetupDnsPage::blocklistChecked, schedulePage,
+            &SetupSchedulePage::enableZoneDownloader);
+
     m_pages = {
         new SetupFilterModePage(ctrl()),
         new SetupServicesPage(ctrl()),
-        new SetupSchedulePage(ctrl()),
-        new SetupDnsPage(ctrl()),
+        dnsPage,
+        new SetupStatisticsPage(ctrl()),
+        schedulePage,
     };
 
     m_stackedPages = new QStackedWidget();

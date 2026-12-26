@@ -39,7 +39,7 @@ public:
 
     QString rowsAsFilter(const QVector<int> &rows) const;
 
-    // The columns are of the sqlBase()
+    // The columns are of the sqlBase(), without the sqlExtraColumns()
     static void fillConnRow(ConnRow &connRow, const SqliteStmt &stmt);
 
     // The connection's text, tool tip, icon or font
@@ -64,6 +64,9 @@ public:
     // The country's code is shown only for a country without an icon
     static QString countryText(const Conn &conn);
     static QString countryToolTip(const Conn &conn);
+
+    /* The host's name or address with the port, and the protocol if not TCP */
+    static QString addressPortText(const QString &address, quint16 port, quint8 ipProto);
 
     static QString directionText(bool inbound);
     static QString directionIconPath(bool inbound);
@@ -105,6 +108,12 @@ protected:
 
     int doSqlCount() const override;
     QString sqlBase() const override;
+
+    /* The columns after the common ones, with the leading comma */
+    virtual QString sqlExtraColumns() const { return {}; }
+
+    virtual void loadConnRow(ConnRow &connRow, const SqliteStmt &stmt) const;
+
     QString sqlWhere() const override;
     QString sqlLimitOffset() const override;
 

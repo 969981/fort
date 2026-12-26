@@ -204,6 +204,56 @@
     </message>
 </context>
 <context>
+    <name>AllowProcessButton</name>
+    <message>
+        <source>Allow the process till its exit or for the time by the menu</source>
+        <translation>プロセスの終了まで、またはメニューで指定した時間までプロセスを許可する</translation>
+    </message>
+    <message>
+        <source>Allow Process</source>
+        <translation>プロセスを許可</translation>
+    </message>
+</context>
+<context>
+    <name>AllowTimeButton</name>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 秒</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 秒</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 分</translation>
+    </message>
+    <message>
+        <source>5 minutes</source>
+        <translation>5 分</translation>
+    </message>
+    <message>
+        <source>10 minutes</source>
+        <translation>10 分</translation>
+    </message>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 分</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 時間</translation>
+    </message>
+    <message>
+        <source>3 hours</source>
+        <translation>3 時間</translation>
+    </message>
+    <message>
+        <source>6 hours</source>
+        <translation>6 時間</translation>
+    </message>
+</context>
+<context>
     <name>AppConnsWindow</name>
     <message>
         <source>Program Connections</source>
@@ -319,6 +369,14 @@
         <translation>ブロックされたゾーン :</translation>
     </message>
     <message>
+        <source>Block Inbound Connections</source>
+        <translation>受信接続をブロック</translation>
+    </message>
+    <message>
+        <source>Block Outbound Connections</source>
+        <translation>送信接続をブロック</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>残り時間 : %1</translation>
     </message>
@@ -341,20 +399,12 @@
         <translation>一時停止中の接続</translation>
     </message>
     <message>
-        <source>Allow the process till its exit or for the time by the menu</source>
-        <translation>プロセスの終了まで、またはメニューで指定した時間までプロセスを許可する</translation>
-    </message>
-    <message>
         <source>Continue by the current rules: the still paused ones are blocked</source>
         <translation>現在のルールで続行する : まだ一時停止中のものはブロックされます</translation>
     </message>
     <message>
         <source>Allow once</source>
         <translation>今回のみ許可</translation>
-    </message>
-    <message>
-        <source>Allow Process</source>
-        <translation>プロセスを許可</translation>
     </message>
     <message>
         <source>Block once</source>
@@ -364,41 +414,16 @@
         <source>Continue</source>
         <translation>続行</translation>
     </message>
+</context>
+<context>
+    <name>AppProductRow</name>
     <message>
-        <source>10 seconds</source>
-        <translation>10 秒</translation>
+        <source>No Publisher</source>
+        <translation>発行元なし</translation>
     </message>
     <message>
-        <source>30 seconds</source>
-        <translation>30 秒</translation>
-    </message>
-    <message>
-        <source>1 minute</source>
-        <translation>1 分</translation>
-    </message>
-    <message>
-        <source>5 minutes</source>
-        <translation>5 分</translation>
-    </message>
-    <message>
-        <source>10 minutes</source>
-        <translation>10 分</translation>
-    </message>
-    <message>
-        <source>30 minutes</source>
-        <translation>30 分</translation>
-    </message>
-    <message>
-        <source>1 hour</source>
-        <translation>1 時間</translation>
-    </message>
-    <message>
-        <source>3 hours</source>
-        <translation>3 時間</translation>
-    </message>
-    <message>
-        <source>6 hours</source>
-        <translation>6 時間</translation>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>ファイルのバージョン情報による発行元</translation>
     </message>
 </context>
 <context>
@@ -681,28 +706,12 @@ Make sure that you have a fresh backup.</source>
         <translation>接続</translation>
     </message>
     <message>
-        <source>Traffic</source>
-        <translation>トラフィック</translation>
-    </message>
-    <message>
-        <source>Group by:</source>
-        <translation>グループ化 :</translation>
-    </message>
-    <message>
         <source>Programs</source>
         <translation>プログラム</translation>
     </message>
     <message>
         <source>Hosts</source>
         <translation>ホスト</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>詳細</translation>
-    </message>
-    <message>
-        <source>By the program, host, port, protocol and direction</source>
-        <translation>プログラム、ホスト、ポート、プロトコル、方向ごと</translation>
     </message>
     <message>
         <source>Graph</source>
@@ -725,16 +734,8 @@ Make sure that you have a fresh backup.</source>
         <translation>すべての接続と時間ごとのトラフィックが削除されます。</translation>
     </message>
     <message>
-        <source>History of connections is enabled</source>
-        <translation>接続履歴は有効です</translation>
-    </message>
-    <message>
-        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
-        <translation>1 分ごとに書き込まれます: 新しい接続は 1-2 分後に表示されます</translation>
-    </message>
-    <message>
-        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
-        <translation>有効にする前に開かれた接続は、サービスを再起動するまで収集されません</translation>
+        <source>Enable it in the Options&apos; Statistics page.</source>
+        <translation>オプションの「統計」ページで有効にしてください。</translation>
     </message>
     <message>
         <source>History of connections is not collected</source>
@@ -745,16 +746,28 @@ Make sure that you have a fresh backup.</source>
         <translation>履歴はまだありません: 最初の接続は 1-2 分後に表示されます。</translation>
     </message>
     <message>
+        <source>Ports</source>
+        <translation>ポート</translation>
+    </message>
+    <message>
+        <source>Traffic by program</source>
+        <translation>プログラムごとのトラフィック</translation>
+    </message>
+    <message>
+        <source>Traffic by host</source>
+        <translation>ホストごとのトラフィック</translation>
+    </message>
+    <message>
+        <source>Traffic by program, host, port, protocol and direction</source>
+        <translation>プログラム、ホスト、ポート、プロトコル、方向ごとのトラフィック</translation>
+    </message>
+    <message>
         <source>If they don&apos;t, the history&apos;s file can&apos;t be opened: see the log.</source>
         <translation>表示されない場合は、履歴のファイルを開けません: ログを確認してください。</translation>
     </message>
     <message>
         <source>History of connections is not collected.</source>
         <translation>接続履歴を収集していません。</translation>
-    </message>
-    <message>
-        <source>Enable it by the button in the window&apos;s header or in the Options&apos; Statistics page.</source>
-        <translation>ウィンドウ上部のボタン、またはオプションの「統計」ページで有効にしてください。</translation>
     </message>
     <message>
         <source>Shown: %1</source>
@@ -3951,10 +3964,113 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
 </context>
 <context>
+    <name>ProgPendingPage</name>
+    <message>
+        <source>Edit Program</source>
+        <translation>プログラムの編集</translation>
+    </message>
+    <message>
+        <source>Process:</source>
+        <translation>プロセス :</translation>
+    </message>
+    <message>
+        <source>Process ID</source>
+        <translation>プロセス ID</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>アドレス :</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>前へ</translation>
+    </message>
+    <message>
+        <source>Paused Connections</source>
+        <translation>一時停止中の接続</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>次へ</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>接続</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>今回のみ許可</translation>
+    </message>
+    <message>
+        <source>Allow only this paused connection</source>
+        <translation>この一時停止中の接続のみ許可</translation>
+    </message>
+    <message>
+        <source>Block once</source>
+        <translation>今回のみブロック</translation>
+    </message>
+    <message>
+        <source>Block only this paused connection</source>
+        <translation>この一時停止中の接続のみブロック</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>続行</translation>
+    </message>
+    <message>
+        <source>Continue by the current rules: the still paused ones are blocked</source>
+        <translation>現在のルールで続行する : まだ一時停止中のものはブロックされます</translation>
+    </message>
+    <message>
+        <source>Add Filter</source>
+        <translation>フィルターを追加</translation>
+    </message>
+    <message>
+        <source>Add a filter by the connection to the program&apos;s Network Filters</source>
+        <translation>接続に基づくフィルターをプログラムのネットワーク フィルターに追加</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>プログラム</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>許可</translation>
+    </message>
+    <message>
+        <source>Allow the program and save, or for the time by the menu</source>
+        <translation>プログラムを許可して保存。メニューで時間を指定することもできます</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>ブロック</translation>
+    </message>
+    <message>
+        <source>Block the program and save</source>
+        <translation>プログラムをブロックして保存</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>ルール</translation>
+    </message>
+    <message>
+        <source>Add a Rule to the program, allow it and save</source>
+        <translation>プログラムにルールを追加し、許可して保存</translation>
+    </message>
+    <message>
+        <source>Asked by a Rule: the program&apos;s action doesn&apos;t decide the connection</source>
+        <translation>ルールによる確認: プログラムのアクションは接続を決定しません</translation>
+    </message>
+</context>
+<context>
     <name>ProgramAlertWindow</name>
     <message>
         <source>Alert Program</source>
         <translation>警告プログラム</translation>
+    </message>
+    <message>
+        <source>Paused Connection</source>
+        <translation>一時停止中の接続</translation>
     </message>
 </context>
 <context>
@@ -5025,8 +5141,40 @@ If you don&apos;t need it, leave it off.</source>
         <translation>DNS プロバイダー:</translation>
     </message>
     <message>
+        <source>Cannot add the Zones: %1</source>
+        <translation>ゾーンを追加できません: %1</translation>
+    </message>
+    <message>
+        <source>Ads, trackers and malware.</source>
+        <translation>広告、トラッカー、マルウェア。</translation>
+    </message>
+    <message>
+        <source>Ads and malware. OISD Big already has most of its names.</source>
+        <translation>広告とマルウェア。名前の大半は OISD Big にすでに含まれています。</translation>
+    </message>
+    <message>
+        <source>Telemetry and ads of Windows and Office.</source>
+        <translation>Windows と Office のテレメトリと広告。</translation>
+    </message>
+    <message>
+        <source>Popular adult sites.</source>
+        <translation>人気のあるアダルトサイト。</translation>
+    </message>
+    <message>
+        <source>Gambling sites.</source>
+        <translation>ギャンブルサイト。</translation>
+    </message>
+    <message>
+        <source>Block the names of the lists:</source>
+        <translation>次の一覧の名前をブロック:</translation>
+    </message>
+    <message>
         <source>The adapters&apos; DNS servers are the ones of your network. The providers get the names by an encrypted connection.</source>
         <translation>アダプターの DNS サーバーは、お使いのネットワークのものです。プロバイダーは暗号化された接続で名前を受け取ります。</translation>
+    </message>
+    <message>
+        <source>The checked lists are added to the Zones and downloaded on Finish, then updated by the Zones Downloader on a schedule.</source>
+        <translation>選択した一覧は「完了」を押すとゾーンに追加されてダウンロードされ、その後はゾーン ダウンローダーがスケジュールに従って更新します。</translation>
     </message>
 </context>
 <context>
@@ -5136,6 +5284,47 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
     <message>
         <source>Checks the certificates of the sites and the signatures of the programs, updating the lists of the trusted and revoked ones.</source>
         <translation>サイトの証明書とプログラムの署名を確認し、信頼するものと失効したものの一覧を更新します。</translation>
+    </message>
+</context>
+<context>
+    <name>SetupStatisticsPage</name>
+    <message>
+        <source>Statistics</source>
+        <translation>統計</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
+
+The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Fort Firewall はプログラムのトラフィックと接続を収集し、後で表示できます。データはこのコンピューターに残ります。
+
+保存期間は、オプションの統計タブにあります。</translation>
+    </message>
+    <message>
+        <source>Collect Traffic Statistics</source>
+        <translation>トラフィック統計を収集する</translation>
+    </message>
+    <message>
+        <source>Collect blocked connections</source>
+        <translation>ブロックされた接続を収集する</translation>
+    </message>
+    <message>
+        <source>Collect history of connections</source>
+        <translation>接続履歴を収集する</translation>
+    </message>
+    <message>
+        <source>The programs&apos; traffic by hours, days and months: it&apos;s shown in the Traffic window.</source>
+        <translation>プログラムの時間、日、月ごとのトラフィックです。トラフィックウィンドウに表示されます。</translation>
+    </message>
+    <message>
+        <source>The Connections window shows what was blocked and why.</source>
+        <translation>接続ウィンドウに、何がなぜブロックされたかが表示されます。</translation>
+    </message>
+    <message>
+        <source>The allowed connections with their traffic, kept after they are closed: by default %1 days, and the hosts&apos; traffic %2 days.
+With the Windows Service installed, the other users of this computer can read them.</source>
+        <translation>許可された接続とそのトラフィックを、接続が閉じた後も保存します。既定では %1 日間、ホストのトラフィックは %2 日間です。
+Windows サービスがインストールされている場合、このコンピューターの他のユーザーも読み取れます。</translation>
     </message>
 </context>
 <context>
@@ -5359,6 +5548,14 @@ Packet loss: %2</source>
     <message>
         <source>Keep the allowed connections with their traffic, and the hosts&apos; traffic by hours</source>
         <translation>許可された接続とそのトラフィック、およびホストの時間ごとのトラフィックを保存する</translation>
+    </message>
+    <message>
+        <source>It&apos;s written once a minute: a new connection appears in 1-2 minutes</source>
+        <translation>1 分ごとに書き込まれます: 新しい接続は 1-2 分後に表示されます</translation>
+    </message>
+    <message>
+        <source>Connections opened before it was enabled are not collected till the service&apos;s restart</source>
+        <translation>有効にする前に開かれた接続は、サービスを再起動するまで収集されません</translation>
     </message>
     <message>
         <source>Collect Local Network connections</source>
@@ -6232,6 +6429,18 @@ Empty or *: all strings</source>
     <message>
         <source>StevenBlack Hosts</source>
         <translation>StevenBlack Hosts</translation>
+    </message>
+    <message>
+        <source>HaGeZi Microsoft Tracker</source>
+        <translation>HaGeZi Microsoft Tracker</translation>
+    </message>
+    <message>
+        <source>OISD NSFW Small</source>
+        <translation>OISD NSFW Small</translation>
+    </message>
+    <message>
+        <source>Sinfonietta Gambling</source>
+        <translation>Sinfonietta Gambling</translation>
     </message>
 </context>
 <context>
