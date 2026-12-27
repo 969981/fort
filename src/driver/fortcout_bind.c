@@ -13,6 +13,7 @@
 #include "fortcoutarg.h"
 #include "fortdbg.h"
 #include "fortdev.h"
+#include "fortutl.h"
 
 /* TCP is bound by its connect: the remote is known, so the loopback and the listeners are kept.
  * The changed local address of UDP has no effect there: it's bound by its socket's bind, so its
@@ -103,6 +104,19 @@ inline static BOOL fort_callout_bind_local_loopback(PCFORT_CONF_META_CONN conn)
     return (conn->local_ip.v4 >> 24) == 127;
 }
 
+inline static BOOL fort_callout_bind_loopback(PCFORT_BIND_ARG ba, PCFORT_CONF_META_CONN conn)
+{
+    PCFORT_BIND_LAYER layer = ba->layer;
+
+    if (!layer->connect) {
+        return fort_callout_bind_local_loopback(conn);
+    }
+
+    const UINT32 classify_flags = ba->inFixedValues->incomingValue[layer->flagsIndex].value.uint32;
+
+    return fort_callout_ale_remote_loopback(conn, classify_flags);
+}
+
 static void fort_callout_bind_fill_conn(PCFORT_BIND_ARG ba, PFORT_CONF_META_CONN conn)
 {
     PCFORT_BIND_LAYER layer = ba->layer;
@@ -116,15 +130,12 @@ static void fort_callout_bind_fill_conn(PCFORT_BIND_ARG ba, PFORT_CONF_META_CONN
     fort_callout_fill_meta_ip(&ca, layer->localIpIndex, &conn->local_ip);
 
     if (layer->connect) {
-        const UINT32 classify_flags =
-                ba->inFixedValues->incomingValue[layer->flagsIndex].value.uint32;
-
         fort_callout_fill_meta_ip(&ca, layer->remoteIpIndex, &conn->remote_ip);
-
-        conn->is_loopback = (UINT16) fort_callout_ale_remote_loopback(conn, classify_flags);
-    } else {
-        conn->is_loopback = (UINT16) fort_callout_bind_local_loopback(conn);
     }
+
+    fort_ip6_unmap_conn(conn, layer->connect ? &conn->remote_ip : &conn->local_ip);
+
+    conn->is_loopback = (UINT16) fort_callout_bind_loopback(ba, conn);
 
     fort_callout_ale_fill_meta_conn_proc(&ca, conn);
 }
@@ -134,46 +145,36 @@ static void fort_callout_bind_set_address(SOCKADDR_STORAGE *address, BOOL isIPv6
     fort_callout_set_address_ip(address, isIPv6, &ip);
 
     if (isIPv6) {
-        ((SOCKADDR_IN6 *) address)->sin6_scope_id = 0; /* of the global address */
+        SOCKADDR_IN6 *sa = (SOCKADDR_IN6 *) address;
+        sa->sin6_family = AF_INET6; /* Windows 7: not set for TCP, the address is ignored then */
+        sa->sin6_scope_id = 0; /* of the global address */
     }
 }
 
-static NTSTATUS fort_callout_bind_request(PCFORT_BIND_ARG ba, UINT64 classifyHandle, ip_addr_t ip)
+static void fort_callout_bind_set_request(PVOID req, PCFORT_BIND_LAYER layer, ip_addr_t ip)
 {
-    PVOID req = NULL;
-
-    const NTSTATUS status = FwpsAcquireWritableLayerDataPointer0(
-            classifyHandle, ba->filter->filterId, 0, &req, ba->classifyOut);
-    if (!NT_SUCCESS(status))
-        return status;
-
-    SOCKADDR_STORAGE *address = ba->layer->connect
+    SOCKADDR_STORAGE *address = layer->connect
             ? &((FWPS_CONNECT_REQUEST0 *) req)->localAddressAndPort
             : &((FWPS_BIND_REQUEST0 *) req)->localAddressAndPort;
 
-    fort_callout_bind_set_address(address, ba->layer->isIPv6, ip);
-
-    FwpsApplyModifiedLayerData0(classifyHandle, req, 0);
-
-    return STATUS_SUCCESS;
+    fort_callout_bind_set_address(address, layer->isIPv6, ip);
 }
 
 /* On an error the socket stays unbound: ALE auth blocks its connections */
 static void fort_callout_bind_apply(PCFORT_BIND_ARG ba, ip_addr_t ip)
 {
-    UINT64 classifyHandle = 0;
-    NTSTATUS status = FwpsAcquireClassifyHandle0((void *) ba->classifyContext, 0, &classifyHandle);
+    FORT_CALLOUT_REQUEST request = { 0 };
 
-    if (NT_SUCCESS(status)) {
-        status = fort_callout_bind_request(ba, classifyHandle, ip);
-
-        FwpsReleaseClassifyHandle0(classifyHandle);
-    }
-
+    const NTSTATUS status = fort_callout_request_begin(
+            ba->classifyContext, ba->filter->filterId, ba->classifyOut, &request);
     if (!NT_SUCCESS(status)) {
         LOG("Bind: Error: %x\n", status);
         return;
     }
+
+    fort_callout_bind_set_request(request.data, ba->layer, ip);
+
+    fort_callout_request_end(&request);
 
     fort_callout_classify_permit_hard(ba->classifyOut);
 }
@@ -191,6 +192,30 @@ inline static BOOL fort_callout_bind_skipped(
     return conn->is_local_net;
 }
 
+inline static BOOL fort_callout_bind_udp6_any(PCFORT_CONF_META_CONN conn)
+{
+    if (conn->ip_proto != IpProto_UDP || !conn->isIPv6)
+        return FALSE;
+
+    return IN6_IS_ADDR_UNSPECIFIED((const IN6_ADDR *) conn->local_ip.v6.data);
+}
+
+/* A dual-stack UDP socket goes by IPv4, when the interface has no IPv6. An IPv6-only one can't be
+ * told from it here: its bind fails then. */
+static BOOL fort_callout_bind_conn_ip(PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn,
+        const FORT_APP_DATA app_data, ip_addr_t *ip)
+{
+    if (fort_conf_conn_bind_ip(filter, conn, app_data, ip))
+        return TRUE;
+
+    if (!fort_callout_bind_udp6_any(conn))
+        return FALSE;
+
+    conn->isIPv6 = FALSE; /* its unspecified local address is the same */
+
+    return fort_conf_conn_bind_ip(filter, conn, app_data, ip);
+}
+
 static void fort_callout_bind_check_conf(PCFORT_BIND_ARG ba, PFORT_CONF_META_CONN conn,
         PFORT_CONF_REF conf_ref, const FORT_CONF_FLAGS conf_flags)
 {
@@ -206,12 +231,17 @@ static void fort_callout_bind_check_conf(PCFORT_BIND_ARG ba, PFORT_CONF_META_CON
     const FORT_APP_DATA app_data = fort_callout_ale_conf_path_app_data(conn, appId, conf_ref);
 
     ip_addr_t ip;
-    if (!fort_conf_conn_bind_ip(&filter, conn, app_data, &ip))
+    if (!fort_callout_bind_conn_ip(&filter, conn, app_data, &ip))
         return; /* blocked by ALE auth, when the interface has no address */
 
-    if (!fort_conf_conn_local_ip_equal(conn, &ip)) {
-        fort_callout_bind_apply(ba, ip);
+    if (fort_conf_conn_local_ip_equal(conn, &ip))
+        return;
+
+    if (ba->layer->isIPv6 && !conn->isIPv6) {
+        ip.v6 = fort_ip4_mapped_ip6(ip.v4);
     }
+
+    fort_callout_bind_apply(ba, ip);
 }
 
 static void fort_callout_bind_by_conf(PCFORT_BIND_ARG ba, PFORT_CONF_META_CONN conn)
@@ -261,6 +291,7 @@ static void NTAPI fort_callout_bind_classify(const FWPS_INCOMING_VALUES0 *inFixe
 
     FORT_CONF_META_CONN conn = {
         .isIPv6 = layer->isIPv6,
+        .flow_ip6 = layer->isIPv6,
         .ip_proto = layer->ip_proto,
     };
 

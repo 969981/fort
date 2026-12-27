@@ -8,6 +8,7 @@ class ConnFilterProxyTest : public ConnFilterTest
 {
 protected:
     bool connProxySkipped(FORT_CONF_META_CONN &conn, quint8 proxyId);
+    quint16 connRelayPort(FORT_CONF_META_CONN &conn, quint8 proxyId);
     quint8 connNetProxyId(FORT_CONF_META_CONN &conn, quint8 proxyId);
     FORT_CONF_APP_FIND_RESULT proxyAppFind(const QString &appPath, quint8 proxyId);
     DriverCommon::ConnFilterResult connProxyFilter(
@@ -24,10 +25,16 @@ protected:
 
 bool ConnFilterProxyTest::connProxySkipped(FORT_CONF_META_CONN &conn, quint8 proxyId)
 {
+    return connRelayPort(conn, proxyId) == 0;
+}
+
+quint16 ConnFilterProxyTest::connRelayPort(FORT_CONF_META_CONN &conn, quint8 proxyId)
+{
     const FORT_CONF_CONN_FILTER filter = confConnFilter();
 
-    return !fort_conf_conn_proxy_relayed(&filter, &conn)
-            || fort_conf_conn_proxy_relay_port(&filter, &conn, proxyId) == 0;
+    return fort_conf_conn_proxy_relayed(&filter, &conn)
+            ? fort_conf_conn_proxy_relay_port(&filter, &conn, proxyId)
+            : 0;
 }
 
 quint8 ConnFilterProxyTest::connNetProxyId(FORT_CONF_META_CONN &conn, quint8 proxyId)
@@ -363,6 +370,7 @@ TEST_F(ConnFilterProxyTest, relayAccept)
     // ... nor of another IP version
     conn.ip_proto = IpProto_TCP;
     conn.isIPv6 = true;
+    conn.flow_ip6 = true;
     connAllowed("C:\\App\\allowed.exe", conn);
     ASSERT_FALSE(conn.act.permit_hard);
 }
@@ -613,6 +621,44 @@ TEST_F(ConnFilterProxyTest, ipv6NotProxied)
     ASSERT_NO_FATAL_FAILURE(checkSimRedirected(ipv6Conn("2001:4860:4860::8888", IpProto_UDP), 2));
 }
 
+TEST_F(ConnFilterProxyTest, dualStackRelay)
+{
+    confFlags()->proxy_enabled = true;
+    drvConf()->proxies.relay_ports.tcp_port4 = 1080;
+    drvConf()->proxies.relay_ports.tcp_port6 = 1081;
+    drvConf()->proxies.relay_ports.udp_port4 = 1090;
+    drvConf()->proxies.relay_ports.udp_port6 = 1091;
+    drvConf()->proxies.udp_mask = (1u << 0);
+
+    const auto dualStackConn = [](const char *ip) {
+        FORT_CONF_META_CONN conn = connFilterConn(ip);
+        conn.flow_ip6 = true;
+        return conn;
+    };
+
+    // The dual-stack socket's IPv4 one goes to the IPv6 relay, the proxy doesn't take IPv6
+    FORT_CONF_META_CONN ip4Conn = connFilterConn("8.8.8.8");
+    ASSERT_EQ(connRelayPort(ip4Conn, 1), 1080);
+
+    FORT_CONF_META_CONN conn = dualStackConn("8.8.8.8");
+    ASSERT_EQ(connRelayPort(conn, 1), 1081);
+
+    // ... of UDP too
+    FORT_CONF_META_CONN udpConn = conn;
+    udpConn.ip_proto = IpProto_UDP;
+    udpConn.remote_port = 53;
+    ASSERT_EQ(connRelayPort(udpConn, 1), 1091);
+
+    // ... its LAN one isn't redirected
+    FORT_CONF_META_CONN lanConn = dualStackConn("192.168.1.1");
+    ASSERT_EQ(connRelayPort(lanConn, 1), 0);
+
+    // No IPv6 relay: it isn't redirected, the IPv4 socket's one is
+    drvConf()->proxies.relay_ports.tcp_port6 = 0;
+    ASSERT_EQ(connRelayPort(conn, 1), 0);
+    ASSERT_EQ(connRelayPort(ip4Conn, 1), 1080);
+}
+
 TEST_F(ConnFilterProxyTest, decidedFirst)
 {
     App askApp = wildcardApp("C:\\App\\ask.exe");
@@ -740,6 +786,56 @@ TEST_F(ConnFilterProxyTest, askAllowed)
     ASSERT_EQ(connProxyFilter("C:\\App\\ask.exe", conn, 0), DriverCommon::ConnFilterAsk);
     ASSERT_TRUE(connAskAllowed("C:\\App\\ask.exe", conn, 0, FORT_CONN_REASON_ASK_ALLOWED));
     ASSERT_EQ(conn.reason, FORT_CONN_REASON_ASK_ALLOWED);
+}
+
+TEST_F(ConnFilterProxyTest, redirectLost)
+{
+    App askApp = wildcardApp("C:\\App\\ask.exe");
+    askApp.setAction(App::ActionAsk);
+
+    App blockedApp = wildcardApp("C:\\App\\blocked.exe");
+    blockedApp.setAction(App::ActionBlock);
+
+    m_apps << askApp << blockedApp;
+    writeConf();
+
+    confFlags()->proxy_enabled = true;
+
+    FORT_CONF_META_CONN lostConn = connFilterConn("8.8.8.8");
+    lostConn.ip_proto = IpProto_UDP;
+    lostConn.redirect_lost = true;
+    lostConn.proxy_id = 1;
+
+    // The connection, which the relay drops, is blocked
+    FORT_CONF_META_CONN conn = lostConn;
+    ASSERT_EQ(connProxyFilter("C:\\App\\allowed.exe", conn, 1), DriverCommon::ConnFilterBlocked);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY_REDIRECT_LOST);
+    ASSERT_EQ(conn.proxy_id, 1);
+
+    // ... of the App, whose proxy was removed after the redirect: it isn't direct
+    conn = lostConn;
+    ASSERT_EQ(connProxyFilter("C:\\App\\allowed.exe", conn, 0), DriverCommon::ConnFilterBlocked);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY_REDIRECT_LOST);
+    ASSERT_EQ(conn.proxy_id, 1); // of its origin
+
+    // ... to the allowed LAN address
+    confFlags()->filter_local_net = false;
+
+    conn = lostConn;
+    conn.remote_ip = connFilterConn("192.168.1.1").remote_ip;
+    ASSERT_EQ(connProxyFilter("C:\\App\\allowed.exe", conn, 0), DriverCommon::ConnFilterBlocked);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY_REDIRECT_LOST);
+
+    // ... isn't asked
+    conn = lostConn;
+    ASSERT_EQ(connProxyFilter("C:\\App\\ask.exe", conn, 1), DriverCommon::ConnFilterBlocked);
+    ASSERT_FALSE(conn.ask_to_connect);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY_REDIRECT_LOST);
+
+    // The one blocked by its App keeps its reason
+    conn = lostConn;
+    ASSERT_EQ(connProxyFilter("C:\\App\\blocked.exe", conn, 1), DriverCommon::ConnFilterBlocked);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROGRAM);
 }
 
 TEST_F(ConnFilterProxyTest, relayReauth)

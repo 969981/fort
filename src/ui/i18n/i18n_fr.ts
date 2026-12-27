@@ -183,6 +183,10 @@
         <translation>Ajouter des réseaux locaux</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Retirer l&apos;hôte local et la diffusion</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># Exemples:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>Filtrer les adresses locales</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>Filtrer les adresses de bouclage local (127.0.0.0/8) et de diffusion (255.255.255.255)</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>Filtrer les adresses de bouclage local (127.0.0.0/8) et de diffusion (255.255.255.255)
+
+Tant qu&apos;elles sont dans les adresses du réseau local, comme par défaut,
+elles ne sont filtrées que si &quot;Filtrer le réseau local&quot; est aussi activé.
+
+Pour les filtrer sans le réseau local, retirez-les de la liste
+par son menu contextuel. &quot;Bloquer le trafic Internet&quot;
+et &quot;Bloquer les adresses&quot; s&apos;appliquent alors aussi à l&apos;hôte local.
+
+Un programme serveur sur l&apos;hôte local doit également être autorisé.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Assurez-vous que vous avez une nouvelle sauvegarde.</translation>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>Lier UDP : l&apos;UDP des programmes passe aussi par l&apos;interface vers le réseau local et ne peut pas être envoyé à l&apos;hôte local (127.0.0.1) depuis le même socket.
+Un socket IPv6 qui envoie aussi vers IPv4 passe uniquement par IPv6, ou uniquement par IPv4 si l&apos;interface n&apos;a pas d&apos;IPv6.
+Les sockets UDP uniquement IPv6 ne peuvent pas être ouverts si l&apos;interface n&apos;a pas d&apos;IPv6.
 Si désactivé, les connexions UDP des programmes vers Internet sont bloquées.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ Si désactivé, les connexions UDP des programmes vers Internet sont bloquées.<
         <translation>Bloquer Internet</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Un bogue de Windows 10 : l&apos;UDP des sockets connectés par connect() ne peut pas passer par le proxy, il est donc bloqué</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP ne passe pas par un proxy HTTP ni avec l&apos;option &quot;Proxy pour UDP&quot; désactivée ; sinon, p. ex. proxy du programme modifié, supprimé ou désactivé, trop de nouvelles connexions UDP, redirigée par un autre programme, le relais proxy n&apos;écoute pas ou la redirection par le pilote a échoué (voir le journal d&apos;événements système)</translation>
     </message>
@@ -1081,6 +1111,10 @@ Si désactivé, les connexions UDP des programmes vers Internet sont bloquées.<
     <message>
         <source>Not bound to its interface</source>
         <translation>Non liée à son interface</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Redirection vers le proxy perdue par Windows</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ Elle n&apos;est pas utilisée lorsque le programme a un proxy.</translation>
         <translation>Adresse :</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>Copier comme filtre</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Précédent</translation>
     </message>
@@ -4573,9 +4611,11 @@ Les adresses des Zones d&apos;hôtes ne sont connues que du Redirecteur DNS.</tr
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>Faire passer aussi par le proxy les connexions UDP (SOCKS5 uniquement), sinon elles sont bloquées.
-QUIC (port UDP 443) ne passe pas par le proxy : il est bloqué, les navigateurs se replient sur TCP</translation>
+QUIC (port UDP 443) ne passe pas par le proxy : il est bloqué, les navigateurs se replient sur TCP.
+Sous Windows 10, l&apos;UDP des sockets connectés par connect() ne passe pas par le proxy : il est bloqué</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

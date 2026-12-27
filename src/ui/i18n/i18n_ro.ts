@@ -183,6 +183,10 @@
         <translation>Adaugă rețelele locale</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Elimină Localhost și difuzarea</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># Exemple:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>Filtrează adresele locale</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>Filtrează adresele locale de loopback (127.0.0.0/8) și de difuzare (255.255.255.255)</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>Filtrează adresele locale de loopback (127.0.0.0/8) și de difuzare (255.255.255.255)
+
+Cât timp sunt în adresele de rețea locală, ca în mod implicit,
+sunt filtrate numai dacă este activată și opțiunea &quot;Filtrează rețeaua locală&quot;.
+
+Pentru a le filtra fără rețeaua locală, eliminați-le din listă
+din meniul ei contextual. Atunci &quot;Blochează traficul de internet&quot;
+și &quot;Blochează adresele&quot; se aplică și pentru Localhost.
+
+Un program server de pe Localhost trebuie și el permis.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Asigurați-vă că aveți o copie de rezervă recentă.</translation>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>Leagă UDP: traficul UDP al programelor trece prin interfață și către rețeaua locală și nu poate fi trimis către localhost (127.0.0.1) din același socket.
+Un socket IPv6 care trimite și către IPv4 folosește doar IPv6 sau doar IPv4, dacă interfața nu are IPv6.
+Socketurile UDP doar IPv6 nu pot fi deschise dacă interfața nu are IPv6.
 Când este dezactivat, conexiunile UDP ale programelor la Internet sunt blocate.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ Când este dezactivat, conexiunile UDP ale programelor la Internet sunt blocate.
         <translation>Blochează internetul</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>O eroare din Windows 10: traficul UDP al socketurilor conectate prin connect() nu poate trece prin proxy, de aceea este blocat</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP nu trece printr-un proxy HTTP și nici cu opțiunea „Proxy pentru UDP” dezactivată; altfel, de ex. proxy-ul programului schimbat, eliminat sau dezactivat, prea multe conexiuni UDP noi, redirecționată de alt program, releul proxy nu ascultă sau redirecționarea de către driver a eșuat (vezi jurnalul de evenimente al sistemului)</translation>
     </message>
@@ -1081,6 +1111,10 @@ Când este dezactivat, conexiunile UDP ale programelor la Internet sunt blocate.
     <message>
         <source>Not bound to its interface</source>
         <translation>Nelegată de interfața sa</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Redirecționarea către proxy pierdută de Windows</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ Nu este folosită când programul are un proxy.</translation>
         <translation>Adresă:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>Copiază ca filtru</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Precedenta</translation>
     </message>
@@ -4573,9 +4611,11 @@ Adresele Zonelor de gazde sunt cunoscute doar de Redirecționarea DNS.</translat
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>Trece prin proxy și conexiunile UDP (doar SOCKS5), altfel sunt blocate.
-QUIC (portul UDP 443) nu trece prin proxy: este blocat, browserele revin la TCP</translation>
+QUIC (portul UDP 443) nu trece prin proxy: este blocat, browserele revin la TCP.
+În Windows 10, traficul UDP al socketurilor conectate prin connect() nu trece prin proxy: este blocat</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

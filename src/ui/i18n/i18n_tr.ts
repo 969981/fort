@@ -183,6 +183,10 @@
         <translation>Yerel Ağları Ekle</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Localhost ve Broadcast&apos;i Kaldır</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># Örnekler:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>Yerel Ağları Filtrele</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>Yerel Loopback (127.0.0.0/8) ve Broadcast (255.255.255.255) Adreslerini Filtrele</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>Yerel Loopback (127.0.0.0/8) ve Broadcast (255.255.255.255) Adreslerini Filtrele
+
+Varsayılan olarak olduğu gibi Yerel Ağ Adresleri içinde oldukları sürece,
+yalnızca &quot;Yerel Ağı Filtrele&quot; de açıkken filtrelenirler.
+
+Bunları yerel ağ olmadan filtrelemek için, bağlam menüsünü kullanarak
+listeden kaldırın. O zaman &quot;İnternet Trafiğini Engelle&quot;
+ve &quot;Adresleri Engelle&quot; Localhost için de geçerli olur.
+
+Localhost üzerindeki sunucu programına da izin verilmesi gerekir.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Yeni bir yedeğiniz olduğundan emin olun.</translation>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>UDP&apos;yi Bağla: programların UDP trafiği yerel ağa da bu arayüz üzerinden gider ve aynı soketten localhost&apos;a (127.0.0.1) gönderilemez.
+IPv4&apos;e de gönderen bir IPv6 soketi yalnızca IPv6 üzerinden, arayüzde IPv6 yoksa yalnızca IPv4 üzerinden çalışır.
+Arayüzde IPv6 yoksa yalnızca IPv6 kullanan UDP soketleri açılamaz.
 Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</tra
         <translation>İnterneti Engelle</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Bir Windows 10 hatası: connect() ile bağlanan soketlerin UDP trafiği proxy üzerinden geçemez, bu yüzden engellenir</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP, HTTP proxy üzerinden veya &quot;UDP için Proxy&quot; seçeneği kapalıyken proxy üzerinden geçmez; aksi takdirde örn. programın proxy&apos;si değiştirildi, kaldırıldı veya devre dışı bırakıldı, çok fazla yeni UDP bağlantısı, başka bir program tarafından yönlendirildi, proxy aktarıcısı dinlemiyor veya sürücünün yönlendirmesi başarısız oldu (Sistem olay günlüğüne bakın)</translation>
     </message>
@@ -1081,6 +1111,10 @@ Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</tra
     <message>
         <source>Not bound to its interface</source>
         <translation>Kendi Arayüzüne Bağlı Değil</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Proxy Yönlendirmesi Windows Tarafından Kaybedildi</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ Programın proxy&apos;si varsa kullanılmaz.</translation>
         <translation>Adres:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>Filtre Olarak Kopyala</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Önceki</translation>
     </message>
@@ -4572,9 +4610,11 @@ Host Bölgelerinin adreslerini yalnızca DNS Yönlendirici bilir.</translation>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>UDP bağlantılarını da proxy üzerinden geçir (yalnızca SOCKS5), aksi halde engellenirler.
-QUIC (UDP bağlantı noktası 443) proxy üzerinden geçmez: engellenir, tarayıcılar TCP&apos;ye geri döner</translation>
+QUIC (UDP bağlantı noktası 443) proxy üzerinden geçmez: engellenir, tarayıcılar TCP&apos;ye geri döner.
+Windows 10&apos;da connect() ile bağlanan soketlerin UDP trafiği proxy üzerinden geçmez: engellenir</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

@@ -183,6 +183,10 @@
         <translation>إضافة شبكة محلية</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>إزالة المضيف المحلي والبث</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># أمثلة:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>تفعيل المرشّح للعناوين المحلية</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>ترشيح العنوان الداخلي (127.0.0.0/8) و عناوين البث (255.255.255.255)</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>ترشيح العنوان الداخلي (127.0.0.0/8) و عناوين البث (255.255.255.255)
+
+ما دامت ضمن عناوين الشبكة المحلية، كما هو افتراضيًا،
+فلا يتم ترشيحها إلا عند تفعيل &quot;تصفية الشبكة المحلية&quot; أيضًا.
+
+لترشيحها دون الشبكة المحلية، أزلها من القائمة
+عبر قائمتها السياقية. عندها ينطبق &quot;منع حركة المرور على الإنترنت&quot;
+و&quot;حظر العناوين&quot; على المضيف المحلي أيضًا.
+
+يجب كذلك السماح لبرنامج الخادم العامل على المضيف المحلي.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Make sure that you have a fresh backup.</source>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>ربط UDP: يمر UDP الخاص بالبرامج عبر الواجهة إلى الشبكة المحلية أيضًا، ولا يمكن إرساله إلى المضيف المحلي (127.0.0.1) من المقبس نفسه.
+مقبس IPv6 الذي يُرسل منه إلى IPv4 أيضًا يمر عبر IPv6 فقط، أو عبر IPv4 فقط إذا لم يكن للواجهة IPv6.
+لا يمكن فتح مقابس UDP الخاصة بـ IPv6 فقط إذا لم يكن للواجهة IPv6.
 عند الإيقاف، تُحظر اتصالات UDP الخاصة بالبرامج بالإنترنت.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>حظر الإنترنت</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>خلل في Windows 10: لا يمكن تمرير UDP المُرسل من المقابس المتصلة بواسطة connect() عبر الوكيل، لذلك يُحظر</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>لا يمر UDP عبر وكيل HTTP ولا عند إيقاف خيار &quot;وكيل UDP&quot;؛ وإلا فمثلًا تغيير وكيل البرنامج أو إزالته أو تعطيله، أو كثرة اتصالات UDP الجديدة، أو أُعيد توجيهه بواسطة برنامج آخر، أو مُرحِّل الوكيل لا يستمع، أو فشلت إعادة التوجيه بواسطة برنامج التشغيل (راجع سجل أحداث النظام)</translation>
     </message>
@@ -1081,6 +1111,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Not bound to its interface</source>
         <translation>غير مربوط بواجهته</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>فقد Windows إعادة التوجيه إلى الوكيل</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ It isn&apos;t used, when the program has a proxy.</source>
         <translation>العنوان:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>نسخ كمرشّح</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>السابق</translation>
     </message>
@@ -4573,9 +4611,11 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>تمرير اتصالات UDP عبر الوكيل أيضًا (SOCKS5 فقط)، وإلا فإنها تُحظر.
-لا يمر QUIC (منفذ UDP 443) عبر الوكيل: إنه يُحظر، وتعود المتصفحات إلى TCP</translation>
+لا يمر QUIC (منفذ UDP 443) عبر الوكيل: إنه يُحظر، وتعود المتصفحات إلى TCP.
+في Windows 10، لا يمر عبر الوكيل UDP المُرسل من المقابس المتصلة بواسطة connect(): إنه يُحظر</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

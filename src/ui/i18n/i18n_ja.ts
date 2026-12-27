@@ -183,6 +183,10 @@
         <translation>ローカルネットワークの追加</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Localhost とブロードキャストを削除</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># 例 :</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>ローカルアドレスのフィルタリング</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>ローカルループバック（127.0.0.0/8）とブロードキャスト（255.255.255.255）アドレスをフィルタリング</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>ローカルループバック（127.0.0.0/8）とブロードキャスト（255.255.255.255）アドレスをフィルタリング
+
+既定のようにローカルネットワークアドレスに含まれている間は、
+「ローカルネットワークのフィルタリング」も有効な場合にのみフィルタリングされます。
+
+ローカルネットワークとは別にフィルタリングするには、コンテキストメニューで
+リストから削除してください。その場合、「インターネットトラフィックをブロック」と
+「ブロックアドレス」は Localhost にも適用されます。
+
+Localhost 上のサーバープログラムも許可する必要があります。</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Make sure that you have a fresh backup.</source>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>UDP をバインド: プログラムの UDP はローカル ネットワークにもこのインターフェイス経由で送信され、同じソケットから Localhost (127.0.0.1) には送信できません。
+IPv4 にも送信する IPv6 ソケットは IPv6 のみを使用し、インターフェイスに IPv6 がない場合は IPv4 のみを使用します。
+インターフェイスに IPv6 がない場合、IPv6 専用の UDP ソケットは開けません。
 オフの場合、プログラムのインターネットへの UDP 接続はブロックされます。</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>インターネットをブロック</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Windows 10 の不具合: connect() で接続したソケットの UDP はプロキシを経由できないため、ブロックされます</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP は HTTP プロキシ経由、または「UDP をプロキシ経由にする」オプションがオフの場合はプロキシを経由しません。それ以外の場合、例: プログラムのプロキシが変更、削除、無効化されたか、新しい UDP 接続が多すぎるか、別のプログラムによってリダイレクトされたか、プロキシリレーが待ち受けていないか、ドライバーのリダイレクトが失敗しました (システム イベント ログを参照)</translation>
     </message>
@@ -1081,6 +1111,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Not bound to its interface</source>
         <translation>インターフェイスにバインドされていません</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Windows がプロキシへのリダイレクトを消失</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ It isn&apos;t used, when the program has a proxy.</source>
         <translation>アドレス :</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>フィルターとしてコピー</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>前へ</translation>
     </message>
@@ -4573,9 +4611,11 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>UDP 接続もプロキシを経由させます (SOCKS5 のみ)。それ以外はブロックされます。
-QUIC (UDP ポート 443) はプロキシを経由しません: ブロックされ、ブラウザーは TCP にフォールバックします</translation>
+QUIC (UDP ポート 443) はプロキシを経由しません: ブロックされ、ブラウザーは TCP にフォールバックします。
+Windows 10 では、connect() で接続したソケットの UDP はプロキシを経由しません: ブロックされます</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

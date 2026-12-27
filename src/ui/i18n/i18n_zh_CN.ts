@@ -183,6 +183,10 @@
         <translation>添加本地网络</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>删除本地主机和广播</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># 示例：</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>过滤本地地址</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>过滤本地回环（127.0.0.0/8）和广播（255.255.255.255）地址</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>过滤本地回环（127.0.0.0/8）和广播（255.255.255.255）地址
+
+当它们位于本地网络地址中时（默认如此），
+仅在同时启用“过滤本地网络”时才会被过滤。
+
+要在不过滤本地网络的情况下过滤它们，请通过列表的右键菜单
+将其从列表中删除。此时“阻止互联网流量”
+和“阻止的地址”也适用于本地主机。
+
+本地主机上的服务器程序也需要被允许。</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Make sure that you have a fresh backup.</source>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>绑定 UDP：程序的 UDP 发往本地网络时也经过该接口，并且无法从同一套接字发送到本地主机 (127.0.0.1)。
+同时向 IPv4 发送的 IPv6 套接字仅使用 IPv6；如果接口没有 IPv6，则仅使用 IPv4。
+如果接口没有 IPv6，则无法打开仅限 IPv6 的 UDP 套接字。
 关闭时，程序到互联网的 UDP 连接将被阻止。</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>阻止互联网</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Windows 10 的一个错误：通过 connect() 连接的套接字的 UDP 无法经过代理，因此被阻止</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP 不经过 HTTP 代理，或在“代理 UDP”选项关闭时不经过代理；否则，例如程序的代理被更改、删除或禁用、新的 UDP 连接过多、被其他程序重定向、代理中继未在监听，或驱动程序的重定向失败（请参阅系统事件日志）</translation>
     </message>
@@ -1081,6 +1111,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Not bound to its interface</source>
         <translation>未绑定到其接口</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Windows 丢失了到代理的重定向</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ It isn&apos;t used, when the program has a proxy.</source>
         <translation>地址：</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>复制为过滤器</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>上一个</translation>
     </message>
@@ -4573,9 +4611,11 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>也代理 UDP 连接（仅 SOCKS5），否则将被阻止。
-QUIC（UDP 端口 443）不经过代理：它会被阻止，浏览器会回退到 TCP</translation>
+QUIC（UDP 端口 443）不经过代理：它会被阻止，浏览器会回退到 TCP。
+在 Windows 10 上，通过 connect() 连接的套接字的 UDP 不经过代理：它会被阻止</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

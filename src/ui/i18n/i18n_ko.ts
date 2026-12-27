@@ -183,6 +183,10 @@
         <translation>로컬 네트워크 추가</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>로컬 호스트 및 브로드캐스트 제거</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># 예제:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>로컬 주소 필터링</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>로컬 루프백 필터링 (127.0.0.0/8) 및 브로드캐스트 (255.255.255.255) 주소</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>로컬 루프백 필터링 (127.0.0.0/8) 및 브로드캐스트 (255.255.255.255) 주소
+
+기본값처럼 로컬 네트워크 주소에 포함되어 있는 동안에는
+&quot;로컬 네트워크 필터링&quot;도 켜져 있을 때만 필터링됩니다.
+
+로컬 네트워크 없이 필터링하려면 컨텍스트 메뉴를 사용하여
+목록에서 제거하세요. 그러면 &quot;인터넷 트래픽 차단&quot; 및
+&quot;차단 주소&quot;가 로컬 호스트에도 적용됩니다.
+
+로컬 호스트의 서버 프로그램도 허용해야 합니다.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Make sure that you have a fresh backup.</source>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>UDP 바인딩: 프로그램의 UDP는 로컬 네트워크로도 이 인터페이스를 통해 전송되며, 같은 소켓에서 로컬 호스트(127.0.0.1)로 보낼 수 없습니다.
+IPv4로도 보내는 IPv6 소켓은 IPv6로만 전송되며, 인터페이스에 IPv6가 없으면 IPv4로만 전송됩니다.
+인터페이스에 IPv6가 없으면 IPv6 전용 UDP 소켓을 열 수 없습니다.
 꺼져 있으면 프로그램의 인터넷 UDP 연결이 차단됩니다.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>인터넷 차단</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Windows 10 버그: connect()로 연결된 소켓의 UDP는 프록시를 거칠 수 없으므로 차단됩니다</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP는 HTTP 프록시를 통하거나 &quot;UDP 프록시&quot; 옵션이 꺼져 있으면 프록시를 거치지 않습니다. 그 외의 경우 예: 프로그램의 프록시가 변경, 제거 또는 비활성화되었거나 새 UDP 연결이 너무 많거나 다른 프로그램이 리디렉션했거나 프록시 릴레이가 수신 대기하지 않거나 드라이버의 리디렉션이 실패함 (시스템 이벤트 로그 참조)</translation>
     </message>
@@ -1081,6 +1111,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Not bound to its interface</source>
         <translation>인터페이스에 바인딩되지 않음</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Windows가 프록시 리디렉션을 잃음</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ It isn&apos;t used, when the program has a proxy.</source>
         <translation>주소:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>필터로 복사</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>이전</translation>
     </message>
@@ -4573,9 +4611,11 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>UDP 연결도 프록시를 거치게 합니다(SOCKS5만). 그렇지 않으면 차단됩니다.
-QUIC(UDP 포트 443)은 프록시를 거치지 않습니다: 차단되며, 브라우저는 TCP로 대체합니다</translation>
+QUIC(UDP 포트 443)은 프록시를 거치지 않습니다: 차단되며, 브라우저는 TCP로 대체합니다.
+Windows 10에서는 connect()로 연결된 소켓의 UDP가 프록시를 거치지 않습니다: 차단됩니다</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

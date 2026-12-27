@@ -183,6 +183,10 @@
         <translation>Dodaj sieci lokalne</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Usuń Localhost i rozgłaszanie</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># Przykłady:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>Filtrowanie adresów lokalnych</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>Filtrowanie lokalnych pętli zwrotnej (127.0.0.0/8) i rozgłoszeniowe (255.255.255.255)</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>Filtrowanie lokalnych pętli zwrotnej (127.0.0.0/8) i rozgłoszeniowe (255.255.255.255)
+
+Dopóki są w adresach sieci lokalnej, jak domyślnie,
+są filtrowane tylko wtedy, gdy włączono także &quot;Filtruj sieć lokalną&quot;.
+
+Aby filtrować je bez sieci lokalnej, usuń je z listy
+za pomocą jej menu kontekstowego. Wtedy &quot;Blokuj ruch internetowy&quot;
+i &quot;Blokuj adresy&quot; dotyczą także Localhost.
+
+Program serwerowy działający na Localhost również musi być dozwolony.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Upewnij się, że masz świeżą kopię zapasową.</translation>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>Powiąż UDP: ruch UDP programów przechodzi przez interfejs także do sieci lokalnej i nie można go wysłać do localhost (127.0.0.1) z tego samego gniazda.
+Gniazdo IPv6, które wysyła także do IPv4, działa tylko przez IPv6, a gdy interfejs nie ma IPv6, tylko przez IPv4.
+Gniazd UDP tylko dla IPv6 nie można otworzyć, gdy interfejs nie ma IPv6.
 Gdy wyłączone, połączenia UDP programów z Internetem są blokowane.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ Gdy wyłączone, połączenia UDP programów z Internetem są blokowane.</transl
         <translation>Blokuj Internet</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Błąd Windows 10: ruch UDP z gniazd połączonych przez connect() nie może przechodzić przez proxy, dlatego jest blokowany</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP nie przechodzi przez proxy HTTP ani przy wyłączonej opcji &quot;Proxy dla UDP&quot;; w przeciwnym razie np. proxy programu zmienione, usunięte lub wyłączone, zbyt wiele nowych połączeń UDP, przekierowane przez inny program, przekaźnik proxy nie nasłuchuje lub przekierowanie przez sterownik nie powiodło się (zobacz dziennik zdarzeń systemu)</translation>
     </message>
@@ -1081,6 +1111,10 @@ Gdy wyłączone, połączenia UDP programów z Internetem są blokowane.</transl
     <message>
         <source>Not bound to its interface</source>
         <translation>Niepowiązane ze swoim interfejsem</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Przekierowanie do proxy utracone przez Windows</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ Nie jest używany, gdy program ma proxy.</translation>
         <translation>Adres:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>Kopiuj jako filtr</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Poprzednie</translation>
     </message>
@@ -4573,9 +4611,11 @@ Adresy Stref hostów zna tylko Przekazywanie DNS.</translation>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>Przepuszczaj przez proxy także połączenia UDP (tylko SOCKS5), w przeciwnym razie są blokowane.
-QUIC (port UDP 443) nie przechodzi przez proxy: jest blokowany, przeglądarki przechodzą na TCP</translation>
+QUIC (port UDP 443) nie przechodzi przez proxy: jest blokowany, przeglądarki przechodzą na TCP.
+W Windows 10 ruch UDP z gniazd połączonych przez connect() nie przechodzi przez proxy: jest blokowany</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

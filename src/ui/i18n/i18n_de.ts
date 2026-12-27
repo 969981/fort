@@ -183,6 +183,10 @@
         <translation>Lokale Netzwerke hinzufügen</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Localhost und Broadcast entfernen</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># Beispiele:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>Lokale Adressen filtern</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>Lokalen Loopback (127.0.0.0/8) und Broadcast-Adressen (255.255.255.255) filtern</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>Lokalen Loopback (127.0.0.0/8) und Broadcast-Adressen (255.255.255.255) filtern
+
+Solange sie in den Adressen des lokalen Netzwerks stehen, wie standardmäßig,
+werden sie nur gefiltert, wenn auch &quot;Lokale Netzwerke filtern&quot; eingeschaltet ist.
+
+Um sie ohne das lokale Netzwerk zu filtern, entfernen Sie sie über das Kontextmenü
+aus der Liste. Dann gelten &quot;Internetdatenverkehr blockieren&quot;
+und &quot;Adressen blockieren&quot; auch für den Localhost.
+
+Ein Serverprogramm auf dem Localhost muss ebenfalls erlaubt werden.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Stellen Sie sicher, dass Sie eine neue Sicherung haben.</translation>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>UDP binden: Das UDP der Programme geht auch zum lokalen Netzwerk über die Schnittstelle und kann vom selben Socket nicht an den Localhost (127.0.0.1) gesendet werden.
+Ein IPv6-Socket, der auch an IPv4 sendet, nutzt nur IPv6, oder nur IPv4, wenn die Schnittstelle kein IPv6 hat.
+Reine IPv6-UDP-Sockets können nicht geöffnet werden, wenn die Schnittstelle kein IPv6 hat.
 Wenn ausgeschaltet, werden die UDP-Verbindungen der Programme zum Internet blockiert.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ Wenn ausgeschaltet, werden die UDP-Verbindungen der Programme zum Internet block
         <translation>Internet blockieren</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Ein Fehler in Windows 10: UDP von Sockets, die mit connect() verbunden sind, kann nicht über Proxy geleitet werden und wird daher blockiert</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP wird nicht über einen HTTP-Proxy oder bei ausgeschalteter Option &quot;Proxy für UDP&quot; geleitet; sonst z. B. Proxy des Programms geändert, entfernt oder deaktiviert, zu viele neue UDP-Verbindungen, von einem anderen Programm umgeleitet, das Proxy-Relay lauscht nicht oder die Umleitung durch den Treiber ist fehlgeschlagen (siehe System-Ereignisprotokoll)</translation>
     </message>
@@ -1081,6 +1111,10 @@ Wenn ausgeschaltet, werden die UDP-Verbindungen der Programme zum Internet block
     <message>
         <source>Not bound to its interface</source>
         <translation>Nicht an seine Schnittstelle gebunden</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Proxy-Umleitung von Windows verloren</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ Wird nicht verwendet, wenn das Programm einen Proxy hat.</translation>
         <translation>Adresse:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>Als Filter kopieren</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Zurück</translation>
     </message>
@@ -4573,9 +4611,11 @@ Die Adressen der Hosts-Zonen kennt nur die DNS-Weiterleitung.</translation>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>Auch die UDP-Verbindungen über Proxy leiten (nur SOCKS5), sonst werden sie blockiert.
-QUIC (UDP-Port 443) wird nicht über Proxy geleitet: es wird blockiert, die Browser weichen auf TCP aus</translation>
+QUIC (UDP-Port 443) wird nicht über Proxy geleitet: es wird blockiert, die Browser weichen auf TCP aus.
+Unter Windows 10 wird UDP von Sockets, die mit connect() verbunden sind, nicht über Proxy geleitet: es wird blockiert</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

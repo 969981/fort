@@ -183,6 +183,10 @@
         <translation>Thêm mạng nội bộ</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Gỡ bỏ Localhost và Broadcast</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># Ví dụ:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>Lọc địa chỉ nội bộ</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>Lọc địa chỉ Loopback cục bộ (127.0.0.0/8) và Broadcast (255.255.255.255)</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>Lọc địa chỉ Loopback cục bộ (127.0.0.0/8) và Broadcast (255.255.255.255)
+
+Khi chúng còn nằm trong địa chỉ mạng nội bộ, như mặc định,
+chúng chỉ được lọc nếu &quot;Lọc mạng nội bộ&quot; cũng được bật.
+
+Để lọc chúng mà không lọc mạng nội bộ, hãy gỡ bỏ chúng khỏi danh sách
+bằng menu ngữ cảnh của danh sách. Khi đó &quot;Chặn lưu lượng Internet&quot;
+và &quot;Chặn địa chỉ&quot; cũng áp dụng cho Localhost.
+
+Chương trình máy chủ trên Localhost cũng cần được cho phép.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>Gắn UDP: UDP của các chương trình cũng đi qua giao diện này đến mạng cục bộ và không thể gửi đến localhost (127.0.0.1) từ cùng socket.
+Socket IPv6 cũng gửi đến IPv4 chỉ đi qua IPv6, hoặc chỉ qua IPv4 nếu giao diện này không có IPv6.
+Không thể mở các socket UDP chỉ dùng IPv6 nếu giao diện này không có IPv6.
 Khi tắt, các kết nối UDP của các chương trình tới Internet bị chặn.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
         <translation>Chặn Internet</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Lỗi của Windows 10: UDP từ các socket được kết nối bằng connect() không thể đi qua proxy nên bị chặn</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP không đi qua proxy HTTP hoặc khi tùy chọn &quot;Proxy cho UDP&quot; bị tắt; nếu không thì ví dụ: proxy của chương trình bị thay đổi, xóa hoặc tắt, quá nhiều kết nối UDP mới, bị chương trình khác chuyển hướng, bộ trung chuyển proxy không lắng nghe hoặc trình điều khiển chuyển hướng thất bại (xem nhật ký sự kiện hệ thống)</translation>
     </message>
@@ -1081,6 +1111,10 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
     <message>
         <source>Not bound to its interface</source>
         <translation>Không gắn với giao diện của nó</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Windows làm mất chuyển hướng tới proxy</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ Không được dùng khi chương trình có proxy.</translation>
         <translation>Địa chỉ:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>Sao chép thành bộ lọc</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Trước</translation>
     </message>
@@ -4573,9 +4611,11 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>Cho cả các kết nối UDP đi qua proxy (chỉ SOCKS5), nếu không chúng bị chặn.
-QUIC (cổng UDP 443) không đi qua proxy: nó bị chặn, các trình duyệt chuyển sang TCP</translation>
+QUIC (cổng UDP 443) không đi qua proxy: nó bị chặn, các trình duyệt chuyển sang TCP.
+Trên Windows 10, UDP từ các socket được kết nối bằng connect() không đi qua proxy: nó bị chặn</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

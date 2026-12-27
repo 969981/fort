@@ -59,6 +59,22 @@ QString formatPort(const quint16 port, int role)
     return QString::number(port);
 }
 
+// The port's service name, if known; an ICMP type or code isn't a port
+QString portServiceText(quint16 port, quint8 ipProto)
+{
+    if (ipProto != IPPROTO_TCP && ipProto != IPPROTO_UDP) {
+        return QString::number(port);
+    }
+
+    return NetUtil::serviceName(port).toLower();
+}
+
+bool isProxyBlockedReason(FortConnReason reason)
+{
+    return reason == FORT_CONN_REASON_PROXY_BLOCKED
+            || reason == FORT_CONN_REASON_PROXY_REDIRECT_LOST;
+}
+
 // The removed one is shown by its id
 QString nameOrId(const QString &name, int id)
 {
@@ -657,6 +673,7 @@ QString ConnListModel::reasonText(FortConnReason reason)
         QT_TR_NOOP("Not proxied"),
         QT_TR_NOOP("Proxy relay of unknown program"),
         QT_TR_NOOP("Not bound to its interface"),
+        QT_TR_NOOP("Proxy redirect lost by Windows"),
     };
     static_assert(
             std::size(reasonTexts) == FORT_CONN_REASON_COUNT - FORT_CONN_REASON_IP_BLOCK_INET);
@@ -698,6 +715,7 @@ QString ConnListModel::reasonIconPath(FortConnReason reason)
         ":/icons/link.png",
         ":/icons/disconnect.png",
         ":/icons/error.png",
+        ":/icons/disconnect.png",
         ":/icons/disconnect.png",
     };
     static_assert(
@@ -798,7 +816,7 @@ QString ConnListModel::proxyText(quint8 proxyId, bool proxyOrigin, FortConnReaso
 {
     const QString proxyName = nameOrId(confProxyManager()->proxyNameById(proxyId), proxyId);
 
-    if (proxyOrigin || reason == FORT_CONN_REASON_PROXY_BLOCKED) {
+    if (proxyOrigin || isProxyBlockedReason(reason)) {
         return tr("Proxy: %1").arg(proxyName);
     }
 
@@ -808,6 +826,11 @@ QString ConnListModel::proxyText(quint8 proxyId, bool proxyOrigin, FortConnReaso
 QString ConnListModel::proxyBlockedText(
         FortConnReason reason, quint8 ipProto, quint16 remotePort, bool isIPv6)
 {
+    if (reason == FORT_CONN_REASON_PROXY_REDIRECT_LOST) {
+        return tr("A Windows 10 bug: UDP from sockets connected by connect() can't be proxied, "
+                  "so it's blocked");
+    }
+
     if (reason != FORT_CONN_REASON_PROXY_BLOCKED)
         return {};
 
@@ -899,7 +922,7 @@ QString ConnListModel::countryToolTip(const Conn &conn)
 
 QString ConnListModel::addressPortText(const QString &address, quint16 port, quint8 ipProto)
 {
-    const QString text = address + ':' + QString::number(port);
+    const QString text = address + ':' + portServiceText(port, ipProto);
     if (ipProto == IPPROTO_TCP)
         return text;
 

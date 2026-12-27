@@ -183,6 +183,10 @@
         <translation>Добавить локальные сети</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>Удалить локальный хост и Broadcast</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># Примеры:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>Фильтр локальных адресов</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>Фильтр локальных адресов Loopback (127.0.0.0/8) и Broadcast (255.255.255.255)</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>Фильтр локальных адресов Loopback (127.0.0.0/8) и Broadcast (255.255.255.255)
+
+Пока они есть в адресах локальной сети, как по умолчанию,
+они фильтруются, только когда включён и &quot;Фильтр локальной сети&quot;.
+
+Чтобы фильтровать их без локальной сети, удалите их из списка
+через его контекстное меню. Тогда &quot;Блокировать интернет-трафик&quot;
+и &quot;Заблокированные адреса&quot; действуют и на локальный хост.
+
+Серверную программу на локальном хосте тоже нужно разрешить.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Make sure that you have a fresh backup.</source>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>Привязывать UDP: UDP программ идёт через интерфейс и в локальную сеть тоже, а на локальный хост (127.0.0.1) из того же сокета не отправляется.
+IPv6-сокет, из которого отправляют и на IPv4, работает только по IPv6, а если у интерфейса нет IPv6, только по IPv4.
+Если у интерфейса нет IPv6, UDP-сокеты «только IPv6» не открываются.
 Если выключено, UDP-соединения программ с Интернетом блокируются.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>Блокировка интернета</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>Ошибка Windows 10: UDP из сокетов, подключённых через connect(), нельзя проксировать, поэтому он блокируется</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP не проксируется через HTTP-прокси или с выключенной опцией &quot;Проксировать UDP&quot;; иначе, например, прокси программы изменён, удалён или отключён, слишком много новых UDP-соединений, перенаправлено другой программой, ретранслятор прокси не принимает соединения или не удалось перенаправление драйвером (см. системный журнал событий)</translation>
     </message>
@@ -1081,6 +1111,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Not bound to its interface</source>
         <translation>Не привязано к своему интерфейсу</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>Перенаправление на прокси потеряно Windows</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ DNS-запросы программы не привязываются: их от
         <translation>Адрес:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>Копировать как фильтр</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>Предыдущее</translation>
     </message>
@@ -4573,9 +4611,11 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>Проксировать и UDP-соединения (только SOCKS5), иначе они блокируются.
-QUIC (UDP-порт 443) не проксируется: он блокируется, браузеры переходят на TCP</translation>
+QUIC (UDP-порт 443) не проксируется: он блокируется, браузеры переходят на TCP.
+В Windows 10 UDP из сокетов, подключённых через connect(), не проксируется: он блокируется</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>

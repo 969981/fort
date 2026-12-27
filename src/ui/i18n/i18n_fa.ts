@@ -183,6 +183,10 @@
         <translation>افزودن شبکه‌های محلی</translation>
     </message>
     <message>
+        <source>Remove Localhost and Broadcast</source>
+        <translation>حذف میزبان محلی و همه‌پخشی</translation>
+    </message>
+    <message>
         <source># Examples:</source>
         <translation># مثال‌ها:</translation>
     </message>
@@ -199,8 +203,26 @@
         <translation>فیلتر کردن آدرس‌های محلی</translation>
     </message>
     <message>
-        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses</source>
-        <translation>فیلتر کردن آدرس‌های حلقه‌بازگشت محلی (127.0.0.0/8) و همه‌پخشی (255.255.255.255)</translation>
+        <source>Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses
+
+While they are in the Local Network Addresses, as by default,
+they are filtered only when &quot;Filter Local Network&quot; is turned on too.
+
+To filter them without the Local Network, remove them from the list
+by its context menu. Then &quot;Block Internet Traffic&quot; and &quot;Block Addresses&quot;
+apply to the Localhost too.
+
+A server program on the Localhost needs to be allowed as well.</source>
+        <translation>فیلتر کردن آدرس‌های حلقه‌بازگشت محلی (127.0.0.0/8) و همه‌پخشی (255.255.255.255)
+
+تا وقتی در آدرس‌های شبکه محلی هستند، مانند حالت پیش‌فرض،
+فقط زمانی فیلتر می‌شوند که &quot;فیلتر کردن شبکه محلی&quot; نیز روشن باشد.
+
+برای فیلتر کردن آن‌ها بدون شبکه محلی، آن‌ها را از منوی زمینه فهرست
+حذف کنید. در این صورت &quot;مسدود کردن ترافیک اینترنت&quot;
+و &quot;مسدود کردن آدرس‌ها&quot; بر میزبان محلی نیز اعمال می‌شوند.
+
+برنامه سرور روی میزبان محلی نیز باید مجاز شود.</translation>
     </message>
     <message>
         <source>Filter Local Network</source>
@@ -512,8 +534,12 @@ Make sure that you have a fresh backup.</source>
     </message>
     <message>
         <source>Bind UDP: the programs&apos; UDP goes by the interface to the local network too, and can&apos;t be sent to the localhost (127.0.0.1) from the same socket.
+An IPv6 socket that sends to IPv4 too goes by IPv6 only, or by IPv4 only if the interface has no IPv6.
+IPv6-only UDP sockets can&apos;t be opened if the interface has no IPv6.
 When off, the programs&apos; UDP connections to the Internet are blocked.</source>
         <translation>اتصال UDP به رابط: UDP برنامه‌ها به شبکه محلی نیز از طریق این رابط می‌رود و از همان سوکت نمی‌توان آن را به میزبان محلی (127.0.0.1) فرستاد.
+سوکت IPv6 که به IPv4 نیز می‌فرستد، فقط از طریق IPv6 می‌رود، یا اگر رابط IPv6 نداشته باشد، فقط از طریق IPv4.
+اگر رابط IPv6 نداشته باشد، سوکت‌های UDP فقط IPv6 باز نمی‌شوند.
 اگر خاموش باشد، اتصال‌های UDP برنامه‌ها به اینترنت مسدود می‌شوند.</translation>
     </message>
     <message>
@@ -991,6 +1017,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>مسدود کردن اینترنت</translation>
     </message>
     <message>
+        <source>A Windows 10 bug: UDP from sockets connected by connect() can&apos;t be proxied, so it&apos;s blocked</source>
+        <translation>اشکال Windows 10: UDP سوکت‌هایی که با connect() متصل شده‌اند نمی‌تواند از طریق پروکسی برود، بنابراین مسدود می‌شود</translation>
+    </message>
+    <message>
         <source>UDP isn&apos;t proxied by an HTTP proxy or with the &quot;Proxy UDP&quot; option off; otherwise e.g. the program&apos;s proxy was changed, removed or disabled, too many new UDP connections, redirected by another program, the proxy relay isn&apos;t listening or the driver&apos;s redirect failed (see the System event log)</source>
         <translation>UDP از طریق پروکسی HTTP یا با خاموش بودن گزینه «پروکسی UDP» از طریق پروکسی نمی‌رود؛ در غیر این صورت برای مثال پروکسی برنامه تغییر کرده، حذف یا غیرفعال شده، اتصال‌های جدید UDP بیش از حد، توسط برنامه دیگری تغییر مسیر داده شده، رله پروکسی گوش نمی‌دهد یا تغییر مسیر توسط درایور ناموفق بوده است (گزارش رویدادهای سیستم را ببینید)</translation>
     </message>
@@ -1081,6 +1111,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Not bound to its interface</source>
         <translation>خارج از رابط خود</translation>
+    </message>
+    <message>
+        <source>Proxy redirect lost by Windows</source>
+        <translation>تغییر مسیر به پروکسی توسط Windows از دست رفت</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -4142,6 +4176,10 @@ It isn&apos;t used, when the program has a proxy.</source>
         <translation>نشانی:</translation>
     </message>
     <message>
+        <source>Copy as Filter</source>
+        <translation>کپی به‌عنوان فیلتر</translation>
+    </message>
+    <message>
         <source>Previous</source>
         <translation>قبلی</translation>
     </message>
@@ -4573,9 +4611,11 @@ The addresses of the Hosts Zones are known by the DNS Forwarder only.</source>
     </message>
     <message>
         <source>Proxy the UDP connections too (SOCKS5 only), else they&apos;re blocked.
-QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP</source>
+QUIC (UDP port 443) isn&apos;t proxied: it&apos;s blocked, the browsers fall back to TCP.
+On Windows 10 UDP from sockets connected by connect() isn&apos;t proxied: it&apos;s blocked</source>
         <translation>اتصال‌های UDP نیز از طریق پروکسی بروند (فقط SOCKS5)، وگرنه مسدود می‌شوند.
-QUIC (پورت UDP 443) از طریق پروکسی نمی‌رود: مسدود می‌شود، مرورگرها به TCP برمی‌گردند</translation>
+QUIC (پورت UDP 443) از طریق پروکسی نمی‌رود: مسدود می‌شود، مرورگرها به TCP برمی‌گردند.
+در Windows 10، UDP سوکت‌هایی که با connect() متصل شده‌اند از طریق پروکسی نمی‌رود: مسدود می‌شود</translation>
     </message>
     <message>
         <source>Proxy IPv6</source>
