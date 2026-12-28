@@ -12,12 +12,17 @@ class MainMenuBar : public QMenuBar
 public:
     explicit MainMenuBar(MainWindow *mainWindow);
 
+    QMenu *backupMenu() const { return m_backupMenu; }
+    QAction *installationAction() const { return m_actInstallation; }
+    QAction *setupWizardAction() const { return m_actSetupWizard; }
+
     // The Backup and Create Report Archive are disabled while the password is required
     void setLocked(bool locked);
 
 private:
     void retranslateUi();
 
+    void updateInstallationIcon();
     void updateCreateReportEnabled();
 
     void setupUi();
@@ -35,13 +40,14 @@ private:
     QMenu *m_fileMenu = nullptr;
     QMenu *m_backupMenu = nullptr;
     QAction *m_actExport = nullptr;
+    QAction *m_actExportSettings = nullptr;
     QAction *m_actImport = nullptr;
     QAction *m_actImportApps = nullptr;
     QMenu *m_toolsMenu = nullptr;
     QAction *m_actReviewAlerts = nullptr;
     QMenu *m_windowMenu = nullptr;
-    QAction *m_actSetupWizard = nullptr;
     QAction *m_actInstallation = nullptr;
+    QAction *m_actSetupWizard = nullptr;
     QAction *m_actResetLayout = nullptr;
     QMenu *m_helpMenu = nullptr;
     QAction *m_actHelp = nullptr;

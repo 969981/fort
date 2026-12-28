@@ -355,6 +355,10 @@ Ein Serverprogramm auf dem Localhost muss ebenfalls erlaubt werden.</translation
         <translation>Proxy</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Schnittstelle</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Dateipfad</translation>
     </message>
@@ -498,10 +502,10 @@ Ein Serverprogramm auf dem Localhost muss ebenfalls erlaubt werden.</translation
         <translation>Sicherung konnte nicht importiert werden</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Alle Optionen, Programme und Statistiken werden mit erfolgreichem Import ersetzt. Fortfahren?
+        <translation>Alle Optionen, Programme und Statistiken (falls exportiert) werden mit erfolgreichem Import ersetzt. Fortfahren?
 
 Stellen Sie sicher, dass Sie eine neue Sicherung haben.</translation>
     </message>
@@ -1117,6 +1121,10 @@ Wenn ausgeschaltet, werden die UDP-Verbindungen der Programme zum Internet block
         <translation>Proxy-Umleitung von Windows verloren</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>Anfrage an die DNS-Weiterleitung</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Unbekannt</translation>
     </message>
@@ -1403,6 +1411,32 @@ auch wenn ein host()-Filter sie aufführt</translation>
         <translation>Ports 53 und 853 für andere Programme blockieren</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Anfragen der Programme an die DNS-Weiterleitung sammeln</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>Die Verbindungen der Programme zur DNS-Weiterleitung unter Verbindungen anzeigen,
+wenn die Option &quot;Sammle erlaubte Verbindungen&quot; aktiviert ist,
+sowohl in den Optionen als auch beim Programm selbst.
+
+Mit &quot;Nur gewarnt&quot; werden nur die Anfragen der Programme mit Alarm angezeigt.
+
+Jede Anfrage belegt eine Zeile: Alte Verbindungen werden durch ihr Limit früher entfernt.
+
+Die vom System aufgelösten Namen fragt dessen DNS-Client (svchost.exe) ab,
+nicht das Programm selbst</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Upstream-DNS-Server:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Nur mit der NRPT-Regel oben</translation>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>Server verschiedener Protokolle können nicht gemischt werden</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Durch Speicher-Integrität (HVCI) blockiert</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Falsche Version: Treiber neu installieren</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Keine Verbindung zum Dienst</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Fehler: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ oder, ohne exklusive Gruppen, IRGENDEINE seiner Gruppen aktiviert ist.</translat
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Installation</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ oder, ohne exklusive Gruppen, IRGENDEINE seiner Gruppen aktiviert ist.</translat
     <message>
         <source>Export</source>
         <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Nur Einstellungen exportieren</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ damit der Datenverkehr vor dem Start der Firewall und während sie gestoppt ist 
         <translation>Internetdatenverkehr blockieren</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Proxy:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Proxy: Die Verbindungen, die nicht über Proxy geleitet werden können (QUIC, UDP über einen HTTP-Proxy), werden blockiert</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Proxys</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Schnittstelle:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Platzhalter hinzufügen</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Schnittstelle</translation>
     </message>
     <message>
         <source>Review Alerts</source>

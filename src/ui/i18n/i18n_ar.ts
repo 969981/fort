@@ -355,6 +355,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>الوكيل</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>الواجهة</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>مسار الملف</translation>
     </message>
@@ -498,10 +502,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>لايمكن استيراد النسخ الاحتياطية</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>جميع الخيارات والبرامج والإحصائيات ستستبدل بعد الاستيراد الناجح. هل ترغب في المتابعة؟
+        <translation>جميع الخيارات والبرامج والإحصائيات (إن صُدّرت) ستستبدل بعد الاستيراد الناجح. هل ترغب في المتابعة؟
 
 تأكد من أنك قد قمت بعمل نسخة احتياطية جديدة.</translation>
     </message>
@@ -1117,6 +1121,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>فقد Windows إعادة التوجيه إلى الوكيل</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>استعلام إلى مُعيد توجيه DNS</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>مجهول</translation>
     </message>
@@ -1403,6 +1411,32 @@ even if a host() filter lists them</source>
         <translation>حظر المنفذين 53 و853 للبرامج الأخرى</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>تسجيل استعلامات البرامج إلى مُعيد توجيه DNS</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>عرض اتصالات البرامج بمُعيد توجيه DNS في الاتصالات،
+عند تفعيل خيار &quot;تسجيل عمليات الاتصال المسموح لها&quot;
+في الخيارات وللبرنامج نفسه معًا.
+
+عند تفعيل &quot;التي تم التحذير عنها&quot; تظهر استعلامات البرامج ذات التنبيه فقط.
+
+يشغل كل استعلام صفًا: فتُزال الاتصالات القديمة أسرع وفق حدّها.
+
+الأسماء التي يحللها النظام يستعلم عنها عميل DNS الخاص به (svchost.exe)،
+وليس البرنامج نفسه</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>خوادم DNS العليا:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Only with the NRPT rule above</source>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>لا يمكن الجمع بين خوادم ذات بروتوكولات مختلفة</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>محظور بواسطة سلامة الذاكرة (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>الإصدار غير متطابق: أعد تثبيت التعريفات</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>لا يوجد اتصال بالخدمة</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>خطأ: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>التثبيت</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     <message>
         <source>Export</source>
         <translation>تصدير</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>تصدير الإعدادات فقط</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>إيقاف حركة الإنترنت</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>الوكيل:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>الوكيل: تُحظر الاتصالات التي لا يمكن تمريرها عبر الوكيل (QUIC، وUDP عبر وكيل HTTP)</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>الوكلاء</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>الواجهة:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>إضافة حرف استبدال (Wildcard)</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>الواجهة</translation>
     </message>
     <message>
         <source>Review Alerts</source>

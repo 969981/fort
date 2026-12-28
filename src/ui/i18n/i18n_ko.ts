@@ -355,6 +355,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>프록시</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>인터페이스</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>파일 경로</translation>
     </message>
@@ -498,10 +502,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>백업을 가져올 수 없음</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>가져오기에 성공하면 모든 옵션, 프로그램 및 통계가 교체됩니다. 계속하시겠습니까?
+        <translation>가져오기에 성공하면 모든 옵션, 프로그램 및 통계(내보낸 경우)가 교체됩니다. 계속하시겠습니까?
 
 새 백업이 있는지 확인합니다.</translation>
     </message>
@@ -1117,6 +1121,10 @@ IPv4로도 보내는 IPv6 소켓은 IPv6로만 전송되며, 인터페이스에 
         <translation>Windows가 프록시 리디렉션을 잃음</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>DNS 전달자에 대한 쿼리</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>알 수 없음</translation>
     </message>
@@ -1403,6 +1411,32 @@ host() 필터에 나열되어 있어도 찾을 수 없습니다</translation>
         <translation>다른 프로그램의 포트 53 및 853 차단</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>프로그램의 DNS 전달자 쿼리 집계</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>&quot;허용된 연결 집계&quot; 옵션이
+옵션과 프로그램 자체에서 모두 켜져 있을 때
+프로그램의 DNS 전달자 연결을 연결에 표시합니다.
+
+&quot;경고만&quot;이 켜져 있으면 알림이 있는 프로그램의 쿼리만 표시됩니다.
+
+쿼리마다 한 행을 차지하므로 오래된 연결이 개수 제한에 따라 더 빨리 삭제됩니다.
+
+시스템이 확인하는 이름은 프로그램 자체가 아니라
+시스템의 DNS 클라이언트(svchost.exe)가 질의합니다</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>업스트림 DNS 서버:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Fort Firewall 서비스는 DNS를 필터링하는 동안 DNS 클라이언트의 
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>서로 다른 프로토콜의 서버는 함께 사용할 수 없습니다</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>메모리 무결성(HVCI)에 의해 차단됨</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>버전 불일치: 드라이버를 재설치하세요</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>서비스에 연결되어 있지 않습니다</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>오류: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>설치</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     <message>
         <source>Export</source>
         <translation>내보내기</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>설정만 내보내기</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>인터넷 트래픽 차단</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>프록시:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>프록시: 프록시를 거칠 수 없는 연결(QUIC, HTTP 프록시를 통한 UDP)은 차단됩니다</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>프록시</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>인터페이스:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>와일드카드 추가</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>인터페이스</translation>
     </message>
     <message>
         <source>Review Alerts</source>

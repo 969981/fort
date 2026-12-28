@@ -346,6 +346,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation></translation>
     </message>
@@ -489,7 +493,7 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation></translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
         <translation></translation>
@@ -1103,6 +1107,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation></translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation></translation>
     </message>
@@ -1377,6 +1385,23 @@ even if a host() filter lists them</source>
         <translation></translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation></translation>
     </message>
@@ -1569,6 +1594,25 @@ Only with the NRPT rule above</source>
     </message>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
         <translation></translation>
     </message>
 </context>
@@ -3054,13 +3098,6 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3252,6 +3289,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
     <message>
         <source>Export</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
         <translation></translation>
     </message>
     <message>
@@ -4015,11 +4056,19 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation></translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation></translation>
     </message>
     <message>
         <source>Proxies</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Interface:</source>
         <translation></translation>
     </message>
     <message>
@@ -4281,10 +4330,6 @@ Please check other program with the same path.</source>
     </message>
     <message>
         <source>Add Wildcard</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Interface</source>
         <translation></translation>
     </message>
     <message>

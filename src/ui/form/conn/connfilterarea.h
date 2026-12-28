@@ -7,8 +7,10 @@
 
 #include "connbasefilterarea.h"
 
+QT_FORWARD_DECLARE_CLASS(QLabel)
+
 class GroupsSelector;
-class LabelSpinCombo;
+class SpinCombo;
 
 class ConnFilterArea : public ConnBaseFilterArea
 {
@@ -38,8 +40,8 @@ private:
     void setupUi();
     void setupConnsLimit();
     void setupCheckBoxes();
-    void setupActionMenu();
     void setupGroupsMenu();
+    void setupActionMenu();
 
     // The Filters button's menu's check boxes of the flags
     std::array<QCheckBox *, 2> menuFlagBoxes() const;
@@ -47,11 +49,13 @@ private:
 private:
     ConnListFilter m_filter;
 
-    LabelSpinCombo *m_lscConnsLimit = nullptr;
+    QLabel *m_labelConnsLimit = nullptr;
+    SpinCombo *m_scConnsLimit = nullptr;
     QCheckBox *m_cbAlerted = nullptr;
     QCheckBox *m_cbTerminated = nullptr;
-    FlagMenu *m_actionMenu = nullptr;
+    QFrame *m_groupsSeparator = nullptr;
     GroupsSelector *m_btGroups = nullptr;
+    FlagMenu *m_actionMenu = nullptr;
 };
 
 #endif // CONNFILTERAREA_H

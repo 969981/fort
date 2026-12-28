@@ -52,7 +52,7 @@ using namespace Fort;
 
 namespace {
 
-inline constexpr int APPS_HEADER_VERSION = 19;
+inline constexpr int APPS_HEADER_VERSION = 20;
 
 const std::array timerMinuteValues = { -1, 1, 5, 10, 30, 60 * 1, 60 * 3, 60 * 6 };
 
@@ -173,21 +173,21 @@ void ProgramsWindow::retranslateUi()
 
     m_timerMenu->setTitle(tr("Timer"));
     retranslateTimerMenuActions();
+    m_groupsMenu->setTitle(AppListModel::columnName(AppListColumn::Groups));
+    m_actAddRule->setText(QCoreApplication::translate("RuleSetArea", "Add Rule"));
+    m_proxyMenu->setTitle(AppListModel::columnName(AppListColumn::Proxy));
+    m_bindMenu->setTitle(AppListModel::columnName(AppListColumn::Bind));
 
     m_btEdit->setText(tr("Edit"));
     m_actAllowApp->setText(ActionRange::actionTypeText(FORT_RULE_FILTER_ACTION_ALLOW));
     m_actBlockApp->setText(ActionRange::actionTypeText(FORT_RULE_FILTER_ACTION_BLOCK));
     m_actAskApp->setText(ActionRange::actionTypeText(FORT_RULE_FILTER_ACTION_ASK));
     m_actKillApp->setText(tr("Kill Process"));
+
     m_actAddApp->setText(tr("Add"));
     m_actAddWildcard->setText(tr("Add Wildcard"));
     m_actEditApp->setText(tr("Edit"));
     m_actRemoveApp->setText(tr("Remove"));
-
-    m_groupsMenu->setTitle(AppListModel::columnName(AppListColumn::Groups));
-    m_actAddRule->setText(QCoreApplication::translate("RuleSetArea", "Add Rule"));
-    m_proxyMenu->setTitle(AppListModel::columnName(AppListColumn::Proxy));
-    m_bindMenu->setTitle(tr("Interface"));
 
     m_actAppCopyPath->setText(tr("Copy Path"));
     m_actAppOpenFolder->setText(tr("Open Folder"));
@@ -330,13 +330,13 @@ void ProgramsWindow::setupEditMenu()
 {
     auto menu = MenuUtil::createMenu(this);
 
+    setupEditMenuAssignActions(menu);
+    menu->addSeparator();
+
     setupEditMenuStateActions(menu);
     menu->addSeparator();
 
     setupEditMenuProgramActions(menu);
-    menu->addSeparator();
-
-    setupEditMenuAssignActions(menu);
     menu->addSeparator();
 
     setupEditMenuPathActions(menu);
@@ -354,11 +354,33 @@ void ProgramsWindow::setupEditMenu()
     m_btEdit->setMenu(menu);
 }
 
-void ProgramsWindow::setupEditMenuStateActions(QMenu *menu)
+void ProgramsWindow::setupEditMenuAssignActions(QMenu *menu)
 {
     m_timerMenu = menu->addMenu(IconCache::icon(":/icons/time.png"), QString());
     setupTimerMenuActions();
 
+    m_groupsMenu = new AppGroupsMenu(menu);
+    m_groupsMenu->setObjectName("groupsMenu");
+    menu->addMenu(m_groupsMenu);
+
+    m_actAddRule = menu->addAction(IconCache::icon(":/icons/script.png"), QString());
+    m_actAddRule->setObjectName("actAddRule");
+
+    m_proxyMenu = new AppOptionMenu(":/icons/link.png", &App::proxyId, &addProxyOptions, menu);
+    m_proxyMenu->setObjectName("proxyMenu");
+    menu->addMenu(m_proxyMenu);
+
+    m_bindMenu =
+            new AppOptionMenu(":/icons/network_adapter.png", &App::bindId, &addBindOptions, menu);
+    m_bindMenu->setObjectName("bindMenu");
+    m_bindMenu->setToolTipsVisible(true);
+    menu->addMenu(m_bindMenu);
+
+    setupAssignMenuConnections();
+}
+
+void ProgramsWindow::setupEditMenuStateActions(QMenu *menu)
+{
     m_actAllowApp = menu->addAction(
             IconCache::icon(ActionRange::actionTypeIconPath(FORT_RULE_FILTER_ACTION_ALLOW)),
             QString());
@@ -399,28 +421,6 @@ void ProgramsWindow::setupEditMenuProgramActions(QMenu *menu)
     m_actRemoveApp = menu->addAction(IconCache::icon(":/icons/delete.png"), QString());
     m_actRemoveApp->setObjectName("actRemoveApp");
     m_actRemoveApp->setShortcut(Qt::Key_Delete);
-}
-
-void ProgramsWindow::setupEditMenuAssignActions(QMenu *menu)
-{
-    m_groupsMenu = new AppGroupsMenu(menu);
-    m_groupsMenu->setObjectName("groupsMenu");
-    menu->addMenu(m_groupsMenu);
-
-    m_actAddRule = menu->addAction(IconCache::icon(":/icons/script.png"), QString());
-    m_actAddRule->setObjectName("actAddRule");
-
-    m_proxyMenu = new AppOptionMenu(":/icons/link.png", &App::proxyId, &addProxyOptions, menu);
-    m_proxyMenu->setObjectName("proxyMenu");
-    menu->addMenu(m_proxyMenu);
-
-    m_bindMenu =
-            new AppOptionMenu(":/icons/network_adapter.png", &App::bindId, &addBindOptions, menu);
-    m_bindMenu->setObjectName("bindMenu");
-    m_bindMenu->setToolTipsVisible(true);
-    menu->addMenu(m_bindMenu);
-
-    setupAssignMenuConnections();
 }
 
 void ProgramsWindow::setupEditMenuPathActions(QMenu *menu)
@@ -735,6 +735,7 @@ void ProgramsWindow::setupTableAppsHeader()
     header->setSectionResizeMode(int(AppListColumn::Group), QHeaderView::Interactive);
     header->setSectionResizeMode(int(AppListColumn::SpeedLimits), QHeaderView::Fixed);
     header->setSectionResizeMode(int(AppListColumn::Proxy), QHeaderView::Fixed);
+    header->setSectionResizeMode(int(AppListColumn::Bind), QHeaderView::Fixed);
     header->setSectionResizeMode(int(AppListColumn::Scheduled), QHeaderView::Fixed);
     header->setSectionResizeMode(int(AppListColumn::Action), QHeaderView::Interactive);
     header->setSectionResizeMode(int(AppListColumn::FilePath), QHeaderView::Interactive);
@@ -750,6 +751,7 @@ void ProgramsWindow::setupTableAppsHeader()
     header->resizeSection(int(AppListColumn::Group), 150);
     header->resizeSection(int(AppListColumn::SpeedLimits), 30);
     header->resizeSection(int(AppListColumn::Proxy), 30);
+    header->resizeSection(int(AppListColumn::Bind), 30);
     header->resizeSection(int(AppListColumn::Scheduled), 30);
     header->resizeSection(int(AppListColumn::Action), 100);
     header->resizeSection(int(AppListColumn::FilePath), 270);
@@ -758,6 +760,7 @@ void ProgramsWindow::setupTableAppsHeader()
 
     // Hidden columns
     header->setSectionHidden(int(AppListColumn::Group), /*hide=*/true);
+    header->setSectionHidden(int(AppListColumn::Bind), /*hide=*/true);
     header->setSectionHidden(int(AppListColumn::Notes), /*hide=*/true);
 
     header->setSectionsMovable(true);

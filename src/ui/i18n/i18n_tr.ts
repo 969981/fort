@@ -355,6 +355,10 @@ Localhost üzerindeki sunucu programına da izin verilmesi gerekir.</translation
         <translation>Proxy</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Arayüz</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Dosya Yolu </translation>
     </message>
@@ -498,10 +502,10 @@ Localhost üzerindeki sunucu programına da izin verilmesi gerekir.</translation
         <translation>Yedekleme İçe Aktarılamıyor</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Başarılı içe aktarma işleminden sonra tüm Ayarlar, Programlar ve İstatistikler değiştirilecektir. Devam edilsin mi?
+        <translation>Başarılı içe aktarma işleminden sonra tüm Ayarlar, Programlar ve İstatistikler (dışa aktarıldıysa) değiştirilecektir. Devam edilsin mi?
 
 Yeni bir yedeğiniz olduğundan emin olun.</translation>
     </message>
@@ -1117,6 +1121,10 @@ Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</tra
         <translation>Proxy Yönlendirmesi Windows Tarafından Kaybedildi</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>DNS Yönlendiriciye Sorgu</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Bilinmeyen</translation>
     </message>
@@ -1403,6 +1411,32 @@ bir host() filtresi listelese bile bulunmaz</translation>
         <translation>Diğer Programlar için 53 ve 853 Portlarını Engelle</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Programların DNS Yönlendiriciye Sorgularını Topla</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>&quot;İzin Verilen Bağlantıları Topla&quot; seçeneği
+hem Ayarlar&apos;da hem de programın kendisinde açıkken
+programların DNS Yönlendiriciye bağlantılarını Bağlantılar&apos;da gösterin.
+
+&quot;Yalnızca Uyarı Verilenler&quot; açıkken yalnızca uyarılı programların sorguları gösterilir.
+
+Her sorgu bir satır kaplar: eski bağlantılar sınırları nedeniyle daha erken silinir.
+
+Sistemin çözümlediği adları programın kendisi değil,
+sistemin DNS İstemcisi (svchost.exe) sorgular</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Üst DNS Sunucuları:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Yalnızca yukarıdaki NRPT kuralıyla</translation>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>Farklı protokollerin sunucuları karıştırılamaz</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Bellek Bütünlüğü (HVCI) tarafından engellendi</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Sürüm uyuşmazlığı: Sürücüyü yeniden yükleyin</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Hizmetle bağlantı yok</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Hata: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ Bir program yalnızca özel gruplarından HERHANGİ BİRİ etkinse veya
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Kurulum</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ Bir program yalnızca özel gruplarından HERHANGİ BİRİ etkinse veya
     <message>
         <source>Export</source>
         <translation>Dışa Aktar</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Yalnızca Ayarları Dışa Aktar</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ böylece trafik güvenlik duvarı başlamadan önce ve durdurulmuşken engelleni
         <translation>İnternet Trafiğini Engelle </translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Proxy:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Proxy: proxy üzerinden geçemeyen bağlantılar (QUIC, HTTP proxy üzerinden UDP) engellenir</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Proxy&apos;ler</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Arayüz:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4372,10 +4430,6 @@ Lütfen aynı yolu kullanan başka bir programı dene.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Joker Ekle</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Arayüz</translation>
     </message>
     <message>
         <source>Review Alerts</source>

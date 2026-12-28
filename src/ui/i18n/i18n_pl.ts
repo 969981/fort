@@ -355,6 +355,10 @@ Program serwerowy działający na Localhost również musi być dozwolony.</tran
         <translation>Proxy</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Interfejs</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Ścieżka pliku</translation>
     </message>
@@ -498,10 +502,10 @@ Program serwerowy działający na Localhost również musi być dozwolony.</tran
         <translation>Nie można zaimportować kopii zapasowej</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Wszystkie opcje, programy i statystyki zostaną zastąpione po pomyślnym zaimportowaniu. Kontynuować?
+        <translation>Wszystkie opcje, programy i statystyki (jeśli wyeksportowano) zostaną zastąpione po pomyślnym zaimportowaniu. Kontynuować?
 
 Upewnij się, że masz świeżą kopię zapasową.</translation>
     </message>
@@ -1117,6 +1121,10 @@ Gdy wyłączone, połączenia UDP programów z Internetem są blokowane.</transl
         <translation>Przekierowanie do proxy utracone przez Windows</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>Zapytanie do Przekazywania DNS</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Nieznany</translation>
     </message>
@@ -1403,6 +1411,32 @@ nawet jeśli wymienia je filtr host()</translation>
         <translation>Blokuj porty 53 i 853 dla innych programów</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Zbieraj zapytania programów do Przekazywania DNS</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>Pokazuj w Połączeniach połączenia programów z Przekazywaniem DNS,
+gdy opcja „Zbieraj dozwolone połączenia” jest włączona
+zarówno w Opcjach, jak i dla samego programu.
+
+Z włączoną opcją „Tylko ostrzeżenia” widać tylko zapytania programów z alertem.
+
+Każde zapytanie zajmuje wiersz: stare połączenia są wcześniej usuwane przez ich limit.
+
+O nazwy rozwiązywane przez system pyta jego klient DNS (svchost.exe),
+a nie sam program</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Nadrzędne serwery DNS:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Tylko z regułą NRPT powyżej</translation>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>Nie można mieszać serwerów różnych protokołów</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Zablokowany przez integralność pamięci (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Niezgodna wersja: przeinstaluj sterownik</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Brak połączenia z usługą</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Błąd: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ lub, bez grup wyłącznych, DOWOLNA z jego grup jest włączona.</translation>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Instalacja</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ lub, bez grup wyłącznych, DOWOLNA z jego grup jest włączona.</translation>
     <message>
         <source>Export</source>
         <translation>Eksport</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Eksport tylko ustawień</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ aby ruch był blokowany przed startem zapory i gdy jest zatrzymana</translation>
         <translation>Blokuj ruch internetowy</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Proxy:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Proxy: połączenia, które nie mogą przejść przez proxy (QUIC, UDP przez proxy HTTP), są blokowane</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Serwery proxy</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Interfejs:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Sprawdź inny program o tej samej ścieżce.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Dodaj wieloznaczne</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Interfejs</translation>
     </message>
     <message>
         <source>Review Alerts</source>

@@ -80,6 +80,9 @@ public:
     TaskWorker *taskWorker() const { return m_taskWorker; }
     void setTaskWorker(TaskWorker *v) { m_taskWorker = v; }
 
+    // Whether the next planned run is a retry of the failed one
+    bool hasFailedRun() const { return m_failedCount > 0; }
+
     void editFromVariant(const QVariant &v);
 
     qint64 secondsToRun(const QDateTime &now, bool isFirstRun);
@@ -95,9 +98,11 @@ signals:
 
 public slots:
     virtual void run();
+    // The planned retry of the failed run
+    virtual void runRetry() { run(); }
     void abortTask();
 
-    virtual bool processResult(bool success) = 0;
+    virtual void processResult(bool success) = 0;
 
 protected slots:
     virtual void setupTaskWorker();

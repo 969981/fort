@@ -355,6 +355,10 @@ Un programme serveur sur l&apos;hôte local doit également être autorisé.</tr
         <translation>Proxy</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Interface</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Chemin du fichier</translation>
     </message>
@@ -498,10 +502,10 @@ Un programme serveur sur l&apos;hôte local doit également être autorisé.</tr
         <translation>Impossible d&apos;importer la sauvegarde</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Toutes les options, tous les programmes et toutes les statistiques seront remplacés après l&apos;importation réussie. Continuer?
+        <translation>Toutes les options, tous les programmes et toutes les statistiques (si exportées) seront remplacés après l&apos;importation réussie. Continuer?
 
 Assurez-vous que vous avez une nouvelle sauvegarde.</translation>
     </message>
@@ -1117,6 +1121,10 @@ Si désactivé, les connexions UDP des programmes vers Internet sont bloquées.<
         <translation>Redirection vers le proxy perdue par Windows</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>Requête au Redirecteur DNS</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Inconnu</translation>
     </message>
@@ -1403,6 +1411,32 @@ même si un filtre host() les liste</translation>
         <translation>Bloquer les ports 53 et 853 pour les autres programmes</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Collecter les requêtes des programmes au Redirecteur DNS</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>Afficher dans les Connexions les connexions des programmes au Redirecteur DNS,
+lorsque l&apos;option « Collecter les connexions autorisées » est activée,
+à la fois dans les Options et pour le programme lui-même.
+
+Avec « Alerté seulement », seules les requêtes des programmes avec alerte sont affichées.
+
+Chaque requête occupe une ligne : les anciennes connexions sont supprimées plus tôt par leur limite.
+
+Les noms résolus par le système sont demandés par son client DNS (svchost.exe),
+et non par le programme lui-même</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Serveurs DNS en amont:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Uniquement avec la règle NRPT ci-dessus</translation>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>Les serveurs de protocoles différents ne peuvent pas être mélangés</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Bloqué par l&apos;intégrité de la mémoire (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Version différente : réinstallez le pilote</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Pas de connexion au service</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Erreur: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ en l&apos;absence de groupes exclusifs, si l&apos;un de ses groupes est activé.
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Installation</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ en l&apos;absence de groupes exclusifs, si l&apos;un de ses groupes est activé.
     <message>
         <source>Export</source>
         <translation>Exporter</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Exporter uniquement les paramètres</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ pour que le trafic soit bloqué avant le démarrage du pare-feu et pendant son a
         <translation>Bloquer le trafic Internet</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Proxy:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Proxy : les connexions qui ne peuvent pas passer par le proxy (QUIC, UDP via un proxy HTTP) sont bloquées</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Proxys</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Interface:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Veuillez vérifier un autre programme avec le même chemin.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Ajouter un caractère générique</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Interface</translation>
     </message>
     <message>
         <source>Review Alerts</source>

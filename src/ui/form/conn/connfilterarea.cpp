@@ -1,8 +1,8 @@
 #include "connfilterarea.h"
 
 #include <QCheckBox>
-#include <QComboBox>
 #include <QCoreApplication>
+#include <QFrame>
 #include <QLabel>
 #include <QPushButton>
 #include <QSpinBox>
@@ -12,10 +12,10 @@
 #include <array>
 
 #include <form/controls/controlutil.h>
-#include <form/controls/labelspincombo.h>
 #include <form/controls/menuutil.h>
 #include <form/controls/pushbutton.h>
 #include <form/controls/selector/groupsselector.h>
+#include <form/controls/spincombo.h>
 #include <model/connlistmodel.h>
 #include <util/net/actionrange.h>
 
@@ -36,11 +36,12 @@ ConnFilterArea::ConnFilterArea(QWidget *parent) : ConnBaseFilterArea(parent)
 
 int ConnFilterArea::connsLimit() const
 {
-    return m_lscConnsLimit->spinBox()->value();
+    return m_scConnsLimit->spinBox()->value();
 }
 
 void ConnFilterArea::hideGroupFilter()
 {
+    m_groupsSeparator->hide();
     m_btGroups->hide();
 }
 
@@ -50,9 +51,9 @@ void ConnFilterArea::retranslateUi()
 
     const QString allText = tr("All");
 
-    m_lscConnsLimit->label()->setText(tr("Last connections:"));
-    m_lscConnsLimit->spinBox()->setSpecialValueText(allText);
-    m_lscConnsLimit->setNames({ tr("Custom"), allText, "100", "500", "1K", "5K" });
+    m_labelConnsLimit->setText(tr("Last connections:"));
+    m_scConnsLimit->spinBox()->setSpecialValueText(allText);
+    m_scConnsLimit->setNames({ tr("Custom"), allText, "100", "500", "1K", "5K" });
 
     m_cbAlerted->setText(tr("Alerted"));
     m_cbTerminated->setText(ConnListModel::terminatedText());
@@ -70,17 +71,17 @@ void ConnFilterArea::setupUi()
 {
     setupConnsLimit();
     setupCheckBoxes();
+    setupGroupsMenu();
 
-    setupFilterButton(
-            { m_lscConnsLimit, ControlUtil::createHSeparator(), m_cbAlerted, m_cbTerminated });
+    setupFilterButton({ m_labelConnsLimit, m_scConnsLimit, ControlUtil::createHSeparator(),
+            m_cbAlerted, m_cbTerminated, m_groupsSeparator, m_btGroups });
 
     setupActionMenu();
     setupDirectionMenu();
-    setupGroupsMenu();
 
     auto layout = ControlUtil::createHLayoutByWidgets(
             { filterButton(), ControlUtil::createMenuToolButton(m_actionMenu),
-                    ControlUtil::createMenuToolButton(directionMenu()), m_btGroups },
+                    ControlUtil::createMenuToolButton(directionMenu()) },
             /*margin=*/0);
 
     this->setLayout(layout);
@@ -90,12 +91,17 @@ void ConnFilterArea::setupUi()
 
 void ConnFilterArea::setupConnsLimit()
 {
-    const auto connsLimitList = SpinCombo::makeValuesList(connsLimitValues);
-    m_lscConnsLimit = ControlUtil::createSpinCombo({ /*all*/ 0, 0, connsLimitMax }, connsLimitList,
-            {}, [&](int /*value*/) { emit connsLimitChanged(); });
-    m_lscConnsLimit->setObjectName("lscConnsLimit");
-    m_lscConnsLimit->spinBox()->setFixedWidth(60);
-    m_lscConnsLimit->comboBox()->setFixedWidth(60);
+    m_labelConnsLimit = ControlUtil::createLabel();
+
+    m_scConnsLimit = new SpinCombo();
+    m_scConnsLimit->setObjectName("scConnsLimit");
+    m_scConnsLimit->setValues(connsLimitValues);
+    m_scConnsLimit->setMinimumFieldWidth(60);
+
+    auto spinBox = m_scConnsLimit->spinBox();
+    spinBox->setRange(/*all*/ 0, connsLimitMax);
+
+    connect(spinBox, &QSpinBox::valueChanged, this, &ConnFilterArea::connsLimitChanged);
 }
 
 void ConnFilterArea::setupCheckBoxes()
@@ -111,6 +117,17 @@ void ConnFilterArea::setupCheckBoxes()
     m_cbTerminated->setObjectName("cbTerminated");
 }
 
+void ConnFilterArea::setupGroupsMenu()
+{
+    m_groupsSeparator = ControlUtil::createHSeparator();
+
+    m_btGroups = new GroupsSelector();
+    m_btGroups->setObjectName("btGroups");
+    m_btGroups->setupFilter();
+
+    connect(m_btGroups, &GroupsSelector::maskChanged, this, &ConnFilterArea::onFilterEdited);
+}
+
 void ConnFilterArea::setupActionMenu()
 {
     m_actionMenu =
@@ -121,15 +138,6 @@ void ConnFilterArea::setupActionMenu()
     m_actionMenu->setObjectName("actionMenu");
 
     connect(m_actionMenu, &FlagMenu::edited, this, &ConnFilterArea::onFilterEdited);
-}
-
-void ConnFilterArea::setupGroupsMenu()
-{
-    m_btGroups = new GroupsSelector();
-    m_btGroups->setObjectName("btGroups");
-    m_btGroups->setupFilter();
-
-    connect(m_btGroups, &GroupsSelector::maskChanged, this, &ConnFilterArea::onFilterEdited);
 }
 
 std::array<QCheckBox *, 2> ConnFilterArea::menuFlagBoxes() const
@@ -157,9 +165,11 @@ bool ConnFilterArea::updateFilter()
 
 bool ConnFilterArea::isMenuFiltered() const
 {
-    return ConnBaseFilterArea::isMenuFiltered()
-            || std::ranges::any_of(menuFlagBoxes(),
-                    [](QCheckBox *cb) { return cb->checkState() != Qt::PartiallyChecked; });
+    if (ConnBaseFilterArea::isMenuFiltered() || !m_btGroups->groupFilter().isEmpty())
+        return true;
+
+    return std::ranges::any_of(menuFlagBoxes(),
+            [](QCheckBox *cb) { return cb->checkState() != Qt::PartiallyChecked; });
 }
 
 void ConnFilterArea::resetMenuFilters()
@@ -169,4 +179,6 @@ void ConnFilterArea::resetMenuFilters()
     for (auto cb : menuFlagBoxes()) {
         cb->setCheckState(Qt::PartiallyChecked);
     }
+
+    m_btGroups->resetFilter();
 }

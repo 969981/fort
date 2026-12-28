@@ -489,7 +489,7 @@ void MainWindow::setupUi()
     this->setFont(WindowManager::defaultFont());
 
     // Size
-    this->setMinimumSize(500, 400);
+    this->setMinimumSize(600, 400);
 }
 
 void MainWindow::setupLockActions()
@@ -519,7 +519,7 @@ QWidget *MainWindow::setupHeader()
     m_menuBar = new MainMenuBar(this);
     m_menuBar->setObjectName("menuBar");
 
-    m_toolBar = new MainToolBar(this);
+    m_toolBar = new MainToolBar(this, m_menuBar);
     m_toolBar->setObjectName("toolBar");
 
     layout->addWidget(m_menuBar, 0, 0);

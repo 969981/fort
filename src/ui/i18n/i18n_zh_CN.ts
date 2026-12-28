@@ -355,6 +355,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>代理</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>接口</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>文件路径</translation>
     </message>
@@ -498,10 +502,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>无法导入备份</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>所有选项、应用程序和统计数据都将在成功导入后被替换。是否继续？
+        <translation>所有选项、应用程序和统计数据（如已导出）都将在成功导入后被替换。是否继续？
 
 请确保您有进行完整的备份。</translation>
     </message>
@@ -1117,6 +1121,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>Windows 丢失了到代理的重定向</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>对 DNS 转发器的查询</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>未知</translation>
     </message>
@@ -1403,6 +1411,32 @@ even if a host() filter lists them</source>
         <translation>为其他应用程序阻止端口 53 和 853</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>收集应用程序对 DNS 转发器的查询</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>在选项中和应用程序自身都启用
+“收集已允许的连接”选项时，
+在“连接”中显示应用程序到 DNS 转发器的连接。
+
+启用“仅提示”时，仅显示有提示的应用程序的查询。
+
+每个查询占一行：旧连接会因其数量上限而更早被删除。
+
+由系统解析的名称由其 DNS 客户端 (svchost.exe) 查询，
+而不是由应用程序本身查询</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>上游 DNS 服务器：</translation>
     </message>
@@ -1631,6 +1665,25 @@ Fort Firewall 服务在过滤 DNS 时设置 DNS 客户端的“AllowUnqualifiedQ
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>不同协议的服务器不能混用</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>被内存完整性（HVCI）阻止</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>版本不匹配：请重新安装驱动</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>未连接到服务</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>错误：%1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>安装</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     <message>
         <source>Export</source>
         <translation>导出</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>仅导出设置</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>阻止互联网流量</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>代理:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>代理：无法代理的连接（QUIC、经 HTTP 代理的 UDP）将被阻止</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>代理</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>接口:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>添加通配符</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>接口</translation>
     </message>
     <message>
         <source>Review Alerts</source>

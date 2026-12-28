@@ -355,6 +355,10 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
         <translation>Proxy</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Giao diện mạng</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Đường dẫn tệp</translation>
     </message>
@@ -498,10 +502,10 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
         <translation>Không thể nhập bản sao lưu</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Tất cả tùy chọn, chương trình và thống kê sẽ bị thay thế sau khi nhập thành công. Tiếp tục?
+        <translation>Tất cả tùy chọn, chương trình và thống kê (nếu đã xuất) sẽ bị thay thế sau khi nhập thành công. Tiếp tục?
 
 Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation>
     </message>
@@ -1117,6 +1121,10 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
         <translation>Windows làm mất chuyển hướng tới proxy</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>Truy vấn đến Bộ chuyển tiếp DNS</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Không rõ</translation>
     </message>
@@ -1403,6 +1411,32 @@ ngay cả khi một bộ lọc host() liệt kê chúng</translation>
         <translation>Chặn cổng 53 và 853 cho các chương trình khác</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Thu thập các truy vấn của chương trình đến Bộ chuyển tiếp DNS</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>Hiển thị các kết nối của chương trình đến Bộ chuyển tiếp DNS trong Kết nối,
+khi tùy chọn &quot;Thu thập các kết nối được cho phép&quot; được bật
+cả trong Tùy chọn lẫn cho chính chương trình.
+
+Khi bật &quot;Chỉ cảnh báo&quot;, chỉ hiển thị truy vấn của các chương trình có cảnh báo.
+
+Mỗi truy vấn chiếm một dòng: các kết nối cũ bị xóa sớm hơn theo giới hạn của chúng.
+
+Các tên do hệ thống phân giải được truy vấn bởi DNS Client của hệ thống (svchost.exe),
+không phải bởi chính chương trình</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Máy chủ DNS thượng nguồn:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Chỉ với quy tắc NRPT ở trên</translation>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>Không thể trộn máy chủ của các giao thức khác nhau</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Bị chặn bởi Tính toàn vẹn bộ nhớ (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Sai phiên bản: hãy cài đặt lại trình điều khiển</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Không có kết nối đến dịch vụ</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Lỗi: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ hoặc nếu không có nhóm độc quyền, BẤT KỲ nhóm nào của nó đ
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Cài đặt</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ hoặc nếu không có nhóm độc quyền, BẤT KỲ nhóm nào của nó đ
     <message>
         <source>Export</source>
         <translation>Xuất</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Chỉ xuất cài đặt</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>Chặn lưu lượng Internet</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Proxy:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Proxy: các kết nối không thể đi qua proxy (QUIC, UDP qua proxy HTTP) bị chặn</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Các proxy</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Giao diện mạng:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Vui lòng kiểm tra chương trình khác có cùng đường dẫn.</translati
     <message>
         <source>Add Wildcard</source>
         <translation>Thêm ký tự đại diện</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Giao diện mạng</translation>
     </message>
     <message>
         <source>Review Alerts</source>

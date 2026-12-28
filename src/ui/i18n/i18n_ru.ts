@@ -355,6 +355,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>Прокси</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Интерфейс</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Путь к файлу</translation>
     </message>
@@ -498,10 +502,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>Невозможно импортировать резервную копию</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Все опции, программы и статистика будут заменены после успешного импорта. Продолжить?
+        <translation>Все опции, программы и статистика (если экспортирована) будут заменены после успешного импорта. Продолжить?
 
 Убедитесь, что у вас есть свежая резервная копия.</translation>
     </message>
@@ -1117,6 +1121,10 @@ IPv6-сокет, из которого отправляют и на IPv4, раб
         <translation>Перенаправление на прокси потеряно Windows</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>Запрос к DNS-ретранслятору</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Неизвестно</translation>
     </message>
@@ -1403,6 +1411,32 @@ even if a host() filter lists them</source>
         <translation>Блокировать порты 53 и 853 для других программ</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Собирать запросы программ к DNS-ретранслятору</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>Показывать соединения программ с DNS-ретранслятором в Соединениях,
+когда опция &quot;Собирать разрешённые соединения&quot; включена
+и в Опциях, и у самой программы.
+
+При включённом &quot;Только оповещения&quot; видны запросы только программ с оповещением.
+
+Каждый запрос занимает строку: старые соединения раньше удаляются по их лимиту.
+
+Имена, разрешаемые системой, запрашивает её DNS-клиент (svchost.exe),
+а не сама программа</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Вышестоящие DNS-серверы:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Only with the NRPT rule above</source>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>Нельзя смешивать серверы разных протоколов</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Заблокирован целостностью памяти (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Другая версия: переустановите драйвер</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Нет связи со службой</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Ошибка: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Установка</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     <message>
         <source>Export</source>
         <translation>Экспорт</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Экспорт только настроек</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>Блокировать интернет-трафик</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Прокси:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Прокси: соединения, которые нельзя проксировать (QUIC, UDP через HTTP-прокси), блокируются</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Прокси</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Интерфейс:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>Добавить маску</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Интерфейс</translation>
     </message>
     <message>
         <source>Review Alerts</source>

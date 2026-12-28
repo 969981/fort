@@ -355,6 +355,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>پروکسی</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>رابط</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>مسیر فایل</translation>
     </message>
@@ -498,10 +502,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>وارد کردن نسخه پشتیبان ممکن نیست</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>پس از وارد کردن موفق، همه تنظیمات، برنامه‌ها و آمار جایگزین خواهند شد. ادامه می‌دهید؟
+        <translation>پس از وارد کردن موفق، همه تنظیمات، برنامه‌ها و آمار (در صورت صدور) جایگزین خواهند شد. ادامه می‌دهید؟
 
 مطمئن شوید که یک نسخه پشتیبان تازه دارید.</translation>
     </message>
@@ -1117,6 +1121,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>تغییر مسیر به پروکسی توسط Windows از دست رفت</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>پرس‌وجو از بازارسال‌کننده DNS</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>ناشناخته</translation>
     </message>
@@ -1403,6 +1411,32 @@ even if a host() filter lists them</source>
         <translation>مسدود کردن پورت‌های 53 و 853 برای برنامه‌های دیگر</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>ثبت پرس‌وجوهای برنامه‌ها از بازارسال‌کننده DNS</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>نمایش اتصال‌های برنامه‌ها به بازارسال‌کننده DNS در اتصال‌ها،
+وقتی گزینه «ثبت اتصال‌های مجاز»
+هم در تنظیمات و هم برای خود برنامه روشن است.
+
+با روشن بودن «فقط موارد هشدار»، تنها پرس‌وجوهای برنامه‌های دارای هشدار نمایش داده می‌شوند.
+
+هر پرس‌وجو یک ردیف می‌گیرد: اتصال‌های قدیمی طبق سقف تعدادشان زودتر حذف می‌شوند.
+
+نام‌هایی را که سیستم تفکیک می‌کند، کلاینت DNS آن (svchost.exe) می‌پرسد،
+نه خود برنامه</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>سرورهای DNS بالادستی:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Only with the NRPT rule above</source>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>سرورهای پروتکل‌های مختلف را نمی‌توان با هم ترکیب کرد</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>مسدود شده توسط یکپارچگی حافظه (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>عدم تطابق نسخه: درایور را مجدداً نصب کنید</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>اتصال به سرویس برقرار نیست</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>خطا: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>نصب</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     <message>
         <source>Export</source>
         <translation>صدور</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>فقط صدور تنظیمات</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>مسدود کردن ترافیک اینترنت</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>پروکسی:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>پروکسی: اتصال‌هایی که نمی‌توانند از طریق پروکسی بروند (QUIC، UDP از طریق پروکسی HTTP) مسدود می‌شوند</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>پروکسی‌ها</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>رابط:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>افزودن الگوی عام</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>رابط</translation>
     </message>
     <message>
         <source>Review Alerts</source>

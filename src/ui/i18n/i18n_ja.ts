@@ -355,6 +355,10 @@ Localhost 上のサーバープログラムも許可する必要があります�
         <translation>プロキシ</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>インターフェイス</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>ファイルのパス</translation>
     </message>
@@ -498,10 +502,10 @@ Localhost 上のサーバープログラムも許可する必要があります�
         <translation>バックアップをインポートできません</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>インポートが成功すると、すべてのオプション、プログラム、統計が置き換えられます。続行しますか?
+        <translation>インポートが成功すると、すべてのオプション、プログラム、統計 (エクスポートした場合) が置き換えられます。続行しますか?
 
 最新のバックアップがあることを確認してください。</translation>
     </message>
@@ -1117,6 +1121,10 @@ IPv4 にも送信する IPv6 ソケットは IPv6 のみを使用し、インタ
         <translation>Windows がプロキシへのリダイレクトを消失</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>DNS フォワーダーへのクエリ</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>不明</translation>
     </message>
@@ -1403,6 +1411,32 @@ host() フィルターに記載されていても見つかりません</translat
         <translation>他のプログラムのポート 53 と 853 をブロック</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>プログラムの DNS フォワーダーへのクエリを収集する</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>「許可された接続を収集する」オプションが
+オプションとプログラム自体の両方でオンのとき、
+プログラムの DNS フォワーダーへの接続を「接続」に表示します。
+
+「警告のみ」がオンのときは、警告のあるプログラムのクエリのみが表示されます。
+
+クエリごとに 1 行を使うため、古い接続は上限により早く削除されます。
+
+システムが解決する名前は、プログラム自身ではなく
+システムの DNS クライアント (svchost.exe) が問い合わせます</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>上位 DNS サーバー:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Fort Firewall のサービスは DNS のフィルター中に DNS クライア�
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>異なるプロトコルのサーバーは混在できません</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>メモリ整合性 (HVCI) によりブロックされています</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>バージョン不一致: ドライバーを再インストールしてください</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>サービスに接続されていません</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>エラー: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>インストール</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
     <message>
         <source>Export</source>
         <translation>エクスポート</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>設定のみエクスポート</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>インターネット トラフィックをブロック</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>プロキシ :</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>プロキシ: プロキシを経由できない接続 (QUIC、HTTP プロキシ経由の UDP) はブロックされます</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>プロキシ</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>インターフェイス :</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>ワイルドカードの追加</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>インターフェイス</translation>
     </message>
     <message>
         <source>Review Alerts</source>

@@ -1,5 +1,6 @@
 #include "mainmenubar.h"
 
+#include <driver/drivermanager.h>
 #include <form/controls/applinks.h>
 #include <form/tray/trayicon.h>
 #include <fortglobal.h>
@@ -29,6 +30,7 @@ void MainMenuBar::retranslateUi()
 
     m_backupMenu->setTitle(tr("Backup"));
     m_actExport->setText(tr("Export"));
+    m_actExportSettings->setText(tr("Export settings only"));
     m_actImport->setText(tr("Import"));
     m_actImportApps->setText(tr("Import new programs"));
 
@@ -36,8 +38,8 @@ void MainMenuBar::retranslateUi()
     m_actReviewAlerts->setText(tr("Review Alerts"));
 
     m_windowMenu->setTitle(tr("Window"));
-    m_actSetupWizard->setText(tr("Setup Wizard"));
     m_actInstallation->setText(tr("Installation"));
+    m_actSetupWizard->setText(tr("Setup Wizard"));
     m_actResetLayout->setText(tr("Reset Layout"));
 
     m_helpMenu->setTitle(tr("Help"));
@@ -56,6 +58,21 @@ void MainMenuBar::setLocked(bool locked)
 
     m_backupMenu->setEnabled(!locked);
     updateCreateReportEnabled();
+}
+
+void MainMenuBar::updateInstallationIcon()
+{
+    QIcon icon = IconCache::icon(":/icons/server_components.png");
+
+    // The action stays enabled: the gray icon is the icon's disabled mode shown as the normal one
+    if (!driverManager()->isDeviceOpened()) {
+        // The tool bar's icon size isn't known yet: take the icon's own one, it's scaled when drawn
+        const QSize size = icon.actualSize(QSize(256, 256));
+
+        icon = QIcon(icon.pixmap(size, QIcon::Disabled));
+    }
+
+    m_actInstallation->setIcon(icon);
 }
 
 void MainMenuBar::updateCreateReportEnabled()
@@ -95,6 +112,8 @@ void MainMenuBar::setupBackupMenu()
 
     m_actExport = m_backupMenu->addAction(IconCache::icon(":/icons/disk.png"), QString());
     m_actExport->setObjectName("actExport");
+    m_actExportSettings = m_backupMenu->addAction(IconCache::icon(":/icons/cog.png"), QString());
+    m_actExportSettings->setObjectName("actExportSettings");
     m_actImport = m_backupMenu->addAction(IconCache::icon(":/icons/folder.png"), QString());
     m_actImport->setObjectName("actImport");
     m_actImportApps =
@@ -103,7 +122,9 @@ void MainMenuBar::setupBackupMenu()
 
     auto ctrl = new BackupController(this);
 
-    connect(m_actExport, &QAction::triggered, ctrl, &BackupController::exportBackup);
+    connect(m_actExport, &QAction::triggered, ctrl, [ctrl] { ctrl->exportBackup(); });
+    connect(m_actExportSettings, &QAction::triggered, ctrl,
+            [ctrl] { ctrl->exportBackup(/*withStat=*/false); });
     connect(m_actImport, &QAction::triggered, ctrl, &BackupController::confirmImportBackup);
     connect(m_actImportApps, &QAction::triggered, ctrl, &BackupController::confirmImportAppsBackup);
 }
@@ -122,16 +143,18 @@ void MainMenuBar::setupWindowMenu()
 {
     m_windowMenu = addMenu(QString());
 
+    m_actInstallation = m_windowMenu->addAction(QString());
+    m_actInstallation->setObjectName("actInstallation");
+    connect(m_actInstallation, &QAction::triggered, windowManager(),
+            &WindowManager::showInstallationWindow);
+    connect(driverManager(), &DriverManager::isDeviceOpenedChanged, this,
+            &MainMenuBar::updateInstallationIcon);
+    updateInstallationIcon();
+
     m_actSetupWizard = m_windowMenu->addAction(IconCache::icon(":/icons/wand.png"), QString());
     m_actSetupWizard->setObjectName("actSetupWizard");
     connect(m_actSetupWizard, &QAction::triggered, windowManager(),
             &WindowManager::showSetupWizardWindow);
-
-    m_actInstallation =
-            m_windowMenu->addAction(IconCache::icon(":/icons/server_components.png"), QString());
-    m_actInstallation->setObjectName("actInstallation");
-    connect(m_actInstallation, &QAction::triggered, windowManager(),
-            &WindowManager::showInstallationWindow);
 
     m_windowMenu->addSeparator();
 

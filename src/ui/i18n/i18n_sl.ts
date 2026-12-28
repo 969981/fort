@@ -355,6 +355,10 @@ Dovoliti je treba tudi strežniški program na Localhost.</translation>
         <translation>Proxy</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Vmesnik</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Pot do datoteke</translation>
     </message>
@@ -498,10 +502,10 @@ Dovoliti je treba tudi strežniški program na Localhost.</translation>
         <translation>Ni mogoče uvoziti varnostno kopijo</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Vse možnosti, programi in statistika bodo po uspešnem uvozu zamenjani. Želite nadaljevati?
+        <translation>Vse možnosti, programi in statistika (če je izvožena) bodo po uspešnem uvozu zamenjani. Želite nadaljevati?
 
 Prepričajte se, da imate svežo varnostno kopijo.</translation>
     </message>
@@ -1117,6 +1121,10 @@ Ko je izklopljeno, so povezave UDP programov z internetom blokirane.</translatio
         <translation>Windows je izgubil preusmeritev na proxy</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>Poizvedba Posredovalniku DNS</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Neznano</translation>
     </message>
@@ -1403,6 +1411,32 @@ tudi če jih navaja filter host()</translation>
         <translation>Blokiraj vrata 53 in 853 za druge programe</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Zberi poizvedbe programov Posredovalniku DNS</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>Prikaži povezave programov s Posredovalnikom DNS v Povezavah,
+ko je možnost »Zberi dovoljene povezave« vklopljena
+tako v Možnostih kot pri samem programu.
+
+Ko je vklopljeno »Samo opozorjeno«, so prikazane le poizvedbe programov z opozorilom.
+
+Vsaka poizvedba zasede vrstico: stare povezave so zaradi njihove omejitve odstranjene prej.
+
+Po imenih, ki jih razrešuje sistem, poizveduje njegov odjemalec DNS (svchost.exe),
+ne program sam</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Nadrejeni strežniki DNS:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Samo s pravilom NRPT zgoraj</translation>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>Strežnikov različnih protokolov ni mogoče mešati</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Blokira ga celovitost pomnilnika (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Neujemanje različice: znova namestite gonilnik</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Ni povezave s storitvijo</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Napaka: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ brez ekskluzivnih skupin, KATERAKOLI od njegovih skupin.</translation>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Namestitev</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ brez ekskluzivnih skupin, KATERAKOLI od njegovih skupin.</translation>
     <message>
         <source>Export</source>
         <translation>Izvozi</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Izvozi samo nastavitve</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ da je promet blokiran pred zagonom požarnega zidu in medtem ko je ustavljen</tr
         <translation>Onemogoči internetni promet</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Proxy:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Proxy: povezave, ki ne morejo iti prek proxyja (QUIC, UDP prek proxyja HTTP), so blokirane</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Proxyji</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Vmesnik:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4373,10 +4431,6 @@ Preverite drug program z isto potjo.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Dodaj nadomestni znak</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Vmesnik</translation>
     </message>
     <message>
         <source>Review Alerts</source>

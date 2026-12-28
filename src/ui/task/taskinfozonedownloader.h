@@ -5,12 +5,13 @@
 #include <QList>
 #include <QString>
 
+#include <conf/zone.h>
+
 #include "taskinfo.h"
 
 class HostRange;
 class HostZonesDb;
 class TaskZoneDownloader;
-class Zone;
 class ZoneSourceWrapper;
 
 struct ZonesData
@@ -82,8 +83,10 @@ public:
 public slots:
     // Runs all Zones: after the current run of some Zones
     void run() override;
+    // Runs the failed Zones only
+    void runRetry() override;
 
-    bool processResult(bool success) override;
+    void processResult(bool success) override;
 
     bool saveZoneAsText(const QString &filePath, int zoneIndex) const;
 
@@ -106,12 +109,14 @@ private:
     void runPendingZones(bool aborted);
     void setupTaskWorkerByZone(TaskZoneDownloader *worker, const Zone &zone) const;
 
+    void setZoneFailed(int zoneId, bool failed);
+
     QString zoneUrl(const Zone &zone) const;
     static QString zoneUrl(const Zone &zone, const ZoneSourceWrapper &zoneSource);
     static QString zoneFormData(const Zone &zone, const ZoneSourceWrapper &zoneSource);
     static QString zoneJsonFilter(const Zone &zone, const ZoneSourceWrapper &zoneSource);
 
-    void addSubResult(TaskZoneDownloader *worker, bool success);
+    void addSubResult(TaskZoneDownloader *worker);
 
     static void addZoneData(ZonesData &zones, const TaskZoneDownloader &worker);
 
@@ -129,13 +134,17 @@ private:
 private:
     static constexpr quint32 allZonesMask = ~quint32(0);
 
-    bool m_success = false;
+    bool m_success = false; // of all the run's enabled Zones
+    bool m_retryRun = false; // of the failed Zones: it's the task's run too
     int m_zoneIndex = 0;
 
     quint32 m_runZonesMask = allZonesMask;
     quint32 m_pendingZonesMask = 0;
+    quint32 m_failedZonesMask = 0; // the enabled Zones failed by their last run
 
     QStringList m_zoneNames;
+
+    Zone m_zone; // of the current worker, as of its start
 
     ZonesData m_zones;
 };

@@ -355,6 +355,10 @@ También hay que permitir el programa servidor que esté en el Localhost.</trans
         <translation>Proxy</translation>
     </message>
     <message>
+        <source>Interface</source>
+        <translation>Interfaz</translation>
+    </message>
+    <message>
         <source>File Path</source>
         <translation>Ruta de Archivo</translation>
     </message>
@@ -498,10 +502,10 @@ También hay que permitir el programa servidor que esté en el Localhost.</trans
         <translation>No es posible importar la copia de seguridad</translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics will be replaced after successful import. Continue?
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
-        <translation>Todas las opciones, los programas y las estadísticas serán reemplazados después de la importación exitosa. ¿Continuar?
+        <translation>Todas las opciones, los programas y las estadísticas (si se exportaron) serán reemplazados después de la importación exitosa. ¿Continuar?
 
 Asegúrese de tener una copia de seguridad reciente.</translation>
     </message>
@@ -1117,6 +1121,10 @@ Si está desactivado, se bloquean las conexiones UDP de los programas a Internet
         <translation>Redirección al proxy perdida por Windows</translation>
     </message>
     <message>
+        <source>Query to the DNS Forwarder</source>
+        <translation>Consulta al Reenviador DNS</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Desconocido</translation>
     </message>
@@ -1403,6 +1411,32 @@ aunque un filtro host() los incluya</translation>
         <translation>Bloquear los puertos 53 y 853 para otros programas</translation>
     </message>
     <message>
+        <source>Collect the programs&apos; queries to the DNS Forwarder</source>
+        <translation>Registrar las consultas de los programas al Reenviador DNS</translation>
+    </message>
+    <message>
+        <source>Show the programs&apos; connections to the DNS Forwarder in the Connections,
+when the &quot;Collect allowed connections&quot; option is on,
+both in the Options and for the program itself.
+
+With &quot;Alerted only&quot; on, only the alerted programs&apos; queries are shown.
+
+Each query takes a row: the old connections are removed sooner by their limit.
+
+The names resolved by the system are asked by its DNS Client (svchost.exe),
+not by the program itself</source>
+        <translation>Mostrar en Conexiones las conexiones de los programas al Reenviador DNS,
+cuando la opción &quot;Registrar conexiones permitidas&quot; está activada,
+tanto en las Opciones como en el propio programa.
+
+Con &quot;Solo alertas&quot; activado, solo se muestran las consultas de los programas con alerta.
+
+Cada consulta ocupa una fila: las conexiones antiguas se eliminan antes por su límite.
+
+Los nombres resueltos por el sistema los consulta su cliente DNS (svchost.exe),
+no el propio programa</translation>
+    </message>
+    <message>
         <source>Upstream DNS servers:</source>
         <translation>Servidores DNS superiores:</translation>
     </message>
@@ -1631,6 +1665,25 @@ Solo con la regla NRPT de arriba</translation>
     <message>
         <source>Servers of different protocols can&apos;t be mixed</source>
         <translation>No se pueden mezclar servidores de distintos protocolos</translation>
+    </message>
+</context>
+<context>
+    <name>DriverManager</name>
+    <message>
+        <source>Blocked by Memory Integrity (HVCI)</source>
+        <translation>Bloqueado por la integridad de la memoria (HVCI)</translation>
+    </message>
+    <message>
+        <source>Version mismatch: reinstall the Driver</source>
+        <translation>Versión distinta: reinstale el controlador</translation>
+    </message>
+    <message>
+        <source>No connection to the Service</source>
+        <translation>Sin conexión con el servicio</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Error: %1</translation>
     </message>
 </context>
 <context>
@@ -3126,13 +3179,6 @@ sin grupos exclusivos, CUALQUIERA de sus grupos está activado.</translation>
     </message>
 </context>
 <context>
-    <name>InstallationButton</name>
-    <message>
-        <source>Installation</source>
-        <translation>Instalación</translation>
-    </message>
-</context>
-<context>
     <name>InstallationWindow</name>
     <message>
         <source>Driver</source>
@@ -3325,6 +3371,10 @@ sin grupos exclusivos, CUALQUIERA de sus grupos está activado.</translation>
     <message>
         <source>Export</source>
         <translation>Exportar</translation>
+    </message>
+    <message>
+        <source>Export settings only</source>
+        <translation>Exportar solo la configuración</translation>
     </message>
     <message>
         <source>Import</source>
@@ -4095,12 +4145,20 @@ para que el tráfico se bloquee antes de que se inicie el cortafuegos y mientras
         <translation>Bloquear tráfico de Internet</translation>
     </message>
     <message>
+        <source>Proxy:</source>
+        <translation>Proxy:</translation>
+    </message>
+    <message>
         <source>Proxy: the connections that can&apos;t be proxied (QUIC, UDP by an HTTP proxy) are blocked</source>
         <translation>Proxy: las conexiones que no pueden pasar por el proxy (QUIC, UDP por un proxy HTTP) se bloquean</translation>
     </message>
     <message>
         <source>Proxies</source>
         <translation>Proxies</translation>
+    </message>
+    <message>
+        <source>Interface:</source>
+        <translation>Interfaz:</translation>
     </message>
     <message>
         <source>Interface: the connections to and from the Internet go by this network
@@ -4376,10 +4434,6 @@ Por favor, verifica si hay otro programa con la misma ruta.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Añadir comodín</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Interfaz</translation>
     </message>
     <message>
         <source>Review Alerts</source>
