@@ -2641,6 +2641,10 @@ fără grupuri exclusive, ORICARE dintre grupurile sale este activat.</translati
         <source>(exclusive)</source>
         <translation>(exclusiv)</translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation>Fără grup</translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4320,6 +4324,10 @@ Verificați dacă există alt program cu aceeași cale.</translation>
         <translation>Starea programului nu poate fi actualizată</translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation>Nu se poate adăuga regula: %1 are deja numărul maxim de reguli (%2).</translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation>Programul nu poate fi șters</translation>
     </message>
@@ -4365,6 +4373,10 @@ Verificați dacă există alt program cu aceeași cale.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Adaugă șablon</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>Interfață</translation>
     </message>
     <message>
         <source>Review Alerts</source>

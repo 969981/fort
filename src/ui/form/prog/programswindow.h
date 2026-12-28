@@ -6,8 +6,10 @@
 
 QT_FORWARD_DECLARE_CLASS(QMenu)
 
+class AppGroupsMenu;
 class AppInfoRow;
 class AppListModel;
+class AppOptionMenu;
 class GroupsSelector;
 class HeaderButtons;
 class ProgramEditController;
@@ -59,11 +61,14 @@ private:
     void setupEditMenu();
     void setupEditMenuStateActions(QMenu *menu);
     void setupEditMenuProgramActions(QMenu *menu);
+    void setupEditMenuAssignActions(QMenu *menu);
     void setupEditMenuPathActions(QMenu *menu);
     void setupEditMenuAlertActions(QMenu *menu);
     void setupEditMenuMiscActions(QMenu *menu);
     void setupEditMenuConnections();
     void setupTimerMenuActions();
+    void setupAssignMenuConnections();
+    void addRuleToSelectedApps();
     void setupEditSearch();
     void setupFilter();
     void setupFilterCheckBoxes();
@@ -74,6 +79,7 @@ private:
     void setupTableAppsHeader();
     void setupAppInfoRow();
     void setupTableAppsChanged();
+    void refreshTableAppsChanged();
 
     void onSortStateClicked(int sortState);
     void updateSortStateCounts();
@@ -115,6 +121,10 @@ private:
 
     QMenu *m_timerMenu = nullptr;
     QActionGroup *m_timerMenuActions = nullptr;
+    AppGroupsMenu *m_groupsMenu = nullptr;
+    QAction *m_actAddRule = nullptr;
+    AppOptionMenu *m_proxyMenu = nullptr;
+    AppOptionMenu *m_bindMenu = nullptr;
     QAction *m_actAllowApp = nullptr;
     QAction *m_actBlockApp = nullptr;
     QAction *m_actAskApp = nullptr;

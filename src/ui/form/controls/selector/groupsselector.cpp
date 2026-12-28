@@ -17,6 +17,20 @@ GroupsSelector::GroupsSelector(QWidget *parent) :
             &GroupsSelector::onIdRemoved);
 }
 
+void GroupsSelector::setupFilter()
+{
+    menuButton()->setFlat(true);
+    hideListWindowButton();
+    setIsTristate(true);
+    enableZeroItem();
+}
+
+void GroupsSelector::resetFilter()
+{
+    setMask(0);
+    setUncheckedMask(0);
+}
+
 void GroupsSelector::retranslateUi()
 {
     MaskSelector::retranslateUi();
@@ -27,17 +41,24 @@ void GroupsSelector::retranslateUi()
                "or, without exclusive groups, ANY of its groups is enabled."));
 }
 
+QString GroupsSelector::groupText(const GroupRow &groupRow, const QString &text)
+{
+    return groupRow.exclusive ? text + ' ' + tr("(exclusive)") : text;
+}
+
 QString GroupsSelector::titleText() const
 {
     return tr("Groups");
+}
+
+QString GroupsSelector::zeroItemText() const
+{
+    return tr("No Group");
 }
 
 MaskSelectorItem GroupsSelector::itemAt(int row) const
 {
     const auto &groupRow = Fort::groupListModel()->groupRowAt(row);
 
-    const QString groupText =
-            groupRow.exclusive ? groupRow.groupName + ' ' + tr("(exclusive)") : groupRow.groupName;
-
-    return { groupRow.groupId, groupText };
+    return { groupRow.groupId, groupText(groupRow, groupRow.groupName) };
 }

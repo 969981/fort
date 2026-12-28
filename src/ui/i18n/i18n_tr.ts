@@ -2641,6 +2641,10 @@ Bir program yalnızca özel gruplarından HERHANGİ BİRİ etkinse veya
         <source>(exclusive)</source>
         <translation>(özel)</translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation>Grup yok</translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4319,6 +4323,10 @@ Lütfen aynı yolu kullanan başka bir programı dene.</translation>
         <translation>&apos; Programın Durumu Güncellenemiyor</translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation>Kural eklenemiyor: %1 zaten maksimum kural sayısına (%2) sahip.</translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation>Program Silinemiyor</translation>
     </message>
@@ -4364,6 +4372,10 @@ Lütfen aynı yolu kullanan başka bir programı dene.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Joker Ekle</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>Arayüz</translation>
     </message>
     <message>
         <source>Review Alerts</source>

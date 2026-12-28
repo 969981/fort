@@ -29,6 +29,10 @@ protected:
 
     QStringList modelPaths(Qt::CheckState systemState);
 
+    qint64 addGroupsApp(const QString &path, quint32 groups);
+
+    QVector<qint64> filterAppIds(const GroupFilter &filter);
+
 protected:
     IocContainer m_ioc;
 
@@ -82,6 +86,27 @@ QStringList AppListModelTest::modelPaths(Qt::CheckState systemState)
     return paths;
 }
 
+qint64 AppListModelTest::addGroupsApp(const QString &path, quint32 groups)
+{
+    App app;
+    app.appOriginPath = app.appPath = path;
+    app.groups = groups;
+    return m_confAppManager.addOrUpdateApp(app) ? app.appId : 0;
+}
+
+QVector<qint64> AppListModelTest::filterAppIds(const GroupFilter &filter)
+{
+    m_model.setGroupFilter(filter);
+    m_model.reset();
+
+    QVector<qint64> ids;
+    const int count = m_model.rowCount();
+    for (int row = 0; row < count; ++row) {
+        ids.append(m_model.appRowAt(row).appId);
+    }
+    return ids;
+}
+
 TEST_F(AppListModelTest, systemFilter)
 {
     const QString windowsPath = FileUtil::systemWindowsPath();
@@ -118,4 +143,63 @@ TEST_F(AppListModelTest, systemFilter)
     ASSERT_EQ(m_model.appStatesCount().allowed, otherPaths.size());
 
     ASSERT_EQ(modelPaths(Qt::PartiallyChecked).size(), systemPaths.size() + otherPaths.size());
+}
+
+TEST_F(AppListModelTest, clearGroupFilter)
+{
+    const qint64 app0 = addGroupsApp("c:\\test\\app0.exe", 0);
+    const qint64 app1 = addGroupsApp("c:\\test\\app1.exe", 1);
+    ASSERT_NE(app0, 0);
+    ASSERT_NE(app1, 0);
+
+    ASSERT_FALSE(m_model.hasFilters());
+
+    ASSERT_EQ(filterAppIds({ .includeMask = 1 << 1 }), QVector<qint64> { app1 });
+    ASSERT_TRUE(m_model.hasFilters());
+
+    m_model.clearFilters();
+    m_model.reset();
+    ASSERT_FALSE(m_model.hasFilters());
+    ASSERT_EQ(m_model.rowCount(), 2);
+}
+
+// The model's SQL is the same as GroupFilter::isMatched()
+TEST_F(AppListModelTest, groupFilterMatched)
+{
+    constexpr int groupsCount = 8; // of 3 Groups: the first ones and the last one
+
+    const auto groupsMask = [](int i) -> quint32 {
+        return quint32(i & 0x03) | ((i & 0x04) != 0 ? (quint32(1) << 31) : 0);
+    };
+
+    // With No Group
+    constexpr int idMasksCount = groupsCount * 2;
+
+    const auto idMask = [&](int i) -> quint64 {
+        return (quint64(groupsMask(i >> 1)) << 1) | quint64(i & 0x01);
+    };
+
+    QVector<qint64> appIds;
+    for (int i = 0; i < groupsCount; ++i) {
+        appIds.append(addGroupsApp(QString("c:\\test\\app%1.exe").arg(i), groupsMask(i)));
+        ASSERT_NE(appIds.last(), 0);
+    }
+
+    m_model.sort(int(AppListColumn::CreationTime), Qt::AscendingOrder);
+
+    for (int i = 0; i < idMasksCount * idMasksCount; ++i) {
+        const GroupFilter filter = {
+            .includeMask = idMask(i % idMasksCount),
+            .excludeMask = idMask(i / idMasksCount),
+        };
+
+        QVector<qint64> matchedAppIds;
+        for (int j = 0; j < groupsCount; ++j) {
+            if (filter.isMatched(groupsMask(j))) {
+                matchedAppIds.append(appIds[j]);
+            }
+        }
+
+        ASSERT_EQ(filterAppIds(filter), matchedAppIds) << i;
+    }
 }

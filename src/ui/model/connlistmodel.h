@@ -13,6 +13,7 @@ class StatConnManager;
 struct ConnRow : TableRow, Conn
 {
     quint32 confAppId = 0;
+    quint32 inheritConfAppId = 0;
 
     qint64 connId = 0;
     qint64 appId = 0;
@@ -40,6 +41,7 @@ public:
     QString rowsAsFilter(const QVector<int> &rows) const;
 
     // The columns are of the sqlBase(), without the sqlExtraColumns()
+    static constexpr int connRowColumnCount = 32;
     static void fillConnRow(ConnRow &connRow, const SqliteStmt &stmt);
 
     // The connection's text, tool tip, icon or font

@@ -46,6 +46,10 @@ public:
     virtual bool purgeApps();
     virtual bool updateAppsBlocked(const QVector<qint64> &appIdList, App::Action action);
     virtual bool updateAppsTimer(const QVector<qint64> &appIdList, int minutes);
+    virtual bool updateAppsGroup(const QVector<qint64> &appIdList, quint8 groupId, bool enabled);
+    virtual bool addAppsRule(const QVector<qint64> &appIdList, quint16 ruleId);
+    virtual bool updateAppsProxy(const QVector<qint64> &appIdList, quint8 proxyId);
+    virtual bool updateAppsBind(const QVector<qint64> &appIdList, quint8 bindId);
 
     bool walkApps(const std::function<walkAppsCallback> &func) const override;
 
@@ -80,13 +84,23 @@ private:
 
     void beginAddOrUpdateApp(App &app, bool onlyUpdate, bool &ok);
     void endAddOrUpdateApp(const App &app, bool onlyUpdate);
+    void endUpdateApps(const QVector<qint64> &changedAppIdList);
 
     bool deleteApp(qint64 appId, bool &isWildcard);
 
     bool updateAppBlocked(qint64 appId, App::Action action, bool &isWildcard);
     bool checkAppBlockedChanged(App &app, App::Action action);
 
+    template<class Func>
+    bool updateAppsBatch(const QVector<qint64> &appIdList, Func &&updateFn);
+
+    // The newValue gets the program's old one
+    template<class T, class Func>
+    bool updateAppsField(
+            const QVector<qint64> &appIdList, T App::*field, const char *sql, Func &&newValue);
+
     bool updateAppTimer(qint64 appId, QDateTime scheduleTime, bool &isWildcard);
+    bool addAppRule(App &app, quint16 ruleId, bool &changed);
 
     bool saveAppBlocked(const App &app);
     bool saveAppTimer(const App &app);

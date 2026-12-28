@@ -2641,6 +2641,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <source>(exclusive)</source>
         <translation>(独有的)</translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation>无组</translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4320,6 +4324,10 @@ Please check other program with the same path.</source>
         <translation>无法更新应用程序状态</translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation>无法添加规则：%1 已达到最大规则数（%2）。</translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation>无法删除应用程序</translation>
     </message>
@@ -4365,6 +4373,10 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>添加通配符</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>接口</translation>
     </message>
     <message>
         <source>Review Alerts</source>

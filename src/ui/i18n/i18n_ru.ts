@@ -2641,6 +2641,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <source>(exclusive)</source>
         <translation>(эксклюзивная)</translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation>Без групп</translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4320,6 +4324,10 @@ Please check other program with the same path.</source>
         <translation>Невозможно обновить состояние программы</translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation>Невозможно добавить правило: %1 уже имеет максимальное количество правил (%2).</translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation>Невозможно удалить программу</translation>
     </message>
@@ -4365,6 +4373,10 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>Добавить маску</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>Интерфейс</translation>
     </message>
     <message>
         <source>Review Alerts</source>

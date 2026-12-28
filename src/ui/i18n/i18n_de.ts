@@ -2641,6 +2641,10 @@ oder, ohne exklusive Gruppen, IRGENDEINE seiner Gruppen aktiviert ist.</translat
         <source>(exclusive)</source>
         <translation>(exklusiv)</translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation>Keine Gruppe</translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4320,6 +4324,10 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
         <translation>Programmstatus kann nicht aktualisiert werden</translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation>Regel kann nicht hinzugefügt werden: %1 hat bereits die maximale Anzahl an Regeln (%2).</translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation>Programm kann nicht gelöscht werden</translation>
     </message>
@@ -4365,6 +4373,10 @@ Bitte prüfen Sie ein anderes Programm mit demselben Pfad.</translation>
     <message>
         <source>Add Wildcard</source>
         <translation>Platzhalter hinzufügen</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>Schnittstelle</translation>
     </message>
     <message>
         <source>Review Alerts</source>

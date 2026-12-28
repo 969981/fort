@@ -2569,6 +2569,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <source>(exclusive)</source>
         <translation></translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation></translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4229,6 +4233,10 @@ Please check other program with the same path.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation></translation>
     </message>
@@ -4273,6 +4281,10 @@ Please check other program with the same path.</source>
     </message>
     <message>
         <source>Add Wildcard</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Interface</source>
         <translation></translation>
     </message>
     <message>

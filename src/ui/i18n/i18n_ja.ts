@@ -2641,6 +2641,10 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <source>(exclusive)</source>
         <translation>(排他的)</translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation>グループなし</translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4320,6 +4324,10 @@ Please check other program with the same path.</source>
         <translation>プログラムの状態を更新できません</translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation>ルールを追加できません: %1 にはすでに最大数のルール (%2) が設定されています。</translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation>プログラムを削除できません</translation>
     </message>
@@ -4365,6 +4373,10 @@ Please check other program with the same path.</source>
     <message>
         <source>Add Wildcard</source>
         <translation>ワイルドカードの追加</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>インターフェイス</translation>
     </message>
     <message>
         <source>Review Alerts</source>

@@ -6,6 +6,7 @@
 #include <sqlite/sqlite_types.h>
 
 #include <conf/app.h>
+#include <util/conf/groupfilter.h>
 #include <util/model/ftstablesqlmodel.h>
 
 #include "applistcolumn.h"
@@ -63,10 +64,9 @@ public:
     FilterFlags filterValues() const { return m_filterValues; }
     void setFilterValue(FilterFlag v, Qt::CheckState checkState);
 
-    quint32 filterGroups() const { return m_filterGroups; }
-    void setFilterGroups(quint32 v);
+    void setGroupFilter(const GroupFilter &v);
 
-    bool hasFilters() const { return m_filters != FilterNone || m_filterGroups != 0; }
+    bool hasFilters() const { return m_filters != FilterNone || !m_groupFilter.isEmpty(); }
 
     void clearFilters();
 
@@ -86,6 +86,9 @@ public:
 
     static QString columnName(const AppListColumn column);
 
+public slots:
+    void refresh() override;
+
 signals:
     void sortStateChanged();
     void filtersChanged();
@@ -104,6 +107,7 @@ protected:
 
     void addSqlFilter(QStringList &list, const QString &name, FilterFlag flag) const;
     void addSqlObsoleteFilter(QStringList &list) const;
+    void addSqlGroupFilter(QStringList &list) const;
 
 private:
     void updateObsoleteAppIds(bool enabled);
@@ -121,7 +125,7 @@ private:
     FilterFlags m_filters = FilterNone;
     FilterFlags m_filterValues = FilterNone;
 
-    quint32 m_filterGroups = 0;
+    GroupFilter m_groupFilter;
 
     QString m_obsoleteAppIds;
 

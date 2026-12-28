@@ -98,12 +98,12 @@ void AppListModel::setFilterValue(FilterFlag v, Qt::CheckState checkState)
     resetLater();
 }
 
-void AppListModel::setFilterGroups(quint32 v)
+void AppListModel::setGroupFilter(const GroupFilter &v)
 {
-    if (m_filterGroups == v)
+    if (m_groupFilter == v)
         return;
 
-    m_filterGroups = v;
+    m_groupFilter = v;
     emit filtersChanged();
 
     resetLater();
@@ -114,7 +114,7 @@ void AppListModel::clearFilters()
     m_filterValues = FilterNone;
     m_obsoleteAppIds.clear();
 
-    setFilterGroups(0);
+    setGroupFilter({});
     setFilters(FilterNone);
 }
 
@@ -380,9 +380,7 @@ QString AppListModel::sqlWhere() const
         addSqlFilter(list, sqlSystemApp, FilterSystem);
     }
 
-    if (filterGroups() != 0) {
-        list << QString("(t.groups_mask & %1) <> 0").arg(filterGroups());
-    }
+    addSqlGroupFilter(list);
 
     if (!list.isEmpty()) {
         sql += QLatin1String(sql.isEmpty() ? " WHERE " : " AND ") + list.join(" AND ");
@@ -482,6 +480,19 @@ void AppListModel::addSqlObsoleteFilter(QStringList &list) const
     addSqlFilter(list, "(t.app_id IN (" + m_obsoleteAppIds + "))", FilterObsolete);
 }
 
+// The same as GroupFilter::isMatched()
+void AppListModel::addSqlGroupFilter(QStringList &list) const
+{
+    static const QString idMask = "((t.groups_mask << 1) | (t.groups_mask = 0))";
+
+    if (m_groupFilter.includeMask != 0) {
+        list << QString("(%1 & %2) <> 0").arg(idMask, QString::number(m_groupFilter.includeMask));
+    }
+    if (m_groupFilter.excludeMask != 0) {
+        list << QString("(%1 & %2) = 0").arg(idMask, QString::number(m_groupFilter.excludeMask));
+    }
+}
+
 void AppListModel::updateObsoleteAppIds(bool enabled)
 {
     m_obsoleteAppIds.clear();
@@ -499,6 +510,21 @@ void AppListModel::updateObsoleteAppIds(bool enabled)
     }
 
     m_obsoleteAppIds = list.join(',');
+}
+
+void AppListModel::refresh()
+{
+    const int oldRowCount = sqlRowCount();
+
+    invalidateRowCache();
+
+    // The changed programs may leave the filtered list or come back to it
+    if (oldRowCount >= 0 && rowCount() != oldRowCount) {
+        reset();
+        return;
+    }
+
+    emitColumnsChanged(0, columnCount() - 1);
 }
 
 QString AppListModel::columnName(const AppListColumn column)

@@ -13,6 +13,24 @@ using namespace Fort;
 
 namespace {
 
+// The programs' ids are the first argument
+QVariantList appIdListArgs(const QVector<qint64> &appIdList)
+{
+    QVariantList appIdVarList;
+    VariantUtil::vectorToList(appIdList, appIdVarList);
+
+    QVariantList args;
+    VariantUtil::addToList(args, QVariant(appIdVarList));
+    return args;
+}
+
+QVector<qint64> argsAppIdList(const QVariantList &args)
+{
+    QVector<qint64> appIdList;
+    VariantUtil::listToVector(args.value(0).toList(), appIdList);
+    return appIdList;
+}
+
 bool processConfAppManager_addOrUpdateAppPath(
         ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
 {
@@ -37,8 +55,7 @@ bool processConfAppManager_updateAppName(
 bool processConfAppManager_deleteApps(
         ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
 {
-    QVector<qint64> appIdList;
-    VariantUtil::listToVector(p.args.value(0).toList(), appIdList);
+    const auto appIdList = argsAppIdList(p.args);
 
     return confAppManager->deleteApps(appIdList);
 }
@@ -58,8 +75,7 @@ bool processConfAppManager_purgeApps(ConfAppManager *confAppManager,
 bool processConfAppManager_updateAppsBlocked(
         ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
 {
-    QVector<qint64> appIdList;
-    VariantUtil::listToVector(p.args.value(0).toList(), appIdList);
+    const auto appIdList = argsAppIdList(p.args);
 
     return confAppManager->updateAppsBlocked(appIdList, App::Action(p.args.value(1).toInt()));
 }
@@ -67,10 +83,42 @@ bool processConfAppManager_updateAppsBlocked(
 bool processConfAppManager_updateAppsTimer(
         ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
 {
-    QVector<qint64> appIdList;
-    VariantUtil::listToVector(p.args.value(0).toList(), appIdList);
+    const auto appIdList = argsAppIdList(p.args);
 
     return confAppManager->updateAppsTimer(appIdList, p.args.value(1).toInt());
+}
+
+bool processConfAppManager_updateAppsGroup(
+        ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
+{
+    const auto appIdList = argsAppIdList(p.args);
+
+    return confAppManager->updateAppsGroup(
+            appIdList, quint8(p.args.value(1).toUInt()), p.args.value(2).toBool());
+}
+
+bool processConfAppManager_addAppsRule(
+        ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
+{
+    const auto appIdList = argsAppIdList(p.args);
+
+    return confAppManager->addAppsRule(appIdList, quint16(p.args.value(1).toUInt()));
+}
+
+bool processConfAppManager_updateAppsProxy(
+        ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
+{
+    const auto appIdList = argsAppIdList(p.args);
+
+    return confAppManager->updateAppsProxy(appIdList, quint8(p.args.value(1).toUInt()));
+}
+
+bool processConfAppManager_updateAppsBind(
+        ConfAppManager *confAppManager, const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
+{
+    const auto appIdList = argsAppIdList(p.args);
+
+    return confAppManager->updateAppsBind(appIdList, quint8(p.args.value(1).toUInt()));
 }
 
 bool processConfAppManager_importAppsBackup(
@@ -97,6 +145,10 @@ static const processConfAppManager_func processConfAppManager_funcList[] = {
     &processConfAppManager_purgeApps, // Rpc_ConfAppManager_purgeApps,
     &processConfAppManager_updateAppsBlocked, // Rpc_ConfAppManager_updateAppsBlocked,
     &processConfAppManager_updateAppsTimer, // Rpc_ConfAppManager_updateAppsTimer,
+    &processConfAppManager_updateAppsGroup, // Rpc_ConfAppManager_updateAppsGroup,
+    &processConfAppManager_addAppsRule, // Rpc_ConfAppManager_addAppsRule,
+    &processConfAppManager_updateAppsProxy, // Rpc_ConfAppManager_updateAppsProxy,
+    &processConfAppManager_updateAppsBind, // Rpc_ConfAppManager_updateAppsBind,
     &processConfAppManager_importAppsBackup, // Rpc_ConfAppManager_importAppsBackup,
     &processConfAppManager_updateDriverConf, // Rpc_ConfAppManager_updateDriverConf,
 };
@@ -134,13 +186,8 @@ bool ConfAppManagerRpc::updateAppName(qint64 appId, const QString &appName)
 
 bool ConfAppManagerRpc::deleteApps(const QVector<qint64> &appIdList)
 {
-    QVariantList appIdVarList;
-    VariantUtil::vectorToList(appIdList, appIdVarList);
-
-    QVariantList args;
-    VariantUtil::addToList(args, QVariant(appIdVarList));
-
-    return rpcManager()->doOnServer(Control::Rpc_ConfAppManager_deleteApps, args);
+    return rpcManager()->doOnServer(
+            Control::Rpc_ConfAppManager_deleteApps, appIdListArgs(appIdList));
 }
 
 bool ConfAppManagerRpc::clearAlerts()
@@ -155,11 +202,7 @@ bool ConfAppManagerRpc::purgeApps()
 
 bool ConfAppManagerRpc::updateAppsBlocked(const QVector<qint64> &appIdList, App::Action action)
 {
-    QVariantList appIdVarList;
-    VariantUtil::vectorToList(appIdList, appIdVarList);
-
-    QVariantList args;
-    VariantUtil::addToList(args, QVariant(appIdVarList));
+    QVariantList args = appIdListArgs(appIdList);
     args << int(action);
 
     return rpcManager()->doOnServer(Control::Rpc_ConfAppManager_updateAppsBlocked, args);
@@ -167,14 +210,43 @@ bool ConfAppManagerRpc::updateAppsBlocked(const QVector<qint64> &appIdList, App:
 
 bool ConfAppManagerRpc::updateAppsTimer(const QVector<qint64> &appIdList, int minutes)
 {
-    QVariantList appIdVarList;
-    VariantUtil::vectorToList(appIdList, appIdVarList);
-
-    QVariantList args;
-    VariantUtil::addToList(args, QVariant(appIdVarList));
+    QVariantList args = appIdListArgs(appIdList);
     args << minutes;
 
     return rpcManager()->doOnServer(Control::Rpc_ConfAppManager_updateAppsTimer, args);
+}
+
+bool ConfAppManagerRpc::updateAppsGroup(
+        const QVector<qint64> &appIdList, quint8 groupId, bool enabled)
+{
+    QVariantList args = appIdListArgs(appIdList);
+    args << int(groupId) << enabled;
+
+    return rpcManager()->doOnServer(Control::Rpc_ConfAppManager_updateAppsGroup, args);
+}
+
+bool ConfAppManagerRpc::addAppsRule(const QVector<qint64> &appIdList, quint16 ruleId)
+{
+    QVariantList args = appIdListArgs(appIdList);
+    args << int(ruleId);
+
+    return rpcManager()->doOnServer(Control::Rpc_ConfAppManager_addAppsRule, args);
+}
+
+bool ConfAppManagerRpc::updateAppsProxy(const QVector<qint64> &appIdList, quint8 proxyId)
+{
+    QVariantList args = appIdListArgs(appIdList);
+    args << int(proxyId);
+
+    return rpcManager()->doOnServer(Control::Rpc_ConfAppManager_updateAppsProxy, args);
+}
+
+bool ConfAppManagerRpc::updateAppsBind(const QVector<qint64> &appIdList, quint8 bindId)
+{
+    QVariantList args = appIdListArgs(appIdList);
+    args << int(bindId);
+
+    return rpcManager()->doOnServer(Control::Rpc_ConfAppManager_updateAppsBind, args);
 }
 
 bool ConfAppManagerRpc::importAppsBackup(const QString &path)

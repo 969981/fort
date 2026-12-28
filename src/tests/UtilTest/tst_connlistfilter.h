@@ -80,3 +80,17 @@ TEST_F(ConnListFilterTest, reset)
     ASSERT_TRUE(filter.isEmpty());
     ASSERT_TRUE(filter.isMatched(conn));
 }
+
+TEST_F(ConnListFilterTest, groups)
+{
+    ConnListFilter filter;
+    filter.setGroupFilter({ .includeMask = 1 });
+
+    ASSERT_FALSE(filter.isEmpty());
+
+    // The program's Groups are matched by the search
+    ASSERT_TRUE(filter.isMatched(Conn()));
+
+    filter.setGroupFilter({});
+    ASSERT_TRUE(filter.isEmpty());
+}

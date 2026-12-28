@@ -13,6 +13,17 @@
 #include "connlistmodel.h"
 #include "connrowcomparator.h"
 
+class ConnTextMatcher;
+
+// The Programs' Groups, without the Programs without Groups
+struct ConnAppGroups
+{
+    bool operator==(const ConnAppGroups &o) const = default;
+
+    QHash<qint64, quint32> byId; // by conf_app_id
+    QHash<QString, quint32> byPath; // of the not wildcard Programs
+};
+
 class ConnSearchModel : public ConnListModel
 {
     Q_OBJECT
@@ -62,6 +73,7 @@ signals:
 
 public slots:
     void updateSearchLater();
+    void refreshAppGroups();
 
 protected slots:
     void updateConnIdRange() override;
@@ -131,6 +143,10 @@ private:
     /* The applied limit, else the maximum */
     int foundConnsLimit() const;
 
+    static ConnAppGroups loadAppGroups();
+    quint32 appGroups(const ConnRow &connRow) const;
+    bool isConnMatched(const ConnRow &connRow, ConnTextMatcher &textMatcher) const;
+
     QString sqlSearch(bool isBefore) const;
     void loadConnRowsBySql(
             const QString &sql, qint64 connId, int count, QVector<ConnRow> &connRows);
@@ -182,6 +198,7 @@ private:
     TextMatcher m_textMatcher;
 
     QHash<qint64, QString> m_appPaths; // by app_id-s of the loaded rows
+    ConnAppGroups m_appGroups; // for the applied filter by Groups, else empty
 
     QVector<ConnRow> m_connRows; // matched, ascending by conn_id
     SortedIndexes m_sortedIndexes; // of m_connRows by the rows, when sorted by another column

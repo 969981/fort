@@ -2641,6 +2641,10 @@ hoặc nếu không có nhóm độc quyền, BẤT KỲ nhóm nào của nó đ
         <source>(exclusive)</source>
         <translation>(độc quyền)</translation>
     </message>
+    <message>
+        <source>No Group</source>
+        <translation>Không có nhóm</translation>
+    </message>
 </context>
 <context>
     <name>GroupsWindow</name>
@@ -4320,6 +4324,10 @@ Vui lòng kiểm tra chương trình khác có cùng đường dẫn.</translati
         <translation>Không thể cập nhật trạng thái của chương trình</translation>
     </message>
     <message>
+        <source>Cannot add rule: %1 already has the maximum number of rules (%2).</source>
+        <translation>Không thể thêm quy tắc: %1 đã đạt số lượng quy tắc tối đa (%2).</translation>
+    </message>
+    <message>
         <source>Cannot delete program</source>
         <translation>Không thể xóa chương trình</translation>
     </message>
@@ -4365,6 +4373,10 @@ Vui lòng kiểm tra chương trình khác có cùng đường dẫn.</translati
     <message>
         <source>Add Wildcard</source>
         <translation>Thêm ký tự đại diện</translation>
+    </message>
+    <message>
+        <source>Interface</source>
+        <translation>Giao diện mạng</translation>
     </message>
     <message>
         <source>Review Alerts</source>
