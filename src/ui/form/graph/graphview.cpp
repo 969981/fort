@@ -15,6 +15,7 @@
 #include <user/iniuser.h>
 #include <util/dateutil.h>
 #include <util/guiutil.h>
+#include <util/net/myipfetcher.h>
 #include <util/osutil.h>
 
 using namespace Fort;
@@ -153,6 +154,7 @@ void GraphView::updateSpeedLayout(const IniGraph &ini)
     m_plot->setSpeedPosition(GraphTypes::speedPositionByIndex(ini.speedPosition()));
     m_plot->setSpeedInside(ini.speedInside());
     m_plot->setSpeedSwapped(ini.speedSwapped());
+    m_plot->setFlagVisible(ini.showFlag());
 }
 
 void GraphView::setupTimer()
@@ -197,6 +199,7 @@ void GraphView::updateGraph()
         return;
 
     updateSpeed(unixTime - 1); // the last complete second
+    updateFlag();
 
     m_plot->replot();
 }
@@ -213,6 +216,18 @@ void GraphView::updateSpeed(qint64 unixTime)
     }
 
     emit speedUpdated(inText, outText);
+}
+
+void GraphView::updateFlag()
+{
+    if (!m_plot->flagVisible())
+        return;
+
+    const auto fetcher = myIpFetcher();
+
+    fetcher->fetchIfExpired();
+
+    m_plot->setFlagIconPath(fetcher->info().flagIconPath());
 }
 
 GraphPlot::ColorArray GraphView::getColors(const IniGraph &ini)

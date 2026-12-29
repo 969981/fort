@@ -60,7 +60,7 @@ private:
     void updateSpeedLimitCombos();
     void fillSpeedLimitCombos();
     void updateProxyCombo();
-    void updateDefaultProxyItem();
+    void updateDefaultProxyItems();
     void updateBindCombo();
 
     int filterListCurrentIndex() const;
@@ -76,7 +76,8 @@ private:
     QLabel *m_labelBlock = nullptr;
     QCheckBox *m_cbBlockInbound = nullptr;
     QCheckBox *m_cbBlockOutbound = nullptr;
-    QCheckBox *m_cbLanOnly = nullptr;
+    QCheckBox *m_cbBlockInet = nullptr;
+    QCheckBox *m_cbBlockLan = nullptr;
     ZonesSelector *m_btZones = nullptr;
     QLabel *m_labelProxy = nullptr;
     QComboBox *m_comboProxy = nullptr;

@@ -7,14 +7,17 @@
 
 #include <common/common_types.h>
 
+#include <conf/defaultproxy.h>
 #include <conf/rule.h>
 #include <util/conf/connapp.h>
 
 class App
 {
 public:
-    // The proxyId of the conf's default Proxy
-    static constexpr quint8 ProxyIdDefault = 0xFF;
+    // The special proxyId-s
+    static constexpr quint8 ProxyIdUnset = 0; // the default Proxy, when it's of all Programs
+    static constexpr quint8 ProxyIdNone = 0xFE; // always without a Proxy
+    static constexpr quint8 ProxyIdDefault = 0xFF; // the conf's default Proxy
 
     enum Action : qint8 {
         ActionBlock = 0,
@@ -26,6 +29,7 @@ public:
 
     bool isFlagsEqual(const App &o) const;
     bool isBaseFlagsEqual(const App &o) const;
+    bool isBlockFlagsEqual(const App &o) const;
     bool isExtraFlagsEqual(const App &o) const;
     bool isZonesEqual(const App &o) const;
     bool isSpeedLimitsEqual(const App &o) const;
@@ -57,13 +61,11 @@ public:
     bool hasZone() const;
     bool hasFilters() const;
     bool hasSpeedLimit() const;
-    bool hasProxy() const;
-    bool hasDefaultProxy() const;
     bool hasBind() const;
     bool hasRule() const;
 
     FORT_SPEED_LIMIT_IDS activeSpeedLimits() const;
-    quint8 activeProxyId(quint8 defaultProxyId) const;
+    quint8 activeProxyId(const DefaultProxy &defaultProxy) const;
 
 public:
     bool isWildcard : 1 = false;
@@ -73,7 +75,8 @@ public:
     bool killChild : 1 = false;
     bool blockInbound : 1 = false;
     bool blockOutbound : 1 = false;
-    bool lanOnly : 1 = false;
+    bool blockInet : 1 = false;
+    bool blockLan : 1 = false;
     bool parked : 1 = false;
     bool logStat : 1 = true;
     bool logAllowedConn : 1 = true;

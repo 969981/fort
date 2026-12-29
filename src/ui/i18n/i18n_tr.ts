@@ -407,6 +407,10 @@ Localhost üzerindeki sunucu programına da izin verilmesi gerekir.</translation
         <translation>Giden Bağlantıları Engelle</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>LAN Trafiğini Engelle</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Kalan Süre: %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</tra
         <translation>DNS Yönlendiriciye Sorgu</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>LAN&apos;ı Engelle</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Bilinmeyen</translation>
     </message>
@@ -1155,6 +1163,10 @@ Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</tra
     <message>
         <source>Proxy: %1</source>
         <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>Doğrudan, DNS İstemcisinin sorgusu olarak, proxy üzerinden değil: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Hizmet olmadan diğer programlarınkiler gibi filtrelenir.</translation>
         <translation>Hızı göster</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>Ülkemin bayrağını göster</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>Tablo gösterilirken, Ayarlar&apos;daki &quot;IP adresimi denetleme aralığı&quot; değerine göre
+genel IP adresinin ülkesini şifrelenmemiş HTTP ile ip-api.com adresinden iste.
+
+Adres ve şehri tablonun açılır penceresinde gösterilir.</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>Hız Etiketi Yazı Tipi:</translation>
     </message>
@@ -2531,6 +2557,10 @@ Hizmet olmadan diğer programlarınkiler gibi filtrelenir.</translation>
     <message>
         <source>Other</source>
         <translation>Diğer</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>IP Adresim</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ Bir program yalnızca özel gruplarından HERHANGİ BİRİ etkinse veya
         <translation>Filtreleme Modu: </translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>IP adresimi denetleme aralığı:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>Daha kısa aralık değişikliği daha erken fark eder, ancak daha çok bağlantı oluşturur.
+ip-api.com bir IP adresinden dakikada 45 isteğe izin verir.</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 saniye</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 saniye</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Özel</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 saniye</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 saniye</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 saniye</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 Dakika</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> Saniye</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>Tek Tıklama</translation>
     </message>
@@ -3438,6 +3510,10 @@ Veya bir pencereyi menüsündeki &quot;Fort&apos;a Yerleştir&quot; öğesiyle b
     <message>
         <source>Request failed</source>
         <translation>İstek başarısız oldu</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>İstek sınırına ulaşıldı</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ böylece trafik güvenlik duvarı başlamadan önce ve durdurulmuşken engelleni
         <translation>İnternet Trafiğini Engelle </translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>LAN Trafiğini Engelle
+
+Yalnızca &apos;Yerel Ağı Filtrele&apos; açıkken uygulanır</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>Proxy:</translation>
     </message>
@@ -4189,10 +4277,6 @@ Programın proxy&apos;si varsa kullanılmaz.</translation>
     <message>
         <source>No Limit</source>
         <translation>Sınır Yok</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>Proxy Yok</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4742,12 +4826,46 @@ DNS Yönlendirici&apos;nin üst DNS sunucularına gönderir.
         <translation>Varsayılan Proxy</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>Proxy Yok</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>Ayarlanmadı (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>Kapalı</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>Varsayılan (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>Tüm Programlar için Varsayılan Proxy</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>Proxy seçilmemiş programlar Varsayılan Proxy&apos;yi kullanır; listede olmayanlar,
+Windows hizmetleri ve System de buna dahildir.
+
+Windows&apos;un DNS sorguları (\SvcHost\Dnscache) doğrudan gider. Bunları proxy üzerinden göndermek
+için DNS Yönlendirici&apos;yi ve proxy&apos;nin &quot;DNS&apos;i Proxy&apos;le&quot; seçeneğini açın.
+
+Yalnızca TCP ve UDP proxy üzerinden geçer: İnternet&apos;e giden ping ve diğer protokoller
+engellenir, HTTP proxy ile UDP de engellenir.
+
+İnternete bağlanan yerel proxy&apos;nin programı için &quot;Proxy Yok&quot; seçin.</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5386,12 +5504,12 @@ böylece Fort onu diğer hizmetlerden ayrı görebilir</translation>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall sitelerin host adlarını kendisi çözümleyebilir. Programların bağlantılarını host adlarına göre filtrelemek ve Host Bölgelerindeki adları (ör. reklamları) engellemek için gereklidir.
-
-İhtiyacınız yoksa kapalı bırakın.</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall sitelerin host adlarını kendisi çözümleyebilir. Programların bağlantılarını host adlarına göre filtrelemek ve Host Bölgelerindeki adları (ör. reklamları) engellemek için gereklidir.</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>İhtiyacınız yoksa kapalı bırakın.</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5453,12 +5571,12 @@ If you don&apos;t need it, leave it off.</source>
         <translation>Filtreleme Modu</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>Filtreleme Modu, henüz Programlar listesinde olmayan programlar hakkında karar verir.
-
-Tepsi simgesinin menüsünden veya Ayarlar&apos;dan istediğiniz zaman değiştirilebilir.</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>Filtreleme Modu, henüz Programlar listesinde olmayan programlar hakkında karar verir.</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>Tepsi simgesinin menüsünden veya Ayarlar&apos;dan istediğiniz zaman değiştirilebilir.</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5488,12 +5606,12 @@ Tepsi simgesinin menüsünden veya Ayarlar&apos;dan istediğiniz zaman değişti
         <translation>Zamanlama</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall güncel verileri bir zamanlamaya göre kendisi indirebilir.
-
-Görevlerin aralıkları Ayarlar&apos;ın Zamanlama sekmesindedir.</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall güncel verileri bir zamanlamaya göre kendisi indirebilir.</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>Görevlerin aralıkları Ayarlar&apos;ın Zamanlama sekmesindedir.</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5515,12 +5633,12 @@ Görevlerin aralıkları Ayarlar&apos;ın Zamanlama sekmesindedir.</translation>
         <translation>Temel Hizmetler</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>Windows ve programların çoğu ağ ile çalışmak için bu hizmetlere ihtiyaç duyar.
-
-İşaretli olanlar Programlar listesine izinli olarak eklenir; böylece hiçbir Filtreleme Modunda engellenmez veya sorulmazlar.</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>Windows ve programların çoğu ağ ile çalışmak için bu hizmetlere ihtiyaç duyar.</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>İşaretli olanlar Programlar listesine izinli olarak eklenir; böylece hiçbir Filtreleme Modunda engellenmez veya sorulmazlar.</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5562,12 +5680,12 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
         <translation>İstatistikler</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall, programların trafiğini ve bağlantılarını daha sonra göstermek için toplayabilir. Veriler bu bilgisayarda kalır.
-
-Saklama süreleri Ayarlar&apos;ın İstatistikler sekmesindedir.</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall, programların trafiğini ve bağlantılarını daha sonra göstermek için toplayabilir. Veriler bu bilgisayarda kalır.</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Saklama süreleri Ayarlar&apos;ın İstatistikler sekmesindedir.</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

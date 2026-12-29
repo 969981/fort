@@ -398,6 +398,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation></translation>
     </message>
@@ -1111,6 +1115,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation></translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation></translation>
     </message>
@@ -1140,6 +1148,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     </message>
     <message>
         <source>Proxy: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
         <translation></translation>
     </message>
     <message>
@@ -2345,6 +2357,17 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation></translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation></translation>
     </message>
@@ -2453,6 +2476,10 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     </message>
     <message>
         <source>Other</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>My IP</source>
         <translation></translation>
     </message>
 </context>
@@ -2941,6 +2968,47 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation></translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation></translation>
     </message>
@@ -3355,6 +3423,10 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <name>MyIpFetcher</name>
     <message>
         <source>Request failed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
         <translation></translation>
     </message>
 </context>
@@ -4056,6 +4128,16 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation></translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation></translation>
     </message>
@@ -4094,10 +4176,6 @@ It isn&apos;t used, when the program has a proxy.</source>
     </message>
     <message>
         <source>No Limit</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
         <translation></translation>
     </message>
     <message>
@@ -4633,11 +4711,36 @@ Needs the DNS Forwarder with its upstream DNS servers.</source>
         <translation></translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation></translation>
     </message>
     <message>
         <source>Default (%1)</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
         <translation></translation>
     </message>
     <message>
@@ -5271,9 +5374,11 @@ so Fort can see it separately from the other services</source>
         <translation></translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
         <translation></translation>
     </message>
     <message>
@@ -5336,9 +5441,11 @@ If you don&apos;t need it, leave it off.</source>
         <translation></translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
         <translation></translation>
     </message>
     <message>
@@ -5369,9 +5476,11 @@ It can be changed at any time by the tray icon&apos;s menu or in the Options.</s
         <translation></translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
         <translation></translation>
     </message>
     <message>
@@ -5394,9 +5503,11 @@ The tasks&apos; intervals are in the Schedule tab of the Options.</source>
         <translation></translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
         <translation></translation>
     </message>
     <message>
@@ -5439,9 +5550,11 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
         <translation></translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
         <translation></translation>
     </message>
     <message>

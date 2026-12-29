@@ -41,7 +41,7 @@ enum FortConnReason {
     FORT_CONN_REASON_PROGRAM,
     FORT_CONN_REASON_GROUP,
     FORT_CONN_REASON_FILTER_MODE,
-    FORT_CONN_REASON_LAN_ONLY,
+    FORT_CONN_REASON_BLOCK_INET,
     FORT_CONN_REASON_ZONE,
     FORT_CONN_REASON_RULE,
     FORT_CONN_REASON_RULE_GLOB_PRE,
@@ -65,6 +65,7 @@ enum FortConnReason {
     FORT_CONN_REASON_BIND_BLOCKED, /* the program's connection isn't bound to its interface */
     FORT_CONN_REASON_PROXY_REDIRECT_LOST, /* the relay would drop the proxied connection */
     FORT_CONN_REASON_DNS_FORWARDER_QUERY, /* the program asks the DNS Forwarder */
+    FORT_CONN_REASON_BLOCK_LAN,
     FORT_CONN_REASON_COUNT,
 };
 

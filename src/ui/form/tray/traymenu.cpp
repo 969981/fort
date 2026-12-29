@@ -264,6 +264,9 @@ void TrayMenu::retranslateProxyMenu()
 {
     m_proxyMenu->setTitle(tr("Default Proxy"));
     m_proxyMenu->actions().constFirst()->setText(tr("Off"));
+
+    m_proxyAllProgramsAction->setText(ProxyListModel::allProgramsText());
+    m_proxyAllProgramsAction->setToolTip(ProxyListModel::allProgramsToolTip());
 }
 
 void TrayMenu::setupUi()
@@ -331,6 +334,7 @@ void TrayMenu::setupTopActions()
     m_filterModeMenuAction->setObjectName("filterModeMenuAction");
 
     m_proxyMenu = addSelectMenu();
+    m_proxyMenu->setToolTipsVisible(true);
 }
 
 void TrayMenu::setupOptionsMenu()
@@ -514,7 +518,10 @@ void TrayMenu::updateMenuFlags()
     MenuUtil::selectMenuAction(m_filterModeMenu, conf().filterMode());
 
     m_proxyMenu->setEnabled(editEnabled);
-    selectProxyMenuAction(m_proxyMenu, conf().defaultProxyId());
+    selectProxyMenuAction(m_proxyMenu, conf().defaultProxy().proxyId);
+
+    m_proxyAllProgramsAction->setEnabled(conf().defaultProxy().proxyId != 0);
+    m_proxyAllProgramsAction->setChecked(conf().defaultProxy().allPrograms);
 
     updateActionsEnabled(m_groupFlagActions, editEnabled);
     updateActionsEnabled(m_ruleActions, editEnabled);
@@ -567,6 +574,11 @@ void TrayMenu::updateProxyActions()
         a->setText(name);
     });
 
+    m_proxyMenu->addSeparator();
+
+    m_proxyAllProgramsAction = MenuUtil::addAction(
+            m_proxyMenu, { QString(), nullptr, nullptr, QVariant(), /*checkable=*/true });
+
     retranslateProxyMenu();
 
     const bool isProxyVisible = (Proxy::isSupported() && proxyListModel->rowCount() > 0);
@@ -602,7 +614,10 @@ void TrayMenu::saveTrayFlags()
 
     const QAction *proxyAction = m_proxyMenu->defaultAction();
     if (proxyAction) {
-        conf().setDefaultProxyId(proxyAction->data().toUInt());
+        conf().setDefaultProxy({
+                .allPrograms = m_proxyAllProgramsAction->isChecked(),
+                .proxyId = quint8(proxyAction->data().toUInt()),
+        });
     }
 
     confManager()->saveFlags();
@@ -641,7 +656,7 @@ void TrayMenu::switchTrayFlag(bool /*checked*/)
     const auto action = qobject_cast<QAction *>(sender());
     Q_ASSERT(action);
 
-    confirmSaveTrayFlags(tr("Are you sure to switch the \"%1\"?").arg(action->text()));
+    confirmSwitchTrayFlag(action);
 }
 
 void TrayMenu::selectTrayFlag(QMenu *menu, QAction *action)
@@ -649,9 +664,20 @@ void TrayMenu::selectTrayFlag(QMenu *menu, QAction *action)
     if (action == menu->defaultAction())
         return;
 
+    // Beside the menu's selected one
+    if (action->isCheckable()) {
+        confirmSwitchTrayFlag(action);
+        return;
+    }
+
     menu->setDefaultAction(action);
 
     confirmSaveTrayFlags(tr("Are you sure to select the \"%1\"?").arg(action->text()));
+}
+
+void TrayMenu::confirmSwitchTrayFlag(const QAction *action)
+{
+    confirmSaveTrayFlags(tr("Are you sure to switch the \"%1\"?").arg(action->text()));
 }
 
 void TrayMenu::confirmSaveTrayFlags(const QString &question)

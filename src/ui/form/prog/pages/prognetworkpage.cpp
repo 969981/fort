@@ -51,7 +51,8 @@ void ProgNetworkPage::onPageInitialize(const App &app)
 {
     m_cbBlockInbound->setChecked(app.blockInbound);
     m_cbBlockOutbound->setChecked(app.blockOutbound);
-    m_cbLanOnly->setChecked(app.lanOnly);
+    m_cbBlockInet->setChecked(app.blockInet);
+    m_cbBlockLan->setChecked(app.blockLan);
     m_btZones->setMask(app.zones.accept_mask);
     m_btZones->setUncheckedMask(app.zones.reject_mask);
     ControlUtil::selectComboBoxData(m_comboProxy, int(app.proxyId));
@@ -68,8 +69,11 @@ void ProgNetworkPage::onRetranslateUi()
     m_cbBlockInbound->setToolTip(tr("Block Inbound Connections"));
     m_cbBlockOutbound->setText(tr("Out"));
     m_cbBlockOutbound->setToolTip(tr("Block Outbound Connections"));
-    m_cbLanOnly->setText(tr("Internet"));
-    m_cbLanOnly->setToolTip(tr("Block Internet Traffic"));
+    m_cbBlockInet->setText(tr("Internet"));
+    m_cbBlockInet->setToolTip(tr("Block Internet Traffic"));
+    m_cbBlockLan->setText(tr("LAN"));
+    m_cbBlockLan->setToolTip(tr("Block LAN Traffic\n\n"
+                                "Applied only when 'Filter Local Network' is turned on"));
     m_btZones->retranslateUi();
 
     m_labelProxy->setText(tr("Proxy:"));
@@ -126,9 +130,9 @@ void ProgNetworkPage::retranslateSpeedLimitFields()
 
 void ProgNetworkPage::retranslateProxyFields()
 {
-    m_comboProxy->setItemText(0, tr("No Proxy"));
+    m_comboProxy->setItemText(1, ProxyListModel::noProxyText());
 
-    updateDefaultProxyItem();
+    updateDefaultProxyItems();
 }
 
 void ProgNetworkPage::retranslateBindFields()
@@ -191,9 +195,13 @@ QLayout *ProgNetworkPage::setupZonesLayout()
     m_cbBlockOutbound = ControlUtil::createCheckBox();
     m_cbBlockOutbound->setObjectName("cbBlockOutbound");
 
-    // LAN Only
-    m_cbLanOnly = ControlUtil::createCheckBox();
-    m_cbLanOnly->setObjectName("cbLanOnly");
+    // Block Internet
+    m_cbBlockInet = ControlUtil::createCheckBox();
+    m_cbBlockInet->setObjectName("cbBlockInet");
+
+    // Block LAN
+    m_cbBlockLan = ControlUtil::createCheckBox();
+    m_cbBlockLan->setObjectName("cbBlockLan");
 
     // Zones
     m_btZones = new ZonesSelector();
@@ -204,7 +212,8 @@ QLayout *ProgNetworkPage::setupZonesLayout()
     layout->addWidget(m_labelBlock);
     layout->addWidget(m_cbBlockInbound);
     layout->addWidget(m_cbBlockOutbound);
-    layout->addWidget(m_cbLanOnly);
+    layout->addWidget(m_cbBlockInet);
+    layout->addWidget(m_cbBlockLan);
     layout->addWidget(ControlUtil::createVSeparator());
     layout->addWidget(m_btZones);
     layout->addStretch();
@@ -297,7 +306,7 @@ void ProgNetworkPage::setupProxyChanged()
 
     // The Default Proxy switched from the tray
     connect(confManager(), &ConfManager::confChanged, this,
-            &ProgNetworkPage::updateDefaultProxyItem);
+            &ProgNetworkPage::updateDefaultProxyItems);
 }
 
 QLayout *ProgNetworkPage::setupBindLayout()
@@ -417,7 +426,8 @@ void ProgNetworkPage::fillSpeedLimitCombos()
 void ProgNetworkPage::updateProxyCombo()
 {
     ControlUtil::refillComboBoxes({ m_comboProxy }, [&] {
-        m_comboProxy->addItem(QString(), 0);
+        m_comboProxy->addItem(QString(), App::ProxyIdUnset);
+        m_comboProxy->addItem(QString(), App::ProxyIdNone);
         m_comboProxy->addItem(QString(), App::ProxyIdDefault);
 
         Fort::proxyListModel()->addProxyItems(
@@ -427,9 +437,10 @@ void ProgNetworkPage::updateProxyCombo()
     });
 }
 
-void ProgNetworkPage::updateDefaultProxyItem()
+void ProgNetworkPage::updateDefaultProxyItems()
 {
-    m_comboProxy->setItemText(1, ProxyListModel::defaultProxyText());
+    m_comboProxy->setItemText(0, ProxyListModel::unsetProxyText());
+    m_comboProxy->setItemText(2, ProxyListModel::defaultProxyText());
 }
 
 QString ProgNetworkPage::bindToolTip()
@@ -456,7 +467,8 @@ void ProgNetworkPage::fillApp(App &app) const
 {
     app.blockInbound = m_cbBlockInbound->isChecked();
     app.blockOutbound = m_cbBlockOutbound->isChecked();
-    app.lanOnly = m_cbLanOnly->isChecked();
+    app.blockInet = m_cbBlockInet->isChecked();
+    app.blockLan = m_cbBlockLan->isChecked();
 
     app.zones.accept_mask = m_btZones->mask();
     app.zones.reject_mask = m_btZones->uncheckedMask();

@@ -51,7 +51,7 @@ QVariant dataDisplayAction(const App &app, int role)
         return ActionRange::actionTypeText(FORT_RULE_FILTER_ACTION_ASK);
     }
 
-    if (role == Qt::ToolTipRole && app.lanOnly) {
+    if (role == Qt::ToolTipRole && app.blockInet) {
         return AppListModel::tr("Block Internet Traffic");
     }
 
@@ -101,8 +101,12 @@ QVariant dataDisplayFilters(const App &app, int role)
         list << AppListModel::tr("Block Outbound Connections");
     }
 
-    if (app.lanOnly) {
+    if (app.blockInet) {
         list << AppListModel::tr("Block Internet Traffic");
+    }
+
+    if (app.blockLan) {
+        list << AppListModel::tr("Block LAN Traffic");
     }
 
     if (!app.filtersText.isEmpty()) {
@@ -190,19 +194,26 @@ QVariant dataDisplaySpeedLimits(const App &app, int role)
     return list.join('\n');
 }
 
+bool isAppProxied(const App &app)
+{
+    return app.activeProxyId(Fort::conf().defaultProxy()) != 0;
+}
+
 QVariant dataDisplayProxy(const App &app, int role)
 {
     if (role != Qt::ToolTipRole)
         return {};
 
-    if (!app.hasProxy())
-        return {};
-
-    if (!app.hasDefaultProxy()) {
+    switch (app.proxyId) {
+    case App::ProxyIdUnset:
+        return isAppProxied(app) ? ProxyListModel::unsetProxyText() : QVariant();
+    case App::ProxyIdNone:
+        return ProxyListModel::noProxyText();
+    case App::ProxyIdDefault:
+        return ProxyListModel::defaultProxyText();
+    default:
         return confProxyManager()->proxyNameById(app.proxyId);
     }
-
-    return ProxyListModel::defaultProxyText();
 }
 
 QVariant dataDisplayBind(const App &app, int role)
@@ -270,8 +281,8 @@ QString AppListModelData::appActionIconPath() const
 
     const App::Action action = app().action();
 
-    if (action == App::ActionAllow && app().lanOnly)
-        return ":/icons/hostname.png";
+    if (action == App::ActionAllow && app().blockInet)
+        return ":/icons/global_telecom_block.png";
 
     return App::actionIconPaths().value(action);
 }
@@ -341,14 +352,7 @@ QIcon AppListModelData::appSpeedLimitsIcon() const
 
 QIcon AppListModelData::appProxyIcon() const
 {
-    if (!app().hasProxy())
-        return {};
-
-    // The Default one is off
-    if (app().hasDefaultProxy() && Fort::conf().defaultProxyId() == 0)
-        return {};
-
-    return IconCache::icon(":/icons/link.png");
+    return isAppProxied(app()) ? IconCache::icon(":/icons/link.png") : QIcon();
 }
 
 QIcon AppListModelData::appBindIcon() const

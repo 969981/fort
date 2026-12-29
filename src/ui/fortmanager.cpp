@@ -72,6 +72,7 @@
 #include <util/filesecurityutil.h>
 #include <util/fileutil.h>
 #include <util/ioc/ioccontainer.h>
+#include <util/net/myipfetcher.h>
 #include <util/osutil.h>
 #include <util/startuputil.h>
 
@@ -228,6 +229,7 @@ inline void setupServices(IocContainer *ioc, const FortSettings *settings)
         ioc->setService(new UserSettings());
         ioc->setService(new IconSettings());
         ioc->setService(new TranslationManager());
+        ioc->setService(new MyIpFetcher());
     }
 
     ioc->setService(new NativeEventFilter());
@@ -259,6 +261,14 @@ FortManager::~FortManager()
     deleteManagers();
 
     OsUtil::closeMutex(m_instanceMutex);
+}
+
+void FortManager::waitInstaller(const FortSettings &settings)
+{
+    if (settings.isService() || settings.hasControlCommand())
+        return;
+
+    OsUtil::waitRestartClients();
 }
 
 bool FortManager::checkRunningInstance(bool isService, bool isLaunch)

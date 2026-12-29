@@ -14,6 +14,15 @@
 
 using namespace Fort;
 
+namespace {
+
+QString proxyNameOr(quint8 proxyId, const QString &noneText)
+{
+    return (proxyId != 0) ? confProxyManager()->proxyNameById(proxyId) : noneText;
+}
+
+}
+
 ProxyListModel::ProxyListModel(QObject *parent) : TableSqlModel(parent) { }
 
 SqliteDb *ProxyListModel::sqliteDb() const
@@ -125,7 +134,10 @@ QVariant ProxyListModel::dataToolTip(const QModelIndex &index) const
     }
 
     if (isDefaultProxy(index)) {
-        return dataDisplay(index).toString() + '\n' + tr("Default Proxy");
+        const bool allPrograms = Fort::conf().defaultProxy().allPrograms;
+
+        return dataDisplay(index).toString() + '\n'
+                + (allPrograms ? allProgramsText() : tr("Default Proxy"));
     }
 
     return dataDisplay(index);
@@ -174,7 +186,7 @@ bool ProxyListModel::isDefaultProxy(const QModelIndex &index) const
     if (ProxyListColumn(index.column()) != ProxyListColumn::Name)
         return false;
 
-    const quint8 defaultProxyId = Fort::conf().defaultProxyId();
+    const quint8 defaultProxyId = Fort::conf().defaultProxy().proxyId;
     if (defaultProxyId == 0)
         return false;
 
@@ -213,13 +225,41 @@ void ProxyListModel::addProxyItems(
     }
 }
 
+QString ProxyListModel::noProxyText()
+{
+    return tr("No Proxy");
+}
+
+QString ProxyListModel::unsetProxyText()
+{
+    const quint8 proxyId = Fort::conf().defaultProxy().unsetProxyId();
+
+    return tr("Not set (%1)").arg(proxyNameOr(proxyId, noProxyText()));
+}
+
 QString ProxyListModel::defaultProxyText()
 {
-    const quint8 defaultProxyId = Fort::conf().defaultProxyId();
-    const QString proxyName =
-            (defaultProxyId != 0) ? confProxyManager()->proxyNameById(defaultProxyId) : tr("Off");
+    const quint8 proxyId = Fort::conf().defaultProxy().proxyId;
 
-    return tr("Default (%1)").arg(proxyName);
+    return tr("Default (%1)").arg(proxyNameOr(proxyId, tr("Off")));
+}
+
+QString ProxyListModel::allProgramsText()
+{
+    return tr("Default Proxy for All Programs");
+}
+
+QString ProxyListModel::allProgramsToolTip()
+{
+    return tr("The programs without a selected proxy use the Default Proxy, also the ones not in\n"
+              "the list, the Windows services and System.\n\n"
+              "The DNS queries of Windows (\\SvcHost\\Dnscache) go directly. To send them through\n"
+              "the proxy, turn on the DNS Forwarder and the proxy's \"Proxy DNS\" option.\n\n"
+              "Only TCP and UDP are proxied: ping and the other protocols to the Internet are "
+              "blocked,\n"
+              "as is UDP with an HTTP proxy.\n\n"
+              "Select \"No Proxy\" for the program of a local proxy, which connects to the "
+              "Internet.");
 }
 
 QString ProxyListModel::unsupportedText()

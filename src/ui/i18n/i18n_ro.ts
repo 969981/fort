@@ -407,6 +407,10 @@ Un program server de pe Localhost trebuie și el permis.</translation>
         <translation>Blochează conexiunile de ieșire</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blochează traficul LAN</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Timp rămas: %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ Când este dezactivat, conexiunile UDP ale programelor la Internet sunt blocate.
         <translation>Interogare către Redirecționarea DNS</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>Blochează LAN</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Necunoscut</translation>
     </message>
@@ -1155,6 +1163,10 @@ Când este dezactivat, conexiunile UDP ale programelor la Internet sunt blocate.
     <message>
         <source>Proxy: %1</source>
         <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>Direct, ca interogare a Clientului DNS, nu prin proxy: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Fără Serviciu, este filtrată ca ale celorlalte programe.</translation>
         <translation>Afișează viteza</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>Afișează steagul țării mele</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>Solicită țara adresei IP publice de la ip-api.com prin HTTP necriptat,
+cât timp graficul este afișat, conform „Interval de verificare a IP-ului meu” din Opțiuni.
+
+Adresa și orașul ei sunt afișate în fereastra pop-up a graficului.</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>Fontul etichetei vitezei:</translation>
     </message>
@@ -2531,6 +2557,10 @@ Fără Serviciu, este filtrată ca ale celorlalte programe.</translation>
     <message>
         <source>Other</source>
         <translation>Altele</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>IP-ul meu</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ fără grupuri exclusive, ORICARE dintre grupurile sale este activat.</translati
         <translation>Mod de filtrare:</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>Interval de verificare a IP-ului meu:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>Un interval mai scurt observă mai repede o schimbare, dar creează mai multe conexiuni.
+ip-api.com permite 45 de cereri pe minut de la o adresă IP.</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 secunde</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 secunde</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizat</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 secunde</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 secunde</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 de secunde</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minut</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> secundă(e)</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>Clic simplu</translation>
     </message>
@@ -3438,6 +3510,10 @@ Sau mutați aici o fereastră cu elementul &quot;Andochează în Fortul meu&quot
     <message>
         <source>Request failed</source>
         <translation>Cererea a eșuat</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>S-a atins limita de cereri</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ astfel încât traficul să fie blocat înainte de pornirea firewall-ului și c�
         <translation>Blochează traficul de internet</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>Blochează traficul LAN
+
+Se aplică doar când „Filtrează rețeaua locală” este activat</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>Proxy:</translation>
     </message>
@@ -4189,10 +4277,6 @@ Nu este folosită când programul are un proxy.</translation>
     <message>
         <source>No Limit</source>
         <translation>Fără limită</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>Fără proxy</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,46 @@ Necesită Redirecționarea DNS cu serverele ei DNS din amonte.</translation>
         <translation>Proxy implicit</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>Fără proxy</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>Nesetat (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>Dezactivat</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>Implicit (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>Proxy implicit pentru toate programele</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>Programele fără un proxy selectat folosesc proxy-ul implicit, inclusiv cele care nu sunt
+în listă, serviciile Windows și System.
+
+Interogările DNS ale Windows (\SvcHost\Dnscache) merg direct. Pentru a le trimite prin proxy,
+activați Redirecționare DNS și opțiunea „Proxy pentru DNS” a proxy-ului.
+
+Doar TCP și UDP trec prin proxy: ping și celelalte protocoale către Internet sunt blocate,
+la fel ca UDP cu un proxy HTTP.
+
+Selectați „Fără proxy” pentru programul unui proxy local, care se conectează la Internet.</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5505,12 @@ astfel încât Fort să îl vadă separat de celelalte servicii</translation>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall poate rezolva singur numele gazdelor site-urilor. Este necesar pentru a filtra conexiunile programelor după numele gazdelor și pentru a bloca numele din Zonele de gazde, de ex. cele ale reclamelor.
-
-Dacă nu aveți nevoie, lăsați-l dezactivat.</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall poate rezolva singur numele gazdelor site-urilor. Este necesar pentru a filtra conexiunile programelor după numele gazdelor și pentru a bloca numele din Zonele de gazde, de ex. cele ale reclamelor.</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>Dacă nu aveți nevoie, lăsați-l dezactivat.</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5572,12 @@ Dacă nu aveți nevoie, lăsați-l dezactivat.</translation>
         <translation>Mod de filtrare</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>Modul de filtrare decide pentru programele care nu sunt încă în lista Programe.
-
-Poate fi schimbat oricând din meniul pictogramei din bara de sistem sau în Opțiuni.</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>Modul de filtrare decide pentru programele care nu sunt încă în lista Programe.</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>Poate fi schimbat oricând din meniul pictogramei din bara de sistem sau în Opțiuni.</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5607,12 @@ Poate fi schimbat oricând din meniul pictogramei din bara de sistem sau în Op�
         <translation>Planificare</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall poate descărca singur datele actualizate conform unei planificări.
-
-Intervalele sarcinilor sunt în fila Planificare din Opțiuni.</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall poate descărca singur datele actualizate conform unei planificări.</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>Intervalele sarcinilor sunt în fila Planificare din Opțiuni.</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5634,12 @@ Intervalele sarcinilor sunt în fila Planificare din Opțiuni.</translation>
         <translation>Servicii de bază</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>Windows și majoritatea programelor au nevoie de aceste servicii pentru a funcționa cu rețeaua.
-
-Cele bifate sunt adăugate în lista Programe ca permise, deci nu sunt blocate și nu se întreabă despre ele în niciun Mod de filtrare.</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>Windows și majoritatea programelor au nevoie de aceste servicii pentru a funcționa cu rețeaua.</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>Cele bifate sunt adăugate în lista Programe ca permise, deci nu sunt blocate și nu se întreabă despre ele în niciun Mod de filtrare.</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5681,12 @@ Cele bifate sunt adăugate în lista Programe ca permise, deci nu sunt blocate �
         <translation>Statistici</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall poate colecta traficul și conexiunile programelor pentru a le afișa mai târziu. Datele rămân pe acest computer.
-
-Durata păstrării lor este în fila Statistici din Opțiuni.</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall poate colecta traficul și conexiunile programelor pentru a le afișa mai târziu. Datele rămân pe acest computer.</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Durata păstrării lor este în fila Statistici din Opțiuni.</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

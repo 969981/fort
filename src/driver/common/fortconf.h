@@ -34,6 +34,10 @@
 #define FORT_CONF_STR_HEADER_SIZE(n)    (((n) + 1) * sizeof(UINT32))
 #define FORT_CONF_STR_DATA_SIZE(size)   FORT_ALIGN_SIZE((size), FORT_CONF_STR_ALIGN)
 
+#define FORT_SVCHOST_PREFIX L"\\svchost\\"
+#define FORT_SVCHOST_PREFIX_SIZE                                                                   \
+    (sizeof(FORT_SVCHOST_PREFIX) - sizeof(WCHAR)) /* skip terminating zero */
+
 typedef struct fort_conf_flags
 {
     union {
@@ -449,7 +453,8 @@ typedef struct fort_app_flags
     UINT32 kill_child : 1;
     UINT32 block_inbound : 1;
     UINT32 block_outbound : 1;
-    UINT32 lan_only : 1;
+    UINT32 block_inet : 1;
+    UINT32 block_lan : 1;
 
     UINT32 log_stat : 1;
     UINT32 log_allowed_conn : 1;
@@ -459,13 +464,15 @@ typedef struct fort_app_flags
     UINT32 ask : 1; /* the not filtered connections ask the user, instead of allowed */
     UINT32 kill_process : 1;
 
+    UINT32 proxy_unset : 1; /* the proxy isn't selected: the Default one of all programs */
+
     UINT32 is_new : 1; /* can not replace an existing app data? */
     UINT32 found : 1; /* is app data not empty? */
     UINT32 alerted : 1;
 
     UINT32 has_wildcard_app : 1; /* is the path listed by a wildcard app? */
 
-    UINT32 reserved : 15; /* not used */
+    UINT32 reserved : 13; /* not used */
 } FORT_APP_FLAGS, *PFORT_APP_FLAGS;
 
 typedef struct fort_app_data
@@ -572,6 +579,7 @@ typedef struct fort_conf_meta_conn
     UINT16 sent_by_proc : 1; /* the System's packet sent by the process of process_id */
     UINT16 injected : 1; /* the System's packet injected by the process of process_id */
     UINT16 ignore : 1;
+    UINT16 app_ignored : 1; /* of the Ignore mode's unknown App: not added to the Programs */
     UINT16 ask_to_connect : 1;
     UINT16 app_asked : 1; /* asked by the App's data, else by a Rule */
     UINT16 proc_logged : 1; /* the process's PROC_NEW is logged */
@@ -709,6 +717,8 @@ typedef struct fort_conf_relay_ports
 
 typedef struct fort_conf_proxies
 {
+    UCHAR unknown_app_proxy_id; /* of the programs without an App, 0 - no Proxy */
+
     FORT_CONF_RELAY_PORTS relay_ports;
 
     UINT32 locals_mask; /* Proxy ids bit mask: proxy the local addresses too */
@@ -755,7 +765,7 @@ typedef struct fort_conf
     FORT_CONF_FLAGS flags;
 
     UCHAR proc_wild : 1; /* check also wildcard paths on process creation */
-    /* an App has a Proxy, the default one too: check the redirects;
+    /* an App has a Proxy, the default one too, or the unknown Apps: check the redirects;
        stays set after the App's removal until the next whole conf's write */
     UCHAR proxy_apps : 1;
     UCHAR bind_apps : 1; /* an App has a Bind: likewise */

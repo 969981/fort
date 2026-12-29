@@ -407,6 +407,10 @@ Localhost 上のサーバープログラムも許可する必要があります�
         <translation>送信接続をブロック</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>LANトラフィックをブロックする</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>残り時間 : %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ IPv4 にも送信する IPv6 ソケットは IPv6 のみを使用し、インタ
         <translation>DNS フォワーダーへのクエリ</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>LANをブロック</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>不明</translation>
     </message>
@@ -1155,6 +1163,10 @@ IPv4 にも送信する IPv6 ソケットは IPv6 のみを使用し、インタ
     <message>
         <source>Proxy: %1</source>
         <translation>プロキシ: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>直接、DNS クライアントのクエリのため、プロキシを経由しない: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation>速度を表示</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>自分の国の国旗を表示</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>グラフの表示中、オプションの「自分の IP の確認間隔」ごとに、
+暗号化されていない HTTP で ip-api.com からパブリック IP アドレスの国を要求する。
+
+アドレスとその都市はグラフのポップアップに表示されます。</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>速度ラベルのフォント :</translation>
     </message>
@@ -2531,6 +2557,10 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Other</source>
         <translation>その他</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>自分の IP</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation>フィルターモード :</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>自分の IP の確認間隔:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>間隔が短いほど変更に早く気付きますが、接続が増えます。
+ip-api.com は 1 つの IP アドレスにつき毎分 45 件の要求を許可しています。</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 秒</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 秒</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>カスタム</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 秒</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 秒</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 秒</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 分</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> 秒</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>シングルクリック</translation>
     </message>
@@ -3438,6 +3510,10 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Request failed</source>
         <translation>要求に失敗しました</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>要求の制限に達しました</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>インターネット トラフィックをブロック</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>LANトラフィックをブロックする
+
+「ローカルネットワークのフィルタリング」が有効な場合のみ適用されます</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>プロキシ :</translation>
     </message>
@@ -4189,10 +4277,6 @@ It isn&apos;t used, when the program has a proxy.</source>
     <message>
         <source>No Limit</source>
         <translation>制限なし</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>プロキシなし</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,46 @@ DNS フォワーダーの上位 DNS サーバーに送信します。
         <translation>デフォルトのプロキシ</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>プロキシなし</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>未設定 (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>オフ</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>デフォルト (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>すべてのプログラムにデフォルトのプロキシを使用</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>プロキシが選択されていないプログラムは、一覧にないもの、Windows サービス、System も含めて
+デフォルトのプロキシを使用します。
+
+Windows の DNS クエリ (\SvcHost\Dnscache) は直接送信されます。プロキシ経由で送信するには、
+DNS フォワーダーとプロキシの「DNS をプロキシ」オプションを有効にしてください。
+
+プロキシを経由するのは TCP と UDP のみです。インターネットへの ping とその他のプロトコルは
+ブロックされます。HTTP プロキシの場合は UDP もブロックされます。
+
+インターネットに接続するローカルプロキシのプログラムには「プロキシなし」を選択してください。</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5505,12 @@ Fort が他のサービスと区別して認識できるようにする</transla
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall はサイトのホスト名を自身で解決できます。プログラムの接続をホスト名でフィルターしたり、広告などのホストゾーンの名前をブロックしたりするには、この機能が必要です。
-
-不要な場合はオフのままにしてください。</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall はサイトのホスト名を自身で解決できます。プログラムの接続をホスト名でフィルターしたり、広告などのホストゾーンの名前をブロックしたりするには、この機能が必要です。</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>不要な場合はオフのままにしてください。</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5572,12 @@ If you don&apos;t need it, leave it off.</source>
         <translation>フィルターモード</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>フィルターモードは、まだプログラムの一覧にないプログラムの扱いを決めます。
-
-トレイアイコンのメニューまたはオプションでいつでも変更できます。</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>フィルターモードは、まだプログラムの一覧にないプログラムの扱いを決めます。</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>トレイアイコンのメニューまたはオプションでいつでも変更できます。</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5607,12 @@ It can be changed at any time by the tray icon&apos;s menu or in the Options.</s
         <translation>スケジュール</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall はスケジュールに従って最新のデータを自動でダウンロードできます。
-
-タスクの間隔は、オプションのスケジュールタブにあります。</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall はスケジュールに従って最新のデータを自動でダウンロードできます。</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>タスクの間隔は、オプションのスケジュールタブにあります。</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5634,12 @@ The tasks&apos; intervals are in the Schedule tab of the Options.</source>
         <translation>基本サービス</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>Windows とほとんどのプログラムは、ネットワークを使うためにこれらのサービスを必要とします。
-
-チェックしたものは許可としてプログラムの一覧に追加されるため、どのフィルターモードでもブロックや確認はされません。</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>Windows とほとんどのプログラムは、ネットワークを使うためにこれらのサービスを必要とします。</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>チェックしたものは許可としてプログラムの一覧に追加されるため、どのフィルターモードでもブロックや確認はされません。</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5681,12 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
         <translation>統計</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall はプログラムのトラフィックと接続を収集し、後で表示できます。データはこのコンピューターに残ります。
-
-保存期間は、オプションの統計タブにあります。</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall はプログラムのトラフィックと接続を収集し、後で表示できます。データはこのコンピューターに残ります。</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>保存期間は、オプションの統計タブにあります。</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

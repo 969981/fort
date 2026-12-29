@@ -407,6 +407,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>حظر الاتصالات الصادرة</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>حظر حركة مرور LAN</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>الوقت المتبقي: %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>استعلام إلى مُعيد توجيه DNS</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>حظر LAN</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>مجهول</translation>
     </message>
@@ -1155,6 +1163,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Proxy: %1</source>
         <translation>الوكيل: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>مباشر، كاستعلام من عميل DNS، وليس عبر الوكيل: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation>عرض السرعة</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>إظهار علم دولتي</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>طلب دولة عنوان IP العام من ip-api.com عبر HTTP غير المشفر
+أثناء عرض المخطط، حسب &quot;فترة فحص عنوان IP الخاص بي&quot; في الخيارات.
+
+يظهر العنوان ومدينته في النافذة المنبثقة للمخطط.</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>خط تسمية السرعة:</translation>
     </message>
@@ -2531,6 +2557,10 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Other</source>
         <translation>أخرى</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>عنوان IP الخاص بي</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation>نمط المرّشح:</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>فترة فحص عنوان IP الخاص بي:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>الفترة الأقصر تكشف التغيير أسرع، لكنها تنشئ اتصالات أكثر.
+يسمح ip-api.com بـ 45 طلبًا في الدقيقة من عنوان IP واحد.</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 ثوانٍ</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 ثوانٍ</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>مخصص</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 ثوانٍ</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 ثانية</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 ثانية</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>دقيقة واحدة</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> ثوانٍ</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>نقرة واحدة</translation>
     </message>
@@ -3438,6 +3510,10 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Request failed</source>
         <translation>فشل الطلب</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>تم بلوغ حد الطلبات</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>إيقاف حركة الإنترنت</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>حظر حركة مرور LAN
+
+يُطبَّق فقط عند تفعيل &apos;تصفية الشبكة المحلية&apos;</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>الوكيل:</translation>
     </message>
@@ -4189,10 +4277,6 @@ It isn&apos;t used, when the program has a proxy.</source>
     <message>
         <source>No Limit</source>
         <translation>بدون حد</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>بلا وكيل</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,46 @@ Needs the DNS Forwarder with its upstream DNS servers.</source>
         <translation>الوكيل الافتراضي</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>بلا وكيل</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>غير محدد (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>إيقاف</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>الافتراضي (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>الوكيل الافتراضي لكل البرامج</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>البرامج التي لم يُحدد لها وكيل تستخدم الوكيل الافتراضي، بما فيها البرامج غير الموجودة
+في القائمة وخدمات Windows والنظام (System).
+
+تذهب استعلامات DNS الخاصة بنظام Windows (\SvcHost\Dnscache) مباشرةً. لإرسالها عبر الوكيل،
+فعّل مُعيد توجيه DNS وخيار «وكيل DNS» في الوكيل.
+
+يمر TCP وUDP فقط عبر الوكيل: يُحظر ping والبروتوكولات الأخرى إلى الإنترنت،
+وكذلك UDP مع وكيل HTTP.
+
+حدد «بلا وكيل» لبرنامج الوكيل المحلي الذي يتصل بالإنترنت.</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5505,12 @@ so Fort can see it separately from the other services</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>يستطيع Fort Firewall تحليل أسماء مضيفي المواقع بنفسه. هذا مطلوب لتصفية اتصالات البرامج حسب أسماء المضيفين ولحظر أسماء مناطق المضيفين، مثل أسماء الإعلانات.
-
-إذا لم تكن بحاجة إليه، فاتركه معطلاً.</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>يستطيع Fort Firewall تحليل أسماء مضيفي المواقع بنفسه. هذا مطلوب لتصفية اتصالات البرامج حسب أسماء المضيفين ولحظر أسماء مناطق المضيفين، مثل أسماء الإعلانات.</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>إذا لم تكن بحاجة إليه، فاتركه معطلاً.</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5572,12 @@ If you don&apos;t need it, leave it off.</source>
         <translation>نمط المرشّح</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>يقرر نمط المرشّح ما يحدث للبرامج غير الموجودة بعد في قائمة البرامج.
-
-يمكن تغييره في أي وقت من قائمة أيقونة الدُرج أو من الخيارات.</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>يقرر نمط المرشّح ما يحدث للبرامج غير الموجودة بعد في قائمة البرامج.</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>يمكن تغييره في أي وقت من قائمة أيقونة الدُرج أو من الخيارات.</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5607,12 @@ It can be changed at any time by the tray icon&apos;s menu or in the Options.</s
         <translation>الجدولة</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>يستطيع Fort Firewall تنزيل البيانات الحديثة بنفسه وفق جدول.
-
-فترات المهام في تبويب الجدولة ضمن الخيارات.</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>يستطيع Fort Firewall تنزيل البيانات الحديثة بنفسه وفق جدول.</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>فترات المهام في تبويب الجدولة ضمن الخيارات.</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5634,12 @@ The tasks&apos; intervals are in the Schedule tab of the Options.</source>
         <translation>الخدمات الأساسية</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>يحتاج Windows ومعظم البرامج إلى هذه الخدمات للعمل مع الشبكة.
-
-تُضاف المحددة منها إلى قائمة البرامج على أنها مسموحة، فلا تُحظر ولا يُسأل عنها في أي نمط للمرشّح.</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>يحتاج Windows ومعظم البرامج إلى هذه الخدمات للعمل مع الشبكة.</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>تُضاف المحددة منها إلى قائمة البرامج على أنها مسموحة، فلا تُحظر ولا يُسأل عنها في أي نمط للمرشّح.</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5681,12 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
         <translation>الإحصائيات</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>يستطيع Fort Firewall جمع حركة مرور البرامج واتصالاتها لعرضها لاحقاً. تبقى البيانات على هذا الحاسوب.
-
-مدة الاحتفاظ بها في تبويب الإحصائيات ضمن الخيارات.</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>يستطيع Fort Firewall جمع حركة مرور البرامج واتصالاتها لعرضها لاحقاً. تبقى البيانات على هذا الحاسوب.</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>مدة الاحتفاظ بها في تبويب الإحصائيات ضمن الخيارات.</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

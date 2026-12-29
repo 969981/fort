@@ -407,6 +407,10 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
         <translation>Chặn kết nối đi</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>Chặn lưu lượng LAN</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Thời gian còn lại: %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
         <translation>Truy vấn đến Bộ chuyển tiếp DNS</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>Chặn LAN</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Không rõ</translation>
     </message>
@@ -1155,6 +1163,10 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
     <message>
         <source>Proxy: %1</source>
         <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>Trực tiếp, là truy vấn của Máy khách DNS, không qua proxy: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Khi không có Dịch vụ, nó được lọc như kết nối của các chư�
         <translation>Hiển thị tốc độ</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>Hiển thị cờ quốc gia của tôi</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>Yêu cầu quốc gia của địa chỉ IP công khai từ ip-api.com qua HTTP không mã hóa,
+khi biểu đồ đang hiển thị, theo &quot;Khoảng thời gian kiểm tra IP của tôi&quot; trong Tùy chọn.
+
+Địa chỉ và thành phố của nó được hiển thị trong cửa sổ bật lên của biểu đồ.</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>Phông chữ nhãn tốc độ:</translation>
     </message>
@@ -2531,6 +2557,10 @@ Khi không có Dịch vụ, nó được lọc như kết nối của các chư�
     <message>
         <source>Other</source>
         <translation>Khác</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>IP của tôi</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ hoặc nếu không có nhóm độc quyền, BẤT KỲ nhóm nào của nó đ
         <translation>Chế độ lọc:</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>Khoảng thời gian kiểm tra IP của tôi:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>Khoảng thời gian ngắn hơn phát hiện thay đổi sớm hơn, nhưng tạo nhiều kết nối hơn.
+ip-api.com cho phép 45 yêu cầu mỗi phút từ một địa chỉ IP.</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 giây</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 giây</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Tùy chỉnh</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 giây</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 giây</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 giây</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 phút</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> giây</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>Nhấp đơn</translation>
     </message>
@@ -3438,6 +3510,10 @@ Hoặc chuyển một cửa sổ vào đây bằng mục &quot;Gắn vào Fort c
     <message>
         <source>Request failed</source>
         <translation>Yêu cầu thất bại</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>Đã đạt giới hạn yêu cầu</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>Chặn lưu lượng Internet</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>Chặn lưu lượng LAN
+
+Chỉ được áp dụng khi &apos;Lọc mạng nội bộ&apos; được bật</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>Proxy:</translation>
     </message>
@@ -4189,10 +4277,6 @@ Không được dùng khi chương trình có proxy.</translation>
     <message>
         <source>No Limit</source>
         <translation>Không giới hạn</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>Không dùng proxy</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,46 @@ Cần Bộ chuyển tiếp DNS cùng các máy chủ DNS thượng nguồn của
         <translation>Proxy mặc định</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>Không dùng proxy</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>Chưa đặt (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>Tắt</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>Mặc định (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>Proxy mặc định cho mọi chương trình</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>Các chương trình chưa chọn proxy sẽ dùng proxy mặc định, kể cả các chương trình không có
+trong danh sách, các dịch vụ Windows và System.
+
+Các truy vấn DNS của Windows (\SvcHost\Dnscache) đi trực tiếp. Để gửi chúng qua proxy, hãy bật
+Bộ chuyển tiếp DNS và tùy chọn &quot;Proxy DNS&quot; của proxy.
+
+Chỉ TCP và UDP đi qua proxy: ping và các giao thức khác ra Internet bị chặn,
+cũng như UDP với proxy HTTP.
+
+Chọn &quot;Không dùng proxy&quot; cho chương trình của proxy cục bộ, vốn kết nối ra Internet.</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5505,12 @@ so Fort can see it separately from the other services</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall có thể tự phân giải tên máy của các trang web. Cần có chức năng này để lọc kết nối của các chương trình theo tên máy và để chặn các tên trong Vùng tên máy, ví dụ tên quảng cáo.
-
-Nếu bạn không cần, hãy để tắt.</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall có thể tự phân giải tên máy của các trang web. Cần có chức năng này để lọc kết nối của các chương trình theo tên máy và để chặn các tên trong Vùng tên máy, ví dụ tên quảng cáo.</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>Nếu bạn không cần, hãy để tắt.</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5572,12 @@ Nếu bạn không cần, hãy để tắt.</translation>
         <translation>Chế độ lọc</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>Chế độ lọc quyết định đối với các chương trình chưa có trong danh sách Chương trình.
-
-Bạn có thể đổi bất cứ lúc nào bằng menu của biểu tượng khay hệ thống hoặc trong Tùy chọn.</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>Chế độ lọc quyết định đối với các chương trình chưa có trong danh sách Chương trình.</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>Bạn có thể đổi bất cứ lúc nào bằng menu của biểu tượng khay hệ thống hoặc trong Tùy chọn.</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5607,12 @@ Bạn có thể đổi bất cứ lúc nào bằng menu của biểu tượng kh
         <translation>Lịch trình</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall có thể tự tải dữ liệu mới theo lịch trình.
-
-Khoảng thời gian của các tác vụ nằm trong thẻ Lịch trình của Tùy chọn.</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall có thể tự tải dữ liệu mới theo lịch trình.</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>Khoảng thời gian của các tác vụ nằm trong thẻ Lịch trình của Tùy chọn.</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5634,12 @@ Khoảng thời gian của các tác vụ nằm trong thẻ Lịch trình của 
         <translation>Dịch vụ cơ bản</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>Windows và phần lớn chương trình cần các dịch vụ này để làm việc với mạng.
-
-Các dịch vụ được chọn sẽ được thêm vào danh sách Chương trình ở trạng thái cho phép, nên không bị chặn hay bị hỏi trong bất kỳ Chế độ lọc nào.</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>Windows và phần lớn chương trình cần các dịch vụ này để làm việc với mạng.</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>Các dịch vụ được chọn sẽ được thêm vào danh sách Chương trình ở trạng thái cho phép, nên không bị chặn hay bị hỏi trong bất kỳ Chế độ lọc nào.</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5681,12 @@ Các dịch vụ được chọn sẽ được thêm vào danh sách Chương tr
         <translation>Thống kê</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall có thể thu thập lưu lượng và kết nối của các chương trình để hiển thị sau này. Dữ liệu được giữ lại trên máy tính này.
-
-Thời gian lưu giữ nằm trong thẻ Thống kê của Tùy chọn.</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall có thể thu thập lưu lượng và kết nối của các chương trình để hiển thị sau này. Dữ liệu được giữ lại trên máy tính này.</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Thời gian lưu giữ nằm trong thẻ Thống kê của Tùy chọn.</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

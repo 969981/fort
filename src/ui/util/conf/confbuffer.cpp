@@ -156,10 +156,12 @@ bool ConfBuffer::writeConf(const FirewallConf &conf, const ConfAppsWalker *confA
     quint32 addressGroupsSize = 0;
     AppParseOptions opt;
 
-    setDefaultProxyId(conf.defaultProxyId());
+    setDefaultProxy(conf.defaultProxy());
     setProxies(state.proxies);
 
     m_hostRefs->beginSource(HostRefs::SourceConf);
+
+    parseUnknownAppsProxy(opt);
 
     const bool ok = parseAddressGroups(conf.addressGroups(), wca.ad, addressGroupsSize)
             && parseExeApps(*envManager, confAppsWalker, opt);
@@ -401,6 +403,17 @@ bool ConfBuffer::parseAddressGroups(const QList<AddressGroup *> &addressGroups,
     return true;
 }
 
+void ConfBuffer::parseUnknownAppsProxy(AppParseOptions &opt)
+{
+    const quint8 proxyId = m_defaultProxy.unsetProxyId();
+    if (proxyId == 0)
+        return;
+
+    opt.proxyApps = true;
+
+    addProxyZones(proxyId);
+}
+
 bool ConfBuffer::parseExeApps(
         EnvManager &envManager, const ConfAppsWalker *confAppsWalker, AppParseOptions &opt)
 {
@@ -408,7 +421,7 @@ bool ConfBuffer::parseExeApps(
         return true;
 
     return confAppsWalker->walkApps([&](App &app) -> bool {
-        if (app.activeProxyId(m_defaultProxyId) != 0) {
+        if (app.activeProxyId(m_defaultProxy) != 0) {
             opt.proxyApps = true;
         }
 
@@ -498,13 +511,15 @@ bool ConfBuffer::addApp(const App &app, bool isNew, appdata_map_t &appsMap, quin
                 .kill_child = app.killChild,
                 .block_inbound = app.blockInbound,
                 .block_outbound = app.blockOutbound,
-                .lan_only = app.lanOnly,
+                .block_inet = app.blockInet,
+                .block_lan = app.blockLan,
                 .log_stat = app.logStat,
                 .log_allowed_conn = app.logAllowedConn,
                 .log_blocked_conn = app.logBlockedConn,
                 .blocked = app.blocked,
                 .ask = app.ask,
                 .kill_process = app.killProcess,
+                .proxy_unset = (app.proxyId == App::ProxyIdUnset),
                 .is_new = isNew,
                 .found = true,
                 .alerted = app.alerted,
@@ -512,7 +527,7 @@ bool ConfBuffer::addApp(const App &app, bool isNew, appdata_map_t &appsMap, quin
         },
         .zones = app.zones,
         .speed_limits = app.activeSpeedLimits(),
-        .proxy_id = app.activeProxyId(m_defaultProxyId),
+        .proxy_id = app.activeProxyId(m_defaultProxy),
         .bind_id = app.bindId,
         .groups = app.groups,
         .app_id = quint32(app.appId),
@@ -528,7 +543,7 @@ bool ConfBuffer::parseAppRefsRule(const App &app, const QString &appPath, QByteA
     m_hostRefs->beginApp(appPath);
 
     m_hostRefs->addRuleZones(app.zones);
-    addAppProxyZones(app);
+    addProxyZones(app.activeProxyId(m_defaultProxy));
 
     const bool ok = parseAppRule(app, ruleData);
 
@@ -537,9 +552,8 @@ bool ConfBuffer::parseAppRefsRule(const App &app, const QString &appPath, QByteA
     return ok;
 }
 
-void ConfBuffer::addAppProxyZones(const App &app)
+void ConfBuffer::addProxyZones(quint8 proxyId)
 {
-    const quint8 proxyId = app.activeProxyId(m_defaultProxyId);
     if (!ProxyServer::isIdValid(proxyId))
         return;
 

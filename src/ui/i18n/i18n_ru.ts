@@ -407,6 +407,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>Блокировать исходящие соединения</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>Блокировать LAN-трафик</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Оставшееся время: %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ IPv6-сокет, из которого отправляют и на IPv4, раб
         <translation>Запрос к DNS-ретранслятору</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>Блокировка локальной сети</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Неизвестно</translation>
     </message>
@@ -1155,6 +1163,10 @@ IPv6-сокет, из которого отправляют и на IPv4, раб
     <message>
         <source>Proxy: %1</source>
         <translation>Прокси: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>Напрямую, как запрос DNS-клиента, не через прокси: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation>Показать скорость</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>Показать флаг моей страны</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>Запрашивать страну публичного IP-адреса у ip-api.com по незашифрованному HTTP,
+пока график показан, с периодом &quot;Интервал проверки моего IP&quot; из Опций.
+
+Адрес и его город показаны во всплывающем окне графика.</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>Шрифт метки скорости:</translation>
     </message>
@@ -2531,6 +2557,10 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Other</source>
         <translation>Другие</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>Мой IP</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation>Режим фильтра:</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>Интервал проверки моего IP:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>При меньшем интервале изменение заметно раньше, но создаётся больше соединений.
+ip-api.com допускает 45 запросов в минуту с одного IP-адреса.</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 секунды</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 секунд</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Другое</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 секунд</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 секунд</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 секунд</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 минута</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> секунд(ы)</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>Одиночный щелчок</translation>
     </message>
@@ -3438,6 +3510,10 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Request failed</source>
         <translation>Ошибка запроса</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>Достигнут лимит запросов</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>Блокировать интернет-трафик</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>Локальная сеть</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>Блокировать LAN-трафик
+
+Применяется, только когда включён &apos;Фильтр локальной сети&apos;</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>Прокси:</translation>
     </message>
@@ -4189,10 +4277,6 @@ DNS-запросы программы не привязываются: их от
     <message>
         <source>No Limit</source>
         <translation>Без ограничения</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>Без прокси</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,46 @@ Needs the DNS Forwarder with its upstream DNS servers.</source>
         <translation>Прокси по умолчанию</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>Без прокси</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>Не задан (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>Выкл.</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>По умолчанию (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>Прокси по умолчанию для всех программ</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>Программы без выбранного прокси используют прокси по умолчанию, в том числе программы
+не из списка, службы Windows и System.
+
+DNS-запросы Windows (\SvcHost\Dnscache) идут напрямую. Чтобы отправлять их через прокси,
+включите DNS-ретранслятор и опцию прокси «Проксировать DNS».
+
+Проксируются только TCP и UDP: ping и другие протоколы в Интернет блокируются,
+как и UDP с HTTP-прокси.
+
+Выберите «Без прокси» для программы локального прокси, которая соединяется с Интернетом.</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5505,12 @@ so Fort can see it separately from the other services</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall может сам определять адреса по именам хостов. Это нужно, чтобы фильтровать соединения программ по именам хостов и блокировать имена из Зон хостов, например рекламные.
-
-Если вам это не нужно, оставьте выключенным.</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall может сам определять адреса по именам хостов. Это нужно, чтобы фильтровать соединения программ по именам хостов и блокировать имена из Зон хостов, например рекламные.</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>Если вам это не нужно, оставьте выключенным.</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5572,12 @@ If you don&apos;t need it, leave it off.</source>
         <translation>Режим фильтра</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>Режим фильтра решает, что делать с программами, которых ещё нет в списке Программ.
-
-Его можно в любой момент изменить в меню значка в трее или в Опциях.</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>Режим фильтра решает, что делать с программами, которых ещё нет в списке Программ.</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>Его можно в любой момент изменить в меню значка в трее или в Опциях.</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5607,12 @@ It can be changed at any time by the tray icon&apos;s menu or in the Options.</s
         <translation>Расписание</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall может сам загружать свежие данные по расписанию.
-
-Интервалы задач задаются на вкладке «Расписание» в Опциях.</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall может сам загружать свежие данные по расписанию.</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>Интервалы задач задаются на вкладке «Расписание» в Опциях.</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5634,12 @@ The tasks&apos; intervals are in the Schedule tab of the Options.</source>
         <translation>Основные службы</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>Эти службы нужны Windows и большинству программ для работы с сетью.
-
-Отмеченные добавляются в список Программ как разрешённые, поэтому они не блокируются и по ним не задаются вопросы ни в одном режиме фильтра.</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>Эти службы нужны Windows и большинству программ для работы с сетью.</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>Отмеченные добавляются в список Программ как разрешённые, поэтому они не блокируются и по ним не задаются вопросы ни в одном режиме фильтра.</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5681,12 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
         <translation>Статистика</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall может собирать трафик и соединения программ, чтобы показать их позже. Данные остаются на этом компьютере.
-
-Срок их хранения задаётся на вкладке «Статистика» в Опциях.</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall может собирать трафик и соединения программ, чтобы показать их позже. Данные остаются на этом компьютере.</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Срок их хранения задаётся на вкладке «Статистика» в Опциях.</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

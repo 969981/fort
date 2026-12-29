@@ -407,6 +407,10 @@ Program serwerowy działający na Localhost również musi być dozwolony.</tran
         <translation>Blokuj połączenia wychodzące</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blokuj ruch LAN</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Pozostały czas: %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ Gdy wyłączone, połączenia UDP programów z Internetem są blokowane.</transl
         <translation>Zapytanie do Przekazywania DNS</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>Blokuj LAN</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Nieznany</translation>
     </message>
@@ -1155,6 +1163,10 @@ Gdy wyłączone, połączenia UDP programów z Internetem są blokowane.</transl
     <message>
         <source>Proxy: %1</source>
         <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>Bezpośrednio, jako zapytanie Klienta DNS, nie przez proxy: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Bez Usługi jest filtrowane jak połączenia innych programów.</translation>
         <translation>Pokaż szybkość</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>Pokaż flagę mojego kraju</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>Pobieraj kraj publicznego adresu IP z ip-api.com przez nieszyfrowany HTTP,
+gdy wykres jest wyświetlany, zgodnie z opcją „Odstęp sprawdzania mojego adresu IP”.
+
+Adres i jego miasto są wyświetlane w okienku wykresu.</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>Czcionka etykiety prędkości:</translation>
     </message>
@@ -2531,6 +2557,10 @@ Bez Usługi jest filtrowane jak połączenia innych programów.</translation>
     <message>
         <source>Other</source>
         <translation>Pozostałe</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>Mój adres IP</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ lub, bez grup wyłącznych, DOWOLNA z jego grup jest włączona.</translation>
         <translation>Tryb filtrowania:</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>Odstęp sprawdzania mojego adresu IP:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>Krótszy odstęp pozwala szybciej zauważyć zmianę, ale tworzy więcej połączeń.
+ip-api.com zezwala na 45 żądań na minutę z jednego adresu IP.</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 sekundy</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 sekund</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Własne</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 sekund</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 sekund</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 sekund</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minuta</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> sekund(y)</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>Pojedyncze kliknięcie</translation>
     </message>
@@ -3438,6 +3510,10 @@ Lub przenieś tu okno pozycją &quot;Zadokuj w Moim Forcie&quot; jego menu.</tra
     <message>
         <source>Request failed</source>
         <translation>Żądanie nie powiodło się</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>Osiągnięto limit żądań</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ aby ruch był blokowany przed startem zapory i gdy jest zatrzymana</translation>
         <translation>Blokuj ruch internetowy</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>Blokuj ruch LAN
+
+Stosowane tylko, gdy włączone jest &apos;Filtruj sieć lokalną&apos;</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>Proxy:</translation>
     </message>
@@ -4189,10 +4277,6 @@ Nie jest używany, gdy program ma proxy.</translation>
     <message>
         <source>No Limit</source>
         <translation>Bez limitu</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>Bez proxy</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,46 @@ Wymaga Przekazywania DNS z jego nadrzędnymi serwerami DNS.</translation>
         <translation>Domyślne proxy</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>Bez proxy</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>Nie ustawiono (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>Wyłączone</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>Domyślne (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>Domyślne proxy dla wszystkich programów</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>Programy bez wybranego proxy używają domyślnego proxy, także te spoza listy,
+usługi systemu Windows i System.
+
+Zapytania DNS systemu Windows (\SvcHost\Dnscache) są wysyłane bezpośrednio. Aby wysyłać je
+przez proxy, włącz Przekazywanie DNS i opcję „Proxy dla DNS” tego proxy.
+
+Przez proxy przechodzą tylko TCP i UDP: ping i pozostałe protokoły do Internetu są blokowane,
+podobnie jak UDP przy proxy HTTP.
+
+Wybierz „Bez proxy” dla programu lokalnego proxy, który łączy się z Internetem.</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5505,12 @@ aby Fort widział ją oddzielnie od innych usług</translation>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall może sam rozwiązywać nazwy hostów stron. Jest to potrzebne, aby filtrować połączenia programów według nazw hostów i blokować nazwy ze Stref hostów, np. reklam.
-
-Jeśli tego nie potrzebujesz, zostaw to wyłączone.</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall może sam rozwiązywać nazwy hostów stron. Jest to potrzebne, aby filtrować połączenia programów według nazw hostów i blokować nazwy ze Stref hostów, np. reklam.</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>Jeśli tego nie potrzebujesz, zostaw to wyłączone.</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5572,12 @@ Jeśli tego nie potrzebujesz, zostaw to wyłączone.</translation>
         <translation>Tryb filtrowania</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>Tryb filtrowania decyduje o programach, których nie ma jeszcze na liście Programów.
-
-Można go w każdej chwili zmienić w menu ikony w zasobniku lub w Opcjach.</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>Tryb filtrowania decyduje o programach, których nie ma jeszcze na liście Programów.</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>Można go w każdej chwili zmienić w menu ikony w zasobniku lub w Opcjach.</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5607,12 @@ Można go w każdej chwili zmienić w menu ikony w zasobniku lub w Opcjach.</tra
         <translation>Harmonogram</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall może sam pobierać aktualne dane według harmonogramu.
-
-Odstępy zadań znajdują się na karcie Harmonogram w Opcjach.</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall może sam pobierać aktualne dane według harmonogramu.</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>Odstępy zadań znajdują się na karcie Harmonogram w Opcjach.</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5634,12 @@ Odstępy zadań znajdują się na karcie Harmonogram w Opcjach.</translation>
         <translation>Podstawowe usługi</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>System Windows i większość programów potrzebują tych usług do pracy z siecią.
-
-Zaznaczone są dodawane do listy Programów jako dozwolone, więc nie są blokowane ani nie są o nie zadawane pytania w żadnym Trybie filtrowania.</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>System Windows i większość programów potrzebują tych usług do pracy z siecią.</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>Zaznaczone są dodawane do listy Programów jako dozwolone, więc nie są blokowane ani nie są o nie zadawane pytania w żadnym Trybie filtrowania.</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5681,12 @@ Zaznaczone są dodawane do listy Programów jako dozwolone, więc nie są blokow
         <translation>Statystyki</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall może zbierać ruch i połączenia programów, aby pokazać je później. Dane pozostają na tym komputerze.
-
-Czas ich przechowywania znajduje się na karcie Statystyki w Opcjach.</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall może zbierać ruch i połączenia programów, aby pokazać je później. Dane pozostają na tym komputerze.</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Czas ich przechowywania znajduje się na karcie Statystyki w Opcjach.</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

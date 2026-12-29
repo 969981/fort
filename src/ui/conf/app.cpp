@@ -4,15 +4,19 @@
 
 bool App::isFlagsEqual(const App &o) const
 {
-    return isBaseFlagsEqual(o) && isExtraFlagsEqual(o);
+    return isBaseFlagsEqual(o) && isBlockFlagsEqual(o) && isExtraFlagsEqual(o);
 }
 
 bool App::isBaseFlagsEqual(const App &o) const
 {
     return isWildcard == o.isWildcard && applyParent == o.applyParent && applyChild == o.applyChild
-            && applySpecChild == o.applySpecChild && killChild == o.killChild
-            && blockInbound == o.blockInbound && blockOutbound == o.blockOutbound
-            && lanOnly == o.lanOnly;
+            && applySpecChild == o.applySpecChild && killChild == o.killChild;
+}
+
+bool App::isBlockFlagsEqual(const App &o) const
+{
+    return blockInbound == o.blockInbound && blockOutbound == o.blockOutbound
+            && blockInet == o.blockInet && blockLan == o.blockLan;
 }
 
 bool App::isExtraFlagsEqual(const App &o) const
@@ -117,7 +121,7 @@ bool App::hasZone() const
 
 bool App::hasFilters() const
 {
-    return blockInbound || blockOutbound || lanOnly || !filtersText.isEmpty();
+    return blockInbound || blockOutbound || blockInet || blockLan || !filtersText.isEmpty();
 }
 
 bool App::hasSpeedLimit() const
@@ -125,16 +129,6 @@ bool App::hasSpeedLimit() const
     const FORT_SPEED_LIMIT_IDS limits = activeSpeedLimits();
 
     return limits.in_limit_id != 0 || limits.out_limit_id != 0;
-}
-
-bool App::hasProxy() const
-{
-    return proxyId != 0;
-}
-
-bool App::hasDefaultProxy() const
-{
-    return proxyId == ProxyIdDefault;
 }
 
 bool App::hasBind() const
@@ -155,7 +149,16 @@ FORT_SPEED_LIMIT_IDS App::activeSpeedLimits() const
     };
 }
 
-quint8 App::activeProxyId(quint8 defaultProxyId) const
+quint8 App::activeProxyId(const DefaultProxy &defaultProxy) const
 {
-    return hasDefaultProxy() ? defaultProxyId : proxyId;
+    switch (proxyId) {
+    case ProxyIdUnset:
+        return defaultProxy.unsetProxyId();
+    case ProxyIdNone:
+        return 0;
+    case ProxyIdDefault:
+        return defaultProxy.proxyId;
+    default:
+        return proxyId;
+    }
 }

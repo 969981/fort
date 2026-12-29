@@ -62,6 +62,9 @@ public:
     virtual bool canUpdateDriverConf() const { return true; }
     virtual bool updateDriverConf(bool onlyFlags = false);
 
+    /* By the columns of ConfAppSql::sqlSelectApp */
+    static void fillApp(App &app, const SqliteStmt &stmt);
+
 signals:
     void appAlerted(bool alerted = true);
     void appsChanged();
@@ -114,7 +117,6 @@ private:
     void emitAppUpdated();
 
     bool loadAppById(App &app, qint64 appId);
-    static void fillApp(App &app, const SqliteStmt &stmt);
 
     bool updateDriverDeleteApp(const QString &appPath);
     bool updateDriverUpdateApp(const App &app, bool remove = false);
@@ -126,7 +128,7 @@ private:
     bool m_alerted = false;
 
     // The default Proxy and the Proxies' relay ports, last written to the driver
-    quint8 m_driverDefaultProxyId = 0;
+    DefaultProxy m_driverDefaultProxy;
     quint64 m_driverRelayPorts = 0;
 
     TriggerTimer m_appAlertedTimer;

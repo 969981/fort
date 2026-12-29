@@ -2,6 +2,9 @@
 
 #include <common/fortconf_proxy.h>
 
+#include <model/connlistmodel.h>
+#include <util/fileutil.h>
+
 #include "tst_connfilter.h"
 
 class ConnFilterProxyTest : public ConnFilterTest
@@ -31,9 +34,10 @@ bool ConnFilterProxyTest::connProxySkipped(FORT_CONF_META_CONN &conn, quint8 pro
 quint16 ConnFilterProxyTest::connRelayPort(FORT_CONF_META_CONN &conn, quint8 proxyId)
 {
     const FORT_CONF_CONN_FILTER filter = confConnFilter();
+    const FORT_APP_DATA appData = { .proxy_id = proxyId };
 
     return fort_conf_conn_proxy_relayed(&filter, &conn)
-            ? fort_conf_conn_proxy_relay_port(&filter, &conn, proxyId)
+            ? fort_conf_conn_proxy_relay_port(&filter, &conn, appData)
             : 0;
 }
 
@@ -164,6 +168,13 @@ TEST_F(ConnFilterProxyTest, connections)
     ASSERT_EQ(conn.proxy_id, 0);
 
     confFlags()->dns_forwarder_enabled = false;
+
+    // The Service's own one isn't redirected: decided by its App without the proxy
+    conn = connFilterConn("8.8.8.8");
+    conn.is_fort_service = true;
+    ASSERT_EQ(connProxyFilter("C:\\App\\allowed.exe", conn, 1), DriverCommon::ConnFilterAllowed);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROGRAM);
+    ASSERT_EQ(conn.proxy_id, 0);
 
     // The proxied connection is asked, the relay's one is permitted hard
     conn = connFilterConn("8.8.8.8");
@@ -718,6 +729,51 @@ TEST_F(ConnFilterProxyTest, decidedFirst)
     ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY_RELAY_UNKNOWN);
 }
 
+TEST_F(ConnFilterProxyTest, ignored)
+{
+    setFilterMode(FirewallConf::ModeIgnore);
+
+    confFlags()->proxy_enabled = true;
+
+    // The unknown App without a proxy, or skipped by its proxy, is ignored
+    FORT_CONF_META_CONN conn = connFilterConn("8.8.8.8");
+    ASSERT_EQ(connProxyFilter("C:\\App\\unknown.exe", conn, 0), DriverCommon::ConnFilterIgnored);
+
+    conn = connFilterConn("8.8.8.8", /*inbound=*/true);
+    ASSERT_EQ(connProxyFilter("C:\\App\\unknown.exe", conn, 1), DriverCommon::ConnFilterIgnored);
+
+    // ... the one not going by its proxy is blocked
+    conn = connFilterConn("8.8.8.8");
+    ASSERT_EQ(connProxyFilter("C:\\App\\unknown.exe", conn, 1), DriverCommon::ConnFilterBlocked);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY_BLOCKED);
+    ASSERT_TRUE(conn.app_ignored);
+
+    // ... the proxied and the relay's ones are allowed
+    conn = connFilterConn("8.8.8.8");
+    conn.proxied = true;
+    conn.proxy_id = 1;
+    ASSERT_EQ(connProxyFilter("C:\\App\\unknown.exe", conn, 1), DriverCommon::ConnFilterAllowed);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_FILTER_MODE);
+
+    conn = connFilterConn("8.8.8.8");
+    conn.proxy_relay = true;
+    conn.proxy_id = 1;
+    ASSERT_EQ(connProxyFilter("C:\\App\\unknown.exe", conn, 1), DriverCommon::ConnFilterAllowed);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY);
+
+    // ... unless of another proxy
+    conn = connFilterConn("8.8.8.8");
+    conn.proxied = true;
+    conn.proxy_id = 1;
+    ASSERT_EQ(connProxyFilter("C:\\App\\unknown.exe", conn, 2), DriverCommon::ConnFilterBlocked);
+    ASSERT_EQ(conn.reason, FORT_CONN_REASON_PROXY_BLOCKED);
+
+    // ... the Service's own one is ignored
+    conn = connFilterConn("8.8.8.8");
+    conn.is_fort_service = true;
+    ASSERT_EQ(connProxyFilter("C:\\App\\unknown.exe", conn, 1), DriverCommon::ConnFilterIgnored);
+}
+
 TEST_F(ConnFilterProxyTest, askAllowed)
 {
     App askApp = wildcardApp("C:\\App\\ask.exe");
@@ -1016,6 +1072,68 @@ TEST_F(ConnFilterProxyTest, simulateRedirect)
     ASSERT_EQ(simConn.conn.reason, FORT_CONN_REASON_PROXY_BLOCKED);
 }
 
+TEST_F(ConnFilterProxyTest, dnsClient)
+{
+    setFilterMode(FirewallConf::ModeAllowAll);
+
+    confFlags()->proxy_enabled = true;
+    drvConf()->proxies.unknown_app_proxy_id = 1;
+    drvConf()->proxies.relay_ports = { .tcp_port4 = 1080, .udp_port4 = 1090 };
+    drvConf()->proxies.udp_mask = (1u << 0);
+
+    const QString dnsClientPath = FileUtil::svcHostServicePath("Dnscache");
+
+    FORT_CONF_META_CONN dnsConn = connFilterConn("8.8.8.8");
+    dnsConn.ip_proto = IpProto_UDP;
+    dnsConn.remote_port = 53;
+
+    const auto simulated = [&](const QString &appPath, const FORT_CONF_META_CONN &conn,
+                                   quint8 selectedProxyId = 0) {
+        FilterSimConn simConn;
+        simConn.appPath = appPath;
+        simConn.conn = conn;
+
+        const DriverCommon::ConnRealPath realPath(simConn.conn, appPath);
+
+        FORT_CONF_APP_FIND_RESULT app = confAppFind(appPath);
+        if (selectedProxyId != 0) {
+            app.data.flags.proxy_unset = false;
+            app.data.proxy_id = selectedProxyId;
+        }
+
+        FilterSimulator::simulateConn(connFilterConf(), simConn, app, HostMatch());
+
+        return simConn;
+    };
+
+    // The UDP query by the Default proxy of all programs goes directly
+    FilterSimConn simConn = simulated(dnsClientPath, dnsConn);
+    ASSERT_FALSE(simConn.conn.proxied);
+    ASSERT_EQ(simConn.result, DriverCommon::ConnFilterAllowed);
+    ASSERT_EQ(simConn.conn.proxy_id, 1); // the proxy, which skips it
+
+    // ... also when the proxy doesn't take UDP
+    drvConf()->proxies.udp_mask = 0;
+    ASSERT_EQ(simulated(dnsClientPath, dnsConn).result, DriverCommon::ConnFilterAllowed);
+    drvConf()->proxies.udp_mask = (1u << 0);
+
+    // ... not by the selected proxy
+    ASSERT_TRUE(simulated(dnsClientPath, dnsConn, 1).conn.proxied);
+
+    // ... nor of another program or service
+    ASSERT_TRUE(simulated("C:\\App\\unknown.exe", dnsConn).conn.proxied);
+    ASSERT_TRUE(simulated(FileUtil::svcHostServicePath("Dnscachx"), dnsConn).conn.proxied);
+
+    // ... nor to another port or by TCP
+    FORT_CONF_META_CONN conn = dnsConn;
+    conn.remote_port = 5353;
+    ASSERT_TRUE(simulated(dnsClientPath, conn).conn.proxied);
+
+    conn = dnsConn;
+    conn.ip_proto = IpProto_TCP;
+    ASSERT_TRUE(simulated(dnsClientPath, conn).conn.proxied);
+}
+
 TEST_F(ConnFilterProxyTest, netProxyId)
 {
     // None while the proxies are disabled
@@ -1102,4 +1220,22 @@ TEST_F(ConnFilterProxyTest, zonesNameSkipped)
 
     // No proxy
     ASSERT_FALSE(DriverCommon::proxyZonesNameSkipped(proxies, 0, connFilterZone1));
+}
+
+TEST_F(ConnFilterProxyTest, dnsClientQuery)
+{
+    const auto isQuery = [](const QString &serviceName, quint8 ipProto, quint16 remotePort,
+                                 bool localNet = false) {
+        return ConnListModel::directProxyRoute(
+                       FileUtil::svcHostServicePath(serviceName), ipProto, remotePort, localNet)
+                == ConnListModel::ProxyRouteDirectDns;
+    };
+
+    ASSERT_TRUE(isQuery("Dnscache", IpProto_UDP, 53));
+    ASSERT_TRUE(isQuery("dnscache", IpProto_UDP, 53));
+
+    ASSERT_FALSE(isQuery("Dnscachx", IpProto_UDP, 53));
+    ASSERT_FALSE(isQuery("Dnscache", IpProto_TCP, 53));
+    ASSERT_FALSE(isQuery("Dnscache", IpProto_UDP, 5353));
+    ASSERT_FALSE(isQuery("Dnscache", IpProto_UDP, 53, /*localNet=*/true));
 }

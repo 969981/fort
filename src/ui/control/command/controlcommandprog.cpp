@@ -129,7 +129,8 @@ QVariantMap appFields(const App &app)
         { "killChild", app.killChild },
         { "blockInbound", app.blockInbound },
         { "blockOutbound", app.blockOutbound },
-        { "lanOnly", app.lanOnly },
+        { "blockInet", app.blockInet },
+        { "blockLan", app.blockLan },
         { "parked", app.parked },
         { "logStat", app.logStat },
         { "logAllowedConn", app.logAllowedConn },
@@ -153,7 +154,8 @@ void fillAppFlags(App &app, const QVariantMap &fields)
     app.killChild = fields["killChild"].toBool();
     app.blockInbound = fields["blockInbound"].toBool();
     app.blockOutbound = fields["blockOutbound"].toBool();
-    app.lanOnly = fields["lanOnly"].toBool();
+    app.blockInet = fields["blockInet"].toBool();
+    app.blockLan = fields["blockLan"].toBool();
     app.parked = fields["parked"].toBool();
     app.logStat = fields["logStat"].toBool();
     app.logAllowedConn = fields["logAllowedConn"].toBool();
@@ -188,10 +190,14 @@ bool fillAppAction(ProcessCommandResult &r, App &app, const QVariantMap &fields)
 
 bool isAppProxyIdValid(uint proxyId)
 {
-    if (proxyId == 0 || proxyId == App::ProxyIdDefault)
+    switch (proxyId) {
+    case App::ProxyIdUnset:
+    case App::ProxyIdNone:
+    case App::ProxyIdDefault:
         return true;
-
-    return ControlCommandUtil::proxyExists(proxyId);
+    default:
+        return ControlCommandUtil::proxyExists(proxyId);
+    }
 }
 
 bool fillAppProxy(ProcessCommandResult &r, App &app, const QVariantMap &fields)

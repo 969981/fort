@@ -155,7 +155,8 @@ void ConfAppManager::beginAddOrUpdateApp(App &app, bool onlyUpdate, bool &ok)
         app.killChild,
         app.blockInbound,
         app.blockOutbound,
-        app.lanOnly,
+        app.blockInet,
+        app.blockLan,
         app.parked,
         app.logStat,
         app.logAllowedConn,
@@ -840,11 +841,11 @@ bool ConfAppManager::updateDriverConf(bool onlyFlags)
 
     const auto &conf = Fort::conf();
     const ConfDriverState state = Fort::confManager()->driverConfState();
-    const quint8 defaultProxyId = conf.defaultProxyId();
+    const DefaultProxy defaultProxy = conf.defaultProxy();
     const quint64 relayPorts = state.proxies.relay_ports.v;
 
     // The default Proxy (in the Apps' data) and the Proxies' relay ports aren't in the flags
-    if (defaultProxyId != m_driverDefaultProxyId || relayPorts != m_driverRelayPorts) {
+    if (defaultProxy != m_driverDefaultProxy || relayPorts != m_driverRelayPorts) {
         onlyFlags = false;
     }
 
@@ -865,7 +866,7 @@ bool ConfAppManager::updateDriverConf(bool onlyFlags)
         return false;
     }
 
-    m_driverDefaultProxyId = defaultProxyId;
+    m_driverDefaultProxy = defaultProxy;
     m_driverRelayPorts = relayPorts;
 
     return true;
@@ -897,28 +898,30 @@ void ConfAppManager::fillApp(App &app, const SqliteStmt &stmt)
     app.killChild = stmt.columnBool(10);
     app.blockInbound = stmt.columnBool(11);
     app.blockOutbound = stmt.columnBool(12);
-    app.lanOnly = stmt.columnBool(13);
-    app.parked = stmt.columnBool(14);
-    app.logStat = stmt.columnBool(15);
-    app.logAllowedConn = stmt.columnBool(16);
-    app.logBlockedConn = stmt.columnBool(17);
-    app.blocked = stmt.columnBool(18);
-    app.ask = stmt.columnBool(19);
-    app.killProcess = stmt.columnBool(20);
-    app.groups = stmt.columnUInt(21);
-    app.inLimitEnabled = stmt.columnBool(22);
-    app.outLimitEnabled = stmt.columnBool(23);
-    app.speedLimits.in_limit_id = stmt.columnUInt(24);
-    app.speedLimits.out_limit_id = stmt.columnUInt(25);
-    app.proxyId = stmt.columnUInt(26);
-    app.bindId = stmt.columnUInt(27);
-    app.zones.accept_mask = stmt.columnUInt(28);
-    app.zones.reject_mask = stmt.columnUInt(29);
-    app.filtersText = stmt.columnText(30);
-    app.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(31));
-    app.scheduleAction = stmt.columnInt(32);
-    app.scheduleTime = stmt.columnDateTime(33);
-    app.alerted = stmt.columnBool(34);
+    app.blockInet = stmt.columnBool(13);
+    app.blockLan = stmt.columnBool(14);
+    app.parked = stmt.columnBool(15);
+    app.logStat = stmt.columnBool(16);
+    app.logAllowedConn = stmt.columnBool(17);
+    app.logBlockedConn = stmt.columnBool(18);
+    app.blocked = stmt.columnBool(19);
+    app.ask = stmt.columnBool(20);
+    app.killProcess = stmt.columnBool(21);
+    app.groups = stmt.columnUInt(22);
+    app.inLimitEnabled = stmt.columnBool(23);
+    app.outLimitEnabled = stmt.columnBool(24);
+    app.speedLimits.in_limit_id = stmt.columnUInt(25);
+    app.speedLimits.out_limit_id = stmt.columnUInt(26);
+    app.proxyId = stmt.columnUInt(27);
+    app.bindId = stmt.columnUInt(28);
+    app.zones.accept_mask = stmt.columnUInt(29);
+    app.zones.reject_mask = stmt.columnUInt(30);
+    app.filtersText = stmt.columnText(31);
+    app.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(32));
+    app.scheduleAction = stmt.columnInt(33);
+    app.scheduleTime = stmt.columnDateTime(34);
+    app.creatTime = stmt.columnDateTime(35);
+    app.alerted = stmt.columnBool(36);
 }
 
 bool ConfAppManager::updateDriverDeleteApp(const QString &appPath)
@@ -932,7 +935,7 @@ bool ConfAppManager::updateDriverDeleteApp(const QString &appPath)
 bool ConfAppManager::updateDriverUpdateApp(const App &app, bool remove)
 {
     ConfBuffer confBuf;
-    confBuf.setDefaultProxyId(Fort::conf().defaultProxyId());
+    confBuf.setDefaultProxy(Fort::conf().defaultProxy());
     confBuf.setProxies(Fort::confProxyManager()->proxyMasks());
 
     const bool ok = Fort::confManager()->writeConfBuffer(

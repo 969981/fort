@@ -407,6 +407,10 @@ Dovoliti je treba tudi strežniški program na Localhost.</translation>
         <translation>Blokiraj odhodne povezave</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blokiraj LAN promet</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>Preostali čas: %1</translation>
     </message>
@@ -1125,6 +1129,10 @@ Ko je izklopljeno, so povezave UDP programov z internetom blokirane.</translatio
         <translation>Poizvedba Posredovalniku DNS</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>Blokiraj LAN</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>Neznano</translation>
     </message>
@@ -1155,6 +1163,10 @@ Ko je izklopljeno, so povezave UDP programov z internetom blokirane.</translatio
     <message>
         <source>Proxy: %1</source>
         <translation>Proxy: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>Neposredno, kot poizvedba Odjemalca DNS, ne prek proxyja: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Brez Storitve je filtrirana kot povezave drugih programov.</translation>
         <translation>Prikaži hitrost</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>Prikaži zastavo moje države</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>Zahtevaj državo javnega naslova IP od ip-api.com prek nešifriranega HTTP,
+dokler je graf prikazan, glede na »Interval preverjanja mojega IP« v Možnostih.
+
+Naslov in njegovo mesto sta prikazana v pojavnem oknu grafa.</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>Pisava oznake hitrosti:</translation>
     </message>
@@ -2531,6 +2557,10 @@ Brez Storitve je filtrirana kot povezave drugih programov.</translation>
     <message>
         <source>Other</source>
         <translation>Drugo</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>Moj IP</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ brez ekskluzivnih skupin, KATERAKOLI od njegovih skupin.</translation>
         <translation>Način filtra:</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>Interval preverjanja mojega IP:</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>Krajši interval prej zazna spremembo, vendar ustvari več povezav.
+ip-api.com dovoljuje 45 zahtev na minuto z enega naslova IP.</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 sekunde</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 sekund</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Po meri</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 sekund</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 sekund</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 sekund</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minuta</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> sekundo(i)</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>En klik</translation>
     </message>
@@ -3438,6 +3510,10 @@ Ali premaknite okno sem z elementom &quot;Zasidraj v Mojo trdnjavo&quot; njegove
     <message>
         <source>Request failed</source>
         <translation>Zahteva ni uspela</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>Dosežena omejitev zahtev</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ da je promet blokiran pred zagonom požarnega zidu in medtem ko je ustavljen</tr
         <translation>Onemogoči internetni promet</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>LAN</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>Blokiraj LAN promet
+
+Uporablja se samo, ko je vklopljeno &apos;Filtriraj lokalno omrežje&apos;</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>Proxy:</translation>
     </message>
@@ -4189,10 +4277,6 @@ Ni v uporabi, ko ima program proxy.</translation>
     <message>
         <source>No Limit</source>
         <translation>Brez omejitve</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>Brez proxyja</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,46 @@ Zahteva Posredovalnik DNS z njegovimi nadrejenimi strežniki DNS.</translation>
         <translation>Privzeti proxy</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>Brez proxyja</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>Ni nastavljeno (%1)</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>Izklopljeno</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>Privzeto (%1)</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>Privzeti proxy za vse programe</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>Programi brez izbranega proxyja uporabljajo privzeti proxy, tudi tisti, ki niso
+na seznamu, storitve Windows in System.
+
+Poizvedbe DNS sistema Windows (\SvcHost\Dnscache) gredo neposredno. Če jih želite pošiljati
+prek proxyja, vklopite Posredovalnik DNS in možnost proxyja »Proxy za DNS«.
+
+Prek proxyja gresta le TCP in UDP: ping in drugi protokoli v internet so blokirani,
+prav tako UDP s proxyjem HTTP.
+
+Izberite »Brez proxyja« za program lokalnega proxyja, ki se povezuje z internetom.</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5505,12 @@ da jo Fort vidi ločeno od drugih storitev</translation>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall lahko sam razreši imena gostiteljev spletnih mest. To je potrebno za filtriranje povezav programov po imenih gostiteljev in za blokiranje imen iz Področij gostiteljev, npr. oglasov.
-
-Če tega ne potrebujete, pustite izklopljeno.</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall lahko sam razreši imena gostiteljev spletnih mest. To je potrebno za filtriranje povezav programov po imenih gostiteljev in za blokiranje imen iz Področij gostiteljev, npr. oglasov.</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>Če tega ne potrebujete, pustite izklopljeno.</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5572,12 @@ If you don&apos;t need it, leave it off.</source>
         <translation>Način filtra</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>Način filtra odloča o programih, ki še niso na seznamu Programi.
-
-Kadar koli ga lahko spremenite v meniju ikone v pladnju ali v Možnostih.</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>Način filtra odloča o programih, ki še niso na seznamu Programi.</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>Kadar koli ga lahko spremenite v meniju ikone v pladnju ali v Možnostih.</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5607,12 @@ Kadar koli ga lahko spremenite v meniju ikone v pladnju ali v Možnostih.</trans
         <translation>Načrtuj</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall lahko sam po urniku prenaša sveže podatke.
-
-Intervali opravil so na zavihku Načrtuj v Možnostih.</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall lahko sam po urniku prenaša sveže podatke.</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>Intervali opravil so na zavihku Načrtuj v Možnostih.</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5634,12 @@ Intervali opravil so na zavihku Načrtuj v Možnostih.</translation>
         <translation>Osnovne storitve</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>Windows in večina programov potrebujejo te storitve za delo z omrežjem.
-
-Označene se dodajo na seznam Programi kot dovoljene, zato v nobenem Načinu filtra niso blokirane in zanje ni vprašanj.</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>Windows in večina programov potrebujejo te storitve za delo z omrežjem.</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>Označene se dodajo na seznam Programi kot dovoljene, zato v nobenem Načinu filtra niso blokirane in zanje ni vprašanj.</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5681,12 @@ Označene se dodajo na seznam Programi kot dovoljene, zato v nobenem Načinu fil
         <translation>Statistika</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall lahko zbira promet in povezave programov, da jih pokaže pozneje. Podatki ostanejo na tem računalniku.
-
-Čas njihove hrambe je na zavihku Statistika v Možnostih.</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall lahko zbira promet in povezave programov, da jih pokaže pozneje. Podatki ostanejo na tem računalniku.</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>Čas njihove hrambe je na zavihku Statistika v Možnostih.</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

@@ -407,6 +407,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>阻止出站连接</translation>
     </message>
     <message>
+        <source>Block LAN Traffic</source>
+        <translation>阻止局域网流量</translation>
+    </message>
+    <message>
         <source>Time left: %1</source>
         <translation>剩余时间：%1</translation>
     </message>
@@ -1125,6 +1129,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>对 DNS 转发器的查询</translation>
     </message>
     <message>
+        <source>Block LAN</source>
+        <translation>阻止局域网</translation>
+    </message>
+    <message>
         <source>Unknown</source>
         <translation>未知</translation>
     </message>
@@ -1155,6 +1163,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Proxy: %1</source>
         <translation>代理: %1</translation>
+    </message>
+    <message>
+        <source>Direct, as a DNS Client&apos;s query, not through Proxy: %1</source>
+        <translation>直连，作为 DNS 客户端的查询，不经过代理: %1</translation>
     </message>
     <message>
         <source>Direct, by the networks or Zones of Proxy: %1</source>
@@ -2422,6 +2434,20 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation>显示速度</translation>
     </message>
     <message>
+        <source>Show my country&apos;s flag</source>
+        <translation>显示我所在国家的国旗</translation>
+    </message>
+    <message>
+        <source>Request the public IP address&apos;s country from ip-api.com by unencrypted HTTP,
+while the graph is shown, by the &quot;My IP check interval&quot; of the Options.
+
+The address and its city are shown in the graph&apos;s popup.</source>
+        <translation>显示图表时，按选项中的“我的 IP 检查间隔”，
+通过未加密的 HTTP 从 ip-api.com 请求公网 IP 地址所属国家。
+
+地址及其所在城市显示在图表的弹窗中。</translation>
+    </message>
+    <message>
         <source>Speed label font:</source>
         <translation>速度标签字体：</translation>
     </message>
@@ -2531,6 +2557,10 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Other</source>
         <translation>其他</translation>
+    </message>
+    <message>
+        <source>My IP</source>
+        <translation>我的 IP</translation>
     </message>
 </context>
 <context>
@@ -3022,6 +3052,48 @@ or, without exclusive groups, ANY of its groups is enabled.</source>
         <translation>过滤模式：</translation>
     </message>
     <message>
+        <source>My IP check interval:</source>
+        <translation>我的 IP 检查间隔：</translation>
+    </message>
+    <message>
+        <source>A shorter interval notices a change sooner, but makes more connections.
+ip-api.com allows 45 requests per minute from an IP address.</source>
+        <translation>间隔越短，越早发现变化，但会产生更多连接。
+ip-api.com 允许每个 IP 地址每分钟 45 次请求。</translation>
+    </message>
+    <message>
+        <source>3 seconds</source>
+        <translation>3 秒</translation>
+    </message>
+    <message>
+        <source>5 seconds</source>
+        <translation>5 秒</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>10 seconds</source>
+        <translation>10 秒</translation>
+    </message>
+    <message>
+        <source>15 seconds</source>
+        <translation>15 秒</translation>
+    </message>
+    <message>
+        <source>30 seconds</source>
+        <translation>30 秒</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 分钟</translation>
+    </message>
+    <message>
+        <source> second(s)</source>
+        <translation> 秒</translation>
+    </message>
+    <message>
         <source>Single Click</source>
         <translation>单击</translation>
     </message>
@@ -3438,6 +3510,10 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Request failed</source>
         <translation>请求失败</translation>
+    </message>
+    <message>
+        <source>Request limit reached</source>
+        <translation>已达到请求限制</translation>
     </message>
 </context>
 <context>
@@ -4145,6 +4221,18 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>阻止互联网流量</translation>
     </message>
     <message>
+        <source>LAN</source>
+        <translation>局域网</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic
+
+Applied only when &apos;Filter Local Network&apos; is turned on</source>
+        <translation>阻止局域网流量
+
+仅在启用“过滤本地网络”时应用</translation>
+    </message>
+    <message>
         <source>Proxy:</source>
         <translation>代理:</translation>
     </message>
@@ -4189,10 +4277,6 @@ It isn&apos;t used, when the program has a proxy.</source>
     <message>
         <source>No Limit</source>
         <translation>无限制</translation>
-    </message>
-    <message>
-        <source>No Proxy</source>
-        <translation>不使用代理</translation>
     </message>
     <message>
         <source>Any Interface</source>
@@ -4743,12 +4827,44 @@ Needs the DNS Forwarder with its upstream DNS servers.</source>
         <translation>默认代理</translation>
     </message>
     <message>
+        <source>No Proxy</source>
+        <translation>不使用代理</translation>
+    </message>
+    <message>
+        <source>Not set (%1)</source>
+        <translation>未设置（%1）</translation>
+    </message>
+    <message>
         <source>Off</source>
         <translation>关闭</translation>
     </message>
     <message>
         <source>Default (%1)</source>
         <translation>默认（%1）</translation>
+    </message>
+    <message>
+        <source>Default Proxy for All Programs</source>
+        <translation>所有程序使用默认代理</translation>
+    </message>
+    <message>
+        <source>The programs without a selected proxy use the Default Proxy, also the ones not in
+the list, the Windows services and System.
+
+The DNS queries of Windows (\SvcHost\Dnscache) go directly. To send them through
+the proxy, turn on the DNS Forwarder and the proxy&apos;s &quot;Proxy DNS&quot; option.
+
+Only TCP and UDP are proxied: ping and the other protocols to the Internet are blocked,
+as is UDP with an HTTP proxy.
+
+Select &quot;No Proxy&quot; for the program of a local proxy, which connects to the Internet.</source>
+        <translation>未选择代理的程序使用默认代理，包括不在列表中的程序、Windows 服务和 System。
+
+Windows 的 DNS 查询（\SvcHost\Dnscache）直接发送。要通过代理发送，请打开 DNS 转发器
+和代理的“代理 DNS”选项。
+
+仅 TCP 和 UDP 经过代理：发往互联网的 ping 和其他协议会被阻止，使用 HTTP 代理时 UDP 也会被阻止。
+
+请为连接互联网的本地代理程序选择“不使用代理”。</translation>
     </message>
     <message>
         <source>Proxy requires Windows 8 or newer</source>
@@ -5387,12 +5503,12 @@ so Fort can see it separately from the other services</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.
-
-If you don&apos;t need it, leave it off.</source>
-        <translation>Fort Firewall 可以自行解析网站的主机名。若要按主机名过滤应用程序的连接，或阻止主机区域中的名称（例如广告），就需要此功能。
-
-如果您不需要，请保持关闭。</translation>
+        <source>Fort Firewall can resolve the host names of the sites itself. It&apos;s needed to filter the programs&apos; connections by the host names and to block the names of the Hosts Zones, e.g. of the ads.</source>
+        <translation>Fort Firewall 可以自行解析网站的主机名。若要按主机名过滤应用程序的连接，或阻止主机区域中的名称（例如广告），就需要此功能。</translation>
+    </message>
+    <message>
+        <source>If you don&apos;t need it, leave it off.</source>
+        <translation>如果您不需要，请保持关闭。</translation>
     </message>
     <message>
         <source>The DNS filter works only with Fort Firewall&apos;s Windows Service: install it first</source>
@@ -5454,12 +5570,12 @@ If you don&apos;t need it, leave it off.</source>
         <translation>过滤模式</translation>
     </message>
     <message>
-        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.
-
-It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
-        <translation>过滤模式决定如何处理尚未在应用程序列表中的应用程序。
-
-可随时通过托盘图标菜单或在选项中更改。</translation>
+        <source>The Filter Mode decides about the programs, which are not in the Programs list yet.</source>
+        <translation>过滤模式决定如何处理尚未在应用程序列表中的应用程序。</translation>
+    </message>
+    <message>
+        <source>It can be changed at any time by the tray icon&apos;s menu or in the Options.</source>
+        <translation>可随时通过托盘图标菜单或在选项中更改。</translation>
     </message>
     <message>
         <source>Allow the new programs and add them to the list: start the programs you use, while it lasts. Then the Filter Mode switches to &quot;Ask to Connect&quot;.</source>
@@ -5489,12 +5605,12 @@ It can be changed at any time by the tray icon&apos;s menu or in the Options.</s
         <translation>计划</translation>
     </message>
     <message>
-        <source>Fort Firewall can download the fresh data by itself on a schedule.
-
-The tasks&apos; intervals are in the Schedule tab of the Options.</source>
-        <translation>Fort Firewall 可以按计划自行下载最新数据。
-
-任务的间隔时间位于选项的“计划”选项卡中。</translation>
+        <source>Fort Firewall can download the fresh data by itself on a schedule.</source>
+        <translation>Fort Firewall 可以按计划自行下载最新数据。</translation>
+    </message>
+    <message>
+        <source>The tasks&apos; intervals are in the Schedule tab of the Options.</source>
+        <translation>任务的间隔时间位于选项的“计划”选项卡中。</translation>
     </message>
     <message>
         <source>Checks for a new version of Fort Firewall and notifies you about it.</source>
@@ -5516,12 +5632,12 @@ The tasks&apos; intervals are in the Schedule tab of the Options.</source>
         <translation>基本服务</translation>
     </message>
     <message>
-        <source>Windows and most of the programs need these services to work with the network.
-
-The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
-        <translation>Windows 和大多数应用程序需要这些服务才能使用网络。
-
-勾选的服务会以允许状态添加到应用程序列表，因此在任何过滤模式下都不会被阻止或询问。</translation>
+        <source>Windows and most of the programs need these services to work with the network.</source>
+        <translation>Windows 和大多数应用程序需要这些服务才能使用网络。</translation>
+    </message>
+    <message>
+        <source>The checked ones are added to the Programs list as allowed, so they aren&apos;t blocked or asked about in any Filter Mode.</source>
+        <translation>勾选的服务会以允许状态添加到应用程序列表，因此在任何过滤模式下都不会被阻止或询问。</translation>
     </message>
     <message>
         <source>Already allowed in the Programs list</source>
@@ -5563,12 +5679,12 @@ The checked ones are added to the Programs list as allowed, so they aren&apos;t 
         <translation>统计数据</translation>
     </message>
     <message>
-        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.
-
-The time of its keeping is in the Statistics tab of the Options.</source>
-        <translation>Fort Firewall 可以收集程序的流量和连接，以便日后显示。数据保留在这台计算机上。
-
-数据的保留时间位于选项的“统计数据”选项卡中。</translation>
+        <source>Fort Firewall can collect the programs&apos; traffic and connections to show them later. The data stays on this computer.</source>
+        <translation>Fort Firewall 可以收集程序的流量和连接，以便日后显示。数据保留在这台计算机上。</translation>
+    </message>
+    <message>
+        <source>The time of its keeping is in the Statistics tab of the Options.</source>
+        <translation>数据的保留时间位于选项的“统计数据”选项卡中。</translation>
     </message>
     <message>
         <source>Collect Traffic Statistics</source>

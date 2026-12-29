@@ -177,6 +177,24 @@ inline static BOOL fort_conf_conn_app_direction_blocked(
     return TRUE; /* block Outbound */
 }
 
+inline static BOOL fort_conf_conn_app_net_blocked(
+        PFORT_CONF_META_CONN conn, const FORT_APP_FLAGS app_flags)
+{
+    if (!conn->is_local_net) {
+        if (!app_flags.block_inet)
+            return FALSE;
+
+        conn->reason = FORT_CONN_REASON_BLOCK_INET;
+        return TRUE; /* block Internet */
+    }
+
+    if (!app_flags.block_lan || conn->is_loopback)
+        return FALSE;
+
+    conn->reason = FORT_CONN_REASON_BLOCK_LAN;
+    return TRUE; /* block LAN */
+}
+
 inline static BOOL fort_conf_conn_app_flags_blocked(
         PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data)
 {
@@ -188,10 +206,8 @@ inline static BOOL fort_conf_conn_app_flags_blocked(
     if (fort_conf_conn_app_direction_blocked(conn, app_data.flags))
         return TRUE;
 
-    if (app_data.flags.lan_only && !conn->is_local_net) {
-        conn->reason = FORT_CONN_REASON_LAN_ONLY;
-        return TRUE; /* block LAN Only */
-    }
+    if (fort_conf_conn_app_net_blocked(conn, app_data.flags))
+        return TRUE;
 
     if (filter->conf_flags.group_blocked
             && filter->funcs->groups_mask_blocked(filter->ctx, app_data.groups)) {
@@ -299,6 +315,7 @@ inline static BOOL fort_conf_conn_filter_mode_filtered(
     /* Ignore */
     conn->act.blocked = TRUE;
     conn->ignore = TRUE;
+    conn->app_ignored = TRUE;
     return TRUE;
 }
 
@@ -412,6 +429,24 @@ inline static void fort_conf_conn_ask_route_checked(
     fort_conf_conn_unask(conn);
 }
 
+/* The Ignore mode's unknown App goes by its proxy too: its proxied or relay's connection is allowed
+ * to keep the flow's origin, the one not going by the proxy is blocked */
+inline static BOOL fort_conf_conn_ignored(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data)
+{
+    if (!conn->ignore)
+        return FALSE;
+
+    const BOOL by_proxy = fort_conf_conn_proxy_origin(conn);
+
+    if (!by_proxy && !fort_conf_conn_route_blocked(filter, conn, app_data))
+        return TRUE;
+
+    conn->ignore = FALSE;
+    conn->act.blocked = (UCHAR) !by_proxy;
+    return FALSE;
+}
+
 FORT_API BOOL fort_conf_conn_app_allowed(
         PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA app_data)
 {
@@ -420,6 +455,9 @@ FORT_API BOOL fort_conf_conn_app_allowed(
         return FALSE;
 
     fort_conf_conn_app_checked(filter, conn, app_data);
+
+    if (fort_conf_conn_ignored(filter, conn, app_data))
+        return FALSE;
 
     if (conn->proxy_relay) {
         fort_conf_conn_relay_decided(conn);
