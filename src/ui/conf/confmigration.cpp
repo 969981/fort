@@ -16,6 +16,7 @@
 #include <util/fileutil.h>
 #include <util/stringutil.h>
 
+#include "group.h"
 #include "timeperiod.h"
 
 using namespace Fort;
@@ -24,7 +25,7 @@ namespace {
 
 const QLoggingCategory LC("conf");
 
-inline constexpr int DATABASE_USER_VERSION = 81;
+inline constexpr int DATABASE_USER_VERSION = 82;
 
 using AppsMap = QHash<qint64, QString>;
 using AppIdsArray = QVector<qint64>;
@@ -332,7 +333,7 @@ bool migrateOldAppGroup(SqliteDb *db, OldAppGroup &appGroup)
     if (!ok)
         return false;
 
-    const quint32 groupBit = (quint32(1) << (groupId - 1));
+    const quint32 groupBit = Group::groupBit(groupId);
 
     DbQuery(db, &ok)
             .sql("UPDATE app SET groups_mask = groups_mask | ?2"
@@ -566,6 +567,13 @@ void migrateApps(SqliteDb *db, int version)
     migrateAppBlockInet(db);
 }
 
+// The old DB has no Scenarios: on import the current ones are of the replaced Groups and Proxies
+bool resetScenarios(SqliteDb *db)
+{
+    return db->execute("DELETE FROM scenario WHERE scenario_id <> 1;"
+                       "UPDATE scenario SET name = '', notes = NULL;");
+}
+
 bool migrateFunc(SqliteDb *db, int version, bool isNewDb, void *ctx)
 {
     Q_UNUSED(ctx);
@@ -606,7 +614,8 @@ bool migrateFunc(SqliteDb *db, int version, bool isNewDb, void *ctx)
     // COMPAT: Migrate the Programs' Rules and filters
     migrateApps(db, version);
 
-    return true;
+    // COMPAT: Without the Scenarios
+    return version >= 82 || resetScenarios(db);
 }
 
 }

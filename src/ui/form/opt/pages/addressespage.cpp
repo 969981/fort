@@ -16,6 +16,7 @@
 #include <conf/firewallconf.h>
 #include <form/controls/controlutil.h>
 #include <form/controls/plaintextedit.h>
+#include <form/controls/scenarioinfo.h>
 #include <form/opt/optionscontroller.h>
 #include <fortglobal.h>
 #include <fortmanager.h>
@@ -34,6 +35,17 @@ AddressesPage::AddressesPage(OptionsController *ctrl, QWidget *parent) : OptBase
     setupUi();
 
     updateUi();
+}
+
+QString AddressesPage::filterLocalsToolTip()
+{
+    return tr("Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses\n\n"
+              "While they are in the Local Network Addresses, as by default,\n"
+              "they are filtered only when \"Filter Local Network\" is turned on too.\n\n"
+              "To filter them without the Local Network, remove them from the list\n"
+              "by its context menu. Then \"Block Internet Traffic\" and \"Block Addresses\"\n"
+              "apply to the Localhost too.\n\n"
+              "A server program on the Localhost needs to be allowed as well.");
 }
 
 void AddressesPage::onResetToDefault()
@@ -57,15 +69,9 @@ void AddressesPage::onRetranslateUi()
     m_gbInet->setTitle(tr("Internet"));
 
     m_cbFilterLocals->setText(tr("Filter Local Addresses") + " (127.0.0.0/8, 255.255.255.255)");
-    m_cbFilterLocals->setToolTip(
-            tr("Filter Local Loopback (127.0.0.0/8) and Broadcast (255.255.255.255) Addresses\n\n"
-               "While they are in the Local Network Addresses, as by default,\n"
-               "they are filtered only when \"Filter Local Network\" is turned on too.\n\n"
-               "To filter them without the Local Network, remove them from the list\n"
-               "by its context menu. Then \"Block Internet Traffic\" and \"Block Addresses\"\n"
-               "apply to the Localhost too.\n\n"
-               "A server program on the Localhost needs to be allowed as well."));
+    m_cbFilterLocals->setToolTip(filterLocalsToolTip());
     m_cbFilterLocalNet->setText(tr("Filter Local Network"));
+    m_scenarioInfo->setInfoText(tr("These flags are changed in the active Scenario \"%1\" only."));
 
     for (AddressesArea *addressesArea : addressesAreas()) {
         addressesArea->retranslateUi();
@@ -127,15 +133,18 @@ void AddressesPage::setupLanBox()
 {
     m_cbFilterLocals = ControlUtil::createCheckBox(conf().filterLocals(), [&](bool checked) {
         conf().setFilterLocals(checked);
-        ctrl()->setFlagsEdited();
+        ctrl()->setFlagsEdited(FirewallConf::FlagFilterLocals);
     });
     m_cbFilterLocals->setObjectName("cbFilterLocals");
 
     m_cbFilterLocalNet = ControlUtil::createCheckBox(conf().filterLocalNet(), [&](bool checked) {
         conf().setFilterLocalNet(checked);
-        ctrl()->setFlagsEdited();
+        ctrl()->setFlagsEdited(FirewallConf::FlagFilterLocals);
     });
     m_cbFilterLocalNet->setObjectName("cbFilterLocalNet");
+
+    // Active Scenario
+    m_scenarioInfo = new ScenarioInfo();
 
     // LAN Addresses
     m_lanAddresses = createAddressesArea(FirewallConf::AddressListLan, ":/icons/hostname.png");
@@ -143,12 +152,23 @@ void AddressesPage::setupLanBox()
     setupEditLanTextActions();
 
     // Layout
-    auto layout = ControlUtil::createVLayoutByWidgets(
-            { m_cbFilterLocals, m_cbFilterLocalNet, ControlUtil::createHSeparator() });
+    auto layout = ControlUtil::createVLayoutByWidgets({ m_cbFilterLocals, m_cbFilterLocalNet,
+            m_scenarioInfo, ControlUtil::createHSeparator() });
     layout->addWidget(m_lanAddresses, 1);
 
     m_gbLan = new QGroupBox();
     m_gbLan->setLayout(layout);
+
+    connect(confManager(), &ConfManager::confChanged, this,
+            &AddressesPage::updateFilterLocalsFlags);
+}
+
+void AddressesPage::updateFilterLocalsFlags()
+{
+    updateFlagCheckBox(m_cbFilterLocals, FirewallConf::FlagFilterLocals,
+            &FirewallConf::filterLocals, &FirewallConf::setFilterLocals);
+    updateFlagCheckBox(m_cbFilterLocalNet, FirewallConf::FlagFilterLocals,
+            &FirewallConf::filterLocalNet, &FirewallConf::setFilterLocalNet);
 }
 
 void AddressesPage::setupEditLanTextActions()

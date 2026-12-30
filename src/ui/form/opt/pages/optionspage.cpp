@@ -17,6 +17,7 @@
 #include <control/control_types.h>
 #include <form/controls/controlutil.h>
 #include <form/controls/labelspincombo.h>
+#include <form/controls/scenarioinfo.h>
 #include <form/opt/optionscontroller.h>
 #include <fortglobal.h>
 #include <fortmanager.h>
@@ -150,6 +151,9 @@ void OptionsPage::onRetranslateUi()
     m_lscAskToConnectSeconds->label()->setText(tr("Ask to Connect timeout:"));
     m_lscAskToConnectSeconds->setToolTip(
             tr("How long a connection waits for your decision, then it is blocked"));
+    m_scenarioInfo->setInfoText(tr("Filter Mode, Block Traffic, Speed Limiter and Proxy Enabled"
+                                   " are changed in the active Scenario \"%1\" only."));
+
     retranslateTimedOptions();
 
     m_cbBootFilter->setText(tr("Block traffic when Fort Firewall is not running"));
@@ -341,17 +345,20 @@ void OptionsPage::setupTrafficBox()
     m_cbSpeedLimiterEnabled =
             ControlUtil::createCheckBox(conf().speedLimiterEnabled(), [&](bool checked) {
                 conf().setSpeedLimiterEnabled(checked);
-                ctrl()->setFlagsEdited();
+                ctrl()->setFlagsEdited(FirewallConf::FlagSpeedLimiter);
             });
     m_cbSpeedLimiterEnabled->setObjectName("cbSpeedLimiterEnabled");
 
     // Proxy Enabled
     m_cbProxyEnabled = ControlUtil::createCheckBox(conf().proxyEnabled(), [&](bool checked) {
         conf().setProxyEnabled(checked);
-        ctrl()->setFlagsEdited();
+        ctrl()->setFlagsEdited(FirewallConf::FlagProxyEnabled);
     });
     m_cbProxyEnabled->setObjectName("cbProxyEnabled");
     m_cbProxyEnabled->setEnabled(Proxy::isSupported());
+
+    // Active Scenario
+    m_scenarioInfo = new ScenarioInfo();
 
     // Timed Options
     setupTimedOptions();
@@ -363,6 +370,7 @@ void OptionsPage::setupTrafficBox()
     layout->addWidget(m_cbGroupBlocked);
     layout->addWidget(m_cbSpeedLimiterEnabled);
     layout->addWidget(m_cbProxyEnabled);
+    layout->addWidget(m_scenarioInfo);
     layout->addWidget(ControlUtil::createSeparator());
     layout->addWidget(m_lscFilterOffSeconds);
     layout->addWidget(m_lscAutoLearnSeconds);
@@ -642,13 +650,8 @@ void OptionsPage::updateTrafficFlags()
 {
     const auto &savedConf = Fort::conf();
 
-    if (!conf().flagEdited(FirewallConf::FlagFilterEnabled)) {
-        conf().setFilterEnabled(savedConf.filterEnabled());
-
-        const QSignalBlocker blocker(m_cbFilterEnabled);
-
-        m_cbFilterEnabled->setChecked(conf().filterEnabled());
-    }
+    updateFlagCheckBox(m_cbFilterEnabled, FirewallConf::FlagFilterEnabled,
+            &FirewallConf::filterEnabled, &FirewallConf::setFilterEnabled);
 
     if (!conf().flagEdited(FirewallConf::FlagBlockTraffic)) {
         conf().setBlockTrafficIndex(savedConf.blockTrafficIndex());
@@ -661,6 +664,11 @@ void OptionsPage::updateTrafficFlags()
 
         m_comboFilterMode->setCurrentIndex(conf().filterMode());
     }
+
+    updateFlagCheckBox(m_cbSpeedLimiterEnabled, FirewallConf::FlagSpeedLimiter,
+            &FirewallConf::speedLimiterEnabled, &FirewallConf::setSpeedLimiterEnabled);
+    updateFlagCheckBox(m_cbProxyEnabled, FirewallConf::FlagProxyEnabled,
+            &FirewallConf::proxyEnabled, &FirewallConf::setProxyEnabled);
 
     // The default duration ends with the initial Auto-Learn
     m_lscAutoLearnSeconds->spinBox()->setValue(ini().autoLearnSeconds());

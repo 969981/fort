@@ -6,7 +6,6 @@
 
 #include <form/controls/controlutil.h>
 #include <form/controls/headerbuttons.h>
-#include <form/controls/windowmenubutton.h>
 #include <form/tray/trayicon.h>
 #include <fortglobal.h>
 #include <manager/windowmanager.h>
@@ -20,16 +19,6 @@ FormWindow::FormWindow(QWidget *parent, Qt::WindowFlags f) :
     WidgetWindow(parent, f), m_stateWatcher(new WidgetWindowStateWatcher(this))
 {
     m_helpAction = ControlUtil::setupHelpShortcut(this, [this] { return helpSection(); });
-}
-
-void FormWindow::setExcludeFromCapture(bool v)
-{
-    if (m_excludeFromCapture == v)
-        return;
-
-    m_excludeFromCapture = v;
-
-    excludeWindowFromCapture(this, excludeFromCapture());
 }
 
 QWidget *FormWindow::takeHeaderWidget()
@@ -72,17 +61,17 @@ void FormWindow::shrinkToContentsLater()
     QMetaObject::invokeMethod(this, &FormWindow::shrinkToContents, Qt::QueuedConnection);
 }
 
-void FormWindow::setupFormWindow(IniUser &iniUser, const QString &captureIniGroup)
+void FormWindow::setupFormWindow()
 {
-    setupWindowIcon(iniUser);
+    setupWindowIcon();
 
     if (isDockable()) {
         setupActionShortcuts();
-        setupWindowMenuButton();
+
+        m_headerButtons = findChild<HeaderButtons *>();
     }
 
     setupStateWatcher();
-    setupWindowCapture(iniUser, !captureIniGroup.isEmpty() ? captureIniGroup : iniGroup());
 }
 
 QWidget *FormWindow::createHeaderWidget(QLayout *headerLayout)
@@ -141,7 +130,7 @@ void FormWindow::changeEvent(QEvent *event)
     }
 }
 
-void FormWindow::setupWindowIcon(IniUser &iniUser)
+void FormWindow::setupWindowIcon()
 {
     const auto refreshWindowIcon = [&](const QString &iconPath) {
         this->setWindowIcon(IconUtil::overlayIcon(iconPath, windowIconPath()));
@@ -149,7 +138,7 @@ void FormWindow::setupWindowIcon(IniUser &iniUser)
 
     QString iconPath;
 
-    if (iniUser.updateWindowIcons()) {
+    if (iniUser().updateWindowIcons()) {
         auto trayIcon = windowManager()->trayIcon();
 
         iconPath = trayIcon->stateIconPath();
@@ -177,17 +166,6 @@ void FormWindow::setupActionShortcuts()
         a->setShortcutContext(Qt::WidgetWithChildrenShortcut);
         addAction(a);
     }
-}
-
-void FormWindow::setupWindowMenuButton()
-{
-    m_headerButtons = findChild<HeaderButtons *>();
-    if (!m_headerButtons)
-        return;
-
-    auto btWindowMenu = m_headerButtons->windowMenuButton();
-    btWindowMenu->setFormWindow(this);
-    btWindowMenu->setVisible(true);
 }
 
 void FormWindow::updateDocked()
@@ -227,11 +205,4 @@ void FormWindow::setupStateWatcher()
     restoreWindowState();
 
     ensureWindowScreenBounds();
-}
-
-void FormWindow::setupWindowCapture(IniUser &iniUser, const QString &iniGroup)
-{
-    if (iniUser.valueBool(iniGroup + "/excludeFromCapture", iniUser.excludeFromCapture())) {
-        setExcludeFromCapture(true);
-    }
 }

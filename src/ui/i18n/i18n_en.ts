@@ -219,6 +219,10 @@ A server program on the Localhost needs to be allowed as well.</source>
         <source>Filter Local Network</source>
         <translation></translation>
     </message>
+    <message>
+        <source>These flags are changed in the active Scenario &quot;%1&quot; only.</source>
+        <translation></translation>
+    </message>
 </context>
 <context>
     <name>AllowProcessButton</name>
@@ -2560,6 +2564,10 @@ The address and its city are shown in the graph&apos;s popup.</source>
         <translation></translation>
     </message>
     <message>
+        <source>&quot;Enabled&quot; is changed in the active Scenario &quot;%1&quot; only.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Exclusive</source>
         <translation></translation>
     </message>
@@ -3534,6 +3542,10 @@ enter %1 instead of %2</source>
         <translation></translation>
     </message>
     <message>
+        <source>Filter Mode, Block Traffic, Speed Limiter and Proxy Enabled are changed in the active Scenario &quot;%1&quot; only.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Command Line:</source>
         <translation></translation>
     </message>
@@ -3766,6 +3778,14 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <name>PanelDock</name>
     <message>
         <source>Close</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Undock from My Fort</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Help</source>
         <translation></translation>
     </message>
 </context>
@@ -4583,6 +4603,10 @@ Please check other program with the same path.</source>
         <translation></translation>
     </message>
     <message>
+        <source>The Default Proxy is changed in the active Scenario &quot;%1&quot; only.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Relay is running with errors. Not listening: %1</source>
         <translation></translation>
     </message>
@@ -5126,6 +5150,161 @@ Save the changes?</source>
     </message>
     <message>
         <source>Select Rule</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>Scenario</name>
+    <message>
+        <source>Default</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ScenarioEditDialog</name>
+    <message>
+        <source>Name:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Notes:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block Traffic:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter Mode:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter Local Addresses</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter Local Network</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Speed Limiter Enabled</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Proxy Enabled</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Default Proxy:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Groups:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The disabled Groups don&apos;t block their programs now: &quot;Block traffic for disabled Groups&quot; is off in the Options.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Edit Scenario</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Save the changes?</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ScenarioListModel</name>
+    <message>
+        <source>Active Scenario</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>%1 (Proxy disabled)</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Default Proxy</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Change Time</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ScenariosController</name>
+    <message>
+        <source>Are you sure to select the &quot;%1&quot;?</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The Auto-Learn mode will be left: the learnt programs will be deleted.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Scenario Configuration Error</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot add Scenario</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot edit Scenario</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot delete Scenario</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot switch Scenario</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>ScenariosWindow</name>
+    <message>
+        <source>Are you sure to remove selected scenario?</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>It&apos;s active: the default scenario will be switched on, the current values of the removed one will be lost.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Switch to Scenario</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Scenarios</source>
         <translation></translation>
     </message>
 </context>
@@ -6279,6 +6458,10 @@ A path added as a Program of its own stays apart.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Scenarios</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Activity</source>
         <translation></translation>
     </message>
@@ -6324,6 +6507,10 @@ A path added as a Program of its own stays apart.</source>
     </message>
     <message>
         <source>Filter Mode</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Scenario</source>
         <translation></translation>
     </message>
     <message>
@@ -6407,6 +6594,10 @@ A path added as a Program of its own stays apart.</source>
     </message>
     <message>
         <source>Snooze Alerts</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Scenario</source>
         <translation></translation>
     </message>
     <message>
@@ -6510,29 +6701,6 @@ A path added as a Program of its own stays apart.</source>
     </message>
     <message>
         <source>Restart Required</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
-    <name>WindowMenuButton</name>
-    <message>
-        <source>Window Menu</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Undock from My Fort</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Dock to My Fort</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Help</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Close</source>
         <translation></translation>
     </message>
 </context>

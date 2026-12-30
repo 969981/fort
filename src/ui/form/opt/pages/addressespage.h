@@ -1,11 +1,10 @@
 #ifndef ADDRESSESPAGE_H
 #define ADDRESSESPAGE_H
 
-#include <conf/firewallconf.h>
-
 #include "optbasepage.h"
 
 class AddressesArea;
+class ScenarioInfo;
 
 class AddressesPage : public OptBasePage
 {
@@ -15,6 +14,8 @@ public:
     explicit AddressesPage(OptionsController *ctrl = nullptr, QWidget *parent = nullptr);
 
     QString helpSection() const override { return "ip-addresses-tab"; }
+
+    static QString filterLocalsToolTip();
 
 public slots:
     void onResetToDefault() override;
@@ -30,6 +31,7 @@ private:
     QLayout *setupColumn2();
 
     void setupLanBox();
+    void updateFilterLocalsFlags();
     void setupEditLanTextActions();
 
     void setupInetBox();
@@ -47,6 +49,7 @@ private:
 
     QCheckBox *m_cbFilterLocals = nullptr;
     QCheckBox *m_cbFilterLocalNet = nullptr;
+    ScenarioInfo *m_scenarioInfo = nullptr;
     AddressesArea *m_lanAddresses = nullptr;
     QAction *m_actAddLocalNetworks = nullptr;
     QAction *m_actRemoveLocalhost = nullptr;

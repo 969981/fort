@@ -102,7 +102,7 @@ Filename: "{#APP_EXE}"; Parameters: "-u explorer"; Flags: runasoriginaluser; \
 Filename: "{#APP_EXE}"; Parameters: "-u most"; AfterInstall: ReinstallDriver
 
 Filename: "{#APP_EXE}"; Parameters: "-i portable"; Tasks: portable
-Filename: "sc.exe"; Parameters: "start {#APP_SVC_NAME}"; Description: "Start service"; \
+Filename: "{sys}\sc.exe"; Parameters: "start {#APP_SVC_NAME}"; Description: "Start service"; \
   Flags: nowait runhidden; Tasks: service; BeforeInstall: InstallService
 
 Filename: "{#APP_EXE}"; Parameters: "-i auto-run"; Tasks: service; Check: (not IsUpgrade)
@@ -111,7 +111,7 @@ Filename: "{#APP_EXE}"; Parameters: "-i explorer"; Flags: runasoriginaluser; Tas
 Filename: "{#APP_EXE}"; Parameters: "--launch --lang {code:LanguageName}"; \
   Description: {cm:LaunchProgram,{#APP_NAME}}; Flags: nowait postinstall; Check: ShouldLaunch
 
-Filename: "notepad"; Parameters: "{app}\README.portable"; Description: "README.portable"; \
+Filename: "{sys}\notepad.exe"; Parameters: "{app}\README.portable"; Description: "README.portable"; \
   Flags: nowait postinstall skipifsilent runasoriginaluser; Tasks: portable
 
 [UninstallRun]
@@ -143,40 +143,16 @@ Root: HKLM; Subkey: "SOFTWARE\{#APP_NAME}"; Flags: dontcreatekey uninsdeletekeyi
 Root: HKLM; Subkey: "SOFTWARE\{#APP_NAME}"; ValueName: "passwordHash"; Flags: dontcreatekey uninsdeletevalue
 
 [Code]
+#include "FortUtils.iss"
+
 var 
   IsUpgradeVar: boolean;
   IsServiceStoppedVar: Boolean;
-
-function ParamExists(const Value: string): Boolean;
-var
-  I: Integer;  
-begin
-  Result := False;
-  for I := 1 to ParamCount do
-    if CompareText(ParamStr(I), Value) = 0 then
-    begin
-      Result := True;
-      Exit;
-    end;
-end;
-
-function IsSilentInstall: Boolean;
-begin
-  Result := ParamExists('/SILENT') or ParamExists('/VERYSILENT');
-end;
-
-function IsNoCancel: Boolean;
-begin
-  Result := ParamExists('/NOCANCEL');
-end;
 
 function ShouldLaunch: Boolean;
 begin
   Result := ParamExists('/LAUNCH') or not IsSilentInstall;
 end;
-
-function SetEnvironmentVariable(lpName, lpValue: String): Boolean;
-external 'SetEnvironmentVariableW@kernel32.dll stdcall';
 
 procedure SetDriverLogDir();
 var
@@ -193,32 +169,6 @@ procedure ShowMarqueeProgress();
 begin
   { The [Run] entries' duration is unknown: the gauge filled by the files would look finished }
   WizardForm.ProgressGauge.Style := npbstMarquee;
-end;
-
-function ExecErrorMessage(const Filename: String; ErrorCode: Integer): String;
-begin
-  Result := FmtMessage(SetupMessage(msgErrorExecutingProgram), [Filename])
-      + #13#10#13#10 + SysErrorMessage(ErrorCode);
-end;
-
-procedure ShowInstallError(const ErrorMsg: String);
-begin
-  Log(ErrorMsg);
-  SuppressibleMsgBox(ErrorMsg, mbError, MB_OK, IDOK);
-end;
-
-function ExecWithLog(const Filename, Params: String; var ResultCode: Integer): Boolean;
-begin
-  { Setup logs only the [Run] entries itself }
-  Log('-- Exec --');
-  Log('Filename: ' + Filename);
-  Log('Parameters: ' + Params);
-
-  { A 32-bit installer's Exec() runs a .bat by the 32-bit cmd (unlike a [Run] entry) }
-  Result := ExecWithNativeSysDir(Filename, Params, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-
-  if Result then
-    Log('Process exit code: ' + IntToStr(ResultCode));
 end;
 
 procedure ReinstallDriver();
@@ -264,16 +214,6 @@ begin
     ShowInstallError(FmtMessage(CustomMessage('ServiceInstallError'), [IntToStr(ResultCode)])
         + #13#10#13#10 + SysErrorMessage(ResultCode));
 end;
-
-#if CHECK_WIN10 == "Y"
-function IsProcessorFeaturePresent(Feature: Integer): Boolean;
-external 'IsProcessorFeaturePresent@kernel32.dll stdcall';
-
-function IsSSE4Supported(): Boolean;
-begin
-  Result := IsProcessorFeaturePresent(38); // PF_SSE4_2_INSTRUCTIONS_AVAILABLE
-end;
-#endif
 
 function LanguageName(Param: String): String;
 begin
@@ -329,41 +269,15 @@ begin
       and FileExists(ExpandConstant('{commondesktop}\{#APP_NAME}.lnk'));
 end;
 
-function IsWindows10OrNewer(): Boolean;
-var
-  Version: TWindowsVersion;
-begin
-  GetWindowsVersionEx(Version);
-  Result := (Version.Major > 10) or ((Version.Major = 10) and (Version.Build >= 17763));
-end;
-
-function IsWindows7(): Boolean;
-var
-  Version: TWindowsVersion;
-begin
-  GetWindowsVersionEx(Version);
-  Result := (Version.Major = 6) and (Version.Minor = 1);
-end;
-
 function IsDriverSignatureValid(): Boolean;
 var
   DriverPath: String;
-  DriverName: String;
-  WorkingDir: String;
-  Command: String;
-  ResultCode: Integer;
 begin
-  DriverPath := '{app}\driver\x86';
-  DriverName := 'fortfw.sys';
-  WorkingDir := ExpandConstant('{tmp}\') + DriverPath;
+  DriverPath := '{app}\driver\x86\fortfw.sys';
 
-  ExtractTemporaryFiles(DriverPath + '\' + DriverName);
+  ExtractTemporaryFiles(DriverPath);
 
-  Command := '-Command "if ((Get-AuthenticodeSignature ' + DriverName
-      + ').status -eq ''UnknownError'') {exit 2} else {exit 0}"';
-
-  Exec('powershell.exe', Command, WorkingDir, SW_HIDE, ewWaitUntilTerminated, ResultCode)
-  Result := ResultCode = 0;
+  Result := IsFileSignatureValid(ExpandConstant('{tmp}\') + DriverPath);
 end;
 
 function AskPassword(): String;
@@ -500,16 +414,10 @@ begin
 
   params := ExpandConstant('"{tmp}') + '\{app}\*" "' + path + '\" /Q /Y /E /H';
 
-  Exec('xcopy.exe', params, GetCurrentDir(), SW_HIDE, ewWaitUntilTerminated, ResultCode)
+  Exec(ExpandConstant('{sys}\xcopy.exe'), params, GetCurrentDir(), SW_HIDE,
+      ewWaitUntilTerminated, ResultCode)
 
   Result := True;
-end;
-
-function OpenUrl(Url: String): Boolean;
-var
-  ErrCode: Integer;
-begin
-  Result := ShellExec('open', Url, '', '', SW_SHOW, ewNoWait, ErrCode);
 end;
 
 function InitializeSetup: Boolean;

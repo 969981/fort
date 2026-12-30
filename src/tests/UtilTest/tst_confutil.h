@@ -1663,7 +1663,8 @@ TEST_F(ConfUtilTest, flagsToSave)
 
     const QStringList groupsKeys = { "activePeriodEnabled", "activePeriodId", "allowAllNew",
         "appAllowAll", "appBlockAll", "askToConnect", "blockInetTraffic", "blockLanTraffic",
-        "blockTraffic", "defaultProxyAll", "defaultProxyId", "filterEnabled" };
+        "blockTraffic", "defaultProxyAll", "defaultProxyId", "filterEnabled", "filterLocalNet",
+        "filterLocals", "proxyEnabled", "scenarioId", "speedLimiterEnabled" };
 
     QStringList otherKeys = allKeys;
     for (const auto &key : groupsKeys) {
@@ -1692,6 +1693,33 @@ TEST_F(ConfUtilTest, flagsToSave)
 
     conf.resetEdited(FirewallConf::OptEdited);
     ASSERT_FALSE(conf.flagEdited(FirewallConf::FlagFilterMode));
+}
+
+TEST_F(ConfUtilTest, sameModeFlags)
+{
+    // The ini's flags edited by hand
+    FirewallConf conf;
+    conf.setAllowAllNew(true);
+    conf.setAppBlockAll(false);
+    conf.setAppAllowAll(true);
+    conf.setBlockTraffic(true);
+    conf.setBlockInetTraffic(true);
+    const QVariant oldFlags = conf.flagsToVariant();
+
+    // The same modes keep them as is
+    conf.setFilterMode(FirewallConf::ModeAutoLearn);
+    conf.setBlockTrafficIndex(FirewallConf::BlockTrafficAll);
+    ASSERT_EQ(conf.flagsToVariant(), oldFlags);
+
+    // The other ones
+    conf.setFilterMode(FirewallConf::ModeBlockAll);
+    conf.setBlockTrafficIndex(FirewallConf::BlockTrafficLan);
+    ASSERT_TRUE(conf.appBlockAll());
+    ASSERT_FALSE(conf.appAllowAll());
+    ASSERT_FALSE(conf.allowAllNew());
+    ASSERT_TRUE(conf.blockLanTraffic());
+    ASSERT_FALSE(conf.blockTraffic());
+    ASSERT_FALSE(conf.blockInetTraffic());
 }
 
 namespace {
@@ -1761,9 +1789,11 @@ TEST_F(ConfUtilTest, autoLearnSeconds)
     // The initial one: the default duration
     ASSERT_EQ(ini.initialAutoLearnSeconds(), DEFAULT_AUTO_LEARN_SECONDS);
     ASSERT_EQ(ini.autoLearnSeconds(), DEFAULT_AUTO_LEARN_SECONDS);
+    ASSERT_TRUE(ini.isInitialAutoLearn());
 
     // Left
     ini.saveInitialAutoLearnSeconds(0);
+    ASSERT_FALSE(ini.isInitialAutoLearn());
     ASSERT_EQ(ini.initialAutoLearnSeconds(), 0);
     ASSERT_EQ(ini.autoLearnSeconds(), 0);
 
@@ -1777,6 +1807,7 @@ TEST_F(ConfUtilTest, autoLearnSeconds)
     ini.setAutoLearnSeconds(0);
     ini.saveAndClear();
     ASSERT_EQ(ini.autoLearnSeconds(), 0);
+    ASSERT_FALSE(ini.isInitialAutoLearn());
 
     // Read from the file
     IniFileSettings fileSettings(filePath);

@@ -16,6 +16,7 @@ class GroupsController;
 class LineEdit;
 class PlainTextEdit;
 class RuleSelector;
+class ScenarioInfo;
 class TimePeriodSelector;
 
 class GroupEditDialog : public QDialog
@@ -39,6 +40,9 @@ private:
 
     void setupController();
 
+    // Takes the saved state, changed by the tray or a Scenario, unless it's edited
+    void updateEnabled();
+
     void setupUi();
     QLayout *setupMainLayout();
     QLayout *setupNameLayout();
@@ -51,6 +55,8 @@ private:
     void fillGroup(Group &group) const;
 
 private:
+    bool m_enabledEdited = false;
+
     GroupsController *m_ctrl = nullptr;
 
     QLabel *m_labelName = nullptr;
@@ -58,6 +64,7 @@ private:
     QLabel *m_labelNotes = nullptr;
     PlainTextEdit *m_editNotes = nullptr;
     QCheckBox *m_cbEnabled = nullptr;
+    ScenarioInfo *m_scenarioInfo = nullptr;
     QCheckBox *m_cbExclusive = nullptr;
     QLabel *m_labelRule = nullptr;
     RuleSelector *m_ruleSelector = nullptr;

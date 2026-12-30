@@ -34,6 +34,7 @@ SOURCES += \
     conf/confproxymanager.cpp \
     conf/confmigration.cpp \
     conf/confrulemanager.cpp \
+    conf/confscenariomanager.cpp \
     conf/confspeedlimitmanager.cpp \
     conf/conftimeperiodmanager.cpp \
     conf/confzonemanager.cpp \
@@ -45,6 +46,7 @@ SOURCES += \
     conf/presetrulesmanager.cpp \
     conf/proxy.cpp \
     conf/rule.cpp \
+    conf/scenario.cpp \
     conf/speedlimit.cpp \
     conf/timeperiod.cpp \
     conf/zone.cpp \
@@ -69,6 +71,7 @@ SOURCES += \
     control/command/controlcommandreport.cpp \
     control/command/controlcommandrpc.cpp \
     control/command/controlcommandrule.cpp \
+    control/command/controlcommandscenario.cpp \
     control/command/controlcommandsimulate.cpp \
     control/command/controlcommandtraffic.cpp \
     control/command/controlcommandui.cpp \
@@ -150,6 +153,7 @@ SOURCES += \
     form/controls/plaintextedit.cpp \
     form/controls/progressitemdelegate.cpp \
     form/controls/pushbutton.cpp \
+    form/controls/scenarioinfo.cpp \
     form/controls/searchfield.cpp \
     form/controls/selector/fontselector.cpp \
     form/controls/selector/groupsselector.cpp \
@@ -175,7 +179,6 @@ SOURCES += \
     form/controls/tooltipwidget.cpp \
     form/controls/treeitemdelegate.cpp \
     form/controls/treeview.cpp \
-    form/controls/windowmenubutton.cpp \
     form/dialog/aboutdialog.cpp \
     form/dialog/commandpassworddialog.cpp \
     form/dialog/dialogsizekeeper.cpp \
@@ -235,6 +238,7 @@ SOURCES += \
     form/prog/pages/progbasepage.cpp \
     form/prog/pages/general/networkpathfield.cpp \
     form/prog/pages/proggeneralpage.cpp \
+    form/prog/pages/progheaderbuttons.cpp \
     form/prog/pages/progmainpage.cpp \
     form/prog/pages/progmorepage.cpp \
     form/prog/pages/prognetworkpage.cpp \
@@ -253,6 +257,9 @@ SOURCES += \
     form/rule/rulescontroller.cpp \
     form/rule/rulesetarea.cpp \
     form/rule/ruleswindow.cpp \
+    form/scenario/scenarioeditdialog.cpp \
+    form/scenario/scenarioscontroller.cpp \
+    form/scenario/scenarioswindow.cpp \
     form/setup/pages/setupbasepage.cpp \
     form/setup/pages/setupdnspage.cpp \
     form/setup/pages/setupfiltermodepage.cpp \
@@ -336,6 +343,7 @@ SOURCES += \
     model/proxylistmodel.cpp \
     model/rulelistmodel.cpp \
     model/rulesetmodel.cpp \
+    model/scenariolistmodel.cpp \
     model/servicelistmodel.cpp \
     model/speedlimitlistmodel.cpp \
     model/timeperiodlistmodel.cpp \
@@ -358,6 +366,7 @@ SOURCES += \
     rpc/confmanagerrpc.cpp \
     rpc/confproxymanagerrpc.cpp \
     rpc/confrulemanagerrpc.cpp \
+    rpc/confscenariomanagerrpc.cpp \
     rpc/confspeedlimitmanagerrpc.cpp \
     rpc/conftimeperiodmanagerrpc.cpp \
     rpc/confzonemanagerrpc.cpp \
@@ -536,6 +545,7 @@ HEADERS += \
     conf/confproxymanager.h \
     conf/confmigration.h \
     conf/confrulemanager.h \
+    conf/confscenariomanager.h \
     conf/confspeedlimitmanager.h \
     conf/conftimeperiodmanager.h \
     conf/confusages.h \
@@ -549,6 +559,7 @@ HEADERS += \
     conf/presetrulesmanager.h \
     conf/proxy.h \
     conf/rule.h \
+    conf/scenario.h \
     conf/speedlimit.h \
     conf/timeperiod.h \
     conf/zone.h \
@@ -573,6 +584,7 @@ HEADERS += \
     control/command/controlcommandreport.h \
     control/command/controlcommandrpc.h \
     control/command/controlcommandrule.h \
+    control/command/controlcommandscenario.h \
     control/command/controlcommandsimulate.h \
     control/command/controlcommandtraffic.h \
     control/command/controlcommandui.h \
@@ -655,6 +667,7 @@ HEADERS += \
     form/controls/plaintextedit.h \
     form/controls/progressitemdelegate.h \
     form/controls/pushbutton.h \
+    form/controls/scenarioinfo.h \
     form/controls/searchfield.h \
     form/controls/selector/fontselector.h \
     form/controls/selector/groupsselector.h \
@@ -680,7 +693,6 @@ HEADERS += \
     form/controls/tooltipwidget.h \
     form/controls/treeitemdelegate.h \
     form/controls/treeview.h \
-    form/controls/windowmenubutton.h \
     form/dialog/aboutdialog.h \
     form/dialog/commandpassworddialog.h \
     form/dialog/dialogsizekeeper.h \
@@ -741,6 +753,7 @@ HEADERS += \
     form/prog/pages/progbasepage.h \
     form/prog/pages/general/networkpathfield.h \
     form/prog/pages/proggeneralpage.h \
+    form/prog/pages/progheaderbuttons.h \
     form/prog/pages/progmainpage.h \
     form/prog/pages/progmorepage.h \
     form/prog/pages/prognetworkpage.h \
@@ -759,6 +772,9 @@ HEADERS += \
     form/rule/rulescontroller.h \
     form/rule/rulesetarea.h \
     form/rule/ruleswindow.h \
+    form/scenario/scenarioeditdialog.h \
+    form/scenario/scenarioscontroller.h \
+    form/scenario/scenarioswindow.h \
     form/setup/pages/setupbasepage.h \
     form/setup/pages/setupdnspage.h \
     form/setup/pages/setupfiltermodepage.h \
@@ -852,6 +868,7 @@ HEADERS += \
     model/proxylistmodel.h \
     model/rulelistmodel.h \
     model/rulesetmodel.h \
+    model/scenariolistmodel.h \
     model/servicelistmodel.h \
     model/speedlimitlistmodel.h \
     model/timeperiodlistmodel.h \
@@ -877,6 +894,7 @@ HEADERS += \
     rpc/confmanagerrpc.h \
     rpc/confproxymanagerrpc.h \
     rpc/confrulemanagerrpc.h \
+    rpc/confscenariomanagerrpc.h \
     rpc/confspeedlimitmanagerrpc.h \
     rpc/conftimeperiodmanagerrpc.h \
     rpc/confzonemanagerrpc.h \

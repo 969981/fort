@@ -13,6 +13,7 @@ struct FlagGroupKey
     const char *key;
 };
 
+// The keys of ScenarioFlagGroups are stored in the conf DB too
 inline constexpr FlagGroupKey flagGroupKeys[] = {
     { FirewallConf::FlagFilterEnabled, "filterEnabled" },
     { FirewallConf::FlagBlockTraffic, "blockTraffic" },
@@ -22,11 +23,30 @@ inline constexpr FlagGroupKey flagGroupKeys[] = {
     { FirewallConf::FlagFilterMode, "askToConnect" },
     { FirewallConf::FlagFilterMode, "appBlockAll" },
     { FirewallConf::FlagFilterMode, "appAllowAll" },
+    { FirewallConf::FlagFilterLocals, "filterLocals" },
+    { FirewallConf::FlagFilterLocals, "filterLocalNet" },
+    { FirewallConf::FlagSpeedLimiter, "speedLimiterEnabled" },
+    { FirewallConf::FlagProxyEnabled, "proxyEnabled" },
     { FirewallConf::FlagActivePeriod, "activePeriodEnabled" },
     { FirewallConf::FlagActivePeriod, "activePeriodId" },
     { FirewallConf::FlagDefaultProxy, "defaultProxyAll" },
     { FirewallConf::FlagDefaultProxy, "defaultProxyId" },
+    { FirewallConf::FlagScenario, "scenarioId" },
 };
+
+QVariantMap flagsByGroups(const QVariantMap &flags, FirewallConf::FlagGroups groups)
+{
+    QVariantMap map;
+
+    for (const auto &item : flagGroupKeys) {
+        const auto it = flags.constFind(item.key);
+        if (groups.testFlag(item.group) && it != flags.constEnd()) {
+            map.insert(item.key, it.value());
+        }
+    }
+
+    return map;
+}
 
 int addressListGroupIndex(FirewallConf::AddressList list)
 {
@@ -45,6 +65,11 @@ FirewallConf::FirewallConf(QObject *parent) : QObject(parent)
     setupAddressGroups();
 }
 
+FirewallConf::FirewallConf(const QVariantMap &scenarioFlags) : FirewallConf()
+{
+    setScenarioFlags(scenarioFlags);
+}
+
 int FirewallConf::blockTrafficIndex() const
 {
     if (m_blockTraffic)
@@ -58,6 +83,9 @@ int FirewallConf::blockTrafficIndex() const
 
 void FirewallConf::setBlockTrafficIndex(int index)
 {
+    if (index == blockTrafficIndex())
+        return;
+
     m_blockTraffic = false;
     m_blockLanTraffic = false;
     m_blockInetTraffic = false;
@@ -96,6 +124,9 @@ FirewallConf::FilterMode FirewallConf::filterMode() const
 
 void FirewallConf::setFilterMode(FirewallConf::FilterMode mode)
 {
+    if (mode == filterMode())
+        return;
+
     m_allowAllNew = false;
     m_askToConnect = false;
     m_appBlockAll = false;
@@ -252,6 +283,7 @@ void FirewallConf::copyFlags(const FirewallConf &o)
 
     m_activePeriodEnabled = o.activePeriodEnabled();
     m_activePeriodId = o.activePeriodId();
+    m_scenarioId = o.scenarioId();
 }
 
 void FirewallConf::copy(const FirewallConf &o)
@@ -317,6 +349,7 @@ QVariant FirewallConf::flagsToVariant() const
 
     map["activePeriodEnabled"] = activePeriodEnabled();
     map["activePeriodId"] = activePeriodId();
+    map["scenarioId"] = scenarioId();
 
     return map;
 }
@@ -360,6 +393,7 @@ void FirewallConf::flagsFromVariant(const QVariant &v)
 
     m_activePeriodEnabled = map["activePeriodEnabled"].toBool();
     m_activePeriodId = map["activePeriodId"].toUInt();
+    m_scenarioId = map["scenarioId"].toUInt();
 }
 
 QVariant FirewallConf::flagsToSaveToVariant() const
@@ -376,6 +410,30 @@ QVariant FirewallConf::flagsToSaveToVariant() const
     }
 
     return flags;
+}
+
+QVariantMap FirewallConf::scenarioFlags() const
+{
+    return flagsByGroups(flagsToVariant().toMap(), ScenarioFlagGroups);
+}
+
+void FirewallConf::setScenarioFlags(const QVariantMap &flags)
+{
+    mergeFlags(*this, flagsByGroups(flags, ScenarioFlagGroups));
+}
+
+QVariantMap FirewallConf::editedScenarioFlags(
+        const QVariantMap &flags, const QVariantMap &originalFlags)
+{
+    FlagGroups groups;
+
+    for (const auto &item : flagGroupKeys) {
+        if (flags.value(item.key) != originalFlags.value(item.key)) {
+            groups |= item.group;
+        }
+    }
+
+    return flagsByGroups(flags, groups & ScenarioFlagGroups);
 }
 
 QVariant FirewallConf::addressesToVariant() const

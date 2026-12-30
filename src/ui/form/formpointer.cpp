@@ -17,6 +17,7 @@
 #include <form/prog/programswindow.h>
 #include <form/proxy/proxieswindow.h>
 #include <form/rule/ruleswindow.h>
+#include <form/scenario/scenarioswindow.h>
 #include <form/setup/setupwizardwindow.h>
 #include <form/speedlimit/speedlimitswindow.h>
 #include <form/svc/serviceswindow.h>
@@ -74,6 +75,7 @@ static const createWindow_func createWindow_funcList[] = {
     &createWindow<SetupWizardWindow>,
     &createWindow<ConnHistoryWindow>,
     &createWindow<BindsWindow>,
+    &createWindow<ScenariosWindow>,
 };
 
 static_assert(sizeof(createWindow_funcList) / sizeof(createWindow_funcList[0]) == WindowCount,
@@ -249,11 +251,6 @@ bool FormPointer::moveToWindow(const std::optional<QPoint> &pos)
     } else if (w->stateWatcher()->geometry().isNull()) {
         // Never shown as a window: centered on the Main window
         w->centerTo(windowManager->mainWindow());
-    }
-
-    // A new native window of the undocked one
-    if (w->excludeFromCapture()) {
-        WidgetWindow::excludeWindowFromCapture(w);
     }
 
     w->showWindow();

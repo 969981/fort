@@ -9,6 +9,7 @@
 #include <conf/confmanager.h>
 #include <conf/confproxymanager.h>
 #include <conf/confrulemanager.h>
+#include <conf/confscenariomanager.h>
 #include <conf/confspeedlimitmanager.h>
 #include <conf/conftimeperiodmanager.h>
 #include <conf/confzonemanager.h>
@@ -32,6 +33,7 @@
 #include <model/bindlistmodel.h>
 #include <model/grouplistmodel.h>
 #include <model/proxylistmodel.h>
+#include <model/scenariolistmodel.h>
 #include <model/speedlimitlistmodel.h>
 #include <model/timeperiodlistmodel.h>
 #include <model/zonelistmodel.h>
@@ -98,6 +100,11 @@ ConfBindManager *confBindManager()
 ConfRuleManager *confRuleManager()
 {
     return IoC<ConfRuleManager>();
+}
+
+ConfScenarioManager *confScenarioManager()
+{
+    return IoC<ConfScenarioManager>();
 }
 
 ConfSpeedLimitManager *confSpeedLimitManager()
@@ -248,6 +255,11 @@ ReportManager *reportManager()
 RpcManager *rpcManager()
 {
     return IoC<RpcManager>();
+}
+
+ScenarioListModel *scenarioListModel()
+{
+    return IoC<ScenarioListModel>();
 }
 
 ServiceInfoManager *serviceInfoManager()

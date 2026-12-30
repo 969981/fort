@@ -11,6 +11,7 @@
 #include <appinfo/appinfocache.h>
 #include <conf/confbindmanager.h>
 #include <conf/confproxymanager.h>
+#include <conf/confscenariomanager.h>
 #include <conf/firewallconf.h>
 #include <conf/proxy.h>
 #include <control/controlmanager.h>
@@ -31,6 +32,7 @@
 #include <model/bindlistmodel.h>
 #include <model/grouplistmodel.h>
 #include <model/proxylistmodel.h>
+#include <model/scenariolistmodel.h>
 #include <model/speedlimitlistmodel.h>
 #include <model/timeperiodlistmodel.h>
 #include <model/zonelistmodel.h>
@@ -44,6 +46,7 @@
 #include <rpc/confmanagerrpc.h>
 #include <rpc/confproxymanagerrpc.h>
 #include <rpc/confrulemanagerrpc.h>
+#include <rpc/confscenariomanagerrpc.h>
 #include <rpc/confspeedlimitmanagerrpc.h>
 #include <rpc/conftimeperiodmanagerrpc.h>
 #include <rpc/confzonemanagerrpc.h>
@@ -153,6 +156,7 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new ConfSpeedLimitManager());
     ioc->setService(new ConfProxyManager());
     ioc->setService(new ConfBindManager());
+    ioc->setService(new ConfScenarioManager());
     ioc->setService(new QuotaManager());
     ioc->setService(new StatManager(settings->statFilePath()));
     ioc->setService(new StatConnManager(settings->statConnFilePath()));
@@ -184,6 +188,7 @@ inline void setupClientServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService<ConfSpeedLimitManager>(new ConfSpeedLimitManagerRpc());
     ioc->setService<ConfProxyManager>(new ConfProxyManagerRpc());
     ioc->setService<ConfBindManager>(new ConfBindManagerRpc());
+    ioc->setService<ConfScenarioManager>(new ConfScenarioManagerRpc());
     ioc->setService<QuotaManager>(new QuotaManagerRpc());
     ioc->setService<StatManager>(new StatManagerRpc(settings->statFilePath()));
     ioc->setService<StatConnManager>(new StatConnManagerRpc(settings->statConnFilePath()));
@@ -241,6 +246,7 @@ inline void setupServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new ProxyListModel());
     ioc->setService(new BindListModel());
     ioc->setService(new TimePeriodListModel());
+    ioc->setService(new ScenarioListModel());
 }
 
 }

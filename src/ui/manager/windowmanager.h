@@ -234,6 +234,7 @@ public slots:
     static void updateStyleSheet(const IniUser &ini);
     static void updateFont(const IniUser &ini);
     static void updateListIconSize(const IniUser &ini);
+    static void updateWindowsCapture();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -309,6 +310,7 @@ private:
         FormPointer(WindowSetupWizard),
         FormPointer(WindowConnHistory),
         FormPointer(WindowBinds),
+        FormPointer(WindowScenarios),
     };
 
     // The graphs' windows but the main one (of m_forms)

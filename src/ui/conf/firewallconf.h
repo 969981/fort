@@ -6,6 +6,7 @@
 
 #include "defaultproxy.h"
 #include "inioptions.h"
+#include "scenario.h"
 
 class AddressGroup;
 
@@ -34,9 +35,16 @@ public:
         FlagFilterEnabled = (1 << 0),
         FlagBlockTraffic = (1 << 1),
         FlagFilterMode = (1 << 2),
-        FlagActivePeriod = (1 << 3),
-        FlagDefaultProxy = (1 << 4),
-        AllFlagGroups = (1 << 5) - 1,
+        FlagFilterLocals = (1 << 3),
+        FlagSpeedLimiter = (1 << 4),
+        FlagProxyEnabled = (1 << 5),
+        FlagActivePeriod = (1 << 6),
+        FlagDefaultProxy = (1 << 7),
+        FlagScenario = (1 << 8),
+        AllFlagGroups = (1 << 9) - 1,
+        // Of scenarioFlags()
+        ScenarioFlagGroups = FlagBlockTraffic | FlagFilterMode | FlagFilterLocals | FlagSpeedLimiter
+                | FlagProxyEnabled,
     };
     Q_DECLARE_FLAGS(FlagGroups, FlagGroup)
 
@@ -69,6 +77,7 @@ public:
     };
 
     explicit FirewallConf(QObject *parent = nullptr);
+    explicit FirewallConf(const QVariantMap &scenarioFlags);
 
     EditedFlags editedFlags() const { return EditedFlags(m_editedFlags); }
 
@@ -183,10 +192,10 @@ public:
     void setAppAllowAll(bool appAllowAll) { m_appAllowAll = appAllowAll; }
 
     int blockTrafficIndex() const;
-    void setBlockTrafficIndex(int index);
+    void setBlockTrafficIndex(int index); // the same one keeps its flags as is
 
     FirewallConf::FilterMode filterMode() const;
-    void setFilterMode(FirewallConf::FilterMode mode);
+    void setFilterMode(FirewallConf::FilterMode mode); // the same one keeps its flags as is
 
     static QStringList blockTrafficNames();
     static QStringList blockTrafficIconPaths();
@@ -199,6 +208,9 @@ public:
 
     quint8 activePeriodId() const { return m_activePeriodId; }
     void setActivePeriodId(quint8 v) { m_activePeriodId = v; }
+
+    quint8 scenarioId() const { return m_scenarioId; }
+    void setScenarioId(quint8 v) { m_scenarioId = v; }
 
     static AddressList addressList(int groupIndex, bool isExclude);
     static QStringList addressListNames();
@@ -232,6 +244,14 @@ public:
     // The flags' map without the groups not edited
     QVariant flagsToSaveToVariant() const;
 
+    // The Scenario's flags by their names; the ones missing in the map aren't changed
+    QVariantMap scenarioFlags() const;
+    void setScenarioFlags(const QVariantMap &flags);
+
+    // The Scenario's groups with an edited flag
+    static QVariantMap editedScenarioFlags(
+            const QVariantMap &flags, const QVariantMap &originalFlags);
+
     static QVariant editedFlagsToVariant(uint editedFlags);
     static uint editedFlagsFromVariant(const QVariant &v);
 
@@ -248,7 +268,7 @@ private:
 
 private:
     uint m_editedFlags : 8 = AllEdited; // update all on load()!
-    uint m_editedFlagGroups : 5 = AllFlagGroups;
+    uint m_editedFlagGroups : 9 = AllFlagGroups;
 
     uint m_bootFilter : 1 = false;
     uint m_stealthMode : 1 = false;
@@ -283,6 +303,7 @@ private:
     uint m_activePeriodEnabled : 1 = false;
 
     quint8 m_activePeriodId = 0;
+    quint8 m_scenarioId = Scenario::DefaultId; // the active one
 
     DefaultProxy m_defaultProxy;
 

@@ -1,6 +1,7 @@
 #include "windowmanager.h"
 
 #include <QApplication>
+#include <QDialog>
 #include <QDir>
 #include <QLoggingCategory>
 #include <QMouseEvent>
@@ -9,6 +10,7 @@
 #include <QStyle>
 #include <QStyleHints>
 #include <QToolTip>
+#include <QWindow>
 
 #include <conf/confmanager.h>
 #include <form/conn/connectionswindow.h>
@@ -26,6 +28,7 @@
 #include <form/graph/taskbarhost.h>
 #include <form/group/groupswindow.h>
 #include <form/main/mainwindow.h>
+#include <form/main/paneldock.h>
 #include <form/opt/optionswindow.h>
 #include <form/prog/programalertwindow.h>
 #include <form/prog/programswindow.h>
@@ -117,6 +120,55 @@ void refreshToolTipPalette()
     QToolTip::setPalette(appPalette());
 }
 #endif
+
+bool isCapturableWindow(const QWidget *w)
+{
+    return qobject_cast<const FormWindow *>(w) || qobject_cast<const QDialog *>(w)
+            || qobject_cast<const PanelDock *>(w);
+}
+
+// By the nearest top-level form: a docked window's dialogs follow the Main window
+bool isExcludedFromCapture(const QWidget *window)
+{
+    const auto &ini = Fort::iniUser();
+
+    for (auto w = window; w; w = w->parentWidget()) {
+        const auto form = w->isWindow() ? qobject_cast<const FormWindow *>(w) : nullptr;
+        const QString iniGroup = form ? form->captureIniGroup() : QString();
+
+        if (!iniGroup.isEmpty()) {
+            return ini.windowExcludeFromCapture(iniGroup);
+        }
+    }
+
+    return ini.excludeFromCapture();
+}
+
+// The taskbar's graph is a top-level widget, but a native child of the taskbar's window
+bool isEmbeddedWindow(const QWidget *w)
+{
+    const QWindow *window = w->windowHandle();
+
+    return window && window->parent();
+}
+
+void updateWindowCapture(QWidget *w)
+{
+    if (!isCapturableWindow(w) || !w->isWindow())
+        return;
+
+    // Not by winId() before the native window's creation: it makes the window native for good, also
+    // as a child, and its parent's children too. Qt misplaces the native windows docked into tabs.
+    if (!w->internalWinId() || isEmbeddedWindow(w))
+        return;
+
+    const bool exclude = isExcludedFromCapture(w);
+
+    if (!OsUtil::excludeWindowFromCapture(w, exclude) && exclude) {
+        qCWarning(LC) << "Exclude from capture error:" << OsUtil::lastErrorCode()
+                      << w->metaObject()->className();
+    }
+}
 
 }
 
@@ -241,6 +293,8 @@ void WindowManager::setUp()
     setupConfManager();
 
     qApp->installEventFilter(this);
+
+    connect(m_taskbarHost, &TaskbarHost::windowOverlaid, this, &updateWindowCapture);
 
     connect(qApp, &QCoreApplication::aboutToQuit, this, &WindowManager::quitApp);
 
@@ -376,6 +430,7 @@ void WindowManager::setupByIniUser()
     updateStyleSheet(ini);
     updateFont(ini);
     updateListIconSize(ini);
+    updateWindowsCapture();
     updateTrayIconVisibility(ini);
     updateGraphWindowsVisibility();
 }
@@ -462,6 +517,14 @@ void WindowManager::updateListIconSize(const IniUser &ini)
         if (auto view = listView(w)) {
             view->setIconSize(size);
         }
+    }
+}
+
+void WindowManager::updateWindowsCapture()
+{
+    const auto widgets = QApplication::topLevelWidgets();
+    for (QWidget *w : widgets) {
+        updateWindowCapture(w);
     }
 }
 
@@ -755,6 +818,11 @@ bool WindowManager::eventFilter(QObject *watched, QEvent *event)
     // The Quit event closes the windows as by the user: close them before as on quit
     if (event->type() == QEvent::Quit) {
         quitApp();
+    }
+
+    // A new native window, e.g. of an undocked one
+    if (event->type() == QEvent::WinIdChange) {
+        updateWindowCapture(qobject_cast<QWidget *>(watched));
     }
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 8, 0)

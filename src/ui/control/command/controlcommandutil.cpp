@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <functional>
 
+#include <conf/confgroupmanager.h>
 #include <conf/confproxymanager.h>
 #include <conf/confrulemanager.h>
 #include <conf/rule.h>
@@ -605,4 +606,19 @@ bool ControlCommandUtil::proxyExists(uint proxyId)
         return false;
 
     return !confProxyManager()->proxyNameById(proxyId).isEmpty();
+}
+
+bool ControlCommandUtil::groupsExist(quint32 groupsMask)
+{
+    return !confGroupManager()->groupNamesByMask(groupsMask).contains(QString());
+}
+
+QStringList ControlCommandUtil::blockTrafficNames()
+{
+    return { "no", "inet", "lan", "inet-lan", "all" };
+}
+
+QStringList ControlCommandUtil::filterModeNames()
+{
+    return { "learn", "ask", "block", "allow", "ignore" };
 }

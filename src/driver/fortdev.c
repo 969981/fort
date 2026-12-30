@@ -698,7 +698,8 @@ static NTSTATUS fort_device_register_provider(void)
 
     fort_device_conf_flags_set(&fort_device()->conf, conf_flags);
 
-    status = fort_prov_reregister(engine, boot_conf);
+    BOOL unregistered; /* the device's provider flags aren't set yet */
+    status = fort_prov_reregister(engine, boot_conf, &unregistered);
 
     status = fort_prov_trans_close(engine, status);
 
@@ -718,6 +719,8 @@ FORT_API NTSTATUS fort_device_load(PVOID device_param)
     NTSTATUS status;
 
     PDEVICE_OBJECT device = device_param;
+
+    KeInitializeMutex(&fort_device()->reauth_mutex, /*level=*/0);
 
     fort_worker_func_set(&fort_device()->worker, FORT_WORKER_REAUTH, &fort_device_reauth);
     fort_worker_func_set(

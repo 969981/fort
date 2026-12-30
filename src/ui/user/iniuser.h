@@ -15,6 +15,7 @@ const char *const speedLimits = "speedLimits";
 const char *const proxies = "proxies";
 const char *const binds = "binds";
 const char *const timePeriods = "timePeriods";
+const char *const scenarios = "scenarios";
 const char *const services = "services";
 const char *const traffic = "traffic";
 const char *const activity = "activity";
@@ -220,6 +221,13 @@ public:
     QSize dialogSize(const QString &group) const { return value(group + "/size").toSize(); }
     void setDialogSize(const QString &group, const QSize &v) { setValue(group + "/size", v); }
 
+    bool windowExcludeFromCapture(const QString &group) const
+    {
+        // Not as the default value: the settings would cache it
+        const QVariant v = value(group + "/excludeFromCapture");
+        return v.isNull() ? excludeFromCapture() : v.toBool();
+    }
+
     bool windowDocked(const QString &group, bool defaultDocked) const
     {
         return valueBool(group + "/docked", defaultDocked);
@@ -298,6 +306,10 @@ public:
         setValue("progAlertWindow/pendingView", on, true);
     }
 
+    // The paused connection's own buttons are shown
+    bool progAlertWindowConnExpanded() const { return valueBool("progAlertWindow/connExpanded"); }
+    void setProgAlertWindowConnExpanded(bool on) { setValue("progAlertWindow/connExpanded", on); }
+
     static QString progAlertWindowTimedActionMinutesKey()
     {
         return "progAlertWindow/timedActionMinutes";
@@ -345,6 +357,9 @@ public:
 
     static QString bindWindowGroup() { return "bindWindow"; }
     static QString bindEditDialogGroup() { return "bindEditDialog"; }
+
+    static QString scenarioWindowGroup() { return "scenarioWindow"; }
+    static QString scenarioEditDialogGroup() { return "scenarioEditDialog"; }
 
     static QString timePeriodWindowGroup() { return "timePeriodWindow"; }
     static QString timePeriodEditDialogGroup() { return "timePeriodEditDialog"; }

@@ -108,6 +108,15 @@ public:
 
     // The Proxy of the id exists
     static bool proxyExists(uint proxyId);
+
+    // All the Groups of the mask exist
+    static bool groupsExist(quint32 groupsMask);
+
+    // Sync with enum FirewallConf::BlockTrafficType
+    static QStringList blockTrafficNames();
+
+    // Sync with enum FirewallConf::FilterMode
+    static QStringList filterModeNames();
 };
 
 #endif // CONTROLCOMMANDUTIL_H

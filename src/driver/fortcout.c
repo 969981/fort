@@ -257,7 +257,14 @@ inline static NTSTATUS fort_callout_force_reauth_prov_recreate(
         .stealth_mode = conf_flags.stealth_mode,
     };
 
-    return fort_prov_reregister(engine, boot_conf);
+    BOOL unregistered;
+    const NTSTATUS status = fort_prov_reregister(engine, boot_conf, &unregistered);
+
+    if (unregistered) {
+        fort_device_prov_flags_set(&fort_device()->conf, /*prov_flags=*/0);
+    }
+
+    return status;
 }
 
 inline static NTSTATUS fort_callout_force_reauth_prov_conf_filters(
@@ -333,18 +340,13 @@ inline static NTSTATUS fort_callout_force_reauth_prov(const FORT_CONF_FLAGS conf
 
     if (NT_SUCCESS(status)) {
         fort_device_prov_flags_set(device_conf, prov_flags);
-    } else if ((changed_flags & FORT_CALLOUT_PROV_RECREATE_MASK) != 0) {
-        /* The re-registration's deletions may be committed */
-        fort_device_prov_flags_set(device_conf, /*prov_flags=*/0);
     }
 
     return status;
 }
 
-FORT_API NTSTATUS fort_callout_force_reauth(void)
+static NTSTATUS fort_callout_force_reauth_locked(void)
 {
-    FORT_CHECK_STACK(FORT_CALLOUT_FORCE_REAUTH);
-
     NTSTATUS status;
 
     const FORT_CONF_FLAGS conf_flags = fort_device_conf_flags(&fort_device()->conf);
@@ -365,6 +367,23 @@ FORT_API NTSTATUS fort_callout_force_reauth(void)
 
     /* Reauthorize the pending connections of the decided Apps */
     fort_pending_reauth(&fort_device()->pending);
+
+    return status;
+}
+
+FORT_API NTSTATUS fort_callout_force_reauth(void)
+{
+    FORT_CHECK_STACK(FORT_CALLOUT_FORCE_REAUTH);
+
+    PRKMUTEX mutex = &fort_device()->reauth_mutex;
+
+    /* The conf's flags are read under the mutex too, so the last reauth applies the last conf.
+     * Not a fast mutex: the WFP management functions need the PASSIVE_LEVEL */
+    KeWaitForSingleObject(mutex, Executive, KernelMode, /*alertable=*/FALSE, /*timeout=*/NULL);
+
+    const NTSTATUS status = fort_callout_force_reauth_locked();
+
+    KeReleaseMutex(mutex, /*wait=*/FALSE);
 
     return status;
 }

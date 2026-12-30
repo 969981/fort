@@ -25,7 +25,6 @@
 #include <form/controls/searchfield.h>
 #include <form/controls/selector/groupsselector.h>
 #include <form/controls/tableview.h>
-#include <form/dialog/dialogsizekeeper.h>
 #include <form/rule/ruleswindow.h>
 #include <fortglobal.h>
 #include <fortsettings.h>
@@ -107,7 +106,7 @@ ProgramsWindow::ProgramsWindow(QWidget *parent) :
     setupUi();
     setupController();
 
-    setupFormWindow(iniUser());
+    setupFormWindow();
 }
 
 QString ProgramsWindow::iniGroup() const
@@ -977,11 +976,6 @@ void ProgramsWindow::openAppEditDialog(const OpenAppEditDialogArgs &a)
 {
     if (!a.dialog) {
         a.dialog = new ProgramEditDialog(a.parentForm);
-
-        a.dialog->setExcludeFromCapture(
-                a.parentForm ? a.parentForm->excludeFromCapture() : iniUser().excludeFromCapture());
-
-        new DialogSizeKeeper(a.dialog, IniUser::progEditDialogGroup(), Qt::Horizontal);
     }
 
     a.dialog->initialize(a.app, a.appIdList);
