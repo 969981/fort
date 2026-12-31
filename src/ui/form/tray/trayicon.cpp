@@ -8,6 +8,7 @@
 #include <conf/firewallconf.h>
 #include <driver/drivermanager.h>
 #include <form/controls/nativewindow.h>
+#include <form/prog/putoffalerts.h>
 #include <fortglobal.h>
 #include <manager/windowmanager.h>
 #include <stat/pendingconnmanager.h>
@@ -149,6 +150,7 @@ void TrayIcon::onConfChanged()
 {
     updateTrayIconShape();
     updateClickActions();
+    updateConnPaused(); // by the snoozed alerts
 }
 
 void TrayIcon::onAppAlerted(bool alerted)
@@ -162,6 +164,13 @@ void TrayIcon::onAppAlerted(bool alerted)
 
 void TrayIcon::onPendingConnChanged()
 {
+    showNewPendingConn();
+
+    updateConnPaused();
+}
+
+void TrayIcon::showNewPendingConn()
+{
     if (iniUser().progSnoozeAlerts())
         return;
 
@@ -172,20 +181,39 @@ void TrayIcon::onPendingConnChanged()
     m_lastPendingConnId = lastConnId;
 
     // The timed out ones may be not deleted yet
-    if (isNewConn && !pendingConnManager()->oldestConnApp().isNull()) {
-        windowManager()->showProgramAlertWindow(/*activate=*/false);
+    if (isNewConn && !windowManager()->putOffAlerts()->oldestConnApp().isNull()) {
+        windowManager()->showProgramAlertWindow(/*byUser=*/false);
     }
 }
 
 void TrayIcon::updateTrayIcon(bool alerted)
 {
-    if (m_alerted == alerted)
-        return;
+    setAlerted(alerted, m_connPaused);
+}
+
+void TrayIcon::updateConnPaused()
+{
+    const bool isShown = windowManager()->isWindowOpen(WindowProgramAlert);
+
+    const bool connPaused = !isShown && !iniUser().progSnoozeAlerts()
+            && !windowManager()->putOffAlerts()->oldestConnApp({}, /*withPutOff=*/true).isNull();
+
+    setAlerted(m_alerted, connPaused);
+}
+
+void TrayIcon::setAlerted(bool alerted, bool connPaused)
+{
+    const bool wasAlerted = isAlerted();
 
     m_alerted = alerted;
+    m_connPaused = connPaused;
+
+    if (isAlerted() == wasAlerted)
+        return;
+
     m_animatedAlert = false;
 
-    if (m_alerted && !iniUser().trayShowAlert())
+    if (isAlerted() && !iniUser().trayShowAlert())
         return;
 
     updateAlertTimer();
@@ -228,6 +256,10 @@ void TrayIcon::sendAlertMessage()
     if (!checkAlertFilterMode(conf(), iniUser))
         return;
 
+    // The alert's program is closed already by the user
+    if (windowManager()->putOffAlerts()->alertAppId() == 0)
+        return;
+
     if (iniUser.progNotifyMessage()) {
         showTrayMessage(tr("New program(s) request network access"), tray::MessageAlert);
     }
@@ -237,7 +269,7 @@ void TrayIcon::sendAlertMessage()
     }
 
     if (iniUser.progAlertWindowAutoShow() && !iniUser.progSnoozeAlerts()) {
-        windowManager()->showProgramAlertWindow(/*activate=*/false);
+        windowManager()->showProgramAlertWindow(/*byUser=*/false);
     }
 }
 
@@ -250,9 +282,9 @@ void TrayIcon::updateAlertTimer()
 
     setupAlertTimer();
 
-    m_animatedAlert = m_alerted;
+    m_animatedAlert = isAlerted();
 
-    if (m_alerted) {
+    if (isAlerted()) {
         m_alertTimer->start();
     } else {
         m_alertTimer->stop();
@@ -308,7 +340,7 @@ QIcon TrayIcon::getTrayIcon() const
         return IconUtil::overlayIcon(m_trayIconPath, ":/icons/cancel.png");
     }
 
-    if (m_alerted) {
+    if (isAlerted()) {
         const QString alertIconPath = ":/icons/error.png";
 
         return m_animatedAlert ? IconCache::icon(alertIconPath)
@@ -418,19 +450,23 @@ void TrayIcon::onTrayActivatedByClick(tray::ClickType clickType)
 
 void TrayIcon::showProgramsOrAlertWindow()
 {
-    if (m_alerted) {
+    if (isAlerted()) {
         windowManager()->showProgramAlertWindow();
     } else {
         m_menu->actionByType(tray::ActionShowPrograms)->trigger();
     }
 }
 
-void TrayIcon::onWindowVisibilityChanged(WindowCode code, bool /*isVisible*/)
+void TrayIcon::onWindowVisibilityChanged(WindowCode code, bool isVisible)
 {
     switch (code) {
-    case WindowPrograms:
-    case WindowProgramAlert: {
+    case WindowPrograms: {
         updateTrayIcon(/*alerted=*/false);
+    } break;
+    case WindowProgramAlert: {
+        // The programs closed without an answer are still alerted
+        updateTrayIcon(/*alerted=*/!isVisible && confAppManager()->hasAskedAlerts());
+        updateConnPaused();
     } break;
     }
 }

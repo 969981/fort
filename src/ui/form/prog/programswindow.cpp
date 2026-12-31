@@ -51,8 +51,6 @@ using namespace Fort;
 
 namespace {
 
-inline constexpr int APPS_HEADER_VERSION = 20;
-
 const std::array timerMinuteValues = { -1, 1, 5, 10, 30, 60 * 1, 60 * 3, 60 * 6 };
 
 void addProxyOptions(AppOptionMenu &menu)
@@ -121,16 +119,8 @@ AppListModel *ProgramsWindow::appListModel() const
 
 void ProgramsWindow::saveWindowState(bool /*wasVisible*/)
 {
-    auto &iniUser = Fort::iniUser();
-
     saveIniWindowGeometry();
-
-    // Apps header
-    {
-        auto header = m_appListView->horizontalHeader();
-        iniUser.setProgAppsHeader(header->saveState());
-        iniUser.setProgAppsHeaderVersion(APPS_HEADER_VERSION);
-    }
+    saveIniWindowHeader(m_appListView->horizontalHeader(), "appsHeader");
 
     confManager()->saveIniUser();
 }
@@ -140,12 +130,7 @@ void ProgramsWindow::restoreWindowState()
     const auto &iniUser = Fort::iniUser();
 
     restoreIniWindowGeometry(QSize(800, 600));
-
-    // Apps header
-    if (iniUser.progAppsHeaderVersion() == APPS_HEADER_VERSION) {
-        auto header = m_appListView->horizontalHeader();
-        header->restoreState(iniUser.progAppsHeader());
-    }
+    restoreIniWindowHeader(m_appListView->horizontalHeader(), "appsHeader");
 
     // Apps rows
     m_appListView->setRowsHeight(qBound(0, iniUser.progAppsRowsHeight(), 999));
@@ -739,8 +724,10 @@ void ProgramsWindow::setupTableAppsHeader()
     header->setSectionResizeMode(int(AppListColumn::Scheduled), QHeaderView::Fixed);
     header->setSectionResizeMode(int(AppListColumn::Action), QHeaderView::Interactive);
     header->setSectionResizeMode(int(AppListColumn::FilePath), QHeaderView::Interactive);
-    header->setSectionResizeMode(int(AppListColumn::CreationTime), QHeaderView::Interactive);
+    header->setSectionResizeMode(int(AppListColumn::Publisher), QHeaderView::Interactive);
+    header->setSectionResizeMode(int(AppListColumn::VirusTotal), QHeaderView::Interactive);
     header->setSectionResizeMode(int(AppListColumn::Notes), QHeaderView::Interactive);
+    header->setSectionResizeMode(int(AppListColumn::CreationTime), QHeaderView::Interactive);
     header->setStretchLastSection(true);
 
     header->resizeSection(int(AppListColumn::Name), 300);
@@ -755,18 +742,30 @@ void ProgramsWindow::setupTableAppsHeader()
     header->resizeSection(int(AppListColumn::Scheduled), 30);
     header->resizeSection(int(AppListColumn::Action), 100);
     header->resizeSection(int(AppListColumn::FilePath), 270);
-    header->resizeSection(int(AppListColumn::CreationTime), 130);
+    header->resizeSection(int(AppListColumn::Publisher), 150);
+    header->resizeSection(int(AppListColumn::VirusTotal), 90);
     header->resizeSection(int(AppListColumn::Notes), 200);
+    header->resizeSection(int(AppListColumn::CreationTime), 130);
 
     // Hidden columns
     header->setSectionHidden(int(AppListColumn::Group), /*hide=*/true);
     header->setSectionHidden(int(AppListColumn::Bind), /*hide=*/true);
+    header->setSectionHidden(int(AppListColumn::Publisher), /*hide=*/true);
+    header->setSectionHidden(int(AppListColumn::VirusTotal), /*hide=*/true);
     header->setSectionHidden(int(AppListColumn::Notes), /*hide=*/true);
 
     header->setSectionsMovable(true);
     header->setSectionsClickable(true);
     header->setSortIndicatorShown(true);
     header->setSortIndicator(int(AppListColumn::CreationTime), Qt::DescendingOrder);
+
+    // The arrow goes back to the sorted column
+    connect(header, &QHeaderView::sortIndicatorChanged, this, [=](int column) {
+        if (!AppListModel::isSortable(AppListColumn(column))) {
+            header->setSortIndicator(
+                    int(appListModel()->sortedColumn()), appListModel()->sortOrder());
+        }
+    });
 
     ControlUtil::setupHeaderMenu(
             header, [](int column) { return AppListModel::columnName(AppListColumn(column)); });

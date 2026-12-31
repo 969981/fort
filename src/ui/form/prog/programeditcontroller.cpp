@@ -1,10 +1,24 @@
 #include "programeditcontroller.h"
 
 #include <conf/confappmanager.h>
+#include <conf/confpublishermanager.h>
 #include <fortglobal.h>
 #include <manager/windowmanager.h>
 
 using namespace Fort;
+
+namespace {
+
+// Not known by its signer (new or deleted meanwhile) or by its roots
+bool isPublisherAdded(const Publisher &publisher, const Publisher &knownPublisher)
+{
+    if (publisher.signer.isEmpty())
+        return false;
+
+    return !knownPublisher.isValid() || !knownPublisher.hasRoots(publisher.roots);
+}
+
+}
 
 ProgramEditController::ProgramEditController(QObject *parent) : BaseController(parent) { }
 
@@ -65,34 +79,117 @@ void ProgramEditController::saveChanges()
     }
 }
 
+// The Service may update the snapshot while the window is open
+void ProgramEditController::updateFileSnapshot()
+{
+    if (isNew())
+        return;
+
+    m_app.fileSnapshot = confAppManager()->appFileSnapshot(m_app.appId, m_app.snapshotFilePath());
+}
+
 bool ProgramEditController::save()
 {
-    const int appIdsCount = m_appIdList.size();
-    const bool isSingleSelection = (appIdsCount <= 1);
+    const bool isSingleSelection = this->isSingleSelection();
 
     if (isSingleSelection && !checkValidateFields()) {
         return false;
     }
+
+    updateFileSnapshot();
 
     App app;
     app.appId = m_app.appId;
 
     emit fillApp(app);
 
+    // Edit selected apps
+    if (!isSingleSelection) {
+        return saveMulti(app);
+    }
+
+    return saveSingleWithFile(app);
+}
+
+bool ProgramEditController::saveSingleWithFile(App &app)
+{
+    // By the file checks' option filled
+    ProgramFileOptions opt;
+    emit fillAppFile(app, opt);
+
+    // The dialog's list may be stale
+    const Publisher knownPublisher =
+            confPublisherManager()->publisherBySigner(opt.publisher.signer);
+
+    if (!addAppPublisher(app, opt.publisher, knownPublisher))
+        return false;
+
+    if (!saveSingle(app)) {
+        revertAppPublisher(knownPublisher, opt.publisher);
+        return false;
+    }
+
+    return saveFileOptions(app, opt);
+}
+
+bool ProgramEditController::saveFileOptions(const App &app, const ProgramFileOptions &opt)
+{
+    // A new Program has no files' snapshots
+    if (isNew())
+        return true;
+
+    if (opt.acceptFileChanges && !confAppManager()->acceptAppFileChanges(app.appId)) {
+        showSaveAppError();
+        return false;
+    }
+
+    return true;
+}
+
+// The publisher not known by its signer (new or deleted meanwhile) is added, the known one by
+// another root takes the file's root
+bool ProgramEditController::addAppPublisher(
+        App &app, Publisher &publisher, const Publisher &knownPublisher)
+{
+    const bool isAdded = isPublisherAdded(publisher, knownPublisher);
+
+    publisher.publisherId = knownPublisher.publisherId;
+
+    if (isAdded && !confPublisherManager()->addPublisher(publisher)) {
+        windowManager()->showErrorBox(tr("Failed to add the publisher!"));
+        return false;
+    }
+
+    app.publisherId = publisher.publisherId;
+
+    return true;
+}
+
+// The publisher added or its root appended for the Program isn't kept
+void ProgramEditController::revertAppPublisher(
+        const Publisher &knownPublisher, const Publisher &publisher)
+{
+    if (!isPublisherAdded(publisher, knownPublisher))
+        return;
+
+    if (knownPublisher.isValid()) {
+        confPublisherManager()->updatePublisherRoots(knownPublisher);
+    } else {
+        confPublisherManager()->deletePublisher(publisher.publisherId);
+    }
+}
+
+bool ProgramEditController::saveSingle(App &app)
+{
     // Add new app or edit non-selected app
-    if (appIdsCount == 0) {
+    if (m_appIdList.isEmpty()) {
         const bool onlyUpdate = app.isValid();
 
         return addOrUpdateApp(app, onlyUpdate);
     }
 
     // Edit selected app
-    if (isSingleSelection) {
-        return saveApp(app);
-    }
-
-    // Edit selected apps
-    return saveMulti(app);
+    return saveApp(app);
 }
 
 bool ProgramEditController::saveApp(App &app)
@@ -117,6 +214,10 @@ bool ProgramEditController::saveMulti(App &app)
         app.appOriginPath = appRow.appOriginPath;
         app.appPath = appRow.appPath;
         app.appName = appRow.appName;
+        app.isWildcard = appRow.isWildcard;
+        app.publisherId = appRow.publisherId;
+        app.trustPublisher = appRow.trustPublisher;
+        app.fileSnapshot = appRow.fileSnapshot;
 
         if (!updateApp(app))
             return false;

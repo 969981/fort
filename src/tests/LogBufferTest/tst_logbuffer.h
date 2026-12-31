@@ -12,8 +12,10 @@
 #include <log/logentryconn.h>
 #include <log/logentryflowclosed.h>
 #include <log/logentryflowtraf.h>
+#include <log/logentrypendingdecided.h>
 #include <log/logentryprocexit.h>
 #include <log/logentryprocnew.h>
+#include <log/logentryprocsign.h>
 #include <log/logentryprocstart.h>
 #include <log/logentrytime.h>
 #include <util/dateutil.h>
@@ -67,6 +69,8 @@ inline constexpr ConnFlag connFlags[] = {
             [](LogEntryConn &e, bool v) { e.setProxyRelay(v); } },
     { [](const LogEntryConn &e) { return e.appAsked(); },
             [](LogEntryConn &e, bool v) { e.setAppAsked(v); } },
+    { [](const LogEntryConn &e) { return e.appAlerted(); },
+            [](LogEntryConn &e, bool v) { e.setAppAlerted(v); } },
     { [](const LogEntryConn &e) { return e.procLogged(); },
             [](LogEntryConn &e, bool v) { e.setProcLogged(v); } },
     { [](const LogEntryConn &e) { return e.flowLogging(); },
@@ -419,6 +423,44 @@ TEST_F(LogBufferTest, flowClosedWriteRead)
     ASSERT_EQ(buf.offset(), buf.top());
 }
 
+TEST_F(LogBufferTest, pendingDecidedWriteRead)
+{
+    const QString path("C:\\test\\");
+
+    const int connSize = int(DriverCommon::logConnHeaderSize() + path.size() * sizeof(wchar_t));
+    const int pendingDecidedSize = DriverCommon::logPendingDecidedSize();
+
+    const int testCount = 3;
+
+    LogBuffer buf((connSize + pendingDecidedSize) * testCount);
+
+    LogEntryConn connEntry;
+    connEntry.setKernelPath(path);
+
+    // Write: the pending connection, then its decision
+    for (int i = 0; i < testCount; ++i) {
+        connEntry.setPid(i + 1);
+        buf.writeEntryConn(&connEntry);
+
+        const LogEntryPendingDecided pendingDecidedEntry(0x89ABCDEF01234567ull + i);
+        buf.writeEntryPendingDecided(&pendingDecidedEntry);
+    }
+
+    // Read
+    for (int i = 0; i < testCount; ++i) {
+        ASSERT_EQ(buf.peekEntryType(), FORT_LOG_TYPE_CONN);
+        buf.readEntryConn(&connEntry);
+        ASSERT_EQ(connEntry.pid(), i + 1);
+
+        ASSERT_EQ(buf.peekEntryType(), FORT_LOG_TYPE_PENDING_DECIDED);
+        LogEntryPendingDecided pendingDecidedEntry;
+        buf.readEntryPendingDecided(&pendingDecidedEntry);
+        ASSERT_EQ(pendingDecidedEntry.flowId(), 0x89ABCDEF01234567ull + i);
+    }
+
+    ASSERT_EQ(buf.offset(), buf.top());
+}
+
 namespace {
 
 // The inherited process's name of every second record, of different sizes
@@ -520,6 +562,46 @@ TEST_F(LogBufferTest, procStartExitWriteRead)
         LogEntryProcExit procExitEntry;
         buf.readEntryProcPid(&procExitEntry);
         ASSERT_EQ(procExitEntry.pid(), i + 41);
+    }
+
+    ASSERT_EQ(buf.offset(), buf.top());
+}
+
+TEST_F(LogBufferTest, procSignWriteRead)
+{
+    const QString path("C:\\test\\app.exe");
+
+    const int testCount = 3;
+
+    LogBuffer buf;
+
+    // Write: the Process Sign records of different sizes
+    for (int i = 0; i < testCount; ++i) {
+        LogEntryProcSign procSignEntry(i + 11, path.left(path.size() - i));
+        procSignEntry.setInherited(i == 2);
+        procSignEntry.setAppId(0x23456789U + i);
+        procSignEntry.setCreateTime(0x123456789LL + i);
+        procSignEntry.setWritable(i == 1);
+        procSignEntry.setVolumeSerial(0x89ABCDEF + i);
+        procSignEntry.setFileId(0x123456789ABCDEFULL + i);
+        procSignEntry.setUsn(0x2345678901LL + i);
+        buf.writeEntryProcSign(&procSignEntry);
+    }
+
+    // Read
+    for (int i = 0; i < testCount; ++i) {
+        ASSERT_EQ(buf.peekEntryType(), FORT_LOG_TYPE_PROC_SIGN);
+        LogEntryProcSign procSignEntry;
+        buf.readEntryProcSign(&procSignEntry);
+        ASSERT_EQ(procSignEntry.pid(), i + 11);
+        ASSERT_EQ(procSignEntry.inherited(), i == 2);
+        ASSERT_EQ(procSignEntry.appId(), 0x23456789U + i);
+        ASSERT_EQ(procSignEntry.createTime(), 0x123456789LL + i);
+        ASSERT_EQ(procSignEntry.writable(), i == 1);
+        ASSERT_EQ(procSignEntry.volumeSerial(), 0x89ABCDEF + i);
+        ASSERT_EQ(procSignEntry.fileId(), 0x123456789ABCDEFULL + i);
+        ASSERT_EQ(procSignEntry.usn(), 0x2345678901LL + i);
+        ASSERT_EQ(procSignEntry.kernelPath(), path.left(path.size() - i));
     }
 
     ASSERT_EQ(buf.offset(), buf.top());

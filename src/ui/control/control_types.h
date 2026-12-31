@@ -46,6 +46,8 @@ enum Command : quint8 {
 
     Rpc_AppInfoManager_lookupAppInfo,
     Rpc_AppInfoManager_checkLookupInfoFinished,
+    Rpc_AppInfoManager_lookupContentHash,
+    Rpc_AppInfoManager_lookupContentHashFinished,
 
     Rpc_AutoUpdateManager_startDownload,
     Rpc_AutoUpdateManager_runInstaller,
@@ -63,6 +65,7 @@ enum Command : quint8 {
     Rpc_ConfAppManager_addOrUpdateAppPath,
     Rpc_ConfAppManager_addOrUpdateApp,
     Rpc_ConfAppManager_updateAppName,
+    Rpc_ConfAppManager_acceptAppFileChanges,
     Rpc_ConfAppManager_deleteApps,
     Rpc_ConfAppManager_clearAlerts,
     Rpc_ConfAppManager_purgeApps,
@@ -79,6 +82,14 @@ enum Command : quint8 {
     Rpc_ConfAppManager_appsChanged,
     Rpc_ConfAppManager_appUpdated,
     Rpc_ConfAppManager_appDeleted,
+
+    Rpc_ConfPublisherManager_addPublisher,
+    Rpc_ConfPublisherManager_updatePublisherRoots,
+    Rpc_ConfPublisherManager_deletePublisher,
+    Rpc_ConfPublisherManager_addTrustedPublisher,
+    Rpc_ConfPublisherManager_updateTrustedPublisherEnabled,
+    Rpc_ConfPublisherManager_deleteTrustedPublisher,
+    Rpc_ConfPublisherManager_publishersChanged,
 
     Rpc_ConfRuleManager_addOrUpdateRule,
     Rpc_ConfRuleManager_deleteRule,
@@ -204,6 +215,9 @@ enum Command : quint8 {
     Rpc_ReportManager_removeReport,
     Rpc_ReportManager_reportCreated,
 
+    Rpc_VirusTotalManager_checkFile,
+    Rpc_VirusTotalManager_checkFinished,
+
     CommandCount
 };
 
@@ -228,6 +242,7 @@ enum RpcManager : qint8 {
     Rpc_AutoUpdateManager,
     Rpc_ConfManager,
     Rpc_ConfAppManager,
+    Rpc_ConfPublisherManager,
     Rpc_ConfRuleManager,
     Rpc_ConfZoneManager,
     Rpc_ConfGroupManager,
@@ -247,6 +262,7 @@ enum RpcManager : qint8 {
     Rpc_ServiceInfoManager,
     Rpc_TaskManager,
     Rpc_ReportManager,
+    Rpc_VirusTotalManager,
 };
 
 }

@@ -8,9 +8,11 @@
 #include <fort_version.h>
 
 #include <activity/activitymanager.h>
+#include <appinfo/appfilemanager.h>
 #include <appinfo/appinfocache.h>
 #include <conf/confbindmanager.h>
 #include <conf/confproxymanager.h>
+#include <conf/confpublishermanager.h>
 #include <conf/confscenariomanager.h>
 #include <conf/firewallconf.h>
 #include <conf/proxy.h>
@@ -45,6 +47,7 @@
 #include <rpc/confgroupmanagerrpc.h>
 #include <rpc/confmanagerrpc.h>
 #include <rpc/confproxymanagerrpc.h>
+#include <rpc/confpublishermanagerrpc.h>
 #include <rpc/confrulemanagerrpc.h>
 #include <rpc/confscenariomanagerrpc.h>
 #include <rpc/confspeedlimitmanagerrpc.h>
@@ -64,6 +67,7 @@
 #include <rpc/statconnmanagerrpc.h>
 #include <rpc/statmanagerrpc.h>
 #include <rpc/taskmanagerrpc.h>
+#include <rpc/virustotalmanagerrpc.h>
 #include <rpc/windowmanagerfake.h>
 #include <sqlite/sqlitedb.h>
 #include <stat/conntrafmanager.h>
@@ -78,6 +82,7 @@
 #include <util/net/myipfetcher.h>
 #include <util/osutil.h>
 #include <util/startuputil.h>
+#include <virustotal/virustotalmanager.h>
 
 using namespace Fort;
 
@@ -149,6 +154,7 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
 {
     ioc->setService(new ConfManager(settings->confFilePath()));
     ioc->setService(new ConfAppManager());
+    ioc->setService(new ConfPublisherManager());
     ioc->setService(new ConfRuleManager());
     ioc->setService(new ConfZoneManager());
     ioc->setService(new ConfTimePeriodManager());
@@ -165,6 +171,7 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new AutoUpdateManager(settings->updatePath()));
     ioc->setService(new DriverManager());
     ioc->setService(new AppInfoManager(settings->cacheFilePath()));
+    ioc->setService(new AppFileManager());
     ioc->setService(new DnsClientManager(settings->dnsHostsFilePath()));
 #if !defined(FORT_WIN7_COMPAT)
     ioc->setService(new ProxyManager());
@@ -174,6 +181,7 @@ inline void setupMasterServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService(new ServiceInfoManager());
     ioc->setService(new TaskManager());
     ioc->setService(new ReportManager());
+    ioc->setService(new VirusTotalManager(settings->virusTotalFilePath()));
     ioc->setService(new DbErrorManager());
 }
 
@@ -181,6 +189,7 @@ inline void setupClientServices(IocContainer *ioc, const FortSettings *settings)
 {
     ioc->setService<ConfManager>(new ConfManagerRpc(settings->confFilePath()));
     ioc->setService<ConfAppManager>(new ConfAppManagerRpc());
+    ioc->setService<ConfPublisherManager>(new ConfPublisherManagerRpc());
     ioc->setService<ConfRuleManager>(new ConfRuleManagerRpc());
     ioc->setService<ConfZoneManager>(new ConfZoneManagerRpc());
     ioc->setService<ConfTimePeriodManager>(new ConfTimePeriodManagerRpc());
@@ -206,6 +215,7 @@ inline void setupClientServices(IocContainer *ioc, const FortSettings *settings)
     ioc->setService<ServiceInfoManager>(new ServiceInfoManagerRpc());
     ioc->setService<TaskManager>(new TaskManagerRpc());
     ioc->setService<ReportManager>(new ReportManagerRpc());
+    ioc->setService<VirusTotalManager>(new VirusTotalManagerRpc());
     ioc->setService<DbErrorManager>(new DbErrorManagerRpc());
     ioc->setService<DnsManager>(new DnsManagerRpc());
 }
@@ -1054,6 +1064,7 @@ void FortManager::setupResources()
     Q_INIT_RESOURCE(dns_migrations);
     Q_INIT_RESOURCE(dns_provider);
     Q_INIT_RESOURCE(stat_migrations);
+    Q_INIT_RESOURCE(virustotal_migrations);
 
     Q_INIT_RESOURCE(fort_flags);
     Q_INIT_RESOURCE(fort_icons);

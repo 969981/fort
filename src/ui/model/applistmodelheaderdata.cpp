@@ -24,8 +24,10 @@ const char *headerIconPath(int column)
         ":/icons/time.png", // Scheduled
         nullptr, // Action
         nullptr, // File Path
-        nullptr, // Creation Time
+        nullptr, // Publisher
+        nullptr, // VirusTotal
         nullptr, // Notes
+        nullptr, // Creation Time
     };
 
     static_assert(std::size(iconPaths) == int(AppListColumn::Count));

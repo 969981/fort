@@ -14,6 +14,7 @@
 #include "fortcnf_zone.h"
 #include "fortcout.h"
 #include "fortdbg.h"
+#include "fortps_file.h"
 #include "fortscb.h"
 #include "forttrace.h"
 #include "fortutl.h"
@@ -34,6 +35,12 @@ typedef struct fort_device_control_arg
 FORT_API PFORT_DEVICE fort_device(void)
 {
     return g_device;
+}
+
+/* The service is connected */
+FORT_API BOOL fort_device_opened(void)
+{
+    return fort_device_flag(&g_device->conf, FORT_DEVICE_IS_OPENED) != 0;
 }
 
 FORT_API void fort_device_set(PFORT_DEVICE device)
@@ -134,11 +141,11 @@ FORT_API NTSTATUS fort_device_cleanup(PDEVICE_OBJECT device, PIRP irp)
     /* Clear pending packets */
     fort_pending_clear(&fort_device()->pending);
 
-    /* Clear the allowed processes */
-    fort_pstree_procs_allowed_clear(&fort_device()->ps_tree);
-
     /* Clear buffer */
     fort_buffer_clear(&fort_device()->buffer);
+
+    /* Clear the master's answers; a file's check cleared with the buffer is requested again */
+    fort_pstree_procs_answers_clear(&fort_device()->ps_tree);
 
     fort_request_complete(irp, STATUS_SUCCESS);
 
@@ -537,6 +544,21 @@ static NTSTATUS fort_device_control_getprocproxy(PFORT_DEVICE_CONTROL_ARG dca)
     return STATUS_SUCCESS;
 }
 
+static NTSTATUS fort_device_control_setprocpublisher(PFORT_DEVICE_CONTROL_ARG dca)
+{
+    PFORT_PROC_PUBLISHER procs = dca->buffer;
+    const ULONG len = dca->in_len;
+
+    if (len == 0 || len % sizeof(FORT_PROC_PUBLISHER) != 0)
+        return STATUS_UNSUCCESSFUL;
+
+    /* The connections pended later find their processes' files checked */
+    const UINT32 count = fort_pstree_procs_file_set(
+            &fort_device()->ps_tree, procs, /*count=*/len / sizeof(FORT_PROC_PUBLISHER));
+
+    return fort_pending_complete_procs_file(&fort_device()->pending, procs, count);
+}
+
 static_assert(FORT_CTL_INDEX_FROM_CODE(FORT_IOCTL_SETRULEFLAG) == FORT_IOCTL_INDEX_SETRULEFLAG,
         "Invalid FORT_CTL_INDEX_FROM_CODE()");
 
@@ -583,6 +605,7 @@ static const FORT_DEVICE_CONTROL_PROCESS fortDeviceControlProcess_list[] = {
     [FORT_IOCTL_INDEX_SETCOUNTRIES] = { 0, &fort_device_control_setcountries },
     [FORT_IOCTL_INDEX_GETPROCPROXY] = { sizeof(FORT_PROC_PROXY),
             &fort_device_control_getprocproxy },
+    [FORT_IOCTL_INDEX_SETPROCPUBLISHER] = { 0, &fort_device_control_setprocpublisher },
 };
 
 static_assert(FORT_ARRAY_SIZE(fortDeviceControlProcess_list) == FORT_IOCTL_INDEX_COUNT,

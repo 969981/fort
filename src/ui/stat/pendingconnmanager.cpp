@@ -8,6 +8,7 @@
 #include <sqlite/sqlitedb.h>
 #include <sqlite/sqlitestmt.h>
 
+#include <appinfo/appfilemanager.h>
 #include <conf/app.h>
 #include <conf/confappmanager.h>
 #include <conf/firewallconf.h>
@@ -15,9 +16,11 @@
 #include <driver/drivermanager.h>
 #include <fortglobal.h>
 #include <log/logentryconn.h>
+#include <log/logentrypendingdecided.h>
 #include <util/conf/confbuffer.h>
 #include <util/dateutil.h>
 
+#include "deleteflowconnsjob.h"
 #include "deletetimedoutconnsjob.h"
 #include "logpendingconnjob.h"
 #include "statsql.h"
@@ -43,7 +46,7 @@ bool updateDriver(QByteArray &buf, quint32 code)
 /* By its action or as the alerted one by the "Ask to Connect" Filter Mode, as the driver asks it */
 bool isAppAsked(const App &app)
 {
-    return app.ask || (app.alerted && Fort::conf().askToConnect());
+    return app.ask || (app.isAlertAsked() && Fort::conf().askToConnect());
 }
 
 quint32 decisionIoctl(PendingConnManager::ConnDecision decision)
@@ -88,6 +91,12 @@ bool PendingConnManager::logConn(const LogEntryConn &entry, bool urgent)
     }
 
     return true;
+}
+
+void PendingConnManager::logPendingDecided(const LogEntryPendingDecided &entry)
+{
+    // Processed after the queued logging: finds the connection logged before
+    enqueueJob(WorkerJobPtr(new DeleteFlowConnsJob({ entry.flowId() })));
 }
 
 bool PendingConnManager::decideConn(qint64 connId, ConnDecision decision)
@@ -148,18 +157,27 @@ bool PendingConnManager::allowProcess(quint32 processId, quint32 seconds)
     return true;
 }
 
-ConnApp PendingConnManager::oldestConnApp(qint64 excludeConfAppId, const QString &excludePath) const
+ConnApp PendingConnManager::oldestConnApp(
+        const std::function<isConnAppSkippedCallback> &isSkipped) const
 {
-    const auto list = DbQuery(roSqliteDb())
-                              .sql(StatSql::sqlSelectOldestConnApp)
-                              .vars({ expireTime(), excludeConfAppId, excludePath })
-                              .execute(2)
-                              .toList();
+    SqliteStmt stmt;
+    if (!DbQuery(roSqliteDb())
+                    .sql(StatSql::sqlSelectPendingConnApps)
+                    .vars({ expireTime() })
+                    .prepare(stmt))
+        return {};
 
-    return {
-        .confAppId = list.value(0).toLongLong(),
-        .appPath = list.value(1).toString(),
-    };
+    while (stmt.step() == SqliteStmt::StepRow) {
+        const ConnApp app = {
+            .confAppId = stmt.columnInt64(0),
+            .appPath = stmt.columnText(1),
+        };
+
+        if (!isSkipped(app, /*lastConnTime=*/stmt.columnInt64(2)))
+            return app;
+    }
+
+    return {};
 }
 
 int PendingConnManager::appConnsCount(const App &app) const
@@ -229,13 +247,21 @@ void PendingConnManager::reauthApps(const QVector<qint64> &appIdList)
 
 void PendingConnManager::reauthAppConns(const App &app)
 {
+    /* The driver reauthorizes the ones asked by the data of a program checking the files itself, as
+     * it gets the processes' files checked, and logs them as decided */
+    const bool withAppAsked = !app.hasFileChecks(Fort::appFileManager()->fileChangeAskMode());
+
     // The blocked program's connections asked by a Rule are blocked too
     const bool withRuleAsked = app.blocked;
+
+    if (!withAppAsked && !withRuleAsked)
+        return;
 
     SqliteStmt stmt;
     if (!DbQuery(roSqliteDb())
                     .sql(StatSql::sqlSelectAppPendingConns)
-                    .vars({ app.appId, app.connFilterPath(), expireTime(), withRuleAsked })
+                    .vars({ app.appId, app.connFilterPath(), expireTime(), withAppAsked,
+                            withRuleAsked })
                     .prepare(stmt))
         return;
 

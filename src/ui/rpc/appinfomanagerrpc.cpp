@@ -2,7 +2,9 @@
 
 #include <sqlite/sqlitedb.h>
 
+#include <control/controlworker.h>
 #include <fortglobal.h>
+#include <fortsettings.h>
 #include <rpc/rpcmanager.h>
 
 using namespace Fort;
@@ -13,23 +15,67 @@ AppInfoManagerRpc::AppInfoManagerRpc(const QString &filePath, bool noCache, QObj
 {
 }
 
-void AppInfoManagerRpc::lookupAppInfo(const QString &appPath)
+bool AppInfoManagerRpc::lookupAppInfo(const QString &appPath, bool withSign)
 {
-    rpcManager()->invokeOnServer(Control::Rpc_AppInfoManager_lookupAppInfo, { appPath });
+    if (withSign && isSignLookupRefused())
+        return false;
+
+    const bool ok = rpcManager()->invokeOnServer(
+            Control::Rpc_AppInfoManager_lookupAppInfo, { appPath, withSign });
+
+    if (withSign) {
+        m_isSignLookupFailed = !ok;
+    }
+
+    return ok;
 }
 
-bool AppInfoManagerRpc::processServerCommand(
-        const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
+// The failed lookup is repeated on every cacheChanged: its error is shown once, till the Service is
+// connected again
+bool AppInfoManagerRpc::isSignLookupRefused() const
+{
+    return m_isSignLookupFailed && !rpcManager()->client()->isConnected();
+}
+
+bool AppInfoManagerRpc::lookupContentHash(const QString &appPath, QString *errorText)
+{
+    if (rpcManager()->callOnServer(Control::Rpc_AppInfoManager_lookupContentHash, { appPath }))
+        return true;
+
+    // The service's refusal has no message
+    if (errorText) {
+        *errorText = rpcManager()->errorMessage();
+    }
+
+    return false;
+}
+
+bool AppInfoManagerRpc::processServerCommand(const ProcessCommandArgs &p, ProcessCommandResult &r)
 {
     auto appInfoManager = Fort::appInfoManager();
 
     switch (p.command) {
     case Control::Rpc_AppInfoManager_lookupAppInfo: {
-        appInfoManager->lookupAppInfo(p.args.value(0).toString());
+        appInfoManager->lookupAppInfo(p.args.value(0).toString(), p.args.value(1).toBool());
         return true;
     }
     case Control::Rpc_AppInfoManager_checkLookupInfoFinished: {
-        appInfoManager->checkLookupInfoFinished(p.args.value(0).toString());
+        appInfoManager->checkLookupInfoFinished(
+                p.args.value(0).toString(), p.args.value(1).toBool());
+        return true;
+    }
+    case Control::Rpc_AppInfoManager_lookupContentHash: {
+        r.ok = appInfoManager->lookupContentHash(p.args.value(0).toString());
+        r.isSendResult = true;
+        return true;
+    }
+    case Control::Rpc_AppInfoManager_lookupContentHashFinished: {
+        // The master's own notification
+        if (Fort::settings()->isMaster())
+            return false;
+
+        emit appInfoManager->lookupContentHashFinished(
+                p.args.value(0).toString(), p.args.value(1).toByteArray());
         return true;
     }
     default:
@@ -42,8 +88,25 @@ void AppInfoManagerRpc::setupServerSignals(RpcManager *rpcManager)
     auto appInfoManager = Fort::appInfoManager();
 
     connect(appInfoManager, &AppInfoManager::lookupInfoFinished, rpcManager,
-            [=](const QString &appPath, const AppInfo & /*appInfo*/) {
+            [=](const QString &appPath, const AppInfo & /*appInfo*/, bool withSign) {
                 rpcManager->invokeOnClients(
-                        Control::Rpc_AppInfoManager_checkLookupInfoFinished, { appPath });
+                        Control::Rpc_AppInfoManager_checkLookupInfoFinished, { appPath, withSign });
             });
+    connect(appInfoManager, &AppInfoManager::lookupContentHashFinished, rpcManager,
+            [=](const QString &appPath, const QByteArray &contentHash) {
+                rpcManager->invokeOnClients(Control::Rpc_AppInfoManager_lookupContentHashFinished,
+                        { appPath, contentHash });
+            });
+}
+
+void AppInfoManagerRpc::setupClientSignals(RpcManager *rpcManager)
+{
+    auto appInfoManager = Fort::appInfoManager();
+
+    connect(rpcManager->client(), &ControlWorker::connected, appInfoManager,
+            &AppInfoManager::lookupsLost);
+
+    // The service's answers won't come
+    connect(rpcManager->client(), &ControlWorker::disconnected, appInfoManager,
+            &AppInfoManager::contentHashLookupsLost);
 }

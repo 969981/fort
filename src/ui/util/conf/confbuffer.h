@@ -46,6 +46,9 @@ public:
     // The Proxies' Zones referenced by their Apps: writeConf() sets them by the state
     void setProxies(const FORT_CONF_PROXIES &v) { m_proxies = v; }
 
+    // The Programs' file change checks: writeConf() sets them by the state
+    void setFileChangeAskMode(IniOptions::FileChangeAskMode v) { m_fileChangeAskMode = v; }
+
 public slots:
     void writeVersion();
 
@@ -79,6 +82,7 @@ public slots:
     void writePeriods(quint64 activeMask);
 
     void writeProcAllow(quint32 processId, quint32 seconds);
+    void writeProcPublishers(const QVector<FORT_PROC_PUBLISHER> &procs);
 
     // The process's TCP connection to the remote, read back with its proxy by the driver
     void writeProcProxy(
@@ -96,11 +100,15 @@ private:
     bool parseExeApps(
             EnvManager &envManager, const ConfAppsWalker *confAppsWalker, AppParseOptions &opt);
 
+    bool parseTrustedPublishers(const ConfAppsWalker *confAppsWalker, AppParseOptions &opt);
+
     bool parseAppsText(EnvManager &envManager, App &app, AppParseOptions &opt);
 
     bool parseAppLine(App &app, const QStringView line, AppParseOptions &opt);
 
     bool addApp(const App &app, bool isNew, appdata_map_t &appsMap, quint32 &appsSize);
+    bool addPublisherApp(const App &app, bool isPrefix, AppParseOptions &opt);
+    bool makeAppEntry(const App &app, const QString &appPath, bool isNew, AppEntryData &entryData);
 
     bool parseAppRefsRule(const App &app, const QString &appPath, QByteArray &ruleData);
     void addProxyZones(quint8 proxyId);
@@ -114,6 +122,7 @@ private:
     bool writeRuleFilterValues(const RuleFilter &ruleFilter);
 
 private:
+    IniOptions::FileChangeAskMode m_fileChangeAskMode = IniOptions::FileChangeAskPublisher;
     DefaultProxy m_defaultProxy;
 
     HostRefs *m_hostRefs = &m_ownHostRefs;

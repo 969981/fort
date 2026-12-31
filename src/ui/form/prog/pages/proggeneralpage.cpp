@@ -13,6 +13,7 @@
 
 #include <appinfo/appinfocache.h>
 #include <appinfo/appinfoutil.h>
+#include <appinfo/apppathchecker.h>
 #include <form/controls/controlutil.h>
 #include <form/controls/lineedit.h>
 #include <form/controls/menuutil.h>
@@ -33,7 +34,10 @@
 #include <util/textareautil.h>
 #include <util/variantutil.h>
 
+#include "general/filechangefield.h"
 #include "general/networkpathfield.h"
+#include "general/publisherfield.h"
+#include "general/virustotalfield.h"
 
 using namespace Fort;
 
@@ -43,7 +47,6 @@ const QSize appIconSize(32, 32);
 
 inline constexpr int pathMaxLength = 1024;
 inline constexpr int pathMinHeight = 48;
-inline constexpr int wildcardMinHeight = 150;
 inline constexpr int notesHeight = 40;
 
 const std::array appBlockInMinuteValues = { 15, 0, 1, 5, 10, 30, 60 * 1, 60 * 3, 60 * 6, 60 * 12,
@@ -78,9 +81,12 @@ void ProgGeneralPage::saveTimedAllow(int minutes)
 
 void ProgGeneralPage::onPageInitialize(const App &app)
 {
-    initializePathNameNotesFields(isSingleSelection());
+    m_pathChecker->setPath({}); // the same path's former answer may be outdated
+
+    initializeFormFields(isSingleSelection());
 
     updateWildcard();
+    m_pathChecker->checkPath(checkableFilePath());
 
     updateApplyChild();
     m_btGroups->setMask(app.groups);
@@ -100,9 +106,12 @@ void ProgGeneralPage::onPageInitialize(const App &app)
     initializeFocus();
 }
 
-void ProgGeneralPage::initializePathNameNotesFields(bool isSingleSelection)
+void ProgGeneralPage::initializeFormFields(bool isSingleSelection)
 {
     initializePathField(isSingleSelection);
+    initializePublisherField(isSingleSelection);
+    initializeVirusTotalField();
+    initializeFileChangeField();
     initializeNameField(isSingleSelection);
     initializeNotesField(isSingleSelection);
 }
@@ -118,6 +127,22 @@ void ProgGeneralPage::initializePathField(bool isSingleSelection)
     m_btSwitchWildcard->setEnabled(isSingleSelection);
 }
 
+void ProgGeneralPage::initializePublisherField(bool isSingleSelection)
+{
+    m_publisherField->initialize(isSingleSelection ? app() : App(), isWildcard());
+    m_publisherField->setEnabled(isSingleSelection);
+}
+
+void ProgGeneralPage::initializeVirusTotalField()
+{
+    m_virusTotalField->initialize(ctrl()->autoCheckVirusTotal());
+}
+
+void ProgGeneralPage::initializeFileChangeField()
+{
+    m_fileChangeField->initialize(ctrl()->acceptFileChange());
+}
+
 void ProgGeneralPage::initializeNameField(bool isSingleSelection)
 {
     const auto &appName = app().appName;
@@ -127,6 +152,8 @@ void ProgGeneralPage::initializeNameField(bool isSingleSelection)
     m_editName->setClearButtonEnabled(isSingleSelection);
 
     m_btGetName->setEnabled(isSingleSelection);
+
+    m_isStoredName = false;
 
     if (isSingleSelection) {
         if (appName.isEmpty()) {
@@ -164,6 +191,13 @@ void ProgGeneralPage::onRetranslateUi()
     m_btSelectFile->setToolTip(tr("Select File"));
     m_btSwitchWildcard->setToolTip(tr("Switch Wildcard"));
     m_networkPathField->retranslateUi();
+
+    m_labelPublisher->setText(tr("Publisher:"));
+    m_publisherField->retranslateUi();
+    m_virusTotalField->retranslateUi();
+
+    m_labelFileChange->setText(tr("File Change:"));
+    m_fileChangeField->retranslateUi();
 
     m_labelEditName->setText(tr("Name:"));
     m_btGetName->setToolTip(tr("Get Program Name"));
@@ -315,7 +349,19 @@ void ProgGeneralPage::setupController()
     connect(ctrl(), &ProgramEditController::isWildcardSwitched, this,
             &ProgGeneralPage::onWildcardSwitched);
 
-    connect(appInfoCache(), &AppInfoCache::cacheChanged, this, &ProgGeneralPage::updateAppIcon);
+    connect(ctrl(), &ProgramEditController::fillAppFile, this, &ProgGeneralPage::fillAppFile);
+
+    connect(appInfoCache(), &AppInfoCache::cacheChanged, this,
+            &ProgGeneralPage::updateAppIconAndFileInfo);
+
+    setupPathChecker();
+}
+
+void ProgGeneralPage::setupPathChecker()
+{
+    m_pathChecker = new AppPathChecker(this);
+
+    connect(m_pathChecker, &AppPathChecker::pathChecked, this, &ProgGeneralPage::onPathChecked);
 }
 
 void ProgGeneralPage::setupUi()
@@ -367,6 +413,19 @@ QLayout *ProgGeneralPage::setupFormLayout()
 
     layout->addRow(nullptr, m_networkPathField);
 
+    // Publisher
+    auto publisherLayout = setupPublisherLayout();
+
+    layout->addRow("Publisher:", publisherLayout);
+    m_labelPublisher = ControlUtil::formRowLabel(layout, publisherLayout);
+
+    // File Change
+    m_fileChangeField = new FileChangeField();
+
+    layout->addRow("File Change:", m_fileChangeField);
+    m_labelFileChange = ControlUtil::formRowLabel(layout, m_fileChangeField);
+    m_labelFileChange->setVisible(false);
+
     // Name
     auto nameLayout = setupNameLayout();
 
@@ -390,9 +449,6 @@ QLayout *ProgGeneralPage::setupPathLayout()
     m_editPath = new PlainTextEdit();
     m_editPath->setObjectName("editPath");
     m_editPath->setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
-
-    // Before it is laid out: a later change isn't seen by a new window's layouts till it is shown,
-    // which then enlarges the window to the field's default minimum height
     m_editPath->setMinimumHeight(pathMinHeight);
 
     connect(m_editPath, &QPlainTextEdit::textChanged, this, &ProgGeneralPage::onPathChanged);
@@ -418,6 +474,8 @@ QLayout *ProgGeneralPage::setupPathLayout()
             m_editPath->setText(appPath);
         }
 
+        m_pathChecker->checkPath(checkableFilePath());
+
         fillEditName(); // Auto-fill the name
     });
     m_btSelectFile->setObjectName("btSelectFile");
@@ -435,6 +493,19 @@ QLayout *ProgGeneralPage::setupPathLayout()
     auto layout = new QHBoxLayout();
     layout->addWidget(m_editPath);
     layout->addLayout(buttonsLayout);
+
+    return layout;
+}
+
+QLayout *ProgGeneralPage::setupPublisherLayout()
+{
+    m_publisherField = new PublisherField();
+
+    // VirusTotal
+    m_virusTotalField = new VirusTotalField();
+
+    auto layout = ControlUtil::createRowLayout(m_publisherField, m_virusTotalField);
+    layout->setSpacing(2); // as the rest of the separator's frame after its line
 
     return layout;
 }
@@ -739,9 +810,10 @@ QToolButton *ProgGeneralPage::createTimedButton(const QString &iniKey)
 void ProgGeneralPage::updateWildcard()
 {
     m_editPath->setReadOnly(!isPathEditable());
-    m_editPath->setMinimumHeight(isWildcard() ? wildcardMinHeight : pathMinHeight);
 
-    updateAppIcon();
+    m_pathChecker->setPath(checkableFilePath());
+
+    updateAppIconAndFileInfo();
 }
 
 void ProgGeneralPage::updateApplyChild()
@@ -756,6 +828,12 @@ void ProgGeneralPage::updateApplyChild()
 
     m_cbApplyChild->setChecked(hasApplyChild);
     m_comboApplyChild->setCurrentIndex(int(hasApplyChild ? type : ApplyChildType::ToChild));
+}
+
+void ProgGeneralPage::updateAppIconAndFileInfo()
+{
+    updateAppIcon();
+    updateAppFileInfo();
 }
 
 void ProgGeneralPage::updateAppIcon()
@@ -847,20 +925,107 @@ void ProgGeneralPage::fillEditName()
     if (appPath.isEmpty())
         return;
 
+    m_isStoredName = false;
+
     QString appName;
     if (isWildcard()) {
         appName = StringUtil::firstLine(appPath);
     } else {
         const QString normPath = FileUtil::normalizePath(appPath);
-        appName = appInfoCache()->appName(normPath);
+
+        m_isStoredName = !isFileChecked(normPath);
+
+        appName = m_isStoredName ? appInfoCache()->storedAppName(normPath)
+                                 : appInfoCache()->appName(normPath);
     }
 
     m_editName->setStartText(appName);
 }
 
+void ProgGeneralPage::updateAppFileInfo()
+{
+    const AppInfo appInfo = appFileInfo();
+
+    // A mask's publisher isn't of its file
+    m_publisherField->setAppInfo(isWildcard() ? AppInfo() : appInfo);
+    m_virusTotalField->setAppInfo(appInfo, m_pathChecker->filePath(), realMaskFilePath());
+    m_fileChangeField->setAppInfo(savedFileApp(), appInfo, realMaskFilePath());
+    m_labelFileChange->setVisible(!m_fileChangeField->isHidden());
+}
+
 QString ProgGeneralPage::appFilePath() const
 {
     return isWildcard() ? QString() : m_editPath->toPlainText();
+}
+
+// The single Program, not switched to a mask or an exact path
+bool ProgGeneralPage::isSavedViewShown() const
+{
+    return isSingleSelection() && isWildcard() == app().isWildcard;
+}
+
+// The saved mask's alerted file
+QString ProgGeneralPage::maskFilePath() const
+{
+    return (isWildcard() && isSavedViewShown()) ? app().alertFilePath : QString();
+}
+
+// In the file's actual case, if it's known
+QString ProgGeneralPage::realMaskFilePath() const
+{
+    if (!isWildcard())
+        return {};
+
+    const QString realFilePath = m_pathChecker->realFilePath();
+
+    return !realFilePath.isEmpty() ? realFilePath : maskFilePath();
+}
+
+// The path's field of several Programs is empty
+QString ProgGeneralPage::checkableFilePath() const
+{
+    return isWildcard() ? maskFilePath() : FileUtil::normalizePath(appFilePath());
+}
+
+// Else the file isn't to be accessed by the window's thread
+bool ProgGeneralPage::isFileChecked(const QString &appPath) const
+{
+    return appPath == m_pathChecker->filePath() || !FileUtil::isAppFile(appPath);
+}
+
+// The existing file's one: not looked up while its path is typed
+AppInfo ProgGeneralPage::appFileInfo() const
+{
+    AppInfo appInfo = appInfoCache()->appInfo(m_pathChecker->filePath(), /*withSign=*/true);
+
+    if (m_pathChecker->isFileMissing()) {
+        appInfo.fileExists = false;
+    }
+
+    return appInfo;
+}
+
+// The saved snapshot is of the Program's saved path or of the mask's alerted file
+AppFileSnapshot ProgGeneralPage::savedFileSnapshot() const
+{
+    if (!isSavedViewShown())
+        return {};
+
+    // The exact path may be edited
+    if (!isWildcard() && FileUtil::normalizePath(appFilePath()) != app().appPath)
+        return {};
+
+    return app().fileSnapshot;
+}
+
+// The saved Program checking the shown path's file
+App ProgGeneralPage::savedFileApp() const
+{
+    App app = this->app();
+    app.isWildcard = isWildcard();
+    app.fileSnapshot = savedFileSnapshot();
+
+    return app;
 }
 
 bool ProgGeneralPage::isPathEditable() const
@@ -884,7 +1049,25 @@ bool ProgGeneralPage::isPathValid() const
 
 void ProgGeneralPage::onPathChanged()
 {
+    m_isStoredName = false; // of the former path
+
+    m_pathChecker->setPath(checkableFilePath());
+
     m_networkPathField->setPathText(m_editPath->toPlainText());
+
+    updateAppFileInfo();
+}
+
+void ProgGeneralPage::onPathChecked()
+{
+    appInfoCache()->lookupSignInfo(m_pathChecker->filePath());
+
+    updateAppIconAndFileInfo();
+
+    // Not edited by the user meanwhile
+    if (m_isStoredName && !m_editName->isModified()) {
+        fillEditName();
+    }
 }
 
 void ProgGeneralPage::onWildcardSwitched()
@@ -893,6 +1076,8 @@ void ProgGeneralPage::onWildcardSwitched()
         m_editPath->setText(isPathEditable() ? StringUtil::firstLine(m_editPath->toPlainText())
                                              : app().appOriginPath);
     }
+
+    m_publisherField->setWildcard(isWildcard());
 
     updateWildcard();
 }
@@ -906,6 +1091,8 @@ void ProgGeneralPage::onActionToggled(int id, bool checked)
 
     if (!checked)
         return;
+
+    m_publisherField->setAsked(id == int(App::ActionAsk));
 
     // The asked Program's connections are filtered too
     emit ctrl()->allowToggled(!App::isActionBlocked(App::Action(id)));
@@ -934,7 +1121,10 @@ QIcon ProgGeneralPage::appIcon(bool isSingleSelection) const
         return IconCache::icon(":/icons/coding.png");
     }
 
-    return appInfoCache()->appIcon(app().appPath);
+    const QString &appPath = app().appPath;
+
+    return isFileChecked(appPath) ? appInfoCache()->appIcon(appPath)
+                                  : appInfoCache()->storedAppIcon(appPath);
 }
 
 void ProgGeneralPage::saveScheduleAction(App::Action actionType, int minutes)
@@ -983,6 +1173,21 @@ void ProgGeneralPage::fillApp(App &app) const
     fillAppPath(app);
     fillAppApplyChild(app);
     fillAppEndTime(app);
+}
+
+void ProgGeneralPage::fillAppFile(App &app, ProgramFileOptions &opt) const
+{
+    opt.publisher = m_publisherField->publisher();
+
+    app.trustPublisher = m_publisherField->isTrustPublisher();
+
+    app.alertFilePath = maskFilePath();
+
+    // Without the checks the file's snapshot isn't taken
+    const AppFileSnapshot savedSnapshot = savedFileSnapshot();
+
+    app.fileSnapshot =
+            app.checkFileChanges ? m_fileChangeField->fileSnapshot(savedSnapshot) : savedSnapshot;
 }
 
 void ProgGeneralPage::fillAppPath(App &app) const

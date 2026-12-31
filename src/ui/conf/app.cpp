@@ -1,6 +1,112 @@
 #include "app.h"
 
+#include <QVersionNumber>
+
+#include <compare>
+
+#include <appinfo/appinfo.h>
+#include <util/dateutil.h>
 #include <util/net/actionrange.h>
+
+namespace {
+
+// An unparsable version is compared as a text: only an equal one is ordered
+std::partial_ordering compareVersions(const QString &version, const QString &oldVersion)
+{
+    if (version == oldVersion) {
+        return std::partial_ordering::equivalent;
+    }
+
+    const auto versionNumber = QVersionNumber::fromString(version);
+    const auto oldVersionNumber = QVersionNumber::fromString(oldVersion);
+
+    if (versionNumber.isNull() || oldVersionNumber.isNull()) {
+        return std::partial_ordering::unordered;
+    }
+
+    return QVersionNumber::compare(versionNumber, oldVersionNumber) <=> 0;
+}
+
+}
+
+bool AppFileSnapshot::isVerified() const
+{
+    return !hash.isEmpty() && signStatus != AppInfo::SignError;
+}
+
+bool AppFileSnapshot::isAccepted(const AppFileSnapshot &snapshot) const
+{
+    return !hash.isEmpty() && hash == snapshot.hash;
+}
+
+bool AppFileSnapshot::isChanged(
+        const AppFileSnapshot &snapshot, IniOptions::FileChangeAskMode askMode) const
+{
+    if (askMode == IniOptions::FileChangeAskNever || isAccepted(snapshot))
+        return false;
+
+    // The publisher changed or the signature is lost; an unsigned file's other content
+    if (!isSamePublisher(snapshot) || signer.isEmpty())
+        return true;
+
+    const auto order = compareVersions(version, snapshot.version);
+
+    // The same publisher's lower version, or other content of the same one
+    return order < 0 || (askMode == IniOptions::FileChangeAskAny && order == 0);
+}
+
+bool AppFileSnapshot::isUpdate(const AppFileSnapshot &snapshot) const
+{
+    if (hash.isEmpty() || signer.isEmpty())
+        return false;
+
+    if (isAccepted(snapshot))
+        return false;
+
+    return isSamePublisher(snapshot) && !(compareVersions(version, snapshot.version) <= 0);
+}
+
+bool AppFileSnapshot::isDowngrade(const AppFileSnapshot &snapshot) const
+{
+    if (signer.isEmpty() || !isSamePublisher(snapshot))
+        return false;
+
+    return compareVersions(version, snapshot.version) < 0;
+}
+
+bool AppFileSnapshot::isSignedLater(const AppFileSnapshot &snapshot) const
+{
+    if (hash.isEmpty() || hash != snapshot.hash)
+        return false;
+
+    return !signer.isEmpty() && snapshot.signer.isEmpty();
+}
+
+bool AppFileSnapshot::isSamePublisher(const AppFileSnapshot &snapshot) const
+{
+    return signer == snapshot.signer && signerRoot == snapshot.signerRoot;
+}
+
+AppFileSnapshot AppFileSnapshot::updatedBy(const AppFileSnapshot &file) const
+{
+    AppFileSnapshot snapshot = file;
+    snapshot.acceptTime = acceptTime;
+    snapshot.updateTime = DateUtil::now();
+    snapshot.prevVersion = version;
+
+    return snapshot;
+}
+
+AppFileSnapshot AppFileSnapshot::signedBy(const AppFileSnapshot &file) const
+{
+    AppFileSnapshot snapshot = *this;
+    snapshot.signStatus = file.signStatus;
+    snapshot.signer = file.signer;
+    snapshot.signerRoot = file.signerRoot;
+    snapshot.subject = file.subject;
+
+    return snapshot;
+}
 
 bool App::isFlagsEqual(const App &o) const
 {
@@ -44,9 +150,11 @@ bool App::isLinksEqual(const App &o) const
             && groups == o.groups && ruleSet == o.ruleSet;
 }
 
-bool App::isPathsEqual(const App &o) const
+bool App::isFileEqual(const App &o) const
 {
-    return appOriginPath == o.appOriginPath && appPath == o.appPath && iconPath == o.iconPath;
+    return appOriginPath == o.appOriginPath && appPath == o.appPath && iconPath == o.iconPath
+            && publisherId == o.publisherId && trustPublisher == o.trustPublisher
+            && checkFileChanges == o.checkFileChanges && fileSnapshot == o.fileSnapshot;
 }
 
 bool App::isScheduleEqual(const App &o) const
@@ -61,13 +169,32 @@ bool App::isTextsEqual(const App &o) const
 
 bool App::isOptionsEqual(const App &o) const
 {
-    return isFlagsEqual(o) && isLinksEqual(o) && isTextsEqual(o) && isPathsEqual(o)
+    return isFlagsEqual(o) && isLinksEqual(o) && isTextsEqual(o) && isFileEqual(o)
             && isScheduleEqual(o);
 }
 
 bool App::isNameEqual(const App &o) const
 {
     return appName == o.appName;
+}
+
+void App::checkTrustPublisher()
+{
+    trustPublisher = trustPublisher && canTrustPublisher();
+
+    if (!trustPublisher && !isWildcard) {
+        publisherId = 0;
+    }
+}
+
+void App::resetTrustPublisher()
+{
+    if (isWildcard || !trustPublisher)
+        return;
+
+    trustPublisher = false;
+    checkFileChanges = true;
+    publisherId = 0;
 }
 
 App::Action App::action() const
@@ -107,6 +234,21 @@ QStringList App::actionIconPaths()
 bool App::isProcWild() const
 {
     return applyParent || applyChild || killChild || killProcess;
+}
+
+bool App::hasFileChecks(IniOptions::FileChangeAskMode askMode) const
+{
+    return publisherId != 0 || hasSnapshotCheck(askMode);
+}
+
+// A mask's file without a snapshot is checked too: its first one is taken (TOFU).
+// A mask's publisher vouches for its files.
+bool App::hasSnapshotCheck(IniOptions::FileChangeAskMode askMode) const
+{
+    if (askMode == IniOptions::FileChangeAskNever || !checkFileChanges)
+        return false;
+
+    return isWildcard ? (publisherId == 0) : !fileSnapshot.isEmpty();
 }
 
 bool App::hasGroup() const

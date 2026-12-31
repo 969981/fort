@@ -6,6 +6,7 @@
 #include "fortcnf_conf.h"
 #include "fortdbg.h"
 #include "fortdev.h"
+#include "fortps_file.h"
 #include "forttrace.h"
 #include "fortutl.h"
 
@@ -13,27 +14,6 @@
 
 #define FORT_PSTREE_NAME_LEN_MAX      120
 #define FORT_PSTREE_NAME_LEN_MAX_SIZE (FORT_PSTREE_NAME_LEN_MAX * sizeof(WCHAR))
-
-/* Synchronize with tommy_hashdyn_node! */
-typedef struct fort_psnode
-{
-    struct fort_psnode *next;
-    struct fort_psnode *prev;
-
-    PFORT_PSNAME_NODE ps_name; /* tommy_hashdyn_node::data */
-
-    tommy_key_t pid_hash; /* tommy_hashdyn_node::index */
-
-    INT64 create_time; /* 0, when unknown */
-
-    INT64 allowed_time; /* allowed by the user till the interrupt time, instead of Ask to Connect */
-
-    UINT32 process_id;
-
-    FORT_PS_OPT ps_opt;
-
-    PFORT_PSNAME_NODE image_name; /* the image's path, as the WFP's process paths */
-} FORT_PSNODE, *PFORT_PSNODE;
 
 typedef struct _SYSTEM_PROCESSES
 {
@@ -96,6 +76,8 @@ typedef struct fort_psinfo_hash
     PFORT_PSNAME_NODE image_name;
     PCUNICODE_STRING commandLine;
     PCUNICODE_STRING serviceName;
+
+    FORT_PSFILE file;
 } FORT_PSINFO_HASH, *PFORT_PSINFO_HASH;
 
 typedef const FORT_PSINFO_HASH *PCFORT_PSINFO_HASH;
@@ -417,6 +399,12 @@ static void fort_pstree_proc_del(PFORT_PSTREE ps_tree, PFORT_PSNODE proc)
     proc->allowed_time = 0;
     proc->process_id = 0;
 
+    RtlZeroMemory(&proc->file, sizeof(FORT_PSFILE));
+
+    proc->file_state = FORT_PSNODE_FILE_UNCHECKED;
+    RtlZeroMemory(&proc->app_file, sizeof(FORT_APP_FILE));
+    proc->file_app_id = 0;
+
     /* Delete from procs map */
     tommy_hashdyn_remove_existing(&ps_tree->procs_map, (tommy_hashdyn_node *) proc);
 
@@ -438,7 +426,7 @@ static PFORT_PSNODE fort_pstree_find_proc_hash(
             &ps_tree->procs_map, &fort_pstree_proc_cmp, &processId, pid_hash);
 }
 
-static PFORT_PSNODE fort_pstree_find_proc(PFORT_PSTREE ps_tree, DWORD processId)
+FORT_API PFORT_PSNODE fort_pstree_find_proc(PFORT_PSTREE ps_tree, DWORD processId)
 {
     if (processId == 0)
         return NULL;
@@ -622,6 +610,15 @@ inline static void fort_pstree_proc_set_image_name(PFORT_PSNODE proc, PFORT_PSNA
     proc->image_name = image_name;
 }
 
+inline static void fort_pstree_proc_set_file(PFORT_PSNODE proc, PCFORT_PSFILE file)
+{
+    /* Without the ID the path's current file is checked, unless the image is open for writing */
+    if (file->file_id == 0 && !file->writable)
+        return;
+
+    proc->file = *file;
+}
+
 inline static FORT_PS_FLAGS fort_pstree_handle_opened_proc_locked(
         PFORT_PSTREE ps_tree, PFORT_PSINFO_HASH psi)
 {
@@ -636,6 +633,7 @@ inline static FORT_PS_FLAGS fort_pstree_handle_opened_proc_locked(
     }
 
     fort_pstree_proc_set_image_name(proc, psi->image_name);
+    fort_pstree_proc_set_file(proc, &psi->file);
 
     fort_pstree_check_proc_inheritance(ps_tree, psi, proc);
 
@@ -697,7 +695,7 @@ inline static FORT_PS_FLAGS fort_pstree_handle_opened_proc(
 
 static BOOL fort_pstree_proc_logging(void)
 {
-    return fort_device_flag(&fort_device()->conf, FORT_DEVICE_IS_OPENED) != 0;
+    return fort_device_opened();
 }
 
 inline static BOOL fort_pstree_proc_start_loggable(
@@ -781,6 +779,29 @@ static PFORT_PSNAME_NODE fort_pstree_image_name_get(PFORT_PSTREE ps_tree, PCFORT
     return image_name;
 }
 
+static BOOL fort_pstree_file_checks(void)
+{
+    PFORT_DEVICE_CONF device_conf = &fort_device()->conf;
+
+    PFORT_CONF_REF conf_ref = fort_conf_ref_take(device_conf);
+    if (conf_ref == NULL)
+        return FALSE;
+
+    const BOOL file_checks = conf_ref->conf.file_checks;
+
+    fort_conf_ref_put(device_conf, conf_ref);
+
+    return file_checks;
+}
+
+static void fort_pstree_psi_get_file(PFORT_PSINFO_HASH psi)
+{
+    if (psi->fileObject == NULL || !fort_pstree_file_checks())
+        return;
+
+    fort_psfile_get(psi->fileObject, &psi->file);
+}
+
 static FORT_PS_FLAGS fort_pstree_handle_created_proc(PFORT_PSTREE ps_tree, PFORT_PSINFO_HASH psi)
 {
     const HANDLE processHandle = OpenProcessById(psi->processId);
@@ -803,6 +824,8 @@ static FORT_PS_FLAGS fort_pstree_handle_created_proc(PFORT_PSTREE ps_tree, PFORT
 
     psi->image_name =
             NT_SUCCESS(imageStatus) ? fort_pstree_image_name_get(ps_tree, &pb.path) : NULL;
+
+    fort_pstree_psi_get_file(psi);
 
     /* Must be called in PASSIVE level only! */
     const FORT_PS_FLAGS ps_flags = fort_pstree_handle_opened_proc(ps_tree, psi, &pb, imageStatus);
@@ -833,7 +856,11 @@ inline static void fort_pstree_notify_process_created(
 
     const FORT_PS_FLAGS ps_flags = fort_pstree_handle_created_proc(ps_tree, psi);
 
-    fort_pstree_check_kill_proc(createInfo, ps_flags, FORT_PSNODE_KILL_PROCESS);
+    if (fort_pstree_check_kill_proc(createInfo, ps_flags, FORT_PSNODE_KILL_PROCESS))
+        return;
+
+    /* After the PROC_START */
+    fort_pstree_proc_start_file_request(psi->processId);
 }
 
 inline static void fort_pstree_notify_process_closed(
@@ -905,6 +932,8 @@ inline static void fort_pstree_notify_process(PFORT_PSTREE ps_tree, PCFORT_PSTRE
 
     if (createInfo == NULL) {
         fort_pstree_log_proc_exit(processId);
+
+        fort_pending_block_proc_file(&fort_device()->pending, processId);
     } else {
         /* The exited process's ID may be reused, so the new process's flows will log it again */
         fort_flow_proc_unlog(&fort_device()->stat, processId);
@@ -1196,7 +1225,23 @@ FORT_API BOOL fort_pstree_proc_allowed(PFORT_PSTREE ps_tree, DWORD processId)
     return allowed_time > (INT64) KeQueryInterruptTime();
 }
 
-FORT_API void fort_pstree_procs_allowed_clear(PFORT_PSTREE ps_tree)
+FORT_API BOOL fort_pstree_proc_closed(PFORT_PSTREE ps_tree, DWORD processId)
+{
+    BOOL closed;
+
+    KLOCK_QUEUE_HANDLE lock_queue;
+    KeAcquireInStackQueuedSpinLock(&ps_tree->lock, &lock_queue);
+    {
+        PCFORT_PSNODE proc = fort_pstree_find_proc(ps_tree, processId);
+
+        closed = (proc != NULL && (proc->ps_opt.flags & FORT_PSNODE_CLOSED) != 0);
+    }
+    KeReleaseInStackQueuedSpinLock(&lock_queue);
+
+    return closed;
+}
+
+FORT_API void fort_pstree_procs_answers_clear(PFORT_PSTREE ps_tree)
 {
     KLOCK_QUEUE_HANDLE lock_queue;
     KeAcquireInStackQueuedSpinLock(&ps_tree->lock, &lock_queue);
@@ -1207,6 +1252,7 @@ FORT_API void fort_pstree_procs_allowed_clear(PFORT_PSTREE ps_tree)
         for (tommy_size_t i = 0; i < count; ++i) {
             PFORT_PSNODE proc = tommy_arrayof_ref(procs, i);
             proc->allowed_time = 0;
+            proc->file_state = FORT_PSNODE_FILE_UNCHECKED;
         }
     }
     KeReleaseInStackQueuedSpinLock(&lock_queue);

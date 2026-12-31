@@ -15,6 +15,7 @@
 #include <util/osutil.h>
 
 #include "appinfo.h"
+#include "appsignutil.h"
 
 namespace {
 
@@ -177,7 +178,7 @@ bool extractProductInfo(const QString &appPath, AppInfo &appInfo)
 
 namespace AppInfoUtil {
 
-bool getInfo(const QString &appPath, AppInfo &appInfo)
+bool getInfo(const QString &appPath, AppInfo &appInfo, bool withSign)
 {
     if (appPath.isEmpty())
         return false;
@@ -203,6 +204,13 @@ bool getInfo(const QString &appPath, AppInfo &appInfo)
 
     const bool ok = appInfo.fileModTime.isValid();
     if (ok) {
+        // The file's key before the version info: a later write changes the USN
+        if (withSign) {
+            AppSignUtil::getSignInfo(path, appInfo);
+        } else {
+            appInfo.fileKey = AppSignUtil::readFileKey(path);
+        }
+
         extractProductInfo(path, appInfo);
     }
 
@@ -242,6 +250,13 @@ bool fileExists(const QString &appPath)
     return FileUtil::fileExists(appPath);
 }
 
+QString realFilePath(const QString &appPath)
+{
+    const Wow64FsRedirectionDisabler wow64FsRedirDisabler;
+
+    return FileUtil::fileExists(appPath) ? FileUtil::realPath(appPath) : QString();
+}
+
 QDateTime fileModTime(const QString &appPath, bool &fileExists)
 {
     if (appPath.isEmpty() || FileUtil::isSystemApp(appPath))
@@ -253,6 +268,27 @@ QDateTime fileModTime(const QString &appPath, bool &fileExists)
     fileExists = fi.exists();
 
     return fileExists ? FileUtil::fileModTime(fi) : QDateTime();
+}
+
+AppFileKey fileKey(const QString &appPath)
+{
+    const Wow64FsRedirectionDisabler wow64FsRedirDisabler;
+
+    return AppSignUtil::readFileKey(appPath);
+}
+
+QByteArray contentHash(const QString &appPath, AppFileKey &key)
+{
+    const Wow64FsRedirectionDisabler wow64FsRedirDisabler;
+
+    return AppSignUtil::readContentHash(appPath, key);
+}
+
+bool signInfo(const QString &appPath, AppInfo &appInfo)
+{
+    const Wow64FsRedirectionDisabler wow64FsRedirDisabler;
+
+    return AppSignUtil::getSignInfo(appPath, appInfo);
 }
 
 bool openFolder(const QString &appPath)

@@ -295,6 +295,35 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
+    <name>AppInfo</name>
+    <message>
+        <source>Unsigned</source>
+        <translation>Без подписи</translation>
+    </message>
+    <message>
+        <source>Valid Signature</source>
+        <translation>Действительная подпись</translation>
+    </message>
+    <message>
+        <source>Invalid Signature</source>
+        <translation>Недействительная подпись</translation>
+    </message>
+    <message>
+        <source>Untrusted Signature</source>
+        <translation>Недоверенная подпись</translation>
+    </message>
+    <message>
+        <source>Signature Error</source>
+        <translation>Ошибка подписи</translation>
+    </message>
+    <message>
+        <source>On a drive without the NTFS change journal (e.g. a USB flash drive),
+an overwritten file of the same size and modification time isn&apos;t noticed.</source>
+        <translation>На диске без журнала изменений NTFS (например, на USB-флешке)
+перезапись файла с тем же размером и временем изменения не замечается.</translation>
+    </message>
+</context>
+<context>
     <name>AppInfoRow</name>
     <message>
         <source>Copy Path</source>
@@ -303,6 +332,14 @@ A server program on the Localhost needs to be allowed as well.</source>
     <message>
         <source>Open Folder</source>
         <translation>Открыть папку</translation>
+    </message>
+    <message>
+        <source>No Publisher</source>
+        <translation>Нет издателя</translation>
+    </message>
+    <message>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Издатель по сведениям о версии файла</translation>
     </message>
 </context>
 <context>
@@ -391,8 +428,16 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>Зоны</translation>
     </message>
     <message>
+        <source>Publisher</source>
+        <translation>Издатель</translation>
+    </message>
+    <message>
         <source>Notes</source>
         <translation>Заметки</translation>
+    </message>
+    <message>
+        <source>By the trusted publisher, else asked</source>
+        <translation>По доверенному издателю, иначе спрашивается</translation>
     </message>
     <message>
         <source>Allowed Zones:</source>
@@ -454,17 +499,6 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
-    <name>AppProductRow</name>
-    <message>
-        <source>No Publisher</source>
-        <translation>Нет издателя</translation>
-    </message>
-    <message>
-        <source>Publisher by the file&apos;s version info</source>
-        <translation>Издатель по сведениям о версии файла</translation>
-    </message>
-</context>
-<context>
     <name>AppStatModel</name>
     <message>
         <source>All</source>
@@ -510,16 +544,16 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>Невозможно импортировать резервную копию</translation>
     </message>
     <message>
+        <source>Only new Programs will be added after successful import. Continue?</source>
+        <translation>После успешного импорта будут добавлены только новые программы. Продолжить?</translation>
+    </message>
+    <message>
         <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
         <translation>Все опции, программы и статистика (если экспортирована) будут заменены после успешного импорта. Продолжить?
 
 Убедитесь, что у вас есть свежая резервная копия.</translation>
-    </message>
-    <message>
-        <source>Only new Programs will be added after successful import. Continue?</source>
-        <translation>После успешного импорта будут добавлены только новые программы. Продолжить?</translation>
     </message>
 </context>
 <context>
@@ -1121,6 +1155,22 @@ IPv6-сокет, из которого отправляют и на IPv4, раб
         <translation>Ретранслятор прокси неизвестной программы</translation>
     </message>
     <message>
+        <source>Program&apos;s publisher mismatch</source>
+        <translation>Несовпадение издателя Программы</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file changed</source>
+        <translation>Файл Программы изменён</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file unverified</source>
+        <translation>Файл Программы не удалось проверить</translation>
+    </message>
+    <message>
+        <source>Paused till the process&apos;s file is checked</source>
+        <translation>Приостановлено до проверки файла процесса</translation>
+    </message>
+    <message>
         <source>Not bound to its interface</source>
         <translation>Не привязано к своему интерфейсу</translation>
     </message>
@@ -1187,6 +1237,26 @@ IPv6-сокет, из которого отправляют и на IPv4, раб
     <message>
         <source>IPv6 isn&apos;t proxied with the &quot;Proxy IPv6&quot; option off</source>
         <translation>IPv6 не проксируется с выключенной опцией &quot;Проксировать IPv6&quot;</translation>
+    </message>
+    <message>
+        <source>Accept the file&apos;s change in the Program&apos;s window to allow it</source>
+        <translation>Примите изменение файла в окне Программы, чтобы разрешить её</translation>
+    </message>
+    <message>
+        <source>The process&apos;s file can&apos;t be verified: it&apos;s open for writing, replaced, not readable by the Service, its signature can&apos;t be checked or its check timed out</source>
+        <translation>Файл процесса не удаётся проверить: он открыт на запись, заменён, не читается службой, не удалось проверить его подпись или истекло время его проверки</translation>
+    </message>
+    <message>
+        <source>Restart the program to check its file again</source>
+        <translation>Перезапустите программу, чтобы проверить её файл снова</translation>
+    </message>
+    <message>
+        <source>Expected publisher: %1</source>
+        <translation>Ожидаемый издатель: %1</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t signed, is signed by another publisher or by the same one with another root certificate</source>
+        <translation>Файл не подписан, подписан другим издателем или тем же издателем с другим корневым сертификатом</translation>
     </message>
     <message>
         <source>E.g. the connection came to the address of another interface, the program&apos;s
@@ -1703,6 +1773,75 @@ Only with the NRPT rule above</source>
     </message>
 </context>
 <context>
+    <name>FileChangeField</name>
+    <message>
+        <source>Accept</source>
+        <extracomment>Accept the file&apos;s change</extracomment>
+        <translation>Принять</translation>
+    </message>
+    <message>
+        <source>Save the changed file as the program&apos;s one:
+without it the program alerts again</source>
+        <translation>Сохранить изменённый файл как файл программы:
+без этого программа снова вызовет оповещение</translation>
+    </message>
+    <message>
+        <source>another publisher</source>
+        <translation>другой издатель</translation>
+    </message>
+    <message>
+        <source>not found or not accessible</source>
+        <translation>не найден или недоступен</translation>
+    </message>
+    <message>
+        <source>can&apos;t be verified</source>
+        <translation>не удаётся проверить</translation>
+    </message>
+    <message>
+        <source>The program&apos;s other changed files alert one by one.
+To accept them all at once, check &quot;Accept all the files&apos; changes&quot;
+on the &quot;More&quot; tab.</source>
+        <translation>Другие изменённые файлы программы вызывают оповещения по одному.
+Чтобы принять их все сразу, отметьте «Принять изменения всех файлов»
+на вкладке «Дополнительно».</translation>
+    </message>
+    <message>
+        <source>older version</source>
+        <translation>более старая версия</translation>
+    </message>
+    <message>
+        <source>not signed</source>
+        <translation>не подписан</translation>
+    </message>
+    <message>
+        <source>publisher changed</source>
+        <translation>издатель изменён</translation>
+    </message>
+    <message>
+        <source>other content</source>
+        <translation>другое содержимое</translation>
+    </message>
+    <message>
+        <source>Updated: %1 → %2, %3</source>
+        <translation>Обновлён: %1 → %2, %3</translation>
+    </message>
+</context>
+<context>
+    <name>FileSignatureField</name>
+    <message>
+        <source>Add the publisher…</source>
+        <translation>Добавить издателя…</translation>
+    </message>
+    <message>
+        <source>%1 (another root)</source>
+        <translation>%1 (другой корень)</translation>
+    </message>
+    <message>
+        <source>Root Certificate: %1</source>
+        <translation>Корневой сертификат: %1</translation>
+    </message>
+</context>
+<context>
     <name>FilterEditDialog</name>
     <message>
         <source>Action:</source>
@@ -1953,8 +2092,44 @@ a path with spaces or symbols in quotes</source>
         <translation>Результат драйвера может отличаться: он зависит от имён хостов удалённого IP (фильтров host() и Зон хостов). Введите имя хоста, чтобы смоделировать их.</translation>
     </message>
     <message>
+        <source>The Publisher and File Changed aren&apos;t taken into account: the driver doesn&apos;t check the file in this case.</source>
+        <translation>Издатель и изменение файла не учтены: в этом случае драйвер не проверяет файл.</translation>
+    </message>
+    <message>
+        <source>The file is being checked: simulate again to get the result by its check.</source>
+        <translation>Файл проверяется: повторите симуляцию, чтобы получить результат по его проверке.</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Не проверен</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Ещё не проверен</translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation>Не удалось проверить</translation>
+    </message>
+    <message>
+        <source>No publisher</source>
+        <translation>Нет издателя</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>Изменён</translation>
+    </message>
+    <message>
+        <source>Trusted publisher: %1</source>
+        <translation>Доверенный издатель: %1</translation>
+    </message>
+    <message>
         <source>Not found</source>
         <translation>Не найдена</translation>
+    </message>
+    <message>
+        <source>Rejected</source>
+        <translation>Отклонена</translation>
     </message>
     <message>
         <source>Connection</source>
@@ -1975,6 +2150,22 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Program with &quot;Rules inheritance&quot;</source>
         <translation>Программа с &quot;Наследование правил&quot;</translation>
+    </message>
+    <message>
+        <source>Publisher:</source>
+        <translation>Издатель:</translation>
+    </message>
+    <message>
+        <source>The publisher of the process&apos;s file. By default it&apos;s of the file&apos;s signature, as the Service checks it.</source>
+        <translation>Издатель файла процесса. По умолчанию берётся из подписи файла, как его проверяет Служба.</translation>
+    </message>
+    <message>
+        <source>File Changed:</source>
+        <translation>Файл изменён:</translation>
+    </message>
+    <message>
+        <source>Whether the process&apos;s file differs from its Program&apos;s snapshot or can&apos;t be verified (e.g. it&apos;s open for writing). By default it&apos;s checked as by the Service.</source>
+        <translation>Отличается ли файл процесса от снимка его Программы или его не удаётся проверить (например, он открыт на запись). По умолчанию проверяется так же, как Службой.</translation>
     </message>
     <message>
         <source>Direction:</source>
@@ -2065,12 +2256,32 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation>Зона:</translation>
     </message>
     <message>
+        <source>File:</source>
+        <translation>Файл:</translation>
+    </message>
+    <message>
         <source>Program:</source>
         <translation>Программа:</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
         <translation>Симулятор фильтра</translation>
+    </message>
+    <message>
+        <source>The File&apos;s</source>
+        <translation>По файлу</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Да</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -3673,6 +3884,10 @@ then it switches to &quot;Ask to Connect&quot; (Disabled: no limit)</source>
         <translation>Тайм-аут запроса на соединение:</translation>
     </message>
     <message>
+        <source>Cannot encrypt the VirusTotal API key: it isn&apos;t changed</source>
+        <translation>Невозможно зашифровать ключ API VirusTotal: он не изменён</translation>
+    </message>
+    <message>
         <source>How long a connection waits for your decision, then it is blocked</source>
         <translation>Как долго соединение ждёт вашего решения, затем оно блокируется</translation>
     </message>
@@ -3709,6 +3924,72 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t delete the programs of the drives which are not mounted now</source>
         <translation>Не удалять программы с дисков, которые сейчас не подключены</translation>
+    </message>
+    <message>
+        <source>Ask again on a file&apos;s change:</source>
+        <translation>Спрашивать снова при изменении файла:</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one</source>
+        <translation>Спрашивать снова, когда файл Программы отличается от сохранённого</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Никогда</translation>
+    </message>
+    <message>
+        <source>On the publisher&apos;s change</source>
+        <translation>При смене издателя</translation>
+    </message>
+    <message>
+        <source>On any change</source>
+        <translation>При любом изменении</translation>
+    </message>
+    <message>
+        <source>Check the files:</source>
+        <translation>Проверять файлы:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл.</translation>
+    </message>
+    <message>
+        <source>By the button</source>
+        <translation>По кнопке</translation>
+    </message>
+    <message>
+        <source>Automatically in the Alert</source>
+        <translation>Авто в Оповещении</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal how many antivirus engines detect a program&apos;s file.
+Only the file&apos;s SHA-256 is sent, not the file. Requires the API key.
+
+By the button: in the Alert Program window and on editing a program.
+Automatically in the Alert: also at once for the program shown there.</source>
+        <translation>Спрашивать VirusTotal, сколько антивирусных движков обнаруживают угрозу в файле программы.
+Отправляется только SHA-256 файла, а не сам файл. Требуется ключ API.
+
+По кнопке: в окне &quot;Оповещение Программы&quot; и при редактировании программы.
+Авто в Оповещении: также сразу для показанной там программы.</translation>
+    </message>
+    <message>
+        <source>API key:</source>
+        <translation>Ключ API:</translation>
+    </message>
+    <message>
+        <source>The API key of your VirusTotal account.
+
+It&apos;s saved encrypted for this computer: its other users can decrypt it,
+and on another computer the key has to be entered again.</source>
+        <translation>Ключ API вашей учётной записи VirusTotal.
+
+Сохраняется зашифрованным для этого компьютера: другие его пользователи могут его расшифровать,
+а на другом компьютере ключ нужно ввести заново.</translation>
+    </message>
+    <message>
+        <source>VirusTotal&apos;s public API: up to 4 requests per minute and 500 per day, not for business use</source>
+        <translation>Публичный API VirusTotal: до 4 запросов в минуту и 500 в день, не для коммерческого использования</translation>
     </message>
     <message>
         <source>Write the driver&apos;s configuration changes to the System event log</source>
@@ -3960,6 +4241,14 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>Переключить режим маски</translation>
     </message>
     <message>
+        <source>Publisher:</source>
+        <translation>Издатель:</translation>
+    </message>
+    <message>
+        <source>File Change:</source>
+        <translation>Изменение файла:</translation>
+    </message>
+    <message>
         <source>Name:</source>
         <translation>Наименование:</translation>
     </message>
@@ -4196,6 +4485,35 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t purge as obsolete</source>
         <translation>Не удалять как устаревшее</translation>
+    </message>
+    <message>
+        <source>Check the file&apos;s changes</source>
+        <translation>Проверять изменения файла</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one
+
+No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
+and for a wildcard program with a publisher.
+
+A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
+        <translation>Спрашивать снова, когда файл Программы отличается от сохранённого
+
+Не действует, если в настройке &quot;Спрашивать снова при изменении файла&quot; выбрано &quot;Никогда&quot;,
+и для программы-маски с издателем.
+
+Файл программы-маски, который не удаётся прочитать, пропускается,
+пока не будет один раз прочитан и сохранён.</translation>
+    </message>
+    <message>
+        <source>Accept all the files&apos; changes</source>
+        <translation>Принять изменения всех файлов</translation>
+    </message>
+    <message>
+        <source>Forget the saved files of the wildcard program:
+their next checked files are saved as they are</source>
+        <translation>Забыть сохранённые файлы программы-маски:
+следующие проверенные файлы сохраняются как есть</translation>
     </message>
     <message>
         <source>Collect allowed connections</source>
@@ -4439,6 +4757,10 @@ DNS-запросы программы не привязываются: их от
 </context>
 <context>
     <name>ProgramEditController</name>
+    <message>
+        <source>Failed to add the publisher!</source>
+        <translation>Не удалось добавить издателя!</translation>
+    </message>
     <message>
         <source>Attention: This option is very dangerous!!!
 
@@ -4937,6 +5259,187 @@ Clear &quot;Proxy UDP&quot; in the proxy&apos;s settings to block them instead.<
     <message>
         <source>Change Time</source>
         <translation>Время изменения</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherEditDialog</name>
+    <message>
+        <source>Publisher:</source>
+        <translation>Издатель:</translation>
+    </message>
+    <message>
+        <source>Root Certificates:</source>
+        <translation>Корневые сертификаты:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>The files signed by a removed root certificate aren&apos;t the publisher&apos;s anymore: its trust doesn&apos;t allow them, and the Programs with this publisher reject them (&quot;%1&quot;).
+
+The built-in root certificates of Microsoft and the last one can&apos;t be removed.</source>
+        <translation>Файлы, подписанные с удалённым корневым сертификатом, перестают считаться файлами издателя: доверие к нему их не разрешает, а программы с этим издателем их отклоняют (&quot;%1&quot;).
+
+Встроенные корневые сертификаты Microsoft и последний сертификат удалить нельзя.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>ОК</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Edit Publisher</source>
+        <translation>Редактирование издателя</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherField</name>
+    <message>
+        <source>Trust</source>
+        <extracomment>Trust the publisher</extracomment>
+        <translation>Доверять</translation>
+    </message>
+    <message>
+        <source>With the Ask action: allow the connections without asking,
+while the publisher is enabled in the Publishers window</source>
+        <translation>С действием «Спрашивать»: разрешать соединения без вопросов,
+пока издатель включён в окне «Издатели»</translation>
+    </message>
+    <message>
+        <source>The publisher is enabled now</source>
+        <translation>Издатель сейчас включён</translation>
+    </message>
+    <message>
+        <source>The publisher isn&apos;t enabled now</source>
+        <translation>Издатель сейчас не включён</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherListModel</name>
+    <message>
+        <source>Publisher</source>
+        <translation>Издатель</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Субъект</translation>
+    </message>
+    <message>
+        <source>Root Certificates</source>
+        <translation>Корневые сертификаты</translation>
+    </message>
+    <message>
+        <source>The programs already in the Programs list keep their action,
+the ones blocked automatically too.
+Remove such a program from the list to allow it by the trusted publisher.
+
+The trusted publisher&apos;s files are proxied by the Default Proxy for All Programs only:
+add a program or a wildcard with this publisher and its own proxy for another one.</source>
+        <translation>Программы, которые уже есть в списке программ, сохраняют своё действие,
+в том числе заблокированные автоматически.
+Удалите такую программу из списка, чтобы разрешить её по доверенному издателю.
+
+Файлы доверенного издателя идут только через «Прокси по умолчанию для всех программ»:
+чтобы использовать другой, добавьте программу или маску с этим издателем и своим прокси.</translation>
+    </message>
+    <message>
+        <source>The new programs allowed by the publisher are added to the Programs list,
+without showing the alert window.
+They are asked in any filter mode, when the publisher is disabled or removed.</source>
+        <translation>Новые программы, разрешённые по издателю, добавляются в список Программ
+без показа окна оповещения.
+Если издатель выключен или удалён, по ним спрашивается в любом режиме фильтра.</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherSelector</name>
+    <message>
+        <source>Publisher</source>
+        <translation>Издатель</translation>
+    </message>
+    <message>
+        <source>The file must be signed by the publisher</source>
+        <translation>Файл должен быть подписан издателем</translation>
+    </message>
+    <message>
+        <source>Other publishers&apos; files are blocked or asked,
+the blocked ones are shown in Connections only</source>
+        <translation>Файлы других издателей блокируются или спрашиваются,
+заблокированные видны только в «Соединениях»</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>Выбрать издателя</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersController</name>
+    <message>
+        <source>Publisher Configuration Error</source>
+        <translation>Ошибка конфигурации издателя</translation>
+    </message>
+    <message>
+        <source>Failed to trust the publisher!</source>
+        <translation>Не удалось сделать издателя доверенным!</translation>
+    </message>
+    <message>
+        <source>Cannot edit the publisher</source>
+        <translation>Невозможно изменить издателя</translation>
+    </message>
+    <message>
+        <source>Cannot delete the publisher</source>
+        <translation>Невозможно удалить издателя</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersWindow</name>
+    <message>
+        <source>Add the publisher &quot;%1&quot;?</source>
+        <translation>Добавить издателя &quot;%1&quot;?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove selected publisher?</source>
+        <translation>Удалить выбранного издателя?</translation>
+    </message>
+    <message>
+        <source>Select a file signed by the publisher</source>
+        <translation>Выберите файл, подписанный издателем</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*.*)</source>
+        <translation>Программы (*.exe);;Все файлы (*.*)</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>ОК</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Publishers</source>
+        <translation>Издатели</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>Выбрать издателя</translation>
+    </message>
+    <message>
+        <source>The file has no valid signature: %1</source>
+        <translation>У файла нет действительной подписи: %1</translation>
+    </message>
+    <message>
+        <source>Trust this publisher (another root)?
+
+The publisher &quot;%1&quot; is known by another root certificate: the file&apos;s root certificate is added to it.</source>
+        <translation>Доверять этому издателю (другой корень)?
+
+Издатель &quot;%1&quot; известен по другому корневому сертификату: корневой сертификат файла добавляется к нему.</translation>
     </message>
 </context>
 <context>
@@ -5845,6 +6348,14 @@ so Fort can see it separately from the other services</source>
         <translation>Находит для программ адреса по именам хостов. Если она заблокирована, сайты не открываются.</translation>
     </message>
     <message>
+        <source>Gets the computer&apos;s network address from the router. When it&apos;s blocked, the network connection may be lost.</source>
+        <translation>Получает от роутера сетевой адрес компьютера. Если она заблокирована, соединение с сетью может пропасть.</translation>
+    </message>
+    <message>
+        <source>Checks the Internet access. When it&apos;s blocked, Windows and some programs may take the computer as offline.</source>
+        <translation>Проверяет доступ в интернет. Если она заблокирована, Windows и некоторые программы могут считать, что компьютер не в сети.</translation>
+    </message>
+    <message>
         <source>Synchronizes the computer&apos;s clock. With a wrong time the secure connections fail.</source>
         <translation>Синхронизирует часы компьютера. При неверном времени защищённые соединения не устанавливаются.</translation>
     </message>
@@ -6629,6 +7140,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>Графики</translation>
     </message>
     <message>
+        <source>Publishers</source>
+        <translation>Издатели</translation>
+    </message>
+    <message>
         <source>Connections History</source>
         <translation>История соединений</translation>
     </message>
@@ -6811,6 +7326,108 @@ A path added as a Program of its own stays apart.</source>
     <message>
         <source>Error at line %1: %2 (%3)</source>
         <translation>Ошибка в строке %1: %2 (%3)</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalField</name>
+    <message>
+        <source>Open VirusTotal Report</source>
+        <translation>Открыть отчёт VirusTotal</translation>
+    </message>
+    <message>
+        <source>Cannot read the file or it was changed meanwhile:</source>
+        <translation>Невозможно прочитать файл, или он был изменён в это время:</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>Проверка…</translation>
+    </message>
+    <message>
+        <source>Up to 4 requests are sent per minute:
+the answer may come in a few minutes.</source>
+        <translation>Отправляется до 4 запросов в минуту:
+ответ может прийти через несколько минут.</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal about the file by its SHA-256: the file isn&apos;t sent.
+
+The current file at this path is checked, not the running process&apos;s image.
+The engines&apos; result is kept for 7 days: it isn&apos;t requested again earlier.</source>
+        <translation>Спросить VirusTotal о файле по его SHA-256: сам файл не отправляется.
+
+Проверяется текущий файл по этому пути, а не образ запущенного процесса.
+Результат движков хранится 7 дней: раньше он повторно не запрашивается.</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalReport</name>
+    <message>
+        <source>No API key</source>
+        <translation>Нет ключа API</translation>
+    </message>
+    <message>
+        <source>Unknown to VirusTotal</source>
+        <translation>Неизвестен VirusTotal</translation>
+    </message>
+    <message>
+        <source>API key is rejected</source>
+        <translation>Ключ API отклонён</translation>
+    </message>
+    <message>
+        <source>Request limit is exceeded</source>
+        <translation>Превышен лимит API</translation>
+    </message>
+    <message>
+        <source>Check failed: no answer</source>
+        <translation>Нет ответа на проверку</translation>
+    </message>
+    <message>
+        <source>Try again after: %1</source>
+        <translation>Повторите после: %1</translation>
+    </message>
+    <message>
+        <source>The request is sent by FortFirewall.exe: it must be allowed</source>
+        <translation>Запрос отправляет FortFirewall.exe: он должен быть разрешён</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>Ошибка проверки</translation>
+    </message>
+    <message>
+        <source>Cannot read the file</source>
+        <translation>Файл не читается</translation>
+    </message>
+    <message>
+        <source>Service requires the password</source>
+        <translation>Служба требует пароль</translation>
+    </message>
+    <message>
+        <source>Not analyzed yet</source>
+        <translation>Ещё не проанализирован</translation>
+    </message>
+    <message>
+        <source>Flagged by %1 of %2 engines</source>
+        <translation>Обнаружений: %1 из %2</translation>
+    </message>
+    <message>
+        <source>Enter the VirusTotal API key in the Options window</source>
+        <translation>Введите ключ API VirusTotal в окне &quot;Опции&quot;</translation>
+    </message>
+    <message>
+        <source>Error:</source>
+        <translation>Ошибка:</translation>
+    </message>
+    <message>
+        <source>Malicious: %1, suspicious: %2</source>
+        <translation>Вредоносный: %1, подозрительный: %2</translation>
+    </message>
+    <message>
+        <source>Analyzed: %1</source>
+        <translation>Проанализирован: %1</translation>
+    </message>
+    <message>
+        <source>Checked: %1</source>
+        <translation>Проверен: %1</translation>
     </message>
 </context>
 <context>

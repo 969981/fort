@@ -1,6 +1,7 @@
 #include "fortglobal.h"
 
 #include <activity/activitymanager.h>
+#include <appinfo/appfilemanager.h>
 #include <appinfo/appinfocache.h>
 #include <appinfo/appinfomanager.h>
 #include <conf/confappmanager.h>
@@ -8,6 +9,7 @@
 #include <conf/confgroupmanager.h>
 #include <conf/confmanager.h>
 #include <conf/confproxymanager.h>
+#include <conf/confpublishermanager.h>
 #include <conf/confrulemanager.h>
 #include <conf/confscenariomanager.h>
 #include <conf/confspeedlimitmanager.h>
@@ -49,12 +51,18 @@
 #include <theme/iconsettings.h>
 #include <user/usersettings.h>
 #include <util/net/myipfetcher.h>
+#include <virustotal/virustotalmanager.h>
 
 namespace Fort {
 
 ActivityManager *activityManager()
 {
     return IoC<ActivityManager>();
+}
+
+AppFileManager *appFileManager()
+{
+    return IoC<AppFileManager>();
 }
 
 AppInfoCache *appInfoCache()
@@ -95,6 +103,11 @@ ConfProxyManager *confProxyManager()
 ConfBindManager *confBindManager()
 {
     return IoC<ConfBindManager>();
+}
+
+ConfPublisherManager *confPublisherManager()
+{
+    return IoC<ConfPublisherManager>();
 }
 
 ConfRuleManager *confRuleManager()
@@ -300,6 +313,11 @@ TimePeriodListModel *timePeriodListModel()
 TranslationManager *translationManager()
 {
     return IoC<TranslationManager>();
+}
+
+VirusTotalManager *virusTotalManager()
+{
+    return IoC<VirusTotalManager>();
 }
 
 WindowManager *windowManager()

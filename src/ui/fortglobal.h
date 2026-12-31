@@ -7,6 +7,7 @@
 
 class ActivityManager;
 class AppInfoCache;
+class AppFileManager;
 class AppInfoManager;
 class AutoUpdateManager;
 class ConfAppManager;
@@ -14,6 +15,7 @@ class ConfGroupManager;
 class ConfManager;
 class ConfProxyManager;
 class ConfBindManager;
+class ConfPublisherManager;
 class ConfRuleManager;
 class ConfScenarioManager;
 class ConfSpeedLimitManager;
@@ -55,6 +57,7 @@ class TaskManager;
 class TimePeriodListModel;
 class TranslationManager;
 class UserSettings;
+class VirusTotalManager;
 class WindowManager;
 class ZoneListModel;
 
@@ -67,6 +70,7 @@ constexpr T *dependency()
 }
 
 ActivityManager *activityManager();
+AppFileManager *appFileManager();
 AppInfoCache *appInfoCache();
 AppInfoManager *appInfoManager();
 AutoUpdateManager *autoUpdateManager();
@@ -75,6 +79,7 @@ ConfGroupManager *confGroupManager();
 ConfManager *confManager();
 ConfProxyManager *confProxyManager();
 ConfBindManager *confBindManager();
+ConfPublisherManager *confPublisherManager();
 ConfRuleManager *confRuleManager();
 ConfScenarioManager *confScenarioManager();
 ConfSpeedLimitManager *confSpeedLimitManager();
@@ -116,6 +121,7 @@ TaskManager *taskManager();
 TimePeriodListModel *timePeriodListModel();
 TranslationManager *translationManager();
 UserSettings *userSettings();
+VirusTotalManager *virusTotalManager();
 WindowManager *windowManager();
 ZoneListModel *zoneListModel();
 

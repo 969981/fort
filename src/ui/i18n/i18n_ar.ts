@@ -295,6 +295,35 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
+    <name>AppInfo</name>
+    <message>
+        <source>Unsigned</source>
+        <translation>غير موقّع</translation>
+    </message>
+    <message>
+        <source>Valid Signature</source>
+        <translation>توقيع صالح</translation>
+    </message>
+    <message>
+        <source>Invalid Signature</source>
+        <translation>توقيع غير صالح</translation>
+    </message>
+    <message>
+        <source>Untrusted Signature</source>
+        <translation>توقيع غير موثوق</translation>
+    </message>
+    <message>
+        <source>Signature Error</source>
+        <translation>خطأ في التوقيع</translation>
+    </message>
+    <message>
+        <source>On a drive without the NTFS change journal (e.g. a USB flash drive),
+an overwritten file of the same size and modification time isn&apos;t noticed.</source>
+        <translation>على محرك أقراص بلا سجل تغييرات NTFS (مثل ذاكرة USB)،
+لا تُلاحَظ الكتابة فوق ملف إذا بقي حجمه ووقت تعديله كما هما.</translation>
+    </message>
+</context>
+<context>
     <name>AppInfoRow</name>
     <message>
         <source>Copy Path</source>
@@ -303,6 +332,14 @@ A server program on the Localhost needs to be allowed as well.</source>
     <message>
         <source>Open Folder</source>
         <translation>فتح المجلد</translation>
+    </message>
+    <message>
+        <source>No Publisher</source>
+        <translation>بدون ناشر</translation>
+    </message>
+    <message>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>الناشر حسب معلومات إصدار الملف</translation>
     </message>
 </context>
 <context>
@@ -391,8 +428,16 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>المناطق</translation>
     </message>
     <message>
+        <source>Publisher</source>
+        <translation>الناشر</translation>
+    </message>
+    <message>
         <source>Notes</source>
         <translation>ملاحظات</translation>
+    </message>
+    <message>
+        <source>By the trusted publisher, else asked</source>
+        <translation>بواسطة الناشر الموثوق، وإلا يُسأل عنه</translation>
     </message>
     <message>
         <source>Allowed Zones:</source>
@@ -454,17 +499,6 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
-    <name>AppProductRow</name>
-    <message>
-        <source>No Publisher</source>
-        <translation>بدون ناشر</translation>
-    </message>
-    <message>
-        <source>Publisher by the file&apos;s version info</source>
-        <translation>الناشر حسب معلومات إصدار الملف</translation>
-    </message>
-</context>
-<context>
     <name>AppStatModel</name>
     <message>
         <source>All</source>
@@ -510,16 +544,16 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>لايمكن استيراد النسخ الاحتياطية</translation>
     </message>
     <message>
+        <source>Only new Programs will be added after successful import. Continue?</source>
+        <translation>سيتم إضافة برامج جديدة فقط بعد الاستيراد بنجاح. هل تريد المتابعة؟</translation>
+    </message>
+    <message>
         <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
         <translation>جميع الخيارات والبرامج والإحصائيات (إن صُدّرت) ستستبدل بعد الاستيراد الناجح. هل ترغب في المتابعة؟
 
 تأكد من أنك قد قمت بعمل نسخة احتياطية جديدة.</translation>
-    </message>
-    <message>
-        <source>Only new Programs will be added after successful import. Continue?</source>
-        <translation>سيتم إضافة برامج جديدة فقط بعد الاستيراد بنجاح. هل تريد المتابعة؟</translation>
     </message>
 </context>
 <context>
@@ -1121,6 +1155,22 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation>مُرحِّل الوكيل لبرنامج غير معروف</translation>
     </message>
     <message>
+        <source>Program&apos;s publisher mismatch</source>
+        <translation>عدم تطابق ناشر البرنامج</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file changed</source>
+        <translation>تغيّر ملف البرنامج</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file unverified</source>
+        <translation>تعذّر التحقق من ملف البرنامج</translation>
+    </message>
+    <message>
+        <source>Paused till the process&apos;s file is checked</source>
+        <translation>متوقف مؤقتًا حتى يتم فحص ملف العملية</translation>
+    </message>
+    <message>
         <source>Not bound to its interface</source>
         <translation>غير مربوط بواجهته</translation>
     </message>
@@ -1187,6 +1237,26 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>IPv6 isn&apos;t proxied with the &quot;Proxy IPv6&quot; option off</source>
         <translation>لا يمر IPv6 عبر الوكيل عند إيقاف خيار &quot;وكيل IPv6&quot;</translation>
+    </message>
+    <message>
+        <source>Accept the file&apos;s change in the Program&apos;s window to allow it</source>
+        <translation>اقبل تغيير الملف في نافذة البرنامج للسماح به</translation>
+    </message>
+    <message>
+        <source>The process&apos;s file can&apos;t be verified: it&apos;s open for writing, replaced, not readable by the Service, its signature can&apos;t be checked or its check timed out</source>
+        <translation>تعذّر التحقق من ملف العملية: إنه مفتوح للكتابة أو مستبدل أو لا يمكن للخدمة قراءته أو لا يمكن فحص توقيعه أو انتهت مهلة فحصه</translation>
+    </message>
+    <message>
+        <source>Restart the program to check its file again</source>
+        <translation>أعد تشغيل البرنامج لفحص ملفه مرة أخرى</translation>
+    </message>
+    <message>
+        <source>Expected publisher: %1</source>
+        <translation>الناشر المتوقع: %1</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t signed, is signed by another publisher or by the same one with another root certificate</source>
+        <translation>الملف غير موقَّع، أو موقَّع من ناشر آخر، أو من الناشر نفسه بشهادة جذر أخرى</translation>
     </message>
     <message>
         <source>E.g. the connection came to the address of another interface, the program&apos;s
@@ -1703,6 +1773,75 @@ Only with the NRPT rule above</source>
     </message>
 </context>
 <context>
+    <name>FileChangeField</name>
+    <message>
+        <source>Accept</source>
+        <extracomment>Accept the file&apos;s change</extracomment>
+        <translation>قبول</translation>
+    </message>
+    <message>
+        <source>Save the changed file as the program&apos;s one:
+without it the program alerts again</source>
+        <translation>حفظ الملف المتغيّر كملف للبرنامج:
+بدون ذلك ينبّه البرنامج مجددًا</translation>
+    </message>
+    <message>
+        <source>another publisher</source>
+        <translation>ناشر آخر</translation>
+    </message>
+    <message>
+        <source>not found or not accessible</source>
+        <translation>غير موجود أو يتعذّر الوصول إليه</translation>
+    </message>
+    <message>
+        <source>can&apos;t be verified</source>
+        <translation>يتعذّر التحقق منه</translation>
+    </message>
+    <message>
+        <source>The program&apos;s other changed files alert one by one.
+To accept them all at once, check &quot;Accept all the files&apos; changes&quot;
+on the &quot;More&quot; tab.</source>
+        <translation>تنبّه ملفات البرنامج المتغيّرة الأخرى واحدًا تلو الآخر.
+لقبولها جميعًا دفعة واحدة، حدّد «قبول تغييرات جميع الملفات»
+في تبويب «المزيد».</translation>
+    </message>
+    <message>
+        <source>older version</source>
+        <translation>إصدار أقدم</translation>
+    </message>
+    <message>
+        <source>not signed</source>
+        <translation>غير موقّع</translation>
+    </message>
+    <message>
+        <source>publisher changed</source>
+        <translation>تغيّر الناشر</translation>
+    </message>
+    <message>
+        <source>other content</source>
+        <translation>محتوى آخر</translation>
+    </message>
+    <message>
+        <source>Updated: %1 → %2, %3</source>
+        <translation>تم التحديث: %1 ← %2، %3</translation>
+    </message>
+</context>
+<context>
+    <name>FileSignatureField</name>
+    <message>
+        <source>Add the publisher…</source>
+        <translation>إضافة الناشر…</translation>
+    </message>
+    <message>
+        <source>%1 (another root)</source>
+        <translation>%1 (جذر آخر)</translation>
+    </message>
+    <message>
+        <source>Root Certificate: %1</source>
+        <translation>شهادة الجذر: %1</translation>
+    </message>
+</context>
+<context>
     <name>FilterEditDialog</name>
     <message>
         <source>Action:</source>
@@ -1953,8 +2092,44 @@ a path with spaces or symbols in quotes</source>
         <translation>قد تختلف نتيجة برنامج التشغيل: فهي تعتمد على أسماء المضيفين لعنوان IP البعيد (مرشّحات host() ومناطق المضيفين). أدخل اسم المضيف لمحاكاتها.</translation>
     </message>
     <message>
+        <source>The Publisher and File Changed aren&apos;t taken into account: the driver doesn&apos;t check the file in this case.</source>
+        <translation>لم يؤخذ الناشر وتغيّر الملف في الاعتبار: لا يفحص برنامج التشغيل الملف في هذه الحالة.</translation>
+    </message>
+    <message>
+        <source>The file is being checked: simulate again to get the result by its check.</source>
+        <translation>يجري فحص الملف: أعد المحاكاة للحصول على النتيجة وفق فحصه.</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>لم يتم الفحص</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>لم يتم الفحص بعد</translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation>تعذّر التحقق</translation>
+    </message>
+    <message>
+        <source>No publisher</source>
+        <translation>لا ناشر</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>تغيّر</translation>
+    </message>
+    <message>
+        <source>Trusted publisher: %1</source>
+        <translation>ناشر موثوق: %1</translation>
+    </message>
+    <message>
         <source>Not found</source>
         <translation>غير موجود</translation>
+    </message>
+    <message>
+        <source>Rejected</source>
+        <translation>مرفوض</translation>
     </message>
     <message>
         <source>Connection</source>
@@ -1975,6 +2150,22 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Program with &quot;Rules inheritance&quot;</source>
         <translation>برنامج مع &quot;قواعد التوريث&quot;</translation>
+    </message>
+    <message>
+        <source>Publisher:</source>
+        <translation>الناشر:</translation>
+    </message>
+    <message>
+        <source>The publisher of the process&apos;s file. By default it&apos;s of the file&apos;s signature, as the Service checks it.</source>
+        <translation>ناشر ملف العملية. افتراضيًا يُؤخذ من توقيع الملف، كما تتحقق منه الخدمة.</translation>
+    </message>
+    <message>
+        <source>File Changed:</source>
+        <translation>تغيّر الملف:</translation>
+    </message>
+    <message>
+        <source>Whether the process&apos;s file differs from its Program&apos;s snapshot or can&apos;t be verified (e.g. it&apos;s open for writing). By default it&apos;s checked as by the Service.</source>
+        <translation>هل يختلف ملف العملية عن لقطة برنامجه أو يتعذّر التحقق منه (مثلًا مفتوح للكتابة). افتراضيًا يُفحص كما تفحصه الخدمة.</translation>
     </message>
     <message>
         <source>Direction:</source>
@@ -2065,12 +2256,32 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation>المنطقة:</translation>
     </message>
     <message>
+        <source>File:</source>
+        <translation>الملف:</translation>
+    </message>
+    <message>
         <source>Program:</source>
         <translation>البرنامج:</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
         <translation>محاكي المرشّح</translation>
+    </message>
+    <message>
+        <source>The File&apos;s</source>
+        <translation>حسب الملف</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>لا شيء</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>لا</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>نعم</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -3673,6 +3884,10 @@ then it switches to &quot;Ask to Connect&quot; (Disabled: no limit)</source>
         <translation>مهلة &quot;نبهني عند محاولة الاتصال&quot;:</translation>
     </message>
     <message>
+        <source>Cannot encrypt the VirusTotal API key: it isn&apos;t changed</source>
+        <translation>تعذر تشفير مفتاح API الخاص بـ VirusTotal: لم يتم تغييره</translation>
+    </message>
+    <message>
         <source>How long a connection waits for your decision, then it is blocked</source>
         <translation>المدة التي ينتظر فيها الاتصال قرارك، ثم يُحظر</translation>
     </message>
@@ -3709,6 +3924,72 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t delete the programs of the drives which are not mounted now</source>
         <translation>عدم حذف برامج الأقراص غير المثبّتة حالياً</translation>
+    </message>
+    <message>
+        <source>Ask again on a file&apos;s change:</source>
+        <translation>اسأل مجددًا عند تغيّر الملف:</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one</source>
+        <translation>اسأل مجددًا عندما يختلف ملف البرنامج عن الملف المحفوظ</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>أبدًا</translation>
+    </message>
+    <message>
+        <source>On the publisher&apos;s change</source>
+        <translation>عند تغيّر الناشر</translation>
+    </message>
+    <message>
+        <source>On any change</source>
+        <translation>عند أي تغيير</translation>
+    </message>
+    <message>
+        <source>Check the files:</source>
+        <translation>فحص الملفات:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>إيقاف</translation>
+    </message>
+    <message>
+        <source>By the button</source>
+        <translation>بواسطة الزر</translation>
+    </message>
+    <message>
+        <source>Automatically in the Alert</source>
+        <translation>تلقائيًا في التنبيه</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal how many antivirus engines detect a program&apos;s file.
+Only the file&apos;s SHA-256 is sent, not the file. Requires the API key.
+
+By the button: in the Alert Program window and on editing a program.
+Automatically in the Alert: also at once for the program shown there.</source>
+        <translation>سؤال VirusTotal عن عدد محركات مكافحة الفيروسات التي تكتشف ملف البرنامج.
+يتم إرسال SHA-256 للملف فقط، وليس الملف. يتطلب مفتاح API.
+
+بواسطة الزر: في نافذة &quot;تحذير محاولة اتصال&quot; وعند تعديل برنامج.
+تلقائيًا في التنبيه: وأيضًا على الفور للبرنامج المعروض هناك.</translation>
+    </message>
+    <message>
+        <source>API key:</source>
+        <translation>مفتاح API:</translation>
+    </message>
+    <message>
+        <source>The API key of your VirusTotal account.
+
+It&apos;s saved encrypted for this computer: its other users can decrypt it,
+and on another computer the key has to be entered again.</source>
+        <translation>مفتاح API لحسابك في VirusTotal.
+
+يتم حفظه مشفرًا لهذا الحاسوب: يمكن لمستخدميه الآخرين فك تشفيره،
+وعلى حاسوب آخر يجب إدخال المفتاح من جديد.</translation>
+    </message>
+    <message>
+        <source>VirusTotal&apos;s public API: up to 4 requests per minute and 500 per day, not for business use</source>
+        <translation>واجهة API العامة لـ VirusTotal: حتى 4 طلبات في الدقيقة و500 في اليوم، وليست للاستخدام التجاري</translation>
     </message>
     <message>
         <source>Write the driver&apos;s configuration changes to the System event log</source>
@@ -3960,6 +4241,14 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>تبديل حرف الاستبدال (Wildcard)</translation>
     </message>
     <message>
+        <source>Publisher:</source>
+        <translation>الناشر:</translation>
+    </message>
+    <message>
+        <source>File Change:</source>
+        <translation>تغيّر الملف:</translation>
+    </message>
+    <message>
         <source>Name:</source>
         <translation>الاسم:</translation>
     </message>
@@ -4196,6 +4485,34 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t purge as obsolete</source>
         <translation>لا تتخلص كبرنامج مفقود</translation>
+    </message>
+    <message>
+        <source>Check the file&apos;s changes</source>
+        <translation>فحص تغييرات الملف</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one
+
+No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
+and for a wildcard program with a publisher.
+
+A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
+        <translation>اسأل مجددًا عندما يختلف ملف البرنامج عن الملف المحفوظ
+
+لا أثر له عندما يكون الخيار &quot;اسأل مجددًا عند تغيّر الملف&quot; مضبوطًا على &quot;أبدًا&quot;،
+ولا لبرنامج حرف الاستبدال ذي الناشر.
+
+يُسمح بملف برنامج حرف الاستبدال الذي تتعذر قراءته، إلى أن يُقرأ مرة واحدة ويُحفظ.</translation>
+    </message>
+    <message>
+        <source>Accept all the files&apos; changes</source>
+        <translation>قبول تغييرات جميع الملفات</translation>
+    </message>
+    <message>
+        <source>Forget the saved files of the wildcard program:
+their next checked files are saved as they are</source>
+        <translation>نسيان الملفات المحفوظة لبرنامج حرف الاستبدال:
+تُحفظ ملفاته المفحوصة التالية كما هي</translation>
     </message>
     <message>
         <source>Collect allowed connections</source>
@@ -4439,6 +4756,10 @@ It isn&apos;t used, when the program has a proxy.</source>
 </context>
 <context>
     <name>ProgramEditController</name>
+    <message>
+        <source>Failed to add the publisher!</source>
+        <translation>فشلت إضافة الناشر!</translation>
+    </message>
     <message>
         <source>Attention: This option is very dangerous!!!
 
@@ -4937,6 +5258,187 @@ Clear &quot;Proxy UDP&quot; in the proxy&apos;s settings to block them instead.<
     <message>
         <source>Change Time</source>
         <translation>تغيير الوقت</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherEditDialog</name>
+    <message>
+        <source>Publisher:</source>
+        <translation>الناشر:</translation>
+    </message>
+    <message>
+        <source>Root Certificates:</source>
+        <translation>شهادات الجذر:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>The files signed by a removed root certificate aren&apos;t the publisher&apos;s anymore: its trust doesn&apos;t allow them, and the Programs with this publisher reject them (&quot;%1&quot;).
+
+The built-in root certificates of Microsoft and the last one can&apos;t be removed.</source>
+        <translation>الملفات الموقَّعة بشهادة جذر محذوفة لم تعد ملفات الناشر: الوثوق به لا يسمح بها، والبرامج ذات هذا الناشر ترفضها (&quot;%1&quot;).
+
+لا يمكن حذف شهادات الجذر المضمّنة من Microsoft ولا الشهادة الأخيرة.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Edit Publisher</source>
+        <translation>تعديل الناشر</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherField</name>
+    <message>
+        <source>Trust</source>
+        <extracomment>Trust the publisher</extracomment>
+        <translation>الوثوق</translation>
+    </message>
+    <message>
+        <source>With the Ask action: allow the connections without asking,
+while the publisher is enabled in the Publishers window</source>
+        <translation>مع الإجراء «اسأل»: السماح بالاتصالات دون سؤال،
+ما دام الناشر مفعّلًا في نافذة «الناشرون»</translation>
+    </message>
+    <message>
+        <source>The publisher is enabled now</source>
+        <translation>الناشر مُفعَّل الآن</translation>
+    </message>
+    <message>
+        <source>The publisher isn&apos;t enabled now</source>
+        <translation>الناشر غير مُفعَّل الآن</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherListModel</name>
+    <message>
+        <source>Publisher</source>
+        <translation>الناشر</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>الموضوع</translation>
+    </message>
+    <message>
+        <source>Root Certificates</source>
+        <translation>شهادات الجذر</translation>
+    </message>
+    <message>
+        <source>The programs already in the Programs list keep their action,
+the ones blocked automatically too.
+Remove such a program from the list to allow it by the trusted publisher.
+
+The trusted publisher&apos;s files are proxied by the Default Proxy for All Programs only:
+add a program or a wildcard with this publisher and its own proxy for another one.</source>
+        <translation>البرامج الموجودة بالفعل في قائمة البرامج تحتفظ بإجرائها،
+بما فيها المحظورة تلقائيًا.
+احذف البرنامج من القائمة ليُسمح به بواسطة الناشر الموثوق.
+
+لا تمر ملفات الناشر الموثوق إلا عبر «الوكيل الافتراضي لكل البرامج»:
+لاستخدام وكيل آخر أضف برنامجًا أو حرف استبدال مع هذا الناشر ووكيله الخاص.</translation>
+    </message>
+    <message>
+        <source>The new programs allowed by the publisher are added to the Programs list,
+without showing the alert window.
+They are asked in any filter mode, when the publisher is disabled or removed.</source>
+        <translation>تُضاف البرامج الجديدة المسموح بها بواسطة الناشر إلى قائمة البرامج
+دون عرض نافذة التنبيه.
+عند تعطيل الناشر أو حذفه، يُسأل عنها في أي نمط للمرشّح.</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherSelector</name>
+    <message>
+        <source>Publisher</source>
+        <translation>الناشر</translation>
+    </message>
+    <message>
+        <source>The file must be signed by the publisher</source>
+        <translation>يجب أن يكون الملف موقّعًا من الناشر</translation>
+    </message>
+    <message>
+        <source>Other publishers&apos; files are blocked or asked,
+the blocked ones are shown in Connections only</source>
+        <translation>ملفات الناشرين الآخرين تُحظر أو يُسأل عنها،
+والمحظورة منها تظهر في «الاتصالات» فقط</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>اختيار الناشر</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersController</name>
+    <message>
+        <source>Publisher Configuration Error</source>
+        <translation>خطأ في إعدادات الناشر</translation>
+    </message>
+    <message>
+        <source>Failed to trust the publisher!</source>
+        <translation>فشل الوثوق بالناشر!</translation>
+    </message>
+    <message>
+        <source>Cannot edit the publisher</source>
+        <translation>لا يمكن تعديل الناشر</translation>
+    </message>
+    <message>
+        <source>Cannot delete the publisher</source>
+        <translation>لا يمكن حذف الناشر</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersWindow</name>
+    <message>
+        <source>Add the publisher &quot;%1&quot;?</source>
+        <translation>هل تريد إضافة الناشر &quot;%1&quot;؟</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove selected publisher?</source>
+        <translation>هل تريد حذف الناشر المحدد؟</translation>
+    </message>
+    <message>
+        <source>Select a file signed by the publisher</source>
+        <translation>اختر ملفًا موقّعًا من الناشر</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*.*)</source>
+        <translation>البرامج (*.exe);;كل الملفات (*.*)</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>موافق</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Publishers</source>
+        <translation>الناشرون</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>اختيار الناشر</translation>
+    </message>
+    <message>
+        <source>The file has no valid signature: %1</source>
+        <translation>لا يحتوي الملف على توقيع صالح: %1</translation>
+    </message>
+    <message>
+        <source>Trust this publisher (another root)?
+
+The publisher &quot;%1&quot; is known by another root certificate: the file&apos;s root certificate is added to it.</source>
+        <translation>الوثوق بهذا الناشر (جذر آخر)؟
+
+الناشر &quot;%1&quot; معروف بشهادة جذر أخرى: تُضاف إليه شهادة الجذر الخاصة بالملف.</translation>
     </message>
 </context>
 <context>
@@ -5845,6 +6347,14 @@ so Fort can see it separately from the other services</source>
         <translation>العثور على عناوين أسماء المضيفين للبرامج. عند حظرها لا تُفتح المواقع.</translation>
     </message>
     <message>
+        <source>Gets the computer&apos;s network address from the router. When it&apos;s blocked, the network connection may be lost.</source>
+        <translation>الحصول على عنوان الشبكة للكمبيوتر من الموجّه. عند حظرها قد ينقطع الاتصال بالشبكة.</translation>
+    </message>
+    <message>
+        <source>Checks the Internet access. When it&apos;s blocked, Windows and some programs may take the computer as offline.</source>
+        <translation>التحقق من الوصول إلى الإنترنت. عند حظرها قد يعتبر Windows وبعض البرامج الكمبيوتر غير متصل.</translation>
+    </message>
+    <message>
         <source>Synchronizes the computer&apos;s clock. With a wrong time the secure connections fail.</source>
         <translation>مزامنة ساعة الكمبيوتر. عند خطأ الوقت تفشل الاتصالات الآمنة.</translation>
     </message>
@@ -6629,6 +7139,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>المخططات</translation>
     </message>
     <message>
+        <source>Publishers</source>
+        <translation>الناشرون</translation>
+    </message>
+    <message>
         <source>Connections History</source>
         <translation>سجل الاتصالات</translation>
     </message>
@@ -6811,6 +7325,108 @@ A path added as a Program of its own stays apart.</source>
     <message>
         <source>Error at line %1: %2 (%3)</source>
         <translation>خطأ في الأسطر %1: %2 (%3)</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalField</name>
+    <message>
+        <source>Open VirusTotal Report</source>
+        <translation>فتح تقرير VirusTotal</translation>
+    </message>
+    <message>
+        <source>Cannot read the file or it was changed meanwhile:</source>
+        <translation>تعذرت قراءة الملف أو تم تغييره في هذه الأثناء:</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>جارٍ الفحص…</translation>
+    </message>
+    <message>
+        <source>Up to 4 requests are sent per minute:
+the answer may come in a few minutes.</source>
+        <translation>يتم إرسال ما يصل إلى 4 طلبات في الدقيقة:
+قد تصل الاستجابة بعد بضع دقائق.</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal about the file by its SHA-256: the file isn&apos;t sent.
+
+The current file at this path is checked, not the running process&apos;s image.
+The engines&apos; result is kept for 7 days: it isn&apos;t requested again earlier.</source>
+        <translation>سؤال VirusTotal عن الملف بواسطة SHA-256: لا يتم إرسال الملف.
+
+يتم فحص الملف الحالي في هذا المسار، وليس صورة العملية قيد التشغيل.
+يتم الاحتفاظ بنتيجة المحركات لمدة 7 أيام: لا يتم طلبها مجددًا قبل ذلك.</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalReport</name>
+    <message>
+        <source>No API key</source>
+        <translation>لا يوجد مفتاح API</translation>
+    </message>
+    <message>
+        <source>Unknown to VirusTotal</source>
+        <translation>غير معروف لدى VirusTotal</translation>
+    </message>
+    <message>
+        <source>API key is rejected</source>
+        <translation>تم رفض مفتاح API</translation>
+    </message>
+    <message>
+        <source>Request limit is exceeded</source>
+        <translation>تم تجاوز حد الطلبات</translation>
+    </message>
+    <message>
+        <source>Check failed: no answer</source>
+        <translation>فشل الفحص: لا توجد استجابة</translation>
+    </message>
+    <message>
+        <source>Try again after: %1</source>
+        <translation>أعد المحاولة بعد: %1</translation>
+    </message>
+    <message>
+        <source>The request is sent by FortFirewall.exe: it must be allowed</source>
+        <translation>يتم إرسال الطلب بواسطة FortFirewall.exe: يجب أن يكون مسموحًا</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>فشل الفحص</translation>
+    </message>
+    <message>
+        <source>Cannot read the file</source>
+        <translation>تعذرت قراءة الملف</translation>
+    </message>
+    <message>
+        <source>Service requires the password</source>
+        <translation>الخدمة تتطلب كلمة المرور</translation>
+    </message>
+    <message>
+        <source>Not analyzed yet</source>
+        <translation>لم يتم تحليله بعد</translation>
+    </message>
+    <message>
+        <source>Flagged by %1 of %2 engines</source>
+        <translation>اكتشفه %1 من %2 محركًا</translation>
+    </message>
+    <message>
+        <source>Enter the VirusTotal API key in the Options window</source>
+        <translation>أدخل مفتاح API الخاص بـ VirusTotal في نافذة &quot;الخيارات&quot;</translation>
+    </message>
+    <message>
+        <source>Error:</source>
+        <translation>خطأ:</translation>
+    </message>
+    <message>
+        <source>Malicious: %1, suspicious: %2</source>
+        <translation>ضار: %1، مشبوه: %2</translation>
+    </message>
+    <message>
+        <source>Analyzed: %1</source>
+        <translation>تم التحليل: %1</translation>
+    </message>
+    <message>
+        <source>Checked: %1</source>
+        <translation>تم الفحص: %1</translation>
     </message>
 </context>
 <context>

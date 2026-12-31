@@ -295,6 +295,35 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
+    <name>AppInfo</name>
+    <message>
+        <source>Unsigned</source>
+        <translation>서명 안 됨</translation>
+    </message>
+    <message>
+        <source>Valid Signature</source>
+        <translation>유효한 서명</translation>
+    </message>
+    <message>
+        <source>Invalid Signature</source>
+        <translation>잘못된 서명</translation>
+    </message>
+    <message>
+        <source>Untrusted Signature</source>
+        <translation>신뢰할 수 없는 서명</translation>
+    </message>
+    <message>
+        <source>Signature Error</source>
+        <translation>서명 오류</translation>
+    </message>
+    <message>
+        <source>On a drive without the NTFS change journal (e.g. a USB flash drive),
+an overwritten file of the same size and modification time isn&apos;t noticed.</source>
+        <translation>NTFS 변경 저널이 없는 드라이브(예: USB 플래시 드라이브)에서는
+크기와 수정 시간이 같게 덮어쓴 파일을 감지하지 못합니다.</translation>
+    </message>
+</context>
+<context>
     <name>AppInfoRow</name>
     <message>
         <source>Copy Path</source>
@@ -303,6 +332,14 @@ A server program on the Localhost needs to be allowed as well.</source>
     <message>
         <source>Open Folder</source>
         <translation>폴더 열기</translation>
+    </message>
+    <message>
+        <source>No Publisher</source>
+        <translation>게시자 없음</translation>
+    </message>
+    <message>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>파일의 버전 정보에 따른 게시자</translation>
     </message>
 </context>
 <context>
@@ -391,8 +428,16 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>구역</translation>
     </message>
     <message>
+        <source>Publisher</source>
+        <translation>게시자</translation>
+    </message>
+    <message>
         <source>Notes</source>
         <translation>참고</translation>
+    </message>
+    <message>
+        <source>By the trusted publisher, else asked</source>
+        <translation>신뢰할 수 있는 게시자로 허용, 그 외에는 묻기</translation>
     </message>
     <message>
         <source>Allowed Zones:</source>
@@ -454,17 +499,6 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
-    <name>AppProductRow</name>
-    <message>
-        <source>No Publisher</source>
-        <translation>게시자 없음</translation>
-    </message>
-    <message>
-        <source>Publisher by the file&apos;s version info</source>
-        <translation>파일의 버전 정보에 따른 게시자</translation>
-    </message>
-</context>
-<context>
     <name>AppStatModel</name>
     <message>
         <source>All</source>
@@ -510,16 +544,16 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation>백업을 가져올 수 없음</translation>
     </message>
     <message>
+        <source>Only new Programs will be added after successful import. Continue?</source>
+        <translation>가져오기가 성공하면 새 프로그램만 추가됩니다. 계속하시겠습니까?</translation>
+    </message>
+    <message>
         <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
         <translation>가져오기에 성공하면 모든 옵션, 프로그램 및 통계(내보낸 경우)가 교체됩니다. 계속하시겠습니까?
 
 새 백업이 있는지 확인합니다.</translation>
-    </message>
-    <message>
-        <source>Only new Programs will be added after successful import. Continue?</source>
-        <translation>가져오기가 성공하면 새 프로그램만 추가됩니다. 계속하시겠습니까?</translation>
     </message>
 </context>
 <context>
@@ -1121,6 +1155,22 @@ IPv4로도 보내는 IPv6 소켓은 IPv6로만 전송되며, 인터페이스에 
         <translation>알 수 없는 프로그램의 프록시 릴레이</translation>
     </message>
     <message>
+        <source>Program&apos;s publisher mismatch</source>
+        <translation>프로그램의 게시자 불일치</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file changed</source>
+        <translation>프로그램의 파일 변경됨</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file unverified</source>
+        <translation>프로그램의 파일 확인 불가</translation>
+    </message>
+    <message>
+        <source>Paused till the process&apos;s file is checked</source>
+        <translation>프로세스의 파일을 확인할 때까지 일시 중지됨</translation>
+    </message>
+    <message>
         <source>Not bound to its interface</source>
         <translation>인터페이스에 바인딩되지 않음</translation>
     </message>
@@ -1187,6 +1237,26 @@ IPv4로도 보내는 IPv6 소켓은 IPv6로만 전송되며, 인터페이스에 
     <message>
         <source>IPv6 isn&apos;t proxied with the &quot;Proxy IPv6&quot; option off</source>
         <translation>&quot;IPv6 프록시&quot; 옵션이 꺼져 있으면 IPv6는 프록시를 거치지 않습니다</translation>
+    </message>
+    <message>
+        <source>Accept the file&apos;s change in the Program&apos;s window to allow it</source>
+        <translation>허용하려면 프로그램 창에서 파일 변경을 수락하세요</translation>
+    </message>
+    <message>
+        <source>The process&apos;s file can&apos;t be verified: it&apos;s open for writing, replaced, not readable by the Service, its signature can&apos;t be checked or its check timed out</source>
+        <translation>프로세스 파일을 확인할 수 없습니다: 쓰기용으로 열려 있거나, 교체되었거나, 서비스가 읽을 수 없거나, 서명을 확인할 수 없거나, 확인 시간이 초과되었습니다</translation>
+    </message>
+    <message>
+        <source>Restart the program to check its file again</source>
+        <translation>파일을 다시 확인하려면 프로그램을 다시 시작하세요</translation>
+    </message>
+    <message>
+        <source>Expected publisher: %1</source>
+        <translation>예상 게시자: %1</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t signed, is signed by another publisher or by the same one with another root certificate</source>
+        <translation>파일이 서명되지 않았거나, 다른 게시자가 서명했거나, 같은 게시자가 다른 루트 인증서로 서명했습니다</translation>
     </message>
     <message>
         <source>E.g. the connection came to the address of another interface, the program&apos;s
@@ -1703,6 +1773,75 @@ Fort Firewall 서비스는 DNS를 필터링하는 동안 DNS 클라이언트의 
     </message>
 </context>
 <context>
+    <name>FileChangeField</name>
+    <message>
+        <source>Accept</source>
+        <extracomment>Accept the file&apos;s change</extracomment>
+        <translation>수락</translation>
+    </message>
+    <message>
+        <source>Save the changed file as the program&apos;s one:
+without it the program alerts again</source>
+        <translation>변경된 파일을 프로그램의 파일로 저장:
+저장하지 않으면 프로그램 알림이 다시 표시됩니다</translation>
+    </message>
+    <message>
+        <source>another publisher</source>
+        <translation>다른 게시자</translation>
+    </message>
+    <message>
+        <source>not found or not accessible</source>
+        <translation>찾을 수 없거나 액세스할 수 없음</translation>
+    </message>
+    <message>
+        <source>can&apos;t be verified</source>
+        <translation>확인할 수 없음</translation>
+    </message>
+    <message>
+        <source>The program&apos;s other changed files alert one by one.
+To accept them all at once, check &quot;Accept all the files&apos; changes&quot;
+on the &quot;More&quot; tab.</source>
+        <translation>프로그램의 변경된 다른 파일은 하나씩 알림이 표시됩니다.
+한 번에 모두 수락하려면 &quot;더 보기&quot; 탭에서
+&quot;모든 파일의 변경 수락&quot;을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>older version</source>
+        <translation>이전 버전</translation>
+    </message>
+    <message>
+        <source>not signed</source>
+        <translation>서명 안 됨</translation>
+    </message>
+    <message>
+        <source>publisher changed</source>
+        <translation>게시자 변경됨</translation>
+    </message>
+    <message>
+        <source>other content</source>
+        <translation>다른 내용</translation>
+    </message>
+    <message>
+        <source>Updated: %1 → %2, %3</source>
+        <translation>업데이트됨: %1 → %2, %3</translation>
+    </message>
+</context>
+<context>
+    <name>FileSignatureField</name>
+    <message>
+        <source>Add the publisher…</source>
+        <translation>게시자 추가…</translation>
+    </message>
+    <message>
+        <source>%1 (another root)</source>
+        <translation>%1 (다른 루트)</translation>
+    </message>
+    <message>
+        <source>Root Certificate: %1</source>
+        <translation>루트 인증서: %1</translation>
+    </message>
+</context>
+<context>
     <name>FilterEditDialog</name>
     <message>
         <source>Action:</source>
@@ -1953,8 +2092,44 @@ a path with spaces or symbols in quotes</source>
         <translation>드라이버의 결과는 다를 수 있습니다: 원격 IP의 호스트 이름(host() 필터와 호스트 영역)에 따라 달라집니다. 이를 시뮬레이션하려면 호스트 이름을 입력하세요.</translation>
     </message>
     <message>
+        <source>The Publisher and File Changed aren&apos;t taken into account: the driver doesn&apos;t check the file in this case.</source>
+        <translation>게시자와 파일 변경은 고려되지 않습니다: 이 경우 드라이버는 파일을 확인하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>The file is being checked: simulate again to get the result by its check.</source>
+        <translation>파일을 확인하는 중입니다: 확인 후의 결과를 얻으려면 다시 시뮬레이션하세요.</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>확인 안 됨</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>아직 확인 안 됨</translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation>확인 불가</translation>
+    </message>
+    <message>
+        <source>No publisher</source>
+        <translation>게시자 없음</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>변경됨</translation>
+    </message>
+    <message>
+        <source>Trusted publisher: %1</source>
+        <translation>신뢰할 수 있는 게시자: %1</translation>
+    </message>
+    <message>
         <source>Not found</source>
         <translation>찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>Rejected</source>
+        <translation>거부됨</translation>
     </message>
     <message>
         <source>Connection</source>
@@ -1975,6 +2150,22 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Program with &quot;Rules inheritance&quot;</source>
         <translation>&quot;규칙 상속&quot;이 설정된 프로그램</translation>
+    </message>
+    <message>
+        <source>Publisher:</source>
+        <translation>게시자:</translation>
+    </message>
+    <message>
+        <source>The publisher of the process&apos;s file. By default it&apos;s of the file&apos;s signature, as the Service checks it.</source>
+        <translation>프로세스 파일의 게시자입니다. 기본값은 서비스가 확인하는 대로 파일 서명의 게시자입니다.</translation>
+    </message>
+    <message>
+        <source>File Changed:</source>
+        <translation>파일 변경됨:</translation>
+    </message>
+    <message>
+        <source>Whether the process&apos;s file differs from its Program&apos;s snapshot or can&apos;t be verified (e.g. it&apos;s open for writing). By default it&apos;s checked as by the Service.</source>
+        <translation>프로세스 파일이 해당 프로그램의 스냅샷과 다르거나 확인할 수 없는지(예: 쓰기용으로 열려 있음) 여부입니다. 기본값은 서비스와 같은 방식으로 확인합니다.</translation>
     </message>
     <message>
         <source>Direction:</source>
@@ -2065,12 +2256,32 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation>구역:</translation>
     </message>
     <message>
+        <source>File:</source>
+        <translation>파일:</translation>
+    </message>
+    <message>
         <source>Program:</source>
         <translation>프로그램:</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
         <translation>필터 시뮬레이터</translation>
+    </message>
+    <message>
+        <source>The File&apos;s</source>
+        <translation>파일 기준</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>없음</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>아니요</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>예</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -3673,6 +3884,10 @@ then it switches to &quot;Ask to Connect&quot; (Disabled: no limit)</source>
         <translation>연결 요청 시간 제한:</translation>
     </message>
     <message>
+        <source>Cannot encrypt the VirusTotal API key: it isn&apos;t changed</source>
+        <translation>VirusTotal API 키를 암호화할 수 없습니다: 키가 변경되지 않았습니다</translation>
+    </message>
+    <message>
         <source>How long a connection waits for your decision, then it is blocked</source>
         <translation>연결이 사용자의 결정을 기다리는 시간, 그 후 차단됨</translation>
     </message>
@@ -3709,6 +3924,72 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t delete the programs of the drives which are not mounted now</source>
         <translation>현재 마운트되지 않은 드라이브의 프로그램을 삭제하지 않음</translation>
+    </message>
+    <message>
+        <source>Ask again on a file&apos;s change:</source>
+        <translation>파일 변경 시 다시 묻기:</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one</source>
+        <translation>프로그램의 파일이 저장된 파일과 다를 때 다시 묻기</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>안 함</translation>
+    </message>
+    <message>
+        <source>On the publisher&apos;s change</source>
+        <translation>게시자 변경 시</translation>
+    </message>
+    <message>
+        <source>On any change</source>
+        <translation>모든 변경 시</translation>
+    </message>
+    <message>
+        <source>Check the files:</source>
+        <translation>파일 검사:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끄기</translation>
+    </message>
+    <message>
+        <source>By the button</source>
+        <translation>버튼으로 검사</translation>
+    </message>
+    <message>
+        <source>Automatically in the Alert</source>
+        <translation>알림에서 자동 검사</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal how many antivirus engines detect a program&apos;s file.
+Only the file&apos;s SHA-256 is sent, not the file. Requires the API key.
+
+By the button: in the Alert Program window and on editing a program.
+Automatically in the Alert: also at once for the program shown there.</source>
+        <translation>프로그램의 파일을 탐지하는 바이러스 백신 엔진의 수를 VirusTotal에 조회합니다.
+파일은 전송하지 않고 파일의 SHA-256만 전송합니다. API 키가 필요합니다.
+
+버튼으로 검사: &quot;경고 프로그램&quot; 창과 프로그램을 편집할 때.
+알림에서 자동 검사: 그 창에 표시된 프로그램을 즉시 검사하기도 합니다.</translation>
+    </message>
+    <message>
+        <source>API key:</source>
+        <translation>API 키:</translation>
+    </message>
+    <message>
+        <source>The API key of your VirusTotal account.
+
+It&apos;s saved encrypted for this computer: its other users can decrypt it,
+and on another computer the key has to be entered again.</source>
+        <translation>VirusTotal 계정의 API 키입니다.
+
+이 컴퓨터용으로 암호화되어 저장됩니다: 이 컴퓨터의 다른 사용자는 해독할 수 있으며,
+다른 컴퓨터에서는 키를 다시 입력해야 합니다.</translation>
+    </message>
+    <message>
+        <source>VirusTotal&apos;s public API: up to 4 requests per minute and 500 per day, not for business use</source>
+        <translation>VirusTotal 공개 API: 분당 최대 4회, 하루 최대 500회 요청, 상업적 용도로 사용 불가</translation>
     </message>
     <message>
         <source>Write the driver&apos;s configuration changes to the System event log</source>
@@ -3960,6 +4241,14 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>와일드카드 전환</translation>
     </message>
     <message>
+        <source>Publisher:</source>
+        <translation>게시자:</translation>
+    </message>
+    <message>
+        <source>File Change:</source>
+        <translation>파일 변경:</translation>
+    </message>
+    <message>
         <source>Name:</source>
         <translation>이름:</translation>
     </message>
@@ -4196,6 +4485,34 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t purge as obsolete</source>
         <translation>쓸모없는 것으로 정리하지 않음</translation>
+    </message>
+    <message>
+        <source>Check the file&apos;s changes</source>
+        <translation>파일 변경 확인</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one
+
+No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
+and for a wildcard program with a publisher.
+
+A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
+        <translation>프로그램의 파일이 저장된 파일과 다를 때 다시 묻기
+
+&quot;파일 변경 시 다시 묻기&quot; 옵션이 &quot;안 함&quot;인 경우와
+게시자가 지정된 와일드카드 프로그램에는 효과가 없습니다.
+
+읽을 수 없는 와일드카드 프로그램의 파일은 한 번 읽혀 저장될 때까지 허용됩니다.</translation>
+    </message>
+    <message>
+        <source>Accept all the files&apos; changes</source>
+        <translation>모든 파일의 변경 수락</translation>
+    </message>
+    <message>
+        <source>Forget the saved files of the wildcard program:
+their next checked files are saved as they are</source>
+        <translation>와일드카드 프로그램의 저장된 파일 잊기:
+다음에 확인된 파일이 그대로 저장됩니다</translation>
     </message>
     <message>
         <source>Collect allowed connections</source>
@@ -4439,6 +4756,10 @@ It isn&apos;t used, when the program has a proxy.</source>
 </context>
 <context>
     <name>ProgramEditController</name>
+    <message>
+        <source>Failed to add the publisher!</source>
+        <translation>게시자를 추가하지 못했습니다!</translation>
+    </message>
     <message>
         <source>Attention: This option is very dangerous!!!
 
@@ -4937,6 +5258,187 @@ Clear &quot;Proxy UDP&quot; in the proxy&apos;s settings to block them instead.<
     <message>
         <source>Change Time</source>
         <translation>시간 변경</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherEditDialog</name>
+    <message>
+        <source>Publisher:</source>
+        <translation>게시자:</translation>
+    </message>
+    <message>
+        <source>Root Certificates:</source>
+        <translation>루트 인증서:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>제거</translation>
+    </message>
+    <message>
+        <source>The files signed by a removed root certificate aren&apos;t the publisher&apos;s anymore: its trust doesn&apos;t allow them, and the Programs with this publisher reject them (&quot;%1&quot;).
+
+The built-in root certificates of Microsoft and the last one can&apos;t be removed.</source>
+        <translation>제거된 루트 인증서로 서명된 파일은 더 이상 게시자의 파일이 아닙니다: 게시자에 대한 신뢰로 허용되지 않으며, 이 게시자가 지정된 프로그램은 해당 파일을 거부합니다(&quot;%1&quot;).
+
+Microsoft의 기본 제공 루트 인증서와 마지막 인증서는 제거할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Edit Publisher</source>
+        <translation>게시자 편집</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherField</name>
+    <message>
+        <source>Trust</source>
+        <extracomment>Trust the publisher</extracomment>
+        <translation>신뢰</translation>
+    </message>
+    <message>
+        <source>With the Ask action: allow the connections without asking,
+while the publisher is enabled in the Publishers window</source>
+        <translation>동작이 &apos;묻기&apos;인 경우: 게시자 창에서 게시자가 사용 설정되어 있는 동안
+묻지 않고 연결을 허용합니다</translation>
+    </message>
+    <message>
+        <source>The publisher is enabled now</source>
+        <translation>게시자가 현재 사용 중입니다</translation>
+    </message>
+    <message>
+        <source>The publisher isn&apos;t enabled now</source>
+        <translation>게시자가 현재 사용 중이 아닙니다</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherListModel</name>
+    <message>
+        <source>Publisher</source>
+        <translation>게시자</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>주체</translation>
+    </message>
+    <message>
+        <source>Root Certificates</source>
+        <translation>루트 인증서</translation>
+    </message>
+    <message>
+        <source>The programs already in the Programs list keep their action,
+the ones blocked automatically too.
+Remove such a program from the list to allow it by the trusted publisher.
+
+The trusted publisher&apos;s files are proxied by the Default Proxy for All Programs only:
+add a program or a wildcard with this publisher and its own proxy for another one.</source>
+        <translation>프로그램 목록에 이미 있는 프로그램은
+자동으로 차단된 프로그램도 포함하여 자체 동작을 유지합니다.
+신뢰할 수 있는 게시자로 허용하려면 해당 프로그램을 목록에서 제거하세요.
+
+신뢰할 수 있는 게시자의 파일은 &quot;모든 프로그램에 기본 프록시 사용&quot;의 프록시만 거칩니다.
+다른 프록시를 사용하려면 이 게시자와 자체 프록시를 지정한 프로그램 또는 와일드카드를 추가하세요.</translation>
+    </message>
+    <message>
+        <source>The new programs allowed by the publisher are added to the Programs list,
+without showing the alert window.
+They are asked in any filter mode, when the publisher is disabled or removed.</source>
+        <translation>게시자로 허용된 새 프로그램은 알림 창을 표시하지 않고
+프로그램 목록에 추가됩니다.
+게시자가 사용 해제되거나 제거되면 모든 필터 모드에서 묻습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherSelector</name>
+    <message>
+        <source>Publisher</source>
+        <translation>게시자</translation>
+    </message>
+    <message>
+        <source>The file must be signed by the publisher</source>
+        <translation>파일은 게시자가 서명해야 합니다</translation>
+    </message>
+    <message>
+        <source>Other publishers&apos; files are blocked or asked,
+the blocked ones are shown in Connections only</source>
+        <translation>다른 게시자의 파일은 차단되거나 확인을 요청하며,
+차단된 파일은 &quot;연결&quot;에만 표시됩니다</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>게시자 선택</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersController</name>
+    <message>
+        <source>Publisher Configuration Error</source>
+        <translation>게시자 구성 오류</translation>
+    </message>
+    <message>
+        <source>Failed to trust the publisher!</source>
+        <translation>게시자를 신뢰하지 못했습니다!</translation>
+    </message>
+    <message>
+        <source>Cannot edit the publisher</source>
+        <translation>게시자를 편집할 수 없음</translation>
+    </message>
+    <message>
+        <source>Cannot delete the publisher</source>
+        <translation>게시자를 삭제할 수 없음</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersWindow</name>
+    <message>
+        <source>Add the publisher &quot;%1&quot;?</source>
+        <translation>게시자 &quot;%1&quot;을(를) 추가하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove selected publisher?</source>
+        <translation>선택한 게시자를 제거하시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Select a file signed by the publisher</source>
+        <translation>게시자가 서명한 파일 선택</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*.*)</source>
+        <translation>프로그램 (*.exe);;모든 파일 (*.*)</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Publishers</source>
+        <translation>게시자</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>게시자 선택</translation>
+    </message>
+    <message>
+        <source>The file has no valid signature: %1</source>
+        <translation>파일에 유효한 서명이 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Trust this publisher (another root)?
+
+The publisher &quot;%1&quot; is known by another root certificate: the file&apos;s root certificate is added to it.</source>
+        <translation>이 게시자를 신뢰하시겠습니까(다른 루트)?
+
+게시자 &quot;%1&quot;은(는) 다른 루트 인증서로 알려져 있습니다: 파일의 루트 인증서가 추가됩니다.</translation>
     </message>
 </context>
 <context>
@@ -5845,6 +6347,14 @@ Fort가 다른 서비스와 별도로 볼 수 있게 함</translation>
         <translation>프로그램을 위해 호스트 이름의 주소를 찾습니다. 차단하면 사이트가 열리지 않습니다.</translation>
     </message>
     <message>
+        <source>Gets the computer&apos;s network address from the router. When it&apos;s blocked, the network connection may be lost.</source>
+        <translation>라우터에서 컴퓨터의 네트워크 주소를 받습니다. 차단하면 네트워크 연결이 끊길 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Checks the Internet access. When it&apos;s blocked, Windows and some programs may take the computer as offline.</source>
+        <translation>인터넷 접속을 확인합니다. 차단하면 Windows와 일부 프로그램이 컴퓨터를 오프라인으로 볼 수 있습니다.</translation>
+    </message>
+    <message>
         <source>Synchronizes the computer&apos;s clock. With a wrong time the secure connections fail.</source>
         <translation>컴퓨터의 시계를 동기화합니다. 시간이 틀리면 보안 연결에 실패합니다.</translation>
     </message>
@@ -6629,6 +7139,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>그래프 목록</translation>
     </message>
     <message>
+        <source>Publishers</source>
+        <translation>게시자</translation>
+    </message>
+    <message>
         <source>Connections History</source>
         <translation>연결 기록</translation>
     </message>
@@ -6811,6 +7325,108 @@ A path added as a Program of its own stays apart.</source>
     <message>
         <source>Error at line %1: %2 (%3)</source>
         <translation>%1 라인 오류: %2 (%3)</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalField</name>
+    <message>
+        <source>Open VirusTotal Report</source>
+        <translation>VirusTotal 보고서 열기</translation>
+    </message>
+    <message>
+        <source>Cannot read the file or it was changed meanwhile:</source>
+        <translation>파일을 읽을 수 없거나 그동안 파일이 변경되었습니다:</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>검사 중…</translation>
+    </message>
+    <message>
+        <source>Up to 4 requests are sent per minute:
+the answer may come in a few minutes.</source>
+        <translation>요청은 분당 최대 4회 전송됩니다:
+응답이 몇 분 후에 올 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal about the file by its SHA-256: the file isn&apos;t sent.
+
+The current file at this path is checked, not the running process&apos;s image.
+The engines&apos; result is kept for 7 days: it isn&apos;t requested again earlier.</source>
+        <translation>SHA-256으로 VirusTotal에 파일을 조회합니다: 파일은 전송되지 않습니다.
+
+실행 중인 프로세스의 이미지가 아니라 이 경로의 현재 파일을 검사합니다.
+엔진의 결과는 7일 동안 보관됩니다: 그 전에는 다시 요청하지 않습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalReport</name>
+    <message>
+        <source>No API key</source>
+        <translation>API 키 없음</translation>
+    </message>
+    <message>
+        <source>Unknown to VirusTotal</source>
+        <translation>VirusTotal에 정보 없음</translation>
+    </message>
+    <message>
+        <source>API key is rejected</source>
+        <translation>API 키가 거부됨</translation>
+    </message>
+    <message>
+        <source>Request limit is exceeded</source>
+        <translation>요청 한도 초과</translation>
+    </message>
+    <message>
+        <source>Check failed: no answer</source>
+        <translation>검사 실패: 응답 없음</translation>
+    </message>
+    <message>
+        <source>Try again after: %1</source>
+        <translation>다음 시간 이후 다시 시도: %1</translation>
+    </message>
+    <message>
+        <source>The request is sent by FortFirewall.exe: it must be allowed</source>
+        <translation>요청은 FortFirewall.exe가 전송합니다: 허용되어 있어야 합니다</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>검사 실패</translation>
+    </message>
+    <message>
+        <source>Cannot read the file</source>
+        <translation>파일을 읽을 수 없음</translation>
+    </message>
+    <message>
+        <source>Service requires the password</source>
+        <translation>서비스에 암호가 필요함</translation>
+    </message>
+    <message>
+        <source>Not analyzed yet</source>
+        <translation>아직 분석되지 않음</translation>
+    </message>
+    <message>
+        <source>Flagged by %1 of %2 engines</source>
+        <translation>엔진 %2개 중 %1개가 탐지</translation>
+    </message>
+    <message>
+        <source>Enter the VirusTotal API key in the Options window</source>
+        <translation>&quot;옵션&quot; 창에서 VirusTotal API 키를 입력하세요</translation>
+    </message>
+    <message>
+        <source>Error:</source>
+        <translation>오류:</translation>
+    </message>
+    <message>
+        <source>Malicious: %1, suspicious: %2</source>
+        <translation>악성: %1, 의심: %2</translation>
+    </message>
+    <message>
+        <source>Analyzed: %1</source>
+        <translation>분석: %1</translation>
+    </message>
+    <message>
+        <source>Checked: %1</source>
+        <translation>검사: %1</translation>
     </message>
 </context>
 <context>

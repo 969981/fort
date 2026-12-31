@@ -15,13 +15,14 @@ static_assert(
         sizeof(FORT_CONF_RULE_FILTER) == sizeof(UINT32), "FORT_CONF_RULE_FILTER size mismatch");
 static_assert(sizeof(FORT_CONF_RULE_ZONES) == sizeof(UINT64), "FORT_CONF_RULE_ZONES size mismatch");
 static_assert(sizeof(FORT_CONF_RULE) == sizeof(UINT32), "FORT_CONF_RULE size mismatch");
+static_assert((FORT_CONF_RULES_DATA_OFF % sizeof(UINT32)) == 0, "FORT_CONF_RULES data misaligned");
 
 static_assert((FORT_CONF_RULE_GLOBAL_MAX + FORT_CONF_RULE_SET_MAX) < 256,
         "FORT_CONF_RULE_GLOBAL_MAX count mismatch");
 
 static_assert(sizeof(FORT_TRAF) == sizeof(UINT64), "FORT_TRAF size mismatch");
 static_assert(sizeof(FORT_APP_FLAGS) == sizeof(UINT32), "FORT_APP_FLAGS size mismatch");
-static_assert(sizeof(FORT_APP_DATA) == 6 * sizeof(UINT32), "FORT_APP_DATA size mismatch");
+static_assert(sizeof(FORT_APP_DATA) == 7 * sizeof(UINT32), "FORT_APP_DATA size mismatch");
 static_assert(sizeof(FORT_CONF_GROUPS) == 3 * sizeof(UINT32) + FORT_CONF_GROUP_MAX * sizeof(UINT16),
         "FORT_CONF_GROUPS size mismatch");
 
@@ -70,30 +71,6 @@ static BOOL fort_conf_ip6_find(
 
     return high >= 0 && fort_ip6_cmp(ip, &iparr[high]) >= 0
             && fort_ip6_cmp(ip, &iparr[count + high]) <= 0;
-}
-
-static int fort_conf_blob_index(const char *arr, const char *p, UINT32 blob_len, UINT32 count)
-{
-    if (count == 0)
-        return -1;
-
-    int low = 0;
-    int high = count - 1;
-
-    do {
-        const int mid = (low + high) / 2;
-        const char *mid_p = &arr[mid * blob_len];
-
-        const int res = fort_mem_cmp(p, mid_p, blob_len);
-        if (res < 0)
-            high = mid - 1;
-        else if (res > 0)
-            low = mid + 1;
-        else
-            return mid;
-    } while (low <= high);
-
-    return -1;
 }
 
 /* Just to stop on the rule sets' loops */

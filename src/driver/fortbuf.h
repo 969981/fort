@@ -76,12 +76,17 @@ FORT_API NTSTATUS fort_buffer_system_time_write_locked(
 FORT_API NTSTATUS fort_buffer_proc_start_write(PFORT_BUFFER buf, PFORT_IRP_INFO irp_info,
         PCFORT_LOG_PROC_START_HEADER header, PCFORT_APP_PATH path);
 
+FORT_API NTSTATUS fort_buffer_proc_sign_write(PFORT_BUFFER buf, PFORT_IRP_INFO irp_info,
+        PCFORT_LOG_PROC_SIGN_HEADER header, PCFORT_APP_PATH path);
+
 /* The PROC_KILL or PROC_EXIT */
 FORT_API NTSTATUS fort_buffer_proc_pid_write(
         PFORT_BUFFER buf, PFORT_IRP_INFO irp_info, UINT32 type, UINT32 pid);
 
 FORT_API NTSTATUS fort_buffer_flow_closed_write(
         PFORT_BUFFER buf, PFORT_IRP_INFO irp_info, PCFORT_FLOW_STAT flow_stat);
+
+FORT_API NTSTATUS fort_buffer_pending_decided_write(PFORT_BUFFER buf, UINT64 flow_id);
 
 /* The CONN kept by fort_buffer_conn_keep(), with its decision's reason */
 FORT_API NTSTATUS fort_buffer_conn_kept_write(
@@ -93,6 +98,9 @@ FORT_API NTSTATUS fort_buffer_xmove(
 FORT_API void fort_buffer_irp_complete(PFORT_IRP_INFO irp_info, NTSTATUS status);
 
 FORT_API void fort_buffer_flush_pending(PFORT_BUFFER buf, PFORT_IRP_INFO irp_info);
+
+/* Gives the written logs to the client at once, not by the timer: the caller completes the IRP */
+FORT_API void fort_buffer_flush(PFORT_BUFFER buf, PFORT_IRP_INFO irp_info);
 
 #ifdef __cplusplus
 } // extern "C"

@@ -324,6 +324,7 @@ typedef struct fort_conf_rules_glob
 typedef struct fort_conf_rules
 {
     UINT16 max_rule_id;
+    UINT16 reserved; /* not used: aligns the data */
 
     FORT_CONF_RULES_GLOB glob;
 
@@ -468,11 +469,18 @@ typedef struct fort_app_flags
 
     UINT32 is_new : 1; /* can not replace an existing app data? */
     UINT32 found : 1; /* is app data not empty? */
+    UINT32 publisher_mismatch : 1; /* is the found path's Program of another publisher? */
+    UINT32 file_changed : 1; /* does the found path's file differ from its Program's snapshot? */
+    UINT32 file_unverified : 1; /* can't the found path's Program's file be verified? */
     UINT32 alerted : 1;
 
     UINT32 has_wildcard_app : 1; /* is the path listed by a wildcard app? */
+    UINT32 prefix : 1; /* is the publisher app's path a prefix, not a wildcard? */
 
-    UINT32 reserved : 13; /* not used */
+    UINT32 check_file : 1; /* is the file compared with its snapshot (a mask's first one taken)? */
+    UINT32 trust_publisher : 1; /* is the asked app allowed, while its publisher is trusted? */
+
+    UINT32 reserved : 7; /* not used */
 } FORT_APP_FLAGS, *PFORT_APP_FLAGS;
 
 typedef struct fort_app_data
@@ -485,6 +493,7 @@ typedef struct fort_app_data
 
     UCHAR proxy_id; /* 0 - no Proxy */
     UCHAR bind_id; /* 0 - not bound to an Interface */
+    UINT16 publisher_id; /* the files' publisher, 0 - any */
 
     UINT32 groups; /* Group ids bit mask, 0 - no Group */
 
@@ -529,6 +538,33 @@ typedef struct fort_conf_app_find_result
     PCFORT_CONF_RULE rule; /* the Program's Network Filters and Rules, NULL - none */
 } FORT_CONF_APP_FIND_RESULT, *PFORT_CONF_APP_FIND_RESULT;
 
+/* The process's file, as checked by the service */
+typedef struct fort_app_file
+{
+    UCHAR changed : 1; /* does the file differ from its Program's snapshot? */
+    UCHAR unverified : 1; /* can't the file be identified: open for writing, another file at the
+                           * path or its check timed out */
+    UCHAR untrusted : 1; /* do the trusted publishers not cover the file? */
+
+    UINT16 publisher_id; /* the file's publisher, 0 - none */
+} FORT_APP_FILE, *PFORT_APP_FILE;
+
+typedef const FORT_APP_FILE *PCFORT_APP_FILE;
+
+/* The process's image file's identity */
+typedef struct fort_psfile
+{
+    UCHAR writable : 1; /* the file has user writable references, so it may differ from the image */
+
+    UINT32 volume_serial;
+
+    UINT64 file_id; /* 0, when unknown */
+
+    INT64 usn;
+} FORT_PSFILE, *PFORT_PSFILE;
+
+typedef const FORT_PSFILE *PCFORT_PSFILE;
+
 #define FORT_PATH_BUFFER_DATA_MIN      (128 + 32)
 #define FORT_PATH_BUFFER_DATA_MIN_SIZE (FORT_PATH_BUFFER_DATA_MIN * sizeof(WCHAR))
 
@@ -558,6 +594,8 @@ typedef struct fort_conf_conn_actions
 
 #define FORT_SYSTEM_PROCESS_ID 4
 
+struct fort_conf_meta_conn;
+
 /* Is the connection's remote IP added to a name of the host() filter */
 typedef BOOL fort_conf_host_ip_included_func(
         void *ctx, const struct fort_conf_meta_conn *conn, PCFORT_CONF_RULE_FILTER_HOST host);
@@ -582,6 +620,8 @@ typedef struct fort_conf_meta_conn
     UINT16 app_ignored : 1; /* of the Ignore mode's unknown App: not added to the Programs */
     UINT16 ask_to_connect : 1;
     UINT16 app_asked : 1; /* asked by the App's data, else by a Rule */
+    UINT16 file_unknown : 1; /* the Program is found after the process's file check */
+    UINT16 file_unverified : 1; /* the process's file is checked, but its publisher is unknown */
     UINT16 proc_logged : 1; /* the process's PROC_NEW is logged */
     UINT16 flow_logging : 1; /* the CONN logs the flow */
     UINT16 activity_only : 1; /* the CONN isn't logged by the flags, only for the Activity */
@@ -769,9 +809,11 @@ typedef struct fort_conf
        stays set after the App's removal until the next whole conf's write */
     UCHAR proxy_apps : 1;
     UCHAR bind_apps : 1; /* an App has a Bind: likewise */
+    UCHAR file_checks : 1; /* are the processes' files checked by publisher or snapshot? */
 
     UINT16 wild_apps_n;
     UINT16 prefix_apps_n;
+    UINT16 publisher_apps_n;
     UINT16 exe_apps_n;
 
     UINT32 addr_groups_off;
@@ -779,6 +821,7 @@ typedef struct fort_conf
 
     UINT32 wild_apps_off;
     UINT32 prefix_apps_off;
+    UINT32 publisher_apps_off; /* the wildcard and prefix apps of publishers */
     UINT32 exe_apps_off;
 
     FORT_CONF_PROXIES proxies;
@@ -838,6 +881,18 @@ typedef struct fort_proc_proxy
 } FORT_PROC_PROXY, *PFORT_PROC_PROXY;
 
 typedef const FORT_PROC_PROXY *PCFORT_PROC_PROXY;
+
+typedef struct fort_proc_publisher
+{
+    FORT_APP_FILE app_file; /* the process's file, as checked by the service */
+
+    UINT32 process_id;
+    UINT32 app_id; /* the Program the file is checked for: of the process's PROC_SIGN */
+
+    INT64 create_time; /* the process's one from its PROC_SIGN */
+} FORT_PROC_PUBLISHER, *PFORT_PROC_PUBLISHER;
+
+typedef const FORT_PROC_PUBLISHER *PCFORT_PROC_PUBLISHER;
 
 typedef struct fort_conf_zones_conn_filtered_result
 {

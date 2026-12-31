@@ -123,6 +123,7 @@ FORT_CONF_META_CONN connFilterInput(PCFORT_CONF_META_CONN conn)
         .profile_id = conn->profile_id,
         .is_loopback = conn->is_loopback,
         .is_fort_service = conn->is_fort_service,
+        .file_unknown = conn->file_unknown,
         .proxied = conn->proxied,
         .proxy_relay = conn->proxy_relay,
         .relay_unknown = conn->relay_unknown,
@@ -137,6 +138,7 @@ FORT_CONF_META_CONN connFilterInput(PCFORT_CONF_META_CONN conn)
         .host_zones_mask = conn->host_zones_mask,
         .local_ip = conn->local_ip,
         .remote_ip = conn->remote_ip,
+        .path = conn->path,
         .real_path = conn->real_path,
     };
 }
@@ -171,6 +173,39 @@ FORT_APP_PATH confAppPath(const QString &normPath)
         .len = quint16(normPath.size() * sizeof(WCHAR)),
         .buffer = normPath.utf16(),
     };
+}
+
+// The LAN connection allowed by the flags, as the driver checks its App's proxy
+void connLanProxied(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA &appData)
+{
+    if (!fort_conf_conn_lan_file_waited(filter, conn, appData)) {
+        fort_conf_conn_proxy_blocked(filter, conn, appData);
+        return;
+    }
+
+    // Waits for the process's file, which may change its proxy or lets it take the connection
+    conn->act.blocked = true;
+    conn->reason = FORT_CONN_REASON_PUBLISHER_PENDING;
+}
+
+// The connection blocked by its Program's check, as the driver decides it
+void connAppAllowed(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA &appData)
+{
+    fort_conf_conn_app_allowed(filter, conn, appData);
+
+    // Allowed by the flags or decided by the known file
+    if (!conn->act.blocked || !conn->file_unknown)
+        return;
+
+    if (fort_conf_conn_redirect_lost_blocked(filter, conn, appData))
+        return;
+
+    // The asked one is pended at once, else it waits silently for the process's file check
+    if (!conn->ask_to_connect) {
+        conn->reason = FORT_CONN_REASON_PUBLISHER_PENDING;
+    }
 }
 
 }
@@ -307,6 +342,11 @@ quint32 ioctlGetProcProxy()
     return FORT_IOCTL_GETPROCPROXY;
 }
 
+quint32 ioctlSetProcPublisher()
+{
+    return FORT_IOCTL_SETPROCPUBLISHER;
+}
+
 quint32 userErrorCode()
 {
     return FORT_ERROR_USER_ERROR;
@@ -422,6 +462,16 @@ quint32 logProcStartSize(quint16 pathLen)
     return FORT_LOG_PROC_START_SIZE(pathLen);
 }
 
+quint32 logProcSignHeaderSize()
+{
+    return FORT_LOG_PROC_SIGN_HEADER_SIZE;
+}
+
+quint32 logProcSignSize(quint16 pathLen)
+{
+    return FORT_LOG_PROC_SIGN_SIZE(pathLen);
+}
+
 quint32 logProcNewHeaderSize()
 {
     return FORT_LOG_PROC_NEW_HEADER_SIZE;
@@ -482,6 +532,11 @@ quint32 logFlowClosedSize()
     return FORT_LOG_FLOW_CLOSED_SIZE;
 }
 
+quint32 logPendingDecidedSize()
+{
+    return FORT_LOG_PENDING_DECIDED_SIZE;
+}
+
 quint8 logType(const char *input)
 {
     return fort_log_type(input);
@@ -531,6 +586,20 @@ FORT_LOG_PROC_START_HEADER logProcStartHeaderRead(const char *input)
     FORT_LOG_PROC_START_HEADER header;
 
     fort_log_proc_start_header_read(input, &header);
+
+    return header;
+}
+
+void logProcSignHeaderWrite(char *output, const FORT_LOG_PROC_SIGN_HEADER &header)
+{
+    fort_log_proc_sign_header_write(output, &header);
+}
+
+FORT_LOG_PROC_SIGN_HEADER logProcSignHeaderRead(const char *input)
+{
+    FORT_LOG_PROC_SIGN_HEADER header;
+
+    fort_log_proc_sign_header_read(input, &header);
 
     return header;
 }
@@ -616,6 +685,18 @@ FORT_FLOW_STAT logFlowClosedRead(const char *input)
     return flowStat;
 }
 
+void logPendingDecidedWrite(char *output, quint64 flowId)
+{
+    fort_log_pending_decided_write(output, flowId);
+}
+
+quint64 logPendingDecidedRead(const char *input)
+{
+    UINT64 flowId;
+    fort_log_pending_decided_read(input, &flowId);
+    return flowId;
+}
+
 bool confIp4InRange(const void *drvConf, quint32 ip, bool included, int addrGroupIndex)
 {
     PCFORT_CONF_ADDR_LIST addr_list = confAddrList(drvConf, included, addrGroupIndex);
@@ -652,15 +733,48 @@ FORT_CONF_APP_FIND_RESULT confAppFind(const void *drvConf, const QString &appPat
     return confAppFind(drvConf, confAppPath(normPath));
 }
 
-ConnRealPath::ConnRealPath(FORT_CONF_META_CONN &conn, const QString &path) :
-    m_conn(conn), m_normPath(FileUtil::normalizePath(path))
+bool confAppFileNeeded(const void *drvConf, FORT_APP_DATA &appData, bool inherited)
 {
-    m_conn.real_path = confAppPath(m_normPath);
+    return fort_conf_app_file_needed(PCFORT_CONF(drvConf), &appData, inherited);
 }
 
-ConnRealPath::~ConnRealPath()
+FORT_CONF_APP_FIND_RESULT confAppFileFind(const void *drvConf, const QString &appPath,
+        const FORT_CONF_APP_FIND_RESULT &app, const FORT_APP_FILE &file)
 {
-    m_conn.real_path = {}; // points into the m_normPath
+    const QString normPath = FileUtil::normalizePath(appPath);
+    const FORT_APP_PATH path = confAppPath(normPath);
+
+    return fort_conf_app_file_find(PCFORT_CONF(drvConf), &path, app, file);
+}
+
+bool confAppFileMismatch(const FORT_APP_DATA &appData, const FORT_APP_FILE &file)
+{
+    FORT_APP_FLAGS mismatch = {};
+
+    return fort_conf_app_file_mismatch(appData, file, &mismatch);
+}
+
+bool confAppPublisherProxyDiffers(const void *drvConf, const QString &appPath, bool direct)
+{
+    const QString normPath = FileUtil::normalizePath(appPath);
+    const FORT_APP_PATH path = confAppPath(normPath);
+
+    return fort_conf_app_publisher_proxy_differs(PCFORT_CONF(drvConf), &path, direct);
+}
+
+ConnPaths::ConnPaths(FORT_CONF_META_CONN &conn, const QString &appPath, const QString &procPath) :
+    m_conn(conn),
+    m_normAppPath(FileUtil::normalizePath(appPath)),
+    m_normProcPath(FileUtil::normalizePath(procPath))
+{
+    m_conn.path = confAppPath(m_normAppPath);
+    m_conn.real_path = confAppPath(m_normProcPath);
+}
+
+ConnPaths::~ConnPaths()
+{
+    m_conn.path = {}; // points into the m_normAppPath
+    m_conn.real_path = {}; // points into the m_normProcPath
 }
 
 bool wildMatch(const QString &pattern, const QString &text)
@@ -780,9 +894,9 @@ ConnFilterResult confConnFilter(
         return ConnFilterAllowed;
 
     if (!fort_conf_conn_flags_filtered(&filter, conn)) {
-        fort_conf_conn_app_allowed(&filter, conn, app.data);
+        connAppAllowed(&filter, conn, app.data);
     } else if (fort_conf_conn_lan_proxied(&filter, conn)) {
-        fort_conf_conn_proxy_blocked(&filter, conn, app.data);
+        connLanProxied(&filter, conn, app.data);
     }
 
     fort_conf_conn_relay_kept(conn);

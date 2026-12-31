@@ -14,6 +14,8 @@ enum FortLogType {
     FORT_LOG_TYPE_FLOW_CLOSED,
     FORT_LOG_TYPE_PROC_START,
     FORT_LOG_TYPE_PROC_EXIT,
+    FORT_LOG_TYPE_PROC_SIGN,
+    FORT_LOG_TYPE_PENDING_DECIDED,
     FORT_LOG_TYPE_COUNT,
 };
 
@@ -23,7 +25,7 @@ enum FortLogConnFlag {
     FORT_LOG_CONN_LOOPBACK = (1 << 2),
     FORT_LOG_CONN_INHERITED = (1 << 3),
     FORT_LOG_CONN_INJECTED = (1 << 4), /* the System's packet injected by the process */
-    FORT_LOG_CONN_ALERTED = (1 << 5),
+    FORT_LOG_CONN_ALERTED = (1 << 5), /* by the Rule's Alert action */
     FORT_LOG_CONN_TERMINATED = (1 << 6),
     FORT_LOG_CONN_APP_ASKED = (1 << 7),
     FORT_LOG_CONN_PROC_PATH = (1 << 8), /* the paths are of the process's PROC_NEW */
@@ -32,6 +34,7 @@ enum FortLogConnFlag {
     FORT_LOG_CONN_LOCAL_NET = (1 << 11), /* the remote address is of the LAN addresses */
     FORT_LOG_CONN_PROXIED = (1 << 12), /* to the proxy's relay: logged by its original remote */
     FORT_LOG_CONN_PROXY_RELAY = (1 << 13), /* the relay's connection to the proxy: likewise */
+    FORT_LOG_CONN_APP_ALERTED = (1 << 14), /* the program itself is alerted */
 };
 
 enum FortConnReason {
@@ -66,6 +69,10 @@ enum FortConnReason {
     FORT_CONN_REASON_PROXY_REDIRECT_LOST, /* the relay would drop the proxied connection */
     FORT_CONN_REASON_DNS_FORWARDER_QUERY, /* the program asks the DNS Forwarder */
     FORT_CONN_REASON_BLOCK_LAN,
+    FORT_CONN_REASON_APP_PUBLISHER_MISMATCH, /* the Program's file has another publisher */
+    FORT_CONN_REASON_APP_FILE_CHANGED, /* the Program's file differs from its snapshot */
+    FORT_CONN_REASON_APP_FILE_UNVERIFIED, /* the Program's file can't be verified */
+    FORT_CONN_REASON_PUBLISHER_PENDING, /* paused till the process's file is checked */
     FORT_CONN_REASON_COUNT,
 };
 

@@ -1,12 +1,20 @@
 #pragma once
 
+#include <QTemporaryDir>
+
+#include <numeric>
+
 #include <googletest.h>
+#include <inifilesettings.h>
 #include <mocks/mockdrivermanager.h>
 
+#include <appinfo/appinfocache.h>
+#include <appinfo/appinfomanager.h>
 #include <conf/app.h>
 #include <conf/confappmanager.h>
 #include <conf/confmanager.h>
 #include <conf/confproxymanager.h>
+#include <conf/confpublishermanager.h>
 #include <model/applistmodel.h>
 #include <util/fileutil.h>
 #include <util/ioc/ioccontainer.h>
@@ -36,9 +44,12 @@ protected:
 protected:
     IocContainer m_ioc;
 
+    QTemporaryDir m_tempDir;
+    IniFileSettings m_settings { m_tempDir.filePath("test.ini") };
     ConfManager m_confManager { ":memory:" };
     AppListConfAppManager m_confAppManager;
     ConfProxyManager m_confProxyManager;
+    ConfPublisherManager m_confPublisherManager;
     NiceMock<MockDriverManager> m_driverManager;
 
     AppListModel m_model;
@@ -48,9 +59,11 @@ void AppListModelTest::SetUp()
 {
     m_ioc.pinToThread();
 
+    m_ioc.set<FortSettings>(m_settings);
     m_ioc.set<ConfManager>(m_confManager);
     m_ioc.set<ConfAppManager>(m_confAppManager);
     m_ioc.set<ConfProxyManager>(m_confProxyManager);
+    m_ioc.set<ConfPublisherManager>(m_confPublisherManager);
     m_ioc.set<DriverManager>(m_driverManager);
 
     ON_CALL(m_driverManager, writeApp).WillByDefault(Return(true));
@@ -223,4 +236,218 @@ TEST_F(AppListModelTest, appRowFields)
     ASSERT_EQ(m_model.rowCount(), 1);
     ASSERT_TRUE(m_model.appRowAt(0).isOptionsEqual(app));
     ASSERT_TRUE(m_model.appRowAt(0).creatTime.isValid());
+}
+
+TEST_F(AppListModelTest, rowsById)
+{
+    constexpr int appsCount = 6;
+
+    // The names' order is the reverse one of the ids
+    QVector<qint64> appIds;
+    for (int i = 0; i < appsCount; ++i) {
+        App app;
+        app.appOriginPath = app.appPath = QString("c:\\test\\app%1.exe").arg(i);
+        app.appName = QString("Name%1 %2").arg(appsCount - i).arg(i % 2 ? "Odd" : "Even");
+        app.blocked = (i == 0);
+        app.ask = (i == 1);
+        app.fileSnapshot = {
+            .version = QString("1.%1").arg(i),
+            .hash = QByteArray(32, 'h'),
+        };
+
+        ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+        appIds.append(app.appId);
+    }
+    ASSERT_TRUE(m_confAppManager.addAlertedApp(appIds[2]));
+
+    const auto checkRows = [&](const QVector<qint64> &expectedIds) {
+        m_model.reset();
+        ASSERT_EQ(m_model.rowCount(), expectedIds.size());
+
+        for (int row = 0; row < expectedIds.size(); ++row) {
+            const AppRow &appRow = m_model.appRowAt(row);
+            const App app = m_confAppManager.appById(expectedIds[row]);
+
+            ASSERT_EQ(appRow.appId, app.appId) << row;
+            ASSERT_TRUE(appRow.isNameEqual(app)) << row;
+            ASSERT_TRUE(appRow.isOptionsEqual(app)) << row;
+            ASSERT_EQ(appRow.alerted, app.alerted) << row;
+            ASSERT_FALSE(appRow.fileSnapshot.isEmpty()) << row;
+            ASSERT_EQ(appRow.fileSnapshot, app.fileSnapshot) << row;
+            ASSERT_TRUE(appRow.creatTime.isValid()) << row;
+        }
+    };
+
+    // Sort
+    QVector<int> rows(appsCount);
+    std::iota(rows.begin(), rows.end(), 0);
+
+    for (int column = 0; column < m_model.columnCount(); ++column) {
+        for (const auto order : { Qt::AscendingOrder, Qt::DescendingOrder }) {
+            SCOPED_TRACE(column);
+            m_model.sort(column, order);
+            checkRows(m_model.idsByRows(rows));
+        }
+    }
+
+    const QVector<qint64> reversedIds(appIds.crbegin(), appIds.crend());
+
+    m_model.sort(int(AppListColumn::Name), Qt::AscendingOrder);
+    checkRows(reversedIds);
+
+    m_model.setSortState(AppListModel::SortAlerted);
+    ASSERT_EQ(m_model.idsByRows({ 0 }), QVector<qint64> { appIds[2] });
+    m_model.setSortState(AppListModel::SortNone);
+
+    // Counts
+    const AppStatesCount count = m_model.appStatesCount();
+    ASSERT_EQ(count.allowed, appsCount - 2);
+    ASSERT_EQ(count.blocked, 1);
+    ASSERT_EQ(count.asked, 1);
+    ASSERT_EQ(count.alerted, 1);
+
+    // Filter
+    m_model.setFilterValue(AppListModel::FilterAlerted, Qt::Checked);
+    checkRows({ appIds[2] });
+    m_model.clearFilters();
+
+    // Search
+    m_model.setTextFilter("odd");
+    checkRows({ appIds[5], appIds[3], appIds[1] });
+
+    m_model.setTextFilter("/app[04]\\.exe");
+    checkRows({ appIds[4], appIds[0] });
+}
+
+// The Programs without a publisher are the last ones by both orders
+TEST_F(AppListModelTest, sortByPublisher)
+{
+    const auto addPublisherApp = [&](const QString &name) -> qint64 {
+        App app;
+        app.appOriginPath = app.appPath = QString("c:\\test\\%1.exe").arg(name);
+        app.appName = name;
+
+        if (!name.isEmpty()) {
+            Publisher publisher;
+            publisher.signer = "CN=" + name;
+            publisher.name = name;
+            publisher.roots = { QString(40, 'A') };
+
+            if (!m_confPublisherManager.addPublisher(publisher))
+                return 0;
+
+            app.trustPublisher = true;
+            app.setAction(App::ActionAsk);
+            app.publisherId = publisher.publisherId;
+        }
+
+        return m_confAppManager.addOrUpdateApp(app) ? app.appId : 0;
+    };
+
+    const qint64 betaId = addPublisherApp("beta");
+    const qint64 noneId = addPublisherApp({});
+    const qint64 alphaId = addPublisherApp("Alpha");
+    ASSERT_NE(betaId, 0);
+    ASSERT_NE(noneId, 0);
+    ASSERT_NE(alphaId, 0);
+
+    const QVector<int> rows = { 0, 1, 2 };
+
+    m_model.sort(int(AppListColumn::Publisher), Qt::AscendingOrder);
+    ASSERT_EQ(m_model.idsByRows(rows), QVector<qint64>({ alphaId, betaId, noneId }));
+
+    m_model.sort(int(AppListColumn::Publisher), Qt::DescendingOrder);
+    ASSERT_EQ(m_model.idsByRows(rows), QVector<qint64>({ betaId, alphaId, noneId }));
+}
+
+// The file's last result is shown, it isn't checked by the column
+TEST_F(AppListModelTest, virusTotalColumn)
+{
+    Q_INIT_RESOURCE(appinfo_migrations);
+
+    AppInfoManager appInfoManager(":memory:");
+    AppInfoCache appInfoCache;
+    m_ioc.set<AppInfoManager>(appInfoManager);
+    m_ioc.set<AppInfoCache>(appInfoCache);
+    appInfoCache.setUp();
+
+    const QString filePath = FileUtil::normalizePath(m_tempDir.filePath("app.exe"));
+    ASSERT_TRUE(FileUtil::writeFile(filePath, "test"));
+
+    addApps({ filePath, "\n" + FileUtil::normalizePath(m_tempDir.filePath("*.exe")) });
+
+    m_model.sort(int(AppListColumn::CreationTime), Qt::AscendingOrder);
+    ASSERT_EQ(m_model.rowCount(), 2);
+
+    const auto columnData = [&](int row, int role) {
+        return m_model.index(row, int(AppListColumn::VirusTotal)).data(role);
+    };
+
+    const auto saveReport = [&](int maliciousCount, qint64 checkTime) {
+        AppInfo appInfo;
+        appInfoManager.loadContentHash(filePath, appInfo);
+        appInfoManager.saveVirusTotalReport(filePath, appInfo.contentHash,
+                { .status = VirusTotalReport::StatusFound,
+                        .maliciousCount = quint16(maliciousCount),
+                        .totalCount = 72,
+                        .checkTime = checkTime });
+    };
+
+    // Not checked
+    ASSERT_TRUE(columnData(0, Qt::DisplayRole).toString().isEmpty());
+    ASSERT_TRUE(columnData(0, Qt::ToolTipRole).toString().isEmpty());
+
+    saveReport(0, /*checkTime=*/200);
+    ASSERT_EQ(columnData(0, Qt::DisplayRole).toString(), "0/72");
+
+    saveReport(3, /*checkTime=*/300);
+    ASSERT_EQ(columnData(0, Qt::DisplayRole).toString(), "3/72");
+    ASSERT_TRUE(columnData(0, Qt::ToolTipRole).toString().startsWith("Flagged by 3 of 72"));
+
+    // The wildcard has no file
+    ASSERT_TRUE(columnData(1, Qt::DisplayRole).toString().isEmpty());
+
+    // Not sortable
+    m_model.sort(int(AppListColumn::VirusTotal), Qt::DescendingOrder);
+    ASSERT_EQ(m_model.sortedColumn(), AppListColumn::CreationTime);
+    ASSERT_EQ(m_model.sortOrder(), Qt::AscendingOrder);
+
+    appInfoCache.tearDown();
+}
+
+// The publisher's Program isn't an asked one, while the publisher is trusted
+TEST_F(AppListModelTest, trustedPublisherAsk)
+{
+    Publisher publisher;
+    publisher.signer = "CN=Test";
+    publisher.name = "Test";
+    publisher.roots = { QString(40, 'A') };
+    ASSERT_TRUE(m_confPublisherManager.addTrustedPublisher(publisher));
+
+    const auto addAskedApp = [&](const QString &name, bool trustPublisher) -> qint64 {
+        App app;
+        app.trustPublisher = trustPublisher;
+        app.setAction(App::ActionAsk);
+        app.publisherId = publisher.publisherId;
+        app.appOriginPath = app.appPath = QString("c:\\test\\%1.exe").arg(name);
+        app.appName = name;
+
+        return m_confAppManager.addOrUpdateApp(app) ? app.appId : 0;
+    };
+
+    const qint64 trustedId = addAskedApp("a", /*trustPublisher=*/true);
+    const qint64 askedId = addAskedApp("b", /*trustPublisher=*/false);
+
+    ASSERT_TRUE(m_confAppManager.appById(trustedId).publisherAllowed);
+    ASSERT_FALSE(m_confAppManager.appById(askedId).publisherAllowed);
+
+    m_model.setFilterValue(AppListModel::FilterAsk, Qt::Checked);
+    ASSERT_EQ(m_model.rowCount(), 1);
+    ASSERT_EQ(m_model.idsByRows({ 0 }), QVector<qint64>({ askedId }));
+
+    ASSERT_TRUE(m_confPublisherManager.updateTrustedPublisherEnabled(publisher.publisherId, false));
+    m_model.reset();
+    ASSERT_EQ(m_model.rowCount(), 2);
+    ASSERT_EQ(m_model.idsByRows({ 0, 1 }), QVector<qint64>({ trustedId, askedId }));
+    ASSERT_FALSE(m_model.appRowAt(0).publisherAllowed);
 }

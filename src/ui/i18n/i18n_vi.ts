@@ -295,6 +295,35 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
     </message>
 </context>
 <context>
+    <name>AppInfo</name>
+    <message>
+        <source>Unsigned</source>
+        <translation>Chưa ký</translation>
+    </message>
+    <message>
+        <source>Valid Signature</source>
+        <translation>Chữ ký hợp lệ</translation>
+    </message>
+    <message>
+        <source>Invalid Signature</source>
+        <translation>Chữ ký không hợp lệ</translation>
+    </message>
+    <message>
+        <source>Untrusted Signature</source>
+        <translation>Chữ ký không đáng tin cậy</translation>
+    </message>
+    <message>
+        <source>Signature Error</source>
+        <translation>Lỗi chữ ký</translation>
+    </message>
+    <message>
+        <source>On a drive without the NTFS change journal (e.g. a USB flash drive),
+an overwritten file of the same size and modification time isn&apos;t noticed.</source>
+        <translation>Trên ổ đĩa không có nhật ký thay đổi NTFS (ví dụ: USB),
+tệp bị ghi đè với cùng kích thước và thời gian sửa đổi sẽ không được phát hiện.</translation>
+    </message>
+</context>
+<context>
     <name>AppInfoRow</name>
     <message>
         <source>Copy Path</source>
@@ -303,6 +332,14 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
     <message>
         <source>Open Folder</source>
         <translation>Mở thư mục</translation>
+    </message>
+    <message>
+        <source>No Publisher</source>
+        <translation>Không có nhà phát hành</translation>
+    </message>
+    <message>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Nhà phát hành theo thông tin phiên bản của tệp</translation>
     </message>
 </context>
 <context>
@@ -391,8 +428,16 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
         <translation>Vùng</translation>
     </message>
     <message>
+        <source>Publisher</source>
+        <translation>Nhà phát hành</translation>
+    </message>
+    <message>
         <source>Notes</source>
         <translation>Ghi chú</translation>
+    </message>
+    <message>
+        <source>By the trusted publisher, else asked</source>
+        <translation>Theo nhà phát hành tin cậy, nếu không thì hỏi</translation>
     </message>
     <message>
         <source>Allowed Zones:</source>
@@ -454,17 +499,6 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
     </message>
 </context>
 <context>
-    <name>AppProductRow</name>
-    <message>
-        <source>No Publisher</source>
-        <translation>Không có nhà phát hành</translation>
-    </message>
-    <message>
-        <source>Publisher by the file&apos;s version info</source>
-        <translation>Nhà phát hành theo thông tin phiên bản của tệp</translation>
-    </message>
-</context>
-<context>
     <name>AppStatModel</name>
     <message>
         <source>All</source>
@@ -510,16 +544,16 @@ Chương trình máy chủ trên Localhost cũng cần được cho phép.</tran
         <translation>Không thể nhập bản sao lưu</translation>
     </message>
     <message>
+        <source>Only new Programs will be added after successful import. Continue?</source>
+        <translation>Chỉ các Chương trình mới sẽ được thêm vào sau khi nhập thành công. Tiếp tục?</translation>
+    </message>
+    <message>
         <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
         <translation>Tất cả tùy chọn, chương trình và thống kê (nếu đã xuất) sẽ bị thay thế sau khi nhập thành công. Tiếp tục?
 
 Hãy đảm bảo rằng bạn đã có một bản sao lưu mới.</translation>
-    </message>
-    <message>
-        <source>Only new Programs will be added after successful import. Continue?</source>
-        <translation>Chỉ các Chương trình mới sẽ được thêm vào sau khi nhập thành công. Tiếp tục?</translation>
     </message>
 </context>
 <context>
@@ -1121,6 +1155,22 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
         <translation>Bộ trung chuyển proxy của chương trình không xác định</translation>
     </message>
     <message>
+        <source>Program&apos;s publisher mismatch</source>
+        <translation>Nhà phát hành của Chương trình không khớp</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file changed</source>
+        <translation>Tệp của Chương trình đã thay đổi</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file unverified</source>
+        <translation>Không thể xác minh tệp của Chương trình</translation>
+    </message>
+    <message>
+        <source>Paused till the process&apos;s file is checked</source>
+        <translation>Đã tạm dừng cho đến khi tệp của tiến trình được kiểm tra</translation>
+    </message>
+    <message>
         <source>Not bound to its interface</source>
         <translation>Không gắn với giao diện của nó</translation>
     </message>
@@ -1187,6 +1237,26 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
     <message>
         <source>IPv6 isn&apos;t proxied with the &quot;Proxy IPv6&quot; option off</source>
         <translation>IPv6 không đi qua proxy khi tùy chọn &quot;Proxy cho IPv6&quot; bị tắt</translation>
+    </message>
+    <message>
+        <source>Accept the file&apos;s change in the Program&apos;s window to allow it</source>
+        <translation>Chấp nhận thay đổi của tệp trong cửa sổ của Chương trình để cho phép nó</translation>
+    </message>
+    <message>
+        <source>The process&apos;s file can&apos;t be verified: it&apos;s open for writing, replaced, not readable by the Service, its signature can&apos;t be checked or its check timed out</source>
+        <translation>Không thể xác minh tệp của tiến trình: tệp đang mở để ghi, đã bị thay thế, Dịch vụ không đọc được, không thể kiểm tra chữ ký của tệp hoặc việc kiểm tra đã hết thời gian</translation>
+    </message>
+    <message>
+        <source>Restart the program to check its file again</source>
+        <translation>Khởi động lại chương trình để kiểm tra lại tệp của nó</translation>
+    </message>
+    <message>
+        <source>Expected publisher: %1</source>
+        <translation>Nhà phát hành dự kiến: %1</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t signed, is signed by another publisher or by the same one with another root certificate</source>
+        <translation>Tệp không được ký, được ký bởi nhà phát hành khác hoặc bởi cùng nhà phát hành với chứng chỉ gốc khác</translation>
     </message>
     <message>
         <source>E.g. the connection came to the address of another interface, the program&apos;s
@@ -1703,6 +1773,75 @@ Chỉ với quy tắc NRPT ở trên</translation>
     </message>
 </context>
 <context>
+    <name>FileChangeField</name>
+    <message>
+        <source>Accept</source>
+        <extracomment>Accept the file&apos;s change</extracomment>
+        <translation>Chấp nhận</translation>
+    </message>
+    <message>
+        <source>Save the changed file as the program&apos;s one:
+without it the program alerts again</source>
+        <translation>Lưu tệp đã thay đổi làm tệp của chương trình:
+nếu không, chương trình sẽ lại gây cảnh báo</translation>
+    </message>
+    <message>
+        <source>another publisher</source>
+        <translation>nhà phát hành khác</translation>
+    </message>
+    <message>
+        <source>not found or not accessible</source>
+        <translation>không tìm thấy hoặc không truy cập được</translation>
+    </message>
+    <message>
+        <source>can&apos;t be verified</source>
+        <translation>không thể xác minh</translation>
+    </message>
+    <message>
+        <source>The program&apos;s other changed files alert one by one.
+To accept them all at once, check &quot;Accept all the files&apos; changes&quot;
+on the &quot;More&quot; tab.</source>
+        <translation>Các tệp đã thay đổi khác của chương trình gây cảnh báo lần lượt từng tệp.
+Để chấp nhận tất cả cùng lúc, hãy chọn &quot;Chấp nhận thay đổi của tất cả tệp&quot;
+trong thẻ &quot;Thêm&quot;.</translation>
+    </message>
+    <message>
+        <source>older version</source>
+        <translation>phiên bản cũ hơn</translation>
+    </message>
+    <message>
+        <source>not signed</source>
+        <translation>chưa ký</translation>
+    </message>
+    <message>
+        <source>publisher changed</source>
+        <translation>nhà phát hành đã thay đổi</translation>
+    </message>
+    <message>
+        <source>other content</source>
+        <translation>nội dung khác</translation>
+    </message>
+    <message>
+        <source>Updated: %1 → %2, %3</source>
+        <translation>Đã cập nhật: %1 → %2, %3</translation>
+    </message>
+</context>
+<context>
+    <name>FileSignatureField</name>
+    <message>
+        <source>Add the publisher…</source>
+        <translation>Thêm nhà phát hành…</translation>
+    </message>
+    <message>
+        <source>%1 (another root)</source>
+        <translation>%1 (gốc khác)</translation>
+    </message>
+    <message>
+        <source>Root Certificate: %1</source>
+        <translation>Chứng chỉ gốc: %1</translation>
+    </message>
+</context>
+<context>
     <name>FilterEditDialog</name>
     <message>
         <source>Action:</source>
@@ -1953,8 +2092,44 @@ a path with spaces or symbols in quotes</source>
         <translation>Kết quả của trình điều khiển có thể khác: nó phụ thuộc vào tên máy của IP từ xa (các bộ lọc host() và các Vùng tên máy). Nhập tên máy để mô phỏng chúng.</translation>
     </message>
     <message>
+        <source>The Publisher and File Changed aren&apos;t taken into account: the driver doesn&apos;t check the file in this case.</source>
+        <translation>Nhà phát hành và thay đổi của tệp không được tính đến: trình điều khiển không kiểm tra tệp trong trường hợp này.</translation>
+    </message>
+    <message>
+        <source>The file is being checked: simulate again to get the result by its check.</source>
+        <translation>Tệp đang được kiểm tra: hãy mô phỏng lại để nhận kết quả theo việc kiểm tra.</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Chưa kiểm tra</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Chưa kiểm tra xong</translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation>Không thể xác minh</translation>
+    </message>
+    <message>
+        <source>No publisher</source>
+        <translation>Không có nhà phát hành</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>Đã thay đổi</translation>
+    </message>
+    <message>
+        <source>Trusted publisher: %1</source>
+        <translation>Nhà phát hành tin cậy: %1</translation>
+    </message>
+    <message>
         <source>Not found</source>
         <translation>Không tìm thấy</translation>
+    </message>
+    <message>
+        <source>Rejected</source>
+        <translation>Bị từ chối</translation>
     </message>
     <message>
         <source>Connection</source>
@@ -1975,6 +2150,22 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Program with &quot;Rules inheritance&quot;</source>
         <translation>Chương trình có &quot;Kế thừa quy tắc&quot;</translation>
+    </message>
+    <message>
+        <source>Publisher:</source>
+        <translation>Nhà phát hành:</translation>
+    </message>
+    <message>
+        <source>The publisher of the process&apos;s file. By default it&apos;s of the file&apos;s signature, as the Service checks it.</source>
+        <translation>Nhà phát hành của tệp tiến trình. Mặc định lấy từ chữ ký của tệp, như Dịch vụ kiểm tra.</translation>
+    </message>
+    <message>
+        <source>File Changed:</source>
+        <translation>Tệp đã thay đổi:</translation>
+    </message>
+    <message>
+        <source>Whether the process&apos;s file differs from its Program&apos;s snapshot or can&apos;t be verified (e.g. it&apos;s open for writing). By default it&apos;s checked as by the Service.</source>
+        <translation>Tệp của tiến trình có khác với ảnh chụp của Chương trình hoặc không thể xác minh (ví dụ: đang mở để ghi) hay không. Mặc định được kiểm tra như Dịch vụ.</translation>
     </message>
     <message>
         <source>Direction:</source>
@@ -2065,12 +2256,32 @@ Khi không có Dịch vụ, nó được lọc như kết nối của các chư�
         <translation>Vùng:</translation>
     </message>
     <message>
+        <source>File:</source>
+        <translation>Tệp:</translation>
+    </message>
+    <message>
         <source>Program:</source>
         <translation>Chương trình:</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
         <translation>Trình mô phỏng bộ lọc</translation>
+    </message>
+    <message>
+        <source>The File&apos;s</source>
+        <translation>Theo tệp</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Không có</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Không</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Có</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -3673,6 +3884,10 @@ sau đó chuyển sang &quot;Hỏi khi kết nối&quot; (Đã tắt: không gi�
         <translation>Thời gian chờ hỏi khi kết nối:</translation>
     </message>
     <message>
+        <source>Cannot encrypt the VirusTotal API key: it isn&apos;t changed</source>
+        <translation>Không thể mã hóa khóa API VirusTotal: khóa không được thay đổi</translation>
+    </message>
+    <message>
         <source>How long a connection waits for your decision, then it is blocked</source>
         <translation>Một kết nối chờ quyết định của bạn trong bao lâu, sau đó bị chặn</translation>
     </message>
@@ -3709,6 +3924,72 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t delete the programs of the drives which are not mounted now</source>
         <translation>Không xóa các chương trình của ổ đĩa hiện không được gắn</translation>
+    </message>
+    <message>
+        <source>Ask again on a file&apos;s change:</source>
+        <translation>Hỏi lại khi tệp thay đổi:</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one</source>
+        <translation>Hỏi lại khi tệp của một Chương trình khác với tệp đã lưu</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Không bao giờ</translation>
+    </message>
+    <message>
+        <source>On the publisher&apos;s change</source>
+        <translation>Khi nhà phát hành thay đổi</translation>
+    </message>
+    <message>
+        <source>On any change</source>
+        <translation>Khi có bất kỳ thay đổi nào</translation>
+    </message>
+    <message>
+        <source>Check the files:</source>
+        <translation>Kiểm tra các tệp:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>By the button</source>
+        <translation>Bằng nút</translation>
+    </message>
+    <message>
+        <source>Automatically in the Alert</source>
+        <translation>Tự động trong cảnh báo</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal how many antivirus engines detect a program&apos;s file.
+Only the file&apos;s SHA-256 is sent, not the file. Requires the API key.
+
+By the button: in the Alert Program window and on editing a program.
+Automatically in the Alert: also at once for the program shown there.</source>
+        <translation>Hỏi VirusTotal có bao nhiêu công cụ diệt virus phát hiện tệp của chương trình.
+Chỉ gửi SHA-256 của tệp, không gửi tệp. Yêu cầu khóa API.
+
+Bằng nút: trong cửa sổ &quot;Chương trình cảnh báo&quot; và khi chỉnh sửa chương trình.
+Tự động trong cảnh báo: cả ngay lập tức cho chương trình hiển thị ở đó.</translation>
+    </message>
+    <message>
+        <source>API key:</source>
+        <translation>Khóa API:</translation>
+    </message>
+    <message>
+        <source>The API key of your VirusTotal account.
+
+It&apos;s saved encrypted for this computer: its other users can decrypt it,
+and on another computer the key has to be entered again.</source>
+        <translation>Khóa API của tài khoản VirusTotal của bạn.
+
+Khóa được lưu dưới dạng mã hóa cho máy tính này: những người dùng khác của máy có thể giải mã,
+và trên máy tính khác phải nhập lại khóa.</translation>
+    </message>
+    <message>
+        <source>VirusTotal&apos;s public API: up to 4 requests per minute and 500 per day, not for business use</source>
+        <translation>API công khai của VirusTotal: tối đa 4 yêu cầu mỗi phút và 500 mỗi ngày, không dùng cho mục đích thương mại</translation>
     </message>
     <message>
         <source>Write the driver&apos;s configuration changes to the System event log</source>
@@ -3960,6 +4241,14 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation>Bật/Tắt ký tự đại diện</translation>
     </message>
     <message>
+        <source>Publisher:</source>
+        <translation>Nhà phát hành:</translation>
+    </message>
+    <message>
+        <source>File Change:</source>
+        <translation>Thay đổi tệp:</translation>
+    </message>
+    <message>
         <source>Name:</source>
         <translation>Tên:</translation>
     </message>
@@ -4196,6 +4485,35 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     <message>
         <source>Don&apos;t purge as obsolete</source>
         <translation>Không xóa các mục đã cũ</translation>
+    </message>
+    <message>
+        <source>Check the file&apos;s changes</source>
+        <translation>Kiểm tra thay đổi của tệp</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one
+
+No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
+and for a wildcard program with a publisher.
+
+A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
+        <translation>Hỏi lại khi tệp của một Chương trình khác với tệp đã lưu
+
+Không có tác dụng khi tùy chọn &quot;Hỏi lại khi tệp thay đổi&quot; là &quot;Không bao giờ&quot;,
+và đối với chương trình ký tự đại diện có nhà phát hành.
+
+Tệp không đọc được của chương trình ký tự đại diện được cho phép,
+cho đến khi tệp được đọc một lần và lưu lại.</translation>
+    </message>
+    <message>
+        <source>Accept all the files&apos; changes</source>
+        <translation>Chấp nhận thay đổi của tất cả tệp</translation>
+    </message>
+    <message>
+        <source>Forget the saved files of the wildcard program:
+their next checked files are saved as they are</source>
+        <translation>Quên các tệp đã lưu của chương trình ký tự đại diện:
+các tệp được kiểm tra tiếp theo sẽ được lưu như hiện có</translation>
     </message>
     <message>
         <source>Collect allowed connections</source>
@@ -4439,6 +4757,10 @@ Không được dùng khi chương trình có proxy.</translation>
 </context>
 <context>
     <name>ProgramEditController</name>
+    <message>
+        <source>Failed to add the publisher!</source>
+        <translation>Không thể thêm nhà phát hành!</translation>
+    </message>
     <message>
         <source>Attention: This option is very dangerous!!!
 
@@ -4937,6 +5259,187 @@ Bỏ chọn &quot;Proxy cho UDP&quot; trong cài đặt của proxy để chặn
     <message>
         <source>Change Time</source>
         <translation>Thời gian thay đổi</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherEditDialog</name>
+    <message>
+        <source>Publisher:</source>
+        <translation>Nhà phát hành:</translation>
+    </message>
+    <message>
+        <source>Root Certificates:</source>
+        <translation>Chứng chỉ gốc:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Gỡ bỏ</translation>
+    </message>
+    <message>
+        <source>The files signed by a removed root certificate aren&apos;t the publisher&apos;s anymore: its trust doesn&apos;t allow them, and the Programs with this publisher reject them (&quot;%1&quot;).
+
+The built-in root certificates of Microsoft and the last one can&apos;t be removed.</source>
+        <translation>Các tệp được ký với chứng chỉ gốc đã gỡ bỏ không còn là của nhà phát hành: sự tin cậy không cho phép chúng, và các Chương trình có nhà phát hành này từ chối chúng (&quot;%1&quot;).
+
+Không thể gỡ bỏ các chứng chỉ gốc tích hợp của Microsoft và chứng chỉ cuối cùng.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Edit Publisher</source>
+        <translation>Chỉnh sửa nhà phát hành</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherField</name>
+    <message>
+        <source>Trust</source>
+        <extracomment>Trust the publisher</extracomment>
+        <translation>Tin cậy</translation>
+    </message>
+    <message>
+        <source>With the Ask action: allow the connections without asking,
+while the publisher is enabled in the Publishers window</source>
+        <translation>Với hành động “Hỏi”: cho phép các kết nối mà không hỏi,
+khi nhà phát hành còn được bật trong cửa sổ “Nhà phát hành”</translation>
+    </message>
+    <message>
+        <source>The publisher is enabled now</source>
+        <translation>Nhà phát hành hiện đang bật</translation>
+    </message>
+    <message>
+        <source>The publisher isn&apos;t enabled now</source>
+        <translation>Nhà phát hành hiện không bật</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherListModel</name>
+    <message>
+        <source>Publisher</source>
+        <translation>Nhà phát hành</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Chủ thể</translation>
+    </message>
+    <message>
+        <source>Root Certificates</source>
+        <translation>Chứng chỉ gốc</translation>
+    </message>
+    <message>
+        <source>The programs already in the Programs list keep their action,
+the ones blocked automatically too.
+Remove such a program from the list to allow it by the trusted publisher.
+
+The trusted publisher&apos;s files are proxied by the Default Proxy for All Programs only:
+add a program or a wildcard with this publisher and its own proxy for another one.</source>
+        <translation>Các chương trình đã có trong danh sách chương trình giữ nguyên hành động của chúng,
+kể cả các chương trình bị chặn tự động.
+Gỡ bỏ chương trình khỏi danh sách để cho phép nó theo nhà phát hành tin cậy.
+
+Các tệp của nhà phát hành tin cậy chỉ đi qua &quot;Proxy mặc định cho mọi chương trình&quot;:
+để dùng proxy khác, hãy thêm một chương trình hoặc ký tự đại diện với nhà phát hành này và proxy riêng.</translation>
+    </message>
+    <message>
+        <source>The new programs allowed by the publisher are added to the Programs list,
+without showing the alert window.
+They are asked in any filter mode, when the publisher is disabled or removed.</source>
+        <translation>Các chương trình mới được cho phép theo nhà phát hành sẽ được thêm vào danh sách Chương trình
+mà không hiển thị cửa sổ cảnh báo.
+Khi nhà phát hành bị tắt hoặc bị gỡ, chúng bị hỏi trong bất kỳ Chế độ lọc nào.</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherSelector</name>
+    <message>
+        <source>Publisher</source>
+        <translation>Nhà phát hành</translation>
+    </message>
+    <message>
+        <source>The file must be signed by the publisher</source>
+        <translation>Tệp phải được ký bởi nhà phát hành</translation>
+    </message>
+    <message>
+        <source>Other publishers&apos; files are blocked or asked,
+the blocked ones are shown in Connections only</source>
+        <translation>Tệp của nhà phát hành khác bị chặn hoặc được hỏi,
+các tệp bị chặn chỉ hiển thị trong &quot;Kết nối&quot;</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>Chọn nhà phát hành</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersController</name>
+    <message>
+        <source>Publisher Configuration Error</source>
+        <translation>Lỗi cấu hình nhà phát hành</translation>
+    </message>
+    <message>
+        <source>Failed to trust the publisher!</source>
+        <translation>Không thể tin cậy nhà phát hành!</translation>
+    </message>
+    <message>
+        <source>Cannot edit the publisher</source>
+        <translation>Không thể chỉnh sửa nhà phát hành</translation>
+    </message>
+    <message>
+        <source>Cannot delete the publisher</source>
+        <translation>Không thể xóa nhà phát hành</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersWindow</name>
+    <message>
+        <source>Add the publisher &quot;%1&quot;?</source>
+        <translation>Thêm nhà phát hành &quot;%1&quot;?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove selected publisher?</source>
+        <translation>Bạn có chắc chắn muốn gỡ bỏ nhà phát hành đã chọn không?</translation>
+    </message>
+    <message>
+        <source>Select a file signed by the publisher</source>
+        <translation>Chọn một tệp được nhà phát hành ký</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*.*)</source>
+        <translation>Chương trình (*.exe);;Tất cả tệp (*.*)</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Publishers</source>
+        <translation>Nhà phát hành</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>Chọn nhà phát hành</translation>
+    </message>
+    <message>
+        <source>The file has no valid signature: %1</source>
+        <translation>Tệp không có chữ ký hợp lệ: %1</translation>
+    </message>
+    <message>
+        <source>Trust this publisher (another root)?
+
+The publisher &quot;%1&quot; is known by another root certificate: the file&apos;s root certificate is added to it.</source>
+        <translation>Tin cậy nhà phát hành này (gốc khác)?
+
+Nhà phát hành &quot;%1&quot; được biết đến bởi một chứng chỉ gốc khác: chứng chỉ gốc của tệp được thêm vào.</translation>
     </message>
 </context>
 <context>
@@ -5845,6 +6348,14 @@ so Fort can see it separately from the other services</source>
         <translation>Tìm địa chỉ của tên máy cho các chương trình. Nếu bị chặn, các trang web không mở được.</translation>
     </message>
     <message>
+        <source>Gets the computer&apos;s network address from the router. When it&apos;s blocked, the network connection may be lost.</source>
+        <translation>Lấy địa chỉ mạng của máy tính từ bộ định tuyến. Nếu bị chặn, kết nối mạng có thể bị mất.</translation>
+    </message>
+    <message>
+        <source>Checks the Internet access. When it&apos;s blocked, Windows and some programs may take the computer as offline.</source>
+        <translation>Kiểm tra truy cập Internet. Nếu bị chặn, Windows và một số chương trình có thể coi máy tính là ngoại tuyến.</translation>
+    </message>
+    <message>
         <source>Synchronizes the computer&apos;s clock. With a wrong time the secure connections fail.</source>
         <translation>Đồng bộ đồng hồ máy tính. Khi giờ sai, các kết nối bảo mật sẽ thất bại.</translation>
     </message>
@@ -6629,6 +7140,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>Các biểu đồ</translation>
     </message>
     <message>
+        <source>Publishers</source>
+        <translation>Nhà phát hành</translation>
+    </message>
+    <message>
         <source>Connections History</source>
         <translation>Lịch sử kết nối</translation>
     </message>
@@ -6811,6 +7326,108 @@ A path added as a Program of its own stays apart.</source>
     <message>
         <source>Error at line %1: %2 (%3)</source>
         <translation>Lỗi tại dòng %1: %2 (%3)</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalField</name>
+    <message>
+        <source>Open VirusTotal Report</source>
+        <translation>Mở báo cáo VirusTotal</translation>
+    </message>
+    <message>
+        <source>Cannot read the file or it was changed meanwhile:</source>
+        <translation>Không thể đọc tệp hoặc tệp đã bị thay đổi trong lúc đó:</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>Đang kiểm tra…</translation>
+    </message>
+    <message>
+        <source>Up to 4 requests are sent per minute:
+the answer may come in a few minutes.</source>
+        <translation>Gửi tối đa 4 yêu cầu mỗi phút:
+phản hồi có thể đến sau vài phút.</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal about the file by its SHA-256: the file isn&apos;t sent.
+
+The current file at this path is checked, not the running process&apos;s image.
+The engines&apos; result is kept for 7 days: it isn&apos;t requested again earlier.</source>
+        <translation>Hỏi VirusTotal về tệp theo SHA-256: không gửi tệp.
+
+Tệp hiện tại ở đường dẫn này được kiểm tra, không phải ảnh của tiến trình đang chạy.
+Kết quả của các công cụ được lưu trong 7 ngày: không yêu cầu lại sớm hơn.</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalReport</name>
+    <message>
+        <source>No API key</source>
+        <translation>Không có khóa API</translation>
+    </message>
+    <message>
+        <source>Unknown to VirusTotal</source>
+        <translation>VirusTotal chưa biết tệp này</translation>
+    </message>
+    <message>
+        <source>API key is rejected</source>
+        <translation>Khóa API bị từ chối</translation>
+    </message>
+    <message>
+        <source>Request limit is exceeded</source>
+        <translation>Vượt quá giới hạn yêu cầu</translation>
+    </message>
+    <message>
+        <source>Check failed: no answer</source>
+        <translation>Kiểm tra không có phản hồi</translation>
+    </message>
+    <message>
+        <source>Try again after: %1</source>
+        <translation>Thử lại sau: %1</translation>
+    </message>
+    <message>
+        <source>The request is sent by FortFirewall.exe: it must be allowed</source>
+        <translation>Yêu cầu do FortFirewall.exe gửi: chương trình này phải được cho phép</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>Kiểm tra thất bại</translation>
+    </message>
+    <message>
+        <source>Cannot read the file</source>
+        <translation>Không thể đọc tệp</translation>
+    </message>
+    <message>
+        <source>Service requires the password</source>
+        <translation>Dịch vụ yêu cầu mật khẩu</translation>
+    </message>
+    <message>
+        <source>Not analyzed yet</source>
+        <translation>Chưa được phân tích</translation>
+    </message>
+    <message>
+        <source>Flagged by %1 of %2 engines</source>
+        <translation>%1/%2 công cụ phát hiện</translation>
+    </message>
+    <message>
+        <source>Enter the VirusTotal API key in the Options window</source>
+        <translation>Nhập khóa API VirusTotal trong cửa sổ &quot;Tùy chọn&quot;</translation>
+    </message>
+    <message>
+        <source>Error:</source>
+        <translation>Lỗi:</translation>
+    </message>
+    <message>
+        <source>Malicious: %1, suspicious: %2</source>
+        <translation>Độc hại: %1, đáng ngờ: %2</translation>
+    </message>
+    <message>
+        <source>Analyzed: %1</source>
+        <translation>Đã phân tích: %1</translation>
+    </message>
+    <message>
+        <source>Checked: %1</source>
+        <translation>Đã kiểm tra: %1</translation>
     </message>
 </context>
 <context>

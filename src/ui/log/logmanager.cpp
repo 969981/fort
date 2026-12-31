@@ -3,6 +3,7 @@
 #include <QLoggingCategory>
 
 #include <activity/activitymanager.h>
+#include <appinfo/appfilemanager.h>
 #include <conf/confappmanager.h>
 #include <conf/confmanager.h>
 #include <dns/dnsclientmanager.h>
@@ -23,9 +24,11 @@
 #include "logentryconn.h"
 #include "logentryflowclosed.h"
 #include "logentryflowtraf.h"
+#include "logentrypendingdecided.h"
 #include "logentryprocexit.h"
 #include "logentryprockill.h"
 #include "logentryprocnew.h"
+#include "logentryprocsign.h"
 #include "logentryprocstart.h"
 #include "logentrystattraf.h"
 #include "logentrytime.h"
@@ -196,6 +199,8 @@ bool LogManager::processLogEntry(LogBuffer *logBuffer, FortLogType logType)
         &LogManager::processLogEntryFlowClosed, // FORT_LOG_TYPE_FLOW_CLOSED
         &LogManager::processLogEntryProcStart, // FORT_LOG_TYPE_PROC_START
         &LogManager::processLogEntryProcExit, // FORT_LOG_TYPE_PROC_EXIT
+        &LogManager::processLogEntryProcSign, // FORT_LOG_TYPE_PROC_SIGN
+        &LogManager::processLogEntryPendingDecided, // FORT_LOG_TYPE_PENDING_DECIDED
     };
     static_assert(std::size(processFuncs) == FORT_LOG_TYPE_COUNT);
 
@@ -359,6 +364,8 @@ bool LogManager::processLogEntryProcStart(LogBuffer *logBuffer)
 
     activityManager()->logProcStart(procStartEntry);
 
+    appFileManager()->logProcStart(procStartEntry);
+
     return true;
 }
 
@@ -368,6 +375,28 @@ bool LogManager::processLogEntryProcExit(LogBuffer *logBuffer)
     logBuffer->readEntryProcPid(&procExitEntry);
 
     activityManager()->logProcExit(procExitEntry);
+
+    appFileManager()->logProcExit(procExitEntry);
+
+    return true;
+}
+
+bool LogManager::processLogEntryProcSign(LogBuffer *logBuffer)
+{
+    LogEntryProcSign procSignEntry;
+    logBuffer->readEntryProcSign(&procSignEntry);
+
+    appFileManager()->logProcSign(procSignEntry);
+
+    return true;
+}
+
+bool LogManager::processLogEntryPendingDecided(LogBuffer *logBuffer)
+{
+    LogEntryPendingDecided pendingDecidedEntry;
+    logBuffer->readEntryPendingDecided(&pendingDecidedEntry);
+
+    pendingConnManager()->logPendingDecided(pendingDecidedEntry);
 
     return true;
 }

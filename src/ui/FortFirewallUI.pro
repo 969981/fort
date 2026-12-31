@@ -12,6 +12,8 @@ SOURCES += \
     activity/activitylistens.cpp \
     activity/activitymanager.cpp \
     appinfo/appbasejob.cpp \
+    appinfo/appfilemanager.cpp \
+    appinfo/apphashjob.cpp \
     appinfo/appiconjob.cpp \
     appinfo/appinfo.cpp \
     appinfo/appinfocache.cpp \
@@ -20,9 +22,12 @@ SOURCES += \
     appinfo/appinfoutil.cpp \
     appinfo/appinfoworker.cpp \
     appinfo/appnamecache.cpp \
+    appinfo/apppathchecker.cpp \
+    appinfo/appsignutil.cpp \
     conf/addressgroup.cpp \
     conf/app.cpp \
     conf/bind.cpp \
+    conf/appfilepurge.cpp \
     conf/confappbackup.cpp \
     conf/confappmanager.cpp \
     conf/confappsql.cpp \
@@ -32,6 +37,7 @@ SOURCES += \
     conf/confmanagerbase.cpp \
     conf/confnamescache.cpp \
     conf/confproxymanager.cpp \
+    conf/confpublishermanager.cpp \
     conf/confmigration.cpp \
     conf/confrulemanager.cpp \
     conf/confscenariomanager.cpp \
@@ -45,6 +51,7 @@ SOURCES += \
     conf/inioptions.cpp \
     conf/presetrulesmanager.cpp \
     conf/proxy.cpp \
+    conf/publisher.cpp \
     conf/rule.cpp \
     conf/scenario.cpp \
     conf/speedlimit.cpp \
@@ -124,7 +131,6 @@ SOURCES += \
     form/controls/actioncheckbox.cpp \
     form/controls/allowtimebutton.cpp \
     form/controls/appinforow.cpp \
-    form/controls/appproductrow.cpp \
     form/controls/appstyle.cpp \
     form/controls/applinks.cpp \
     form/controls/checkspincombo.cpp \
@@ -137,6 +143,7 @@ SOURCES += \
     form/controls/focusablemenu.cpp \
     form/controls/formwindow.cpp \
     form/controls/headerbuttons.cpp \
+    form/controls/headerstate.cpp \
     form/controls/labelcolor.cpp \
     form/controls/labeldoublespin.cpp \
     form/controls/labelspin.cpp \
@@ -161,6 +168,7 @@ SOURCES += \
     form/controls/selector/icmpselector.cpp \
     form/controls/selector/maskselector.cpp \
     form/controls/selector/protocolselector.cpp \
+    form/controls/selector/publisherselector.cpp \
     form/controls/selector/ruleselector.cpp \
     form/controls/selector/terminatingruleselector.cpp \
     form/controls/selector/timeperiodselector.cpp \
@@ -236,7 +244,11 @@ SOURCES += \
     form/prog/appgroupsmenu.cpp \
     form/prog/appoptionmenu.cpp \
     form/prog/pages/progbasepage.cpp \
+    form/prog/pages/general/filechangefield.cpp \
+    form/prog/pages/general/filesignaturefield.cpp \
     form/prog/pages/general/networkpathfield.cpp \
+    form/prog/pages/general/publisherfield.cpp \
+    form/prog/pages/general/virustotalfield.cpp \
     form/prog/pages/proggeneralpage.cpp \
     form/prog/pages/progheaderbuttons.cpp \
     form/prog/pages/progmainpage.cpp \
@@ -249,9 +261,13 @@ SOURCES += \
     form/prog/programeditdialog.cpp \
     form/prog/programscontroller.cpp \
     form/prog/programswindow.cpp \
+    form/prog/putoffalerts.cpp \
     form/proxy/proxiescontroller.cpp \
     form/proxy/proxieswindow.cpp \
     form/proxy/proxyeditdialog.cpp \
+    form/publisher/publishereditdialog.cpp \
+    form/publisher/publisherscontroller.cpp \
+    form/publisher/publisherswindow.cpp \
     form/rule/filtereditdialog.cpp \
     form/rule/ruleeditdialog.cpp \
     form/rule/rulescontroller.cpp \
@@ -341,6 +357,7 @@ SOURCES += \
     model/pendingconncards.cpp \
     model/pendingconnsearchmodel.cpp \
     model/proxylistmodel.cpp \
+    model/publisherlistmodel.cpp \
     model/rulelistmodel.cpp \
     model/rulesetmodel.cpp \
     model/scenariolistmodel.cpp \
@@ -365,6 +382,7 @@ SOURCES += \
     rpc/confgroupmanagerrpc.cpp \
     rpc/confmanagerrpc.cpp \
     rpc/confproxymanagerrpc.cpp \
+    rpc/confpublishermanagerrpc.cpp \
     rpc/confrulemanagerrpc.cpp \
     rpc/confscenariomanagerrpc.cpp \
     rpc/confspeedlimitmanagerrpc.cpp \
@@ -384,6 +402,7 @@ SOURCES += \
     rpc/statconnmanagerrpc.cpp \
     rpc/statmanagerrpc.cpp \
     rpc/taskmanagerrpc.cpp \
+    rpc/virustotalmanagerrpc.cpp \
     rpc/windowmanagerfake.cpp \
     stat/conntrafids.cpp \
     stat/conntrafmanager.cpp \
@@ -391,6 +410,7 @@ SOURCES += \
     stat/deleteappconnsjob.cpp \
     stat/deleteconnidsjob.cpp \
     stat/deleteconnjob.cpp \
+    stat/deleteflowconnsjob.cpp \
     stat/deletetimedoutconnsjob.cpp \
     stat/logconnjob.cpp \
     stat/logpendingconnjob.cpp \
@@ -516,13 +536,20 @@ SOURCES += \
     util/worker/workerjob.cpp \
     util/worker/workermanager.cpp \
     util/worker/workerobject.cpp \
-    util/zipwriter.cpp
+    util/zipwriter.cpp \
+    virustotal/virustotalcache.cpp \
+    virustotal/virustotallimiter.cpp \
+    virustotal/virustotalmanager.cpp \
+    virustotal/virustotalreport.cpp \
+    virustotal/virustotalutil.cpp
 
 HEADERS += \
     activity/activity_types.h \
     activity/activitylistens.h \
     activity/activitymanager.h \
     appinfo/appbasejob.h \
+    appinfo/appfilemanager.h \
+    appinfo/apphashjob.h \
     appinfo/appiconjob.h \
     appinfo/appinfo.h \
     appinfo/appinfocache.h \
@@ -531,9 +558,12 @@ HEADERS += \
     appinfo/appinfoutil.h \
     appinfo/appinfoworker.h \
     appinfo/appnamecache.h \
+    appinfo/apppathchecker.h \
+    appinfo/appsignutil.h \
     conf/addressgroup.h \
     conf/app.h \
     conf/bind.h \
+    conf/appfilepurge.h \
     conf/confappbackup.h \
     conf/confappmanager.h \
     conf/confappsql.h \
@@ -543,6 +573,7 @@ HEADERS += \
     conf/confmanagerbase.h \
     conf/confnamescache.h \
     conf/confproxymanager.h \
+    conf/confpublishermanager.h \
     conf/confmigration.h \
     conf/confrulemanager.h \
     conf/confscenariomanager.h \
@@ -558,6 +589,7 @@ HEADERS += \
     conf/inioptions.h \
     conf/presetrulesmanager.h \
     conf/proxy.h \
+    conf/publisher.h \
     conf/rule.h \
     conf/scenario.h \
     conf/speedlimit.h \
@@ -638,7 +670,6 @@ HEADERS += \
     form/controls/actioncheckbox.h \
     form/controls/allowtimebutton.h \
     form/controls/appinforow.h \
-    form/controls/appproductrow.h \
     form/controls/appstyle.h \
     form/controls/applinks.h \
     form/controls/checkspincombo.h \
@@ -651,6 +682,7 @@ HEADERS += \
     form/controls/focusablemenu.h \
     form/controls/formwindow.h \
     form/controls/headerbuttons.h \
+    form/controls/headerstate.h \
     form/controls/labelcolor.h \
     form/controls/labeldoublespin.h \
     form/controls/labelspin.h \
@@ -675,6 +707,7 @@ HEADERS += \
     form/controls/selector/icmpselector.h \
     form/controls/selector/maskselector.h \
     form/controls/selector/protocolselector.h \
+    form/controls/selector/publisherselector.h \
     form/controls/selector/ruleselector.h \
     form/controls/selector/terminatingruleselector.h \
     form/controls/selector/timeperiodselector.h \
@@ -751,7 +784,11 @@ HEADERS += \
     form/prog/appgroupsmenu.h \
     form/prog/appoptionmenu.h \
     form/prog/pages/progbasepage.h \
+    form/prog/pages/general/filechangefield.h \
+    form/prog/pages/general/filesignaturefield.h \
     form/prog/pages/general/networkpathfield.h \
+    form/prog/pages/general/publisherfield.h \
+    form/prog/pages/general/virustotalfield.h \
     form/prog/pages/proggeneralpage.h \
     form/prog/pages/progheaderbuttons.h \
     form/prog/pages/progmainpage.h \
@@ -764,9 +801,13 @@ HEADERS += \
     form/prog/programeditdialog.h \
     form/prog/programscontroller.h \
     form/prog/programswindow.h \
+    form/prog/putoffalerts.h \
     form/proxy/proxiescontroller.h \
     form/proxy/proxieswindow.h \
     form/proxy/proxyeditdialog.h \
+    form/publisher/publishereditdialog.h \
+    form/publisher/publisherscontroller.h \
+    form/publisher/publisherswindow.h \
     form/rule/filtereditdialog.h \
     form/rule/ruleeditdialog.h \
     form/rule/rulescontroller.h \
@@ -819,11 +860,13 @@ HEADERS += \
     log/logentryconn.h \
     log/logentryflowclosed.h \
     log/logentryflowtraf.h \
+    log/logentrypendingdecided.h \
     log/logentryproc.h \
     log/logentryprocexit.h \
     log/logentryprockill.h \
     log/logentryprocnew.h \
     log/logentryprocpath.h \
+    log/logentryprocsign.h \
     log/logentryprocstart.h \
     log/logentrystattraf.h \
     log/logentrytime.h \
@@ -866,6 +909,7 @@ HEADERS += \
     model/pendingconncards.h \
     model/pendingconnsearchmodel.h \
     model/proxylistmodel.h \
+    model/publisherlistmodel.h \
     model/rulelistmodel.h \
     model/rulesetmodel.h \
     model/scenariolistmodel.h \
@@ -893,6 +937,7 @@ HEADERS += \
     rpc/confgroupmanagerrpc.h \
     rpc/confmanagerrpc.h \
     rpc/confproxymanagerrpc.h \
+    rpc/confpublishermanagerrpc.h \
     rpc/confrulemanagerrpc.h \
     rpc/confscenariomanagerrpc.h \
     rpc/confspeedlimitmanagerrpc.h \
@@ -912,6 +957,7 @@ HEADERS += \
     rpc/statconnmanagerrpc.h \
     rpc/statmanagerrpc.h \
     rpc/taskmanagerrpc.h \
+    rpc/virustotalmanagerrpc.h \
     rpc/windowmanagerfake.h \
     stat/conntrafflow.h \
     stat/conntrafids.h \
@@ -920,6 +966,7 @@ HEADERS += \
     stat/deleteappconnsjob.h \
     stat/deleteconnidsjob.h \
     stat/deleteconnjob.h \
+    stat/deleteflowconnsjob.h \
     stat/deletetimedoutconnsjob.h \
     stat/logconnjob.h \
     stat/logpendingconnjob.h \
@@ -1068,7 +1115,12 @@ HEADERS += \
     util/worker/workerjob.h \
     util/worker/workermanager.h \
     util/worker/workerobject.h \
-    util/zipwriter.h
+    util/zipwriter.h \
+    virustotal/virustotalcache.h \
+    virustotal/virustotallimiter.h \
+    virustotal/virustotalmanager.h \
+    virustotal/virustotalreport.h \
+    virustotal/virustotalutil.h
 
 # Icons, flags
 include(../assets/fort_assets.pri)
@@ -1085,14 +1137,16 @@ OTHER_FILES += \
     dns/migrations/*.sql \
     stat/migrations/block/*.sql \
     stat/migrations/conn/*.sql \
-    stat/migrations/traf/*.sql
+    stat/migrations/traf/*.sql \
+    virustotal/migrations/*.sql
 
 RESOURCES += \
     activity/activity_migrations.qrc \
     appinfo/appinfo_migrations.qrc \
     conf/conf_migrations.qrc \
     dns/dns_migrations.qrc \
-    stat/stat_migrations.qrc
+    stat/stat_migrations.qrc \
+    virustotal/virustotal_migrations.qrc
 
 # DNS
 OTHER_FILES += dns/data/*.json

@@ -7,6 +7,7 @@
 
 #include "fortcnf_conf.h"
 #include "fortdev.h"
+#include "fortps_file.h"
 #include "fortthr.h"
 #include "fortutl.h"
 
@@ -15,9 +16,11 @@ typedef BOOL fort_pending_packet_done_func(void *ctx, PCFORT_PENDING_PACKET pkt)
 typedef struct fort_pending_walk
 {
     UCHAR reauth : 1; /* reauthorize the done packets' connections, else block them */
+    UCHAR log_decided : 1; /* log the done packets as decided by the driver itself */
 
     /* The decision kept for their reauthorization: FORT_CONN_REASON_ASK_ALLOWED (allow once),
-     * FORT_CONN_REASON_ASK_BLOCKED or FORT_CONN_REASON_ASK_TIMEOUT, else 0 */
+     * FORT_CONN_REASON_ASK_BLOCKED, FORT_CONN_REASON_ASK_TIMEOUT or
+     * FORT_CONN_REASON_PUBLISHER_PENDING, else 0 */
     UCHAR reason;
 
     fort_pending_packet_done_func *done_func;
@@ -28,11 +31,22 @@ typedef struct fort_pending_walk
 
 typedef const FORT_PENDING_WALK *PCFORT_PENDING_WALK;
 
+typedef struct fort_pending_procs_ctx
+{
+    UINT32 count;
+
+    PCFORT_PROC_PUBLISHER procs;
+} FORT_PENDING_PROCS_CTX, *PFORT_PENDING_PROCS_CTX;
+
+typedef const FORT_PENDING_PROCS_CTX *PCFORT_PENDING_PROCS_CTX;
+
 typedef struct fort_pending_reauth_ctx
 {
     FORT_CONF_FLAGS conf_flags;
 
     PFORT_CONF_REF conf_ref;
+
+    PCFORT_PENDING_PROCS_CTX procs; /* of the processes' file checks */
 } FORT_PENDING_REAUTH_CTX, *PFORT_PENDING_REAUTH_CTX;
 
 typedef const FORT_PENDING_REAUTH_CTX *PCFORT_PENDING_REAUTH_CTX;
@@ -72,6 +86,8 @@ FORT_API void fort_pending_packet_conn_set(PFORT_PENDING_PACKET pkt, PCFORT_CONF
 {
     pkt->app_asked = (UCHAR) conn->app_asked;
     pkt->inbound = (UCHAR) conn->inbound;
+    pkt->publisher_pended = (UCHAR) (conn->file_unknown && !conn->ask_to_connect);
+    pkt->inherited = (UCHAR) conn->inherited;
     pkt->process_id = conn->process_id;
     pkt->flow_id = conn->flow_id;
 
@@ -128,6 +144,10 @@ static void fort_pending_app_state_add(
 {
     state->flow_pended |= (pkt->flow_id == flow_id);
 
+    /* The silent ones wait for the file's check, not for the user: they aren't limited per App */
+    if (pkt->publisher_pended)
+        return;
+
     if (pkt->inbound) {
         state->inbound_count++;
     } else {
@@ -163,13 +183,16 @@ static FORT_PENDING_APP_STATE fort_pending_app_state_locked(
     return state;
 }
 
-static BOOL fort_pending_conn_pended_locked(
-        PFORT_PENDING pending, PCFORT_CONF_META_CONN conn, PFORT_PSNAME_NODE ps_name)
+static BOOL fort_pending_conn_pended_locked(PFORT_PENDING pending, PCFORT_CONF_META_CONN conn,
+        PFORT_PSNAME_NODE ps_name, BOOL app_limited)
 {
     const FORT_PENDING_APP_STATE state = fort_pending_app_state_locked(pending, conn, ps_name);
 
     if (state.flow_pended)
         return TRUE;
+
+    if (!app_limited)
+        return FALSE;
 
     /* Check the App's Limits */
     return conn->inbound ? state.inbound_count >= FORT_PENDING_APP_INBOUND_COUNT_MAX
@@ -262,23 +285,71 @@ static void fort_pending_decided_flow_remove_locked(PFORT_PENDING pending, UINT3
     pending->decided_flow_count = (UINT16) (count - 1);
 }
 
+static BOOL fort_pending_procs_listed(PCFORT_PENDING_PROCS_CTX pc, UINT32 process_id)
+{
+    for (UINT32 i = 0; i < pc->count; ++i) {
+        if (pc->procs[i].process_id == process_id)
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+static BOOL fort_pending_packet_file_checked(void *ctx, PCFORT_PENDING_PACKET pkt)
+{
+    PCFORT_PENDING_PROCS_CTX pc = ctx;
+
+    return pkt->publisher_pended && fort_pending_procs_listed(pc, pkt->process_id);
+}
+
+static NTSTATUS fort_pending_check_proc_file(PCFORT_CONF_META_CONN conn, PCFORT_PENDING_PACKET pkt)
+{
+    if (!conn->file_unknown)
+        return STATUS_SUCCESS;
+
+    PFORT_PSTREE ps_tree = &fort_device()->ps_tree;
+
+    /* The process's file is checked meanwhile: its checking reauthorizes only the pended ones */
+    if (fort_pstree_proc_file_checked(
+                ps_tree, conn->process_id, conn->app.data.app_id, /*app_file=*/NULL))
+        return STATUS_RETRY;
+
+    /* The exited process's file isn't checked and its exit has blocked the pended ones: drop, the
+     * asked one waits for the user */
+    if (fort_pstree_proc_closed(ps_tree, conn->process_id)) {
+        return pkt->publisher_pended ? STATUS_ALREADY_REGISTERED : STATUS_SUCCESS;
+    }
+
+    /* Nothing would end the wait: the requested check has failed or was for another Program */
+    if (!fort_pstree_proc_file_requested(ps_tree, conn->process_id))
+        return STATUS_REQUEST_ABORTED;
+
+    return STATUS_SUCCESS;
+}
+
 static NTSTATUS fort_pending_add_packet_locked(PFORT_PENDING pending, PCFORT_CALLOUT_ARG ca,
         PCFORT_CONF_META_CONN conn, PFORT_PENDING_PACKET pkt)
 {
+    NTSTATUS status;
+
     /* The closing device clears the flag before the pending packets: the one added later isn't
      * decided by the next master */
-    if (fort_device_flag(&fort_device()->conf, FORT_DEVICE_IS_OPENED) == 0)
+    if (!fort_device_opened())
         return STATUS_DEVICE_NOT_CONNECTED;
+
+    status = fort_pending_check_proc_file(conn, pkt);
+    if (!NT_SUCCESS(status))
+        return status;
 
     /* Check the Limits */
     if (pending->packet_count >= FORT_PENDING_PACKET_COUNT_MAX)
         return STATUS_INSUFFICIENT_RESOURCES;
 
-    if (fort_pending_conn_pended_locked(pending, conn, pkt->ps_name))
+    if (fort_pending_conn_pended_locked(
+                pending, conn, pkt->ps_name, /*app_limited=*/!pkt->publisher_pended))
         return STATUS_ALREADY_REGISTERED;
 
-    const NTSTATUS status =
-            FwpsPendOperation0(ca->inMetaValues->completionHandle, &pkt->completion_context);
+    status = FwpsPendOperation0(ca->inMetaValues->completionHandle, &pkt->completion_context);
     if (!NT_SUCCESS(status))
         return status;
 
@@ -342,10 +413,14 @@ static void fort_pending_walk(PFORT_PENDING pending, PFORT_PENDING_WALK walk)
     KeReleaseInStackQueuedSpinLock(&lock_queue);
 }
 
-static BOOL fort_pending_packet_inject(PFORT_PENDING_PACKET pkt)
+static BOOL fort_pending_packet_inject(PCFORT_PENDING_WALK walk, PFORT_PENDING_PACKET pkt)
 {
     if (pkt->io.netBufList == NULL)
         return FALSE; /* not cloned */
+
+    if (walk->reason == FORT_CONN_REASON_PUBLISHER_PENDING) {
+        pkt->io.flags |= FORT_PACKET_FILE_CHECKED;
+    }
 
     return NT_SUCCESS(fort_packet_inject(&pkt->io));
 }
@@ -363,6 +438,15 @@ static void fort_pending_packet_log_conn(PCFORT_PENDING_WALK walk, PFORT_PENDING
             pkt->conn_log_len, walk->reason);
 }
 
+/* The service's pending connection is decided without it */
+static void fort_pending_packet_log_decided(PCFORT_PENDING_WALK walk, PCFORT_PENDING_PACKET pkt)
+{
+    if (!walk->log_decided)
+        return;
+
+    fort_buffer_pending_decided_write(&fort_device()->buffer, pkt->flow_id);
+}
+
 static void fort_pending_packets_complete(PCFORT_PENDING_WALK walk)
 {
     PFORT_PENDING_PACKET pkt = walk->packets;
@@ -373,8 +457,10 @@ static void fort_pending_packets_complete(PCFORT_PENDING_WALK walk)
         /* Reauthorize the connection */
         FwpsCompleteOperation0(pkt->completion_context, NULL);
 
+        fort_pending_packet_log_decided(walk, pkt);
+
         /* Re-inject the cloned packet, it's checked again */
-        if (!(walk->reauth && fort_pending_packet_inject(pkt))) {
+        if (!(walk->reauth && fort_pending_packet_inject(walk, pkt))) {
             fort_pending_packet_log_conn(walk, pkt);
             fort_pending_packet_free(pkt);
         }
@@ -649,6 +735,21 @@ FORT_API NTSTATUS fort_pending_complete_proc(PFORT_PENDING pending, UINT32 proce
     return fort_pending_complete_walk(pending, &walk);
 }
 
+static BOOL fort_pending_packet_proc_file(void *ctx, PCFORT_PENDING_PACKET pkt)
+{
+    return pkt->publisher_pended && fort_pending_packet_proc(ctx, pkt);
+}
+
+FORT_API void fort_pending_block_proc_file(PFORT_PENDING pending, UINT32 process_id)
+{
+    FORT_PENDING_WALK walk = {
+        .done_func = &fort_pending_packet_proc_file,
+        .ctx = &process_id,
+    };
+
+    fort_pending_complete_walk(pending, &walk);
+}
+
 FORT_API NTSTATUS fort_pending_allow_flows(
         PFORT_PENDING pending, const UINT64 *flow_ids, UINT16 count)
 {
@@ -670,7 +771,7 @@ FORT_API NTSTATUS fort_pending_timeout_flows(
     return fort_pending_complete_listed(pending, walk, flow_ids, count);
 }
 
-static UCHAR fort_pending_flow_take_reason_locked(PFORT_PENDING pending, UINT64 flow_id)
+static UCHAR fort_pending_flow_reason_locked(PFORT_PENDING pending, UINT64 flow_id, BOOL take)
 {
     UINT32 index;
     PFORT_PENDING_DECIDED_FLOW flow =
@@ -680,6 +781,9 @@ static UCHAR fort_pending_flow_take_reason_locked(PFORT_PENDING pending, UINT64 
         return FORT_CONN_REASON_UNKNOWN;
 
     const UCHAR reason = flow->reason;
+
+    if (!take)
+        return reason;
 
     /* The connection's next reauthorizations find its origin till the expiration */
     if (fort_flow_origin_kept(&flow->origin)) {
@@ -691,7 +795,7 @@ static UCHAR fort_pending_flow_take_reason_locked(PFORT_PENDING pending, UINT64 
     return reason;
 }
 
-FORT_API UCHAR fort_pending_flow_take_reason(PFORT_PENDING pending, UINT64 flow_id)
+FORT_API UCHAR fort_pending_flow_reason(PFORT_PENDING pending, UINT64 flow_id, BOOL take)
 {
     if (!fort_pending_has_decided_flows(pending))
         return FORT_CONN_REASON_UNKNOWN;
@@ -701,7 +805,7 @@ FORT_API UCHAR fort_pending_flow_take_reason(PFORT_PENDING pending, UINT64 flow_
     KLOCK_QUEUE_HANDLE lock_queue;
     KeAcquireInStackQueuedSpinLock(&pending->lock, &lock_queue);
 
-    reason = fort_pending_flow_take_reason_locked(pending, flow_id);
+    reason = fort_pending_flow_reason_locked(pending, flow_id, take);
 
     KeReleaseInStackQueuedSpinLock(&lock_queue);
 
@@ -742,11 +846,36 @@ FORT_API BOOL fort_pending_conn_pended(PFORT_PENDING pending, PCFORT_CONF_META_C
     KeAcquireInStackQueuedSpinLock(&pending->lock, &lock_queue);
 
     /* The App's name isn't interned yet */
-    pended = fort_pending_conn_pended_locked(pending, conn, /*ps_name=*/NULL);
+    pended = fort_pending_conn_pended_locked(pending, conn, /*ps_name=*/NULL, /*app_limited=*/TRUE);
 
     KeReleaseInStackQueuedSpinLock(&lock_queue);
 
     return pended;
+}
+
+/* Finds the Program by the path, then by the process's file, if it's needed: FALSE, when the file
+ * isn't checked yet. The file's last check for any Program decides, as it decides the
+ * reauthorization: a Program added for the asked connection doesn't wait for its own check */
+static BOOL fort_pending_packet_app_find(
+        PFORT_CONF_REF conf_ref, PCFORT_PENDING_PACKET pkt, PFORT_CONF_APP_FIND_RESULT app)
+{
+    PCFORT_CONF conf = &conf_ref->conf;
+
+    const FORT_APP_PATH path = fort_psname_path(pkt->ps_name);
+
+    *app = fort_conf_app_find(conf, &path, fort_conf_exe_find, conf_ref);
+
+    if (!fort_conf_app_file_needed(conf, &app->data, pkt->inherited))
+        return TRUE;
+
+    FORT_APP_FILE file = { 0 };
+
+    if (!fort_pstree_proc_file_answered(&fort_device()->ps_tree, pkt->process_id, &file))
+        return FALSE;
+
+    *app = fort_conf_app_file_find(conf, &path, *app, file);
+
+    return TRUE;
 }
 
 static BOOL fort_pending_packet_decided(void *ctx, PCFORT_PENDING_PACKET pkt)
@@ -766,35 +895,74 @@ static BOOL fort_pending_packet_decided(void *ctx, PCFORT_PENDING_PACKET pkt)
     if (!pkt->app_asked)
         return FALSE;
 
-    const FORT_APP_PATH path = fort_psname_path(pkt->ps_name);
-
-    const FORT_CONF_APP_FIND_RESULT app =
-            fort_conf_app_find(&conf_ref->conf, &path, fort_conf_exe_find, conf_ref);
+    FORT_CONF_APP_FIND_RESULT app;
+    if (!fort_pending_packet_app_find(conf_ref, pkt, &app))
+        return FALSE;
 
     return !(fort_conf_app_asked(rc->conf_flags, app.data) || app.data.flags.ask);
 }
 
-FORT_API void fort_pending_reauth(PFORT_PENDING pending)
+static BOOL fort_pending_packet_procs_decided(void *ctx, PCFORT_PENDING_PACKET pkt)
+{
+    PCFORT_PENDING_REAUTH_CTX rc = ctx;
+
+    return fort_pending_procs_listed(rc->procs, pkt->process_id)
+            && fort_pending_packet_decided(ctx, pkt);
+}
+
+/* Reauthorizes the decided connections */
+static void fort_pending_reauth_walk(PFORT_PENDING pending,
+        fort_pending_packet_done_func *done_func, PCFORT_PENDING_PROCS_CTX procs)
 {
     PFORT_DEVICE_CONF device_conf = &fort_device()->conf;
 
     FORT_PENDING_REAUTH_CTX rc = {
         .conf_flags = fort_device_conf_flags(device_conf),
         .conf_ref = fort_conf_ref_take(device_conf),
+        .procs = procs,
     };
 
     FORT_PENDING_WALK walk = {
         .reauth = TRUE,
-        .done_func = &fort_pending_packet_decided,
+        .log_decided = TRUE,
+        .done_func = done_func,
         .ctx = &rc,
     };
 
-    /* Reauthorize the decided connections */
     fort_pending_complete_walk(pending, &walk);
 
     if (rc.conf_ref != NULL) {
         fort_conf_ref_put(device_conf, rc.conf_ref);
     }
+}
+
+FORT_API void fort_pending_reauth(PFORT_PENDING pending)
+{
+    fort_pending_reauth_walk(pending, &fort_pending_packet_decided, /*procs=*/NULL);
+}
+
+FORT_API NTSTATUS fort_pending_complete_procs_file(
+        PFORT_PENDING pending, PCFORT_PROC_PUBLISHER procs, UINT32 count)
+{
+    FORT_PENDING_PROCS_CTX pc = {
+        .count = count,
+        .procs = procs,
+    };
+
+    FORT_PENDING_WALK walk = {
+        .reauth = TRUE,
+        .reason = FORT_CONN_REASON_PUBLISHER_PENDING,
+        .done_func = &fort_pending_packet_file_checked,
+        .ctx = &pc,
+    };
+
+    /* Reauthorize the processes' pended connections */
+    const NTSTATUS status = fort_pending_complete_walk(pending, &walk);
+
+    /* Reauthorize the asked ones decided by their processes' files */
+    fort_pending_reauth_walk(pending, &fort_pending_packet_procs_decided, &pc);
+
+    return status;
 }
 
 static PFORT_PENDING_PACKET fort_pending_flow_packet_locked(PFORT_PENDING pending, UINT64 flow_id)

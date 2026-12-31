@@ -295,6 +295,35 @@ También hay que permitir el programa servidor que esté en el Localhost.</trans
     </message>
 </context>
 <context>
+    <name>AppInfo</name>
+    <message>
+        <source>Unsigned</source>
+        <translation>Sin firma</translation>
+    </message>
+    <message>
+        <source>Valid Signature</source>
+        <translation>Firma válida</translation>
+    </message>
+    <message>
+        <source>Invalid Signature</source>
+        <translation>Firma no válida</translation>
+    </message>
+    <message>
+        <source>Untrusted Signature</source>
+        <translation>Firma no confiable</translation>
+    </message>
+    <message>
+        <source>Signature Error</source>
+        <translation>Error de firma</translation>
+    </message>
+    <message>
+        <source>On a drive without the NTFS change journal (e.g. a USB flash drive),
+an overwritten file of the same size and modification time isn&apos;t noticed.</source>
+        <translation>En una unidad sin el diario de cambios de NTFS (p. ej., una memoria USB),
+no se detecta un archivo sobrescrito con el mismo tamaño y la misma hora de modificación.</translation>
+    </message>
+</context>
+<context>
     <name>AppInfoRow</name>
     <message>
         <source>Copy Path</source>
@@ -303,6 +332,14 @@ También hay que permitir el programa servidor que esté en el Localhost.</trans
     <message>
         <source>Open Folder</source>
         <translation>Abrir Carpeta</translation>
+    </message>
+    <message>
+        <source>No Publisher</source>
+        <translation>Sin editor</translation>
+    </message>
+    <message>
+        <source>Publisher by the file&apos;s version info</source>
+        <translation>Editor según la información de versión del archivo</translation>
     </message>
 </context>
 <context>
@@ -391,8 +428,16 @@ También hay que permitir el programa servidor que esté en el Localhost.</trans
         <translation>Zonas</translation>
     </message>
     <message>
+        <source>Publisher</source>
+        <translation>Editor</translation>
+    </message>
+    <message>
         <source>Notes</source>
         <translation>Notas</translation>
+    </message>
+    <message>
+        <source>By the trusted publisher, else asked</source>
+        <translation>Por el editor de confianza; si no, se pregunta</translation>
     </message>
     <message>
         <source>Allowed Zones:</source>
@@ -454,17 +499,6 @@ También hay que permitir el programa servidor que esté en el Localhost.</trans
     </message>
 </context>
 <context>
-    <name>AppProductRow</name>
-    <message>
-        <source>No Publisher</source>
-        <translation>Sin editor</translation>
-    </message>
-    <message>
-        <source>Publisher by the file&apos;s version info</source>
-        <translation>Editor según la información de versión del archivo</translation>
-    </message>
-</context>
-<context>
     <name>AppStatModel</name>
     <message>
         <source>All</source>
@@ -510,16 +544,16 @@ También hay que permitir el programa servidor que esté en el Localhost.</trans
         <translation>No es posible importar la copia de seguridad</translation>
     </message>
     <message>
+        <source>Only new Programs will be added after successful import. Continue?</source>
+        <translation>Solo se añadirán los nuevos programas después de una importación exitosa. ¿Continuar?</translation>
+    </message>
+    <message>
         <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
 
 Make sure that you have a fresh backup.</source>
         <translation>Todas las opciones, los programas y las estadísticas (si se exportaron) serán reemplazados después de la importación exitosa. ¿Continuar?
 
 Asegúrese de tener una copia de seguridad reciente.</translation>
-    </message>
-    <message>
-        <source>Only new Programs will be added after successful import. Continue?</source>
-        <translation>Solo se añadirán los nuevos programas después de una importación exitosa. ¿Continuar?</translation>
     </message>
 </context>
 <context>
@@ -1121,6 +1155,22 @@ Si está desactivado, se bloquean las conexiones UDP de los programas a Internet
         <translation>Relé de proxy de un programa desconocido</translation>
     </message>
     <message>
+        <source>Program&apos;s publisher mismatch</source>
+        <translation>El editor del Programa no coincide</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file changed</source>
+        <translation>Archivo del Programa cambiado</translation>
+    </message>
+    <message>
+        <source>Program&apos;s file unverified</source>
+        <translation>Archivo del Programa no verificable</translation>
+    </message>
+    <message>
+        <source>Paused till the process&apos;s file is checked</source>
+        <translation>En pausa hasta que se compruebe el archivo del proceso</translation>
+    </message>
+    <message>
         <source>Not bound to its interface</source>
         <translation>No vinculada a su interfaz</translation>
     </message>
@@ -1187,6 +1237,26 @@ Si está desactivado, se bloquean las conexiones UDP de los programas a Internet
     <message>
         <source>IPv6 isn&apos;t proxied with the &quot;Proxy IPv6&quot; option off</source>
         <translation>IPv6 no pasa por el proxy con la opción &quot;Proxy para IPv6&quot; desactivada</translation>
+    </message>
+    <message>
+        <source>Accept the file&apos;s change in the Program&apos;s window to allow it</source>
+        <translation>Acepte el cambio del archivo en la ventana del Programa para permitirlo</translation>
+    </message>
+    <message>
+        <source>The process&apos;s file can&apos;t be verified: it&apos;s open for writing, replaced, not readable by the Service, its signature can&apos;t be checked or its check timed out</source>
+        <translation>El archivo del proceso no se puede verificar: está abierto para escritura, fue reemplazado, el Servicio no puede leerlo, no se puede comprobar su firma o su comprobación agotó el tiempo</translation>
+    </message>
+    <message>
+        <source>Restart the program to check its file again</source>
+        <translation>Reinicie el programa para comprobar su archivo de nuevo</translation>
+    </message>
+    <message>
+        <source>Expected publisher: %1</source>
+        <translation>Editor esperado: %1</translation>
+    </message>
+    <message>
+        <source>The file isn&apos;t signed, is signed by another publisher or by the same one with another root certificate</source>
+        <translation>El archivo no está firmado, está firmado por otro editor o por el mismo con otro certificado raíz</translation>
     </message>
     <message>
         <source>E.g. the connection came to the address of another interface, the program&apos;s
@@ -1703,6 +1773,75 @@ Solo con la regla NRPT de arriba</translation>
     </message>
 </context>
 <context>
+    <name>FileChangeField</name>
+    <message>
+        <source>Accept</source>
+        <extracomment>Accept the file&apos;s change</extracomment>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Save the changed file as the program&apos;s one:
+without it the program alerts again</source>
+        <translation>Guardar el archivo cambiado como el del programa:
+sin esto el programa vuelve a generar una alerta</translation>
+    </message>
+    <message>
+        <source>another publisher</source>
+        <translation>otro editor</translation>
+    </message>
+    <message>
+        <source>not found or not accessible</source>
+        <translation>no encontrado o no accesible</translation>
+    </message>
+    <message>
+        <source>can&apos;t be verified</source>
+        <translation>no se puede verificar</translation>
+    </message>
+    <message>
+        <source>The program&apos;s other changed files alert one by one.
+To accept them all at once, check &quot;Accept all the files&apos; changes&quot;
+on the &quot;More&quot; tab.</source>
+        <translation>Los demás archivos cambiados del programa generan alertas uno a uno.
+Para aceptarlos todos a la vez, marque «Aceptar los cambios de todos los archivos»
+en la pestaña «Más».</translation>
+    </message>
+    <message>
+        <source>older version</source>
+        <translation>versión anterior</translation>
+    </message>
+    <message>
+        <source>not signed</source>
+        <translation>sin firmar</translation>
+    </message>
+    <message>
+        <source>publisher changed</source>
+        <translation>editor cambiado</translation>
+    </message>
+    <message>
+        <source>other content</source>
+        <translation>otro contenido</translation>
+    </message>
+    <message>
+        <source>Updated: %1 → %2, %3</source>
+        <translation>Actualizado: %1 → %2, %3</translation>
+    </message>
+</context>
+<context>
+    <name>FileSignatureField</name>
+    <message>
+        <source>Add the publisher…</source>
+        <translation>Añadir el editor…</translation>
+    </message>
+    <message>
+        <source>%1 (another root)</source>
+        <translation>%1 (otra raíz)</translation>
+    </message>
+    <message>
+        <source>Root Certificate: %1</source>
+        <translation>Certificado raíz: %1</translation>
+    </message>
+</context>
+<context>
     <name>FilterEditDialog</name>
     <message>
         <source>Action:</source>
@@ -1953,8 +2092,44 @@ una ruta con espacios o símbolos, entre comillas</translation>
         <translation>El resultado del controlador puede diferir: depende de los nombres de host de la IP remota (los filtros host() y las Zonas de hosts). Introduzca el nombre de host para simularlos.</translation>
     </message>
     <message>
+        <source>The Publisher and File Changed aren&apos;t taken into account: the driver doesn&apos;t check the file in this case.</source>
+        <translation>El editor y el cambio del archivo no se tienen en cuenta: el controlador no comprueba el archivo en este caso.</translation>
+    </message>
+    <message>
+        <source>The file is being checked: simulate again to get the result by its check.</source>
+        <translation>El archivo se está comprobando: simule de nuevo para obtener el resultado según su comprobación.</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>No comprobado</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Aún no comprobado</translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation>No verificable</translation>
+    </message>
+    <message>
+        <source>No publisher</source>
+        <translation>Sin editor</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>Cambiado</translation>
+    </message>
+    <message>
+        <source>Trusted publisher: %1</source>
+        <translation>Editor de confianza: %1</translation>
+    </message>
+    <message>
         <source>Not found</source>
         <translation>No encontrado</translation>
+    </message>
+    <message>
+        <source>Rejected</source>
+        <translation>Rechazado</translation>
     </message>
     <message>
         <source>Connection</source>
@@ -1975,6 +2150,22 @@ una ruta con espacios o símbolos, entre comillas</translation>
     <message>
         <source>Program with &quot;Rules inheritance&quot;</source>
         <translation>Programa con &quot;Herencia de reglas&quot;</translation>
+    </message>
+    <message>
+        <source>Publisher:</source>
+        <translation>Editor:</translation>
+    </message>
+    <message>
+        <source>The publisher of the process&apos;s file. By default it&apos;s of the file&apos;s signature, as the Service checks it.</source>
+        <translation>El editor del archivo del proceso. De forma predeterminada es el de la firma del archivo, como lo comprueba el Servicio.</translation>
+    </message>
+    <message>
+        <source>File Changed:</source>
+        <translation>Archivo cambiado:</translation>
+    </message>
+    <message>
+        <source>Whether the process&apos;s file differs from its Program&apos;s snapshot or can&apos;t be verified (e.g. it&apos;s open for writing). By default it&apos;s checked as by the Service.</source>
+        <translation>Si el archivo del proceso difiere de la instantánea de su Programa o no se puede verificar (p. ej., está abierto para escritura). De forma predeterminada se comprueba como lo hace el Servicio.</translation>
     </message>
     <message>
         <source>Direction:</source>
@@ -2065,12 +2256,32 @@ Sin el Servicio se filtra como las de los demás programas.</translation>
         <translation>Zona:</translation>
     </message>
     <message>
+        <source>File:</source>
+        <translation>Archivo:</translation>
+    </message>
+    <message>
         <source>Program:</source>
         <translation>Programa:</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
         <translation>Simulador de filtros</translation>
+    </message>
+    <message>
+        <source>The File&apos;s</source>
+        <translation>Del archivo</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Sí</translation>
     </message>
     <message>
         <source>Inbound</source>
@@ -3673,6 +3884,10 @@ después cambia a &quot;Solicitar conexión&quot; (Desactivado: sin límite)</tr
         <translation>Tiempo de espera de Solicitar conexión:</translation>
     </message>
     <message>
+        <source>Cannot encrypt the VirusTotal API key: it isn&apos;t changed</source>
+        <translation>No se puede cifrar la clave API de VirusTotal: no se ha modificado</translation>
+    </message>
+    <message>
         <source>How long a connection waits for your decision, then it is blocked</source>
         <translation>Cuánto espera una conexión su decisión; después se bloquea</translation>
     </message>
@@ -3709,6 +3924,72 @@ para que el tráfico se bloquee antes de que se inicie el cortafuegos y mientras
     <message>
         <source>Don&apos;t delete the programs of the drives which are not mounted now</source>
         <translation>No eliminar los programas de las unidades que no están montadas ahora</translation>
+    </message>
+    <message>
+        <source>Ask again on a file&apos;s change:</source>
+        <translation>Volver a preguntar al cambiar un archivo:</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one</source>
+        <translation>Volver a preguntar cuando el archivo de un Programa difiera del guardado</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Nunca</translation>
+    </message>
+    <message>
+        <source>On the publisher&apos;s change</source>
+        <translation>Al cambiar el editor</translation>
+    </message>
+    <message>
+        <source>On any change</source>
+        <translation>Ante cualquier cambio</translation>
+    </message>
+    <message>
+        <source>Check the files:</source>
+        <translation>Comprobar los archivos:</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>By the button</source>
+        <translation>Con el botón</translation>
+    </message>
+    <message>
+        <source>Automatically in the Alert</source>
+        <translation>Automático en la alerta</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal how many antivirus engines detect a program&apos;s file.
+Only the file&apos;s SHA-256 is sent, not the file. Requires the API key.
+
+By the button: in the Alert Program window and on editing a program.
+Automatically in the Alert: also at once for the program shown there.</source>
+        <translation>Preguntar a VirusTotal cuántos motores antivirus detectan el archivo de un programa.
+Solo se envía el SHA-256 del archivo, no el archivo. Requiere la clave API.
+
+Con el botón: en la ventana &quot;Programa de alerta&quot; y al editar un programa.
+Automático en la alerta: también de inmediato para el programa mostrado allí.</translation>
+    </message>
+    <message>
+        <source>API key:</source>
+        <translation>Clave API:</translation>
+    </message>
+    <message>
+        <source>The API key of your VirusTotal account.
+
+It&apos;s saved encrypted for this computer: its other users can decrypt it,
+and on another computer the key has to be entered again.</source>
+        <translation>La clave API de su cuenta de VirusTotal.
+
+Se guarda cifrada para este equipo: sus otros usuarios pueden descifrarla,
+y en otro equipo hay que introducir la clave de nuevo.</translation>
+    </message>
+    <message>
+        <source>VirusTotal&apos;s public API: up to 4 requests per minute and 500 per day, not for business use</source>
+        <translation>API pública de VirusTotal: hasta 4 solicitudes por minuto y 500 por día, no para uso comercial</translation>
     </message>
     <message>
         <source>Write the driver&apos;s configuration changes to the System event log</source>
@@ -3960,6 +4241,14 @@ para que el tráfico se bloquee antes de que se inicie el cortafuegos y mientras
         <translation>Cambiar comodín</translation>
     </message>
     <message>
+        <source>Publisher:</source>
+        <translation>Editor:</translation>
+    </message>
+    <message>
+        <source>File Change:</source>
+        <translation>Cambio del archivo:</translation>
+    </message>
+    <message>
         <source>Name:</source>
         <translation>Nombre:</translation>
     </message>
@@ -4196,6 +4485,35 @@ para que el tráfico se bloquee antes de que se inicie el cortafuegos y mientras
     <message>
         <source>Don&apos;t purge as obsolete</source>
         <translation>No eliminar como obsoleto</translation>
+    </message>
+    <message>
+        <source>Check the file&apos;s changes</source>
+        <translation>Comprobar los cambios del archivo</translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one
+
+No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
+and for a wildcard program with a publisher.
+
+A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
+        <translation>Volver a preguntar cuando el archivo de un Programa difiera del guardado
+
+Sin efecto cuando la opción &quot;Volver a preguntar al cambiar un archivo&quot; es &quot;Nunca&quot;,
+y para un programa comodín con un editor.
+
+El archivo de un programa comodín que no se puede leer se permite
+hasta que se lea una vez y se guarde.</translation>
+    </message>
+    <message>
+        <source>Accept all the files&apos; changes</source>
+        <translation>Aceptar los cambios de todos los archivos</translation>
+    </message>
+    <message>
+        <source>Forget the saved files of the wildcard program:
+their next checked files are saved as they are</source>
+        <translation>Olvidar los archivos guardados del programa comodín:
+sus próximos archivos comprobados se guardan tal como son</translation>
     </message>
     <message>
         <source>Collect allowed connections</source>
@@ -4439,6 +4757,10 @@ No se usa cuando el programa tiene un proxy.</translation>
 </context>
 <context>
     <name>ProgramEditController</name>
+    <message>
+        <source>Failed to add the publisher!</source>
+        <translation>¡No se pudo añadir el editor!</translation>
+    </message>
     <message>
         <source>Attention: This option is very dangerous!!!
 
@@ -4940,6 +5262,187 @@ Desmarque &quot;Proxy para UDP&quot; en la configuración del proxy para bloquea
     <message>
         <source>Change Time</source>
         <translation>Cambio de Tiempo</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherEditDialog</name>
+    <message>
+        <source>Publisher:</source>
+        <translation>Editor:</translation>
+    </message>
+    <message>
+        <source>Root Certificates:</source>
+        <translation>Certificados raíz:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>The files signed by a removed root certificate aren&apos;t the publisher&apos;s anymore: its trust doesn&apos;t allow them, and the Programs with this publisher reject them (&quot;%1&quot;).
+
+The built-in root certificates of Microsoft and the last one can&apos;t be removed.</source>
+        <translation>Los archivos firmados con un certificado raíz eliminado dejan de ser del editor: la confianza en él no los permite y los Programas con este editor los rechazan (&quot;%1&quot;).
+
+Los certificados raíz integrados de Microsoft y el último certificado no se pueden eliminar.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Edit Publisher</source>
+        <translation>Editar editor</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherField</name>
+    <message>
+        <source>Trust</source>
+        <extracomment>Trust the publisher</extracomment>
+        <translation>Confiar</translation>
+    </message>
+    <message>
+        <source>With the Ask action: allow the connections without asking,
+while the publisher is enabled in the Publishers window</source>
+        <translation>Con la acción «Preguntar»: permitir las conexiones sin preguntar
+mientras el editor esté activado en la ventana «Editores»</translation>
+    </message>
+    <message>
+        <source>The publisher is enabled now</source>
+        <translation>El editor está activado ahora</translation>
+    </message>
+    <message>
+        <source>The publisher isn&apos;t enabled now</source>
+        <translation>El editor no está activado ahora</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherListModel</name>
+    <message>
+        <source>Publisher</source>
+        <translation>Editor</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Sujeto</translation>
+    </message>
+    <message>
+        <source>Root Certificates</source>
+        <translation>Certificados raíz</translation>
+    </message>
+    <message>
+        <source>The programs already in the Programs list keep their action,
+the ones blocked automatically too.
+Remove such a program from the list to allow it by the trusted publisher.
+
+The trusted publisher&apos;s files are proxied by the Default Proxy for All Programs only:
+add a program or a wildcard with this publisher and its own proxy for another one.</source>
+        <translation>Los programas que ya están en la lista de programas conservan su acción,
+también los bloqueados automáticamente.
+Elimine un programa de la lista para permitirlo por el editor de confianza.
+
+Los archivos del editor de confianza solo pasan por el «Proxy predeterminado para todos los programas»:
+para usar otro, añada un programa o un comodín con este editor y su propio proxy.</translation>
+    </message>
+    <message>
+        <source>The new programs allowed by the publisher are added to the Programs list,
+without showing the alert window.
+They are asked in any filter mode, when the publisher is disabled or removed.</source>
+        <translation>Los programas nuevos permitidos por el editor se añaden a la lista de Programas,
+sin mostrar la ventana de alerta.
+Si el editor se desactiva o se elimina, se consulta sobre ellos en cualquier Modo de filtrado.</translation>
+    </message>
+</context>
+<context>
+    <name>PublisherSelector</name>
+    <message>
+        <source>Publisher</source>
+        <translation>Editor</translation>
+    </message>
+    <message>
+        <source>The file must be signed by the publisher</source>
+        <translation>El archivo debe estar firmado por el editor</translation>
+    </message>
+    <message>
+        <source>Other publishers&apos; files are blocked or asked,
+the blocked ones are shown in Connections only</source>
+        <translation>Los archivos de otros editores se bloquean o se consultan,
+los bloqueados solo se muestran en «Conexiones»</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>Seleccionar editor</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersController</name>
+    <message>
+        <source>Publisher Configuration Error</source>
+        <translation>Error de configuración del editor</translation>
+    </message>
+    <message>
+        <source>Failed to trust the publisher!</source>
+        <translation>¡No se pudo confiar en el editor!</translation>
+    </message>
+    <message>
+        <source>Cannot edit the publisher</source>
+        <translation>No se puede editar el editor</translation>
+    </message>
+    <message>
+        <source>Cannot delete the publisher</source>
+        <translation>No se puede eliminar el editor</translation>
+    </message>
+</context>
+<context>
+    <name>PublishersWindow</name>
+    <message>
+        <source>Add the publisher &quot;%1&quot;?</source>
+        <translation>¿Añadir el editor &quot;%1&quot;?</translation>
+    </message>
+    <message>
+        <source>Are you sure to remove selected publisher?</source>
+        <translation>¿Está seguro de que desea eliminar el editor seleccionado?</translation>
+    </message>
+    <message>
+        <source>Select a file signed by the publisher</source>
+        <translation>Seleccione un archivo firmado por el editor</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*.*)</source>
+        <translation>Programas (*.exe);;Todos los archivos (*.*)</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>Aceptar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Publishers</source>
+        <translation>Editores</translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation>Seleccionar editor</translation>
+    </message>
+    <message>
+        <source>The file has no valid signature: %1</source>
+        <translation>El archivo no tiene una firma válida: %1</translation>
+    </message>
+    <message>
+        <source>Trust this publisher (another root)?
+
+The publisher &quot;%1&quot; is known by another root certificate: the file&apos;s root certificate is added to it.</source>
+        <translation>¿Confiar en este editor (otra raíz)?
+
+El editor &quot;%1&quot; es conocido por otro certificado raíz: se le añade el certificado raíz del archivo.</translation>
     </message>
 </context>
 <context>
@@ -5848,6 +6351,14 @@ para que Fort pueda verlo por separado de los demás servicios</translation>
         <translation>Encuentra las direcciones de los nombres de host para los programas. Si está bloqueado, los sitios no se abren.</translation>
     </message>
     <message>
+        <source>Gets the computer&apos;s network address from the router. When it&apos;s blocked, the network connection may be lost.</source>
+        <translation>Obtiene del router la dirección de red del equipo. Si está bloqueado, se puede perder la conexión de red.</translation>
+    </message>
+    <message>
+        <source>Checks the Internet access. When it&apos;s blocked, Windows and some programs may take the computer as offline.</source>
+        <translation>Comprueba el acceso a Internet. Si está bloqueado, Windows y algunos programas pueden considerar que el equipo está sin conexión.</translation>
+    </message>
+    <message>
         <source>Synchronizes the computer&apos;s clock. With a wrong time the secure connections fail.</source>
         <translation>Sincroniza el reloj del equipo. Con una hora incorrecta, las conexiones seguras fallan.</translation>
     </message>
@@ -6632,6 +7143,10 @@ Una ruta añadida como programa propio queda aparte.</translation>
         <translation>Gráficas</translation>
     </message>
     <message>
+        <source>Publishers</source>
+        <translation>Editores</translation>
+    </message>
+    <message>
         <source>Connections History</source>
         <translation>Historial de conexiones</translation>
     </message>
@@ -6814,6 +7329,108 @@ Una ruta añadida como programa propio queda aparte.</translation>
     <message>
         <source>Error at line %1: %2 (%3)</source>
         <translation>Error en la línea %1: %2 (%3)</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalField</name>
+    <message>
+        <source>Open VirusTotal Report</source>
+        <translation>Abrir informe de VirusTotal</translation>
+    </message>
+    <message>
+        <source>Cannot read the file or it was changed meanwhile:</source>
+        <translation>No se puede leer el archivo o se modificó mientras tanto:</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>Comprobando…</translation>
+    </message>
+    <message>
+        <source>Up to 4 requests are sent per minute:
+the answer may come in a few minutes.</source>
+        <translation>Se envían hasta 4 solicitudes por minuto:
+la respuesta puede tardar unos minutos.</translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal about the file by its SHA-256: the file isn&apos;t sent.
+
+The current file at this path is checked, not the running process&apos;s image.
+The engines&apos; result is kept for 7 days: it isn&apos;t requested again earlier.</source>
+        <translation>Preguntar a VirusTotal por el archivo mediante su SHA-256: el archivo no se envía.
+
+Se comprueba el archivo actual de esta ruta, no la imagen del proceso en ejecución.
+El resultado de los motores se guarda 7 días: no se vuelve a solicitar antes.</translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalReport</name>
+    <message>
+        <source>No API key</source>
+        <translation>Sin clave API</translation>
+    </message>
+    <message>
+        <source>Unknown to VirusTotal</source>
+        <translation>VirusTotal no lo conoce</translation>
+    </message>
+    <message>
+        <source>API key is rejected</source>
+        <translation>Clave API rechazada</translation>
+    </message>
+    <message>
+        <source>Request limit is exceeded</source>
+        <translation>Demasiadas solicitudes</translation>
+    </message>
+    <message>
+        <source>Check failed: no answer</source>
+        <translation>Sin respuesta</translation>
+    </message>
+    <message>
+        <source>Try again after: %1</source>
+        <translation>Reintentar después de: %1</translation>
+    </message>
+    <message>
+        <source>The request is sent by FortFirewall.exe: it must be allowed</source>
+        <translation>La solicitud la envía FortFirewall.exe: debe estar permitido</translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation>Error de comprobación</translation>
+    </message>
+    <message>
+        <source>Cannot read the file</source>
+        <translation>Archivo ilegible</translation>
+    </message>
+    <message>
+        <source>Service requires the password</source>
+        <translation>Servicio pide contraseña</translation>
+    </message>
+    <message>
+        <source>Not analyzed yet</source>
+        <translation>Aún no analizado</translation>
+    </message>
+    <message>
+        <source>Flagged by %1 of %2 engines</source>
+        <translation>Detecciones: %1 de %2</translation>
+    </message>
+    <message>
+        <source>Enter the VirusTotal API key in the Options window</source>
+        <translation>Introduzca la clave API de VirusTotal en la ventana &quot;Opciones&quot;</translation>
+    </message>
+    <message>
+        <source>Error:</source>
+        <translation>Error:</translation>
+    </message>
+    <message>
+        <source>Malicious: %1, suspicious: %2</source>
+        <translation>Malicioso: %1, sospechoso: %2</translation>
+    </message>
+    <message>
+        <source>Analyzed: %1</source>
+        <translation>Analizado: %1</translation>
+    </message>
+    <message>
+        <source>Checked: %1</source>
+        <translation>Comprobado: %1</translation>
     </message>
 </context>
 <context>

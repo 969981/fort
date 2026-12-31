@@ -18,6 +18,7 @@
 #include <rpc/confgroupmanagerrpc.h>
 #include <rpc/confmanagerrpc.h>
 #include <rpc/confproxymanagerrpc.h>
+#include <rpc/confpublishermanagerrpc.h>
 #include <rpc/confrulemanagerrpc.h>
 #include <rpc/confscenariomanagerrpc.h>
 #include <rpc/confspeedlimitmanagerrpc.h>
@@ -34,6 +35,7 @@
 #include <rpc/statconnmanagerrpc.h>
 #include <rpc/statmanagerrpc.h>
 #include <rpc/taskmanagerrpc.h>
+#include <rpc/virustotalmanagerrpc.h>
 #include <util/osutil.h>
 #include <util/variantutil.h>
 
@@ -101,6 +103,7 @@ void RpcManager::setupServerSignals()
     AutoUpdateManagerRpc::setupServerSignals(this);
     ConfManagerRpc::setupServerSignals(this);
     ConfAppManagerRpc::setupServerSignals(this);
+    ConfPublisherManagerRpc::setupServerSignals(this);
     ConfRuleManagerRpc::setupServerSignals(this);
     ConfZoneManagerRpc::setupServerSignals(this);
     ConfGroupManagerRpc::setupServerSignals(this);
@@ -119,6 +122,7 @@ void RpcManager::setupServerSignals()
     ProxyManagerRpc::setupServerSignals(this);
     TaskManagerRpc::setupServerSignals(this);
     ReportManagerRpc::setupServerSignals(this);
+    VirusTotalManagerRpc::setupServerSignals(this);
 }
 
 void RpcManager::setupClient()
@@ -131,6 +135,8 @@ void RpcManager::setupClient()
             [&] { invokeOnServer(Control::Rpc_RpcManager_initClient); });
 
     DriverManagerRpc::setupClientSignals(this);
+
+    AppInfoManagerRpc::setupClientSignals(this);
 
     client()->setIsTryReconnect(true);
     client()->reconnectToServer();
@@ -187,6 +193,7 @@ bool RpcManager::callOnServer(
     // May call the server again
     client()->processDeferredRequests();
 
+    m_isResultTimedOut = !waited;
     m_errorMessage = waited ? QString() : tr("Service isn't responding.");
 
     return ok;
@@ -213,6 +220,7 @@ void RpcManager::invokeOnClients(Control::Command cmd, const QVariantList &args)
 
 bool RpcManager::sendToServer(Control::Command cmd, const QVariantList &args)
 {
+    m_isResultTimedOut = false;
     m_errorMessage.clear();
 
     if (!client()->isConnected() && !client()->reconnectToServer()) {
@@ -279,6 +287,7 @@ static const processCommand_func processManager_funcList[] = {
     &AutoUpdateManagerRpc::processServerCommand, // Control::Rpc_AutoUpdateManager,
     &ConfManagerRpc::processServerCommand, // Control::Rpc_ConfManager,
     &ConfAppManagerRpc::processServerCommand, // Control::Rpc_ConfAppManager,
+    &ConfPublisherManagerRpc::processServerCommand, // Control::Rpc_ConfPublisherManager,
     &ConfRuleManagerRpc::processServerCommand, // Control::Rpc_ConfRuleManager,
     &ConfZoneManagerRpc::processServerCommand, // Control::Rpc_ConfZoneManager,
     &ConfGroupManagerRpc::processServerCommand, // Control::Rpc_ConfGroupManager,
@@ -298,6 +307,7 @@ static const processCommand_func processManager_funcList[] = {
     &ServiceInfoManagerRpc::processServerCommand, // Control::Rpc_ServiceInfoManager,
     &TaskManagerRpc::processServerCommand, // Control::Rpc_TaskManager,
     &ReportManagerRpc::processServerCommand, // Control::Rpc_ReportManager,
+    &VirusTotalManagerRpc::processServerCommand, // Control::Rpc_VirusTotalManager,
 };
 
 bool RpcManager::processManagerRpc(const ProcessCommandArgs &p, ProcessCommandResult &r)
@@ -310,7 +320,7 @@ bool RpcManager::processManagerRpc(const ProcessCommandArgs &p, ProcessCommandRe
 
     const Control::RpcManager rpcManager = Control::managerByCommand(p.command);
 
-    if (rpcManager < Control::Rpc_ActivityManager || rpcManager > Control::Rpc_ReportManager) {
+    if (rpcManager < Control::Rpc_ActivityManager || rpcManager > Control::Rpc_VirusTotalManager) {
         r.errorMessage = "Unknown command";
         return false;
     }

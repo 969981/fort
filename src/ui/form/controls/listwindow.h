@@ -12,7 +12,8 @@ class ListWindow : public FormWindow
     Q_OBJECT
 
 protected:
-    explicit ListWindow(BaseController *ctrl, TableItemModel *listModel, QWidget *parent);
+    explicit ListWindow(BaseController *ctrl, TableItemModel *listModel, QWidget *parent,
+            Qt::WindowFlags f = {});
 
     BaseController *ctrl() const { return m_ctrl; }
     TableItemModel *listModel() const { return m_listModel; }
@@ -27,9 +28,8 @@ protected:
     // Above the list
     void insertInfoWidget(QWidget *w);
 
-    void saveListWindowState(const QString &headerName, int headerVersion);
-    void restoreListWindowState(
-            const QString &headerName, int headerVersion, const QSize &defaultSize);
+    void saveListWindowState(const QString &headerName);
+    void restoreListWindowState(const QString &headerName, const QSize &defaultSize);
 
     template<typename Dialog, typename Controller, typename Row>
     void openItemEditDialog(Dialog *&dialog, Controller *ctrl, const Row &row)
@@ -50,6 +50,8 @@ protected:
     virtual void addNewItem() = 0;
     virtual void editItem(int row) = 0;
     virtual void deleteItem(int row) = 0;
+
+    virtual void activateItem(int row) { editItem(row); }
 
 protected slots:
     virtual void retranslateUi();

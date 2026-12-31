@@ -85,6 +85,7 @@ public:
     QString cacheFilePath() const;
     QString hostZonesFilePath() const;
     QString dnsHostsFilePath() const;
+    QString virusTotalFilePath() const;
 
     QString userPath() const { return m_userPath; }
 
@@ -163,6 +164,8 @@ public slots:
     void writeConfIniOptions(IniOptions &ini);
 
 protected:
+    void setHasService(bool v) { m_hasService = v; }
+
     void migrateIniOnLoad() override;
     void migrateIniOnWrite() override;
 

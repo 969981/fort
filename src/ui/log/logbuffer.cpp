@@ -6,7 +6,9 @@
 #include "logentryconn.h"
 #include "logentryflowclosed.h"
 #include "logentryflowtraf.h"
+#include "logentrypendingdecided.h"
 #include "logentryprocnew.h"
+#include "logentryprocsign.h"
 #include "logentryprocstart.h"
 #include "logentrystattraf.h"
 #include "logentrytime.h"
@@ -222,6 +224,9 @@ void LogBuffer::writeEntryConn(const LogEntryConn *logEntry)
         .remote_ip = logEntry->remoteIp(),
         .app = {
             .data = {
+                .flags = {
+                    .alerted = logEntry->appAlerted(),
+                },
                 .app_id = logEntry->appId(),
             },
         },
@@ -260,6 +265,7 @@ void LogBuffer::readEntryConn(LogEntryConn *logEntry)
     logEntry->setProxied(conn.proxied);
     logEntry->setProxyRelay(conn.proxy_relay);
     logEntry->setAppAsked(conn.app_asked);
+    logEntry->setAppAlerted(conn.app.data.flags.alerted);
     logEntry->setProcLogged(conn.proc_logged);
     logEntry->setFlowLogging(conn.flow_logging);
     logEntry->setActivityOnly(conn.activity_only);
@@ -309,6 +315,53 @@ void LogBuffer::readEntryProcStart(LogEntryProcStart *logEntry)
     logEntry->setCreateTime(header.create_time);
 
     skipEntry(DriverCommon::logProcStartSize(pathLen));
+}
+
+void LogBuffer::writeEntryProcSign(const LogEntryProcSign *logEntry)
+{
+    const QString path = logEntry->kernelPath();
+    const quint16 pathLen = pathSize(path);
+
+    char *output = appendEntry(DriverCommon::logProcSignSize(pathLen));
+
+    const FORT_LOG_PROC_SIGN_HEADER header = {
+        .inherited = logEntry->inherited(),
+        .app_id = logEntry->appId(),
+        .create_time = logEntry->createTime(),
+        .proc = procHeader(logEntry, pathLen),
+        .file = {
+            .writable = logEntry->writable(),
+            .volume_serial = logEntry->volumeSerial(),
+            .file_id = logEntry->fileId(),
+            .usn = logEntry->usn(),
+        },
+    };
+
+    DriverCommon::logProcSignHeaderWrite(output, header);
+
+    writePath(output + DriverCommon::logProcSignHeaderSize(), path);
+}
+
+void LogBuffer::readEntryProcSign(LogEntryProcSign *logEntry)
+{
+    const char *input = entryInput();
+
+    const auto header = DriverCommon::logProcSignHeaderRead(input);
+
+    const quint16 pathLen = header.proc.path_len;
+
+    const QString path = readPath(input + DriverCommon::logProcSignHeaderSize(), pathLen);
+
+    setProcEntry(logEntry, header.proc, path);
+    logEntry->setInherited(header.inherited);
+    logEntry->setAppId(header.app_id);
+    logEntry->setCreateTime(header.create_time);
+    logEntry->setWritable(header.file.writable);
+    logEntry->setVolumeSerial(header.file.volume_serial);
+    logEntry->setFileId(header.file.file_id);
+    logEntry->setUsn(header.file.usn);
+
+    skipEntry(DriverCommon::logProcSignSize(pathLen));
 }
 
 void LogBuffer::writeEntryProcNew(const LogEntryProcNew *logEntry)
@@ -441,4 +494,18 @@ void LogBuffer::readEntryFlowClosed(LogEntryFlowClosed *logEntry)
     logEntry->setFlowId(flowStat.flow_id);
     logEntry->setInBytes(flowStat.traf.in_bytes);
     logEntry->setOutBytes(flowStat.traf.out_bytes);
+}
+
+void LogBuffer::writeEntryPendingDecided(const LogEntryPendingDecided *logEntry)
+{
+    char *output = appendEntry(DriverCommon::logPendingDecidedSize());
+
+    DriverCommon::logPendingDecidedWrite(output, logEntry->flowId());
+}
+
+void LogBuffer::readEntryPendingDecided(LogEntryPendingDecided *logEntry)
+{
+    const char *input = takeEntry(DriverCommon::logPendingDecidedSize());
+
+    logEntry->setFlowId(DriverCommon::logPendingDecidedRead(input));
 }

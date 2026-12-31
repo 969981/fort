@@ -66,6 +66,7 @@ quint32 ioctlReauthPending();
 quint32 ioctlAllowPending();
 quint32 ioctlAllowProc();
 quint32 ioctlGetProcProxy();
+quint32 ioctlSetProcPublisher();
 
 quint32 userErrorCode();
 quint32 driverBlockedErrorCode();
@@ -95,6 +96,9 @@ quint32 logConnSize(quint16 pathLen, quint16 inheritPathLen, bool isIPv6 = false
 quint32 logProcStartHeaderSize();
 quint32 logProcStartSize(quint16 pathLen);
 
+quint32 logProcSignHeaderSize();
+quint32 logProcSignSize(quint16 pathLen);
+
 quint32 logProcNewHeaderSize();
 quint32 logProcNewInheritPathOffset(quint16 pathLen);
 quint32 logProcNewSize(quint16 pathLen, quint16 inheritPathLen);
@@ -113,6 +117,8 @@ quint32 logFlowTrafSize(quint16 flowCount);
 
 quint32 logFlowClosedSize();
 
+quint32 logPendingDecidedSize();
+
 quint8 logType(const char *input);
 
 void logAppHeaderWrite(char *output, const LogAppHeader &header);
@@ -125,6 +131,9 @@ void logConnHeaderRead(
 
 void logProcStartHeaderWrite(char *output, const FORT_LOG_PROC_START_HEADER &header);
 FORT_LOG_PROC_START_HEADER logProcStartHeaderRead(const char *input);
+
+void logProcSignHeaderWrite(char *output, const FORT_LOG_PROC_SIGN_HEADER &header);
+FORT_LOG_PROC_SIGN_HEADER logProcSignHeaderRead(const char *input);
 
 void logProcNewHeaderWrite(char *output, const FORT_LOG_PROC_NEW_HEADER &header);
 FORT_LOG_PROC_NEW_HEADER logProcNewHeaderRead(const char *input);
@@ -146,26 +155,38 @@ FORT_FLOW_STAT logFlowStatRead(const char *input);
 void logFlowClosedWrite(char *output, const FORT_FLOW_STAT &flowStat);
 FORT_FLOW_STAT logFlowClosedRead(const char *input);
 
+void logPendingDecidedWrite(char *output, quint64 flowId);
+quint64 logPendingDecidedRead(const char *input);
+
 bool confIp4InRange(const void *drvConf, quint32 ip, bool included = false, int addrGroupIndex = 0);
 bool confIp6InRange(
         const void *drvConf, const ip6_addr_t ip, bool included = false, int addrGroupIndex = 0);
 
 FORT_CONF_APP_FIND_RESULT confAppFind(const void *drvConf, const FORT_APP_PATH &path);
-FORT_CONF_APP_FIND_RESULT confAppFind(const void *drvConf, const QString &appPath);
 
-// The connection's process path, matched by the path() filters, while it lives: the conn's
-// real_path points into its normalized text
-class ConnRealPath
+// The Program by the path only, then checked by the process's file, if it's needed
+FORT_CONF_APP_FIND_RESULT confAppFind(const void *drvConf, const QString &appPath);
+bool confAppFileNeeded(const void *drvConf, FORT_APP_DATA &appData, bool inherited = false);
+FORT_CONF_APP_FIND_RESULT confAppFileFind(const void *drvConf, const QString &appPath,
+        const FORT_CONF_APP_FIND_RESULT &app, const FORT_APP_FILE &file);
+bool confAppFileMismatch(const FORT_APP_DATA &appData, const FORT_APP_FILE &file);
+bool confAppPublisherProxyDiffers(const void *drvConf, const QString &appPath, bool direct = false);
+
+// The connection's paths while it lives: of its App (inherited or the process's one) and of its
+// process, matched by the path() filters; the conn's path and real_path point into its normalized
+// texts
+class ConnPaths
 {
 public:
-    ConnRealPath(FORT_CONF_META_CONN &conn, const QString &path);
-    ~ConnRealPath();
+    ConnPaths(FORT_CONF_META_CONN &conn, const QString &appPath, const QString &procPath);
+    ~ConnPaths();
 
 private:
-    Q_DISABLE_COPY_MOVE(ConnRealPath)
+    Q_DISABLE_COPY_MOVE(ConnPaths)
 
     FORT_CONF_META_CONN &m_conn;
-    const QString m_normPath;
+    const QString m_normAppPath;
+    const QString m_normProcPath;
 };
 
 bool wildMatch(const QString &pattern, const QString &text);

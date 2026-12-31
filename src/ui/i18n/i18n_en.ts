@@ -286,6 +286,34 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
+    <name>AppInfo</name>
+    <message>
+        <source>Unsigned</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Valid Signature</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Invalid Signature</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Untrusted Signature</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Signature Error</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>On a drive without the NTFS change journal (e.g. a USB flash drive),
+an overwritten file of the same size and modification time isn&apos;t noticed.</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>AppInfoRow</name>
     <message>
         <source>Copy Path</source>
@@ -293,6 +321,14 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
     <message>
         <source>Open Folder</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>No Publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Publisher by the file&apos;s version info</source>
         <translation></translation>
     </message>
 </context>
@@ -382,7 +418,15 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Publisher</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Notes</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>By the trusted publisher, else asked</source>
         <translation></translation>
     </message>
     <message>
@@ -445,17 +489,6 @@ A server program on the Localhost needs to be allowed as well.</source>
     </message>
 </context>
 <context>
-    <name>AppProductRow</name>
-    <message>
-        <source>No Publisher</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Publisher by the file&apos;s version info</source>
-        <translation></translation>
-    </message>
-</context>
-<context>
     <name>AppStatModel</name>
     <message>
         <source>All</source>
@@ -501,13 +534,13 @@ A server program on the Localhost needs to be allowed as well.</source>
         <translation></translation>
     </message>
     <message>
-        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
-
-Make sure that you have a fresh backup.</source>
+        <source>Only new Programs will be added after successful import. Continue?</source>
         <translation></translation>
     </message>
     <message>
-        <source>Only new Programs will be added after successful import. Continue?</source>
+        <source>All Options, Programs and Statistics (if exported) will be replaced after successful import. Continue?
+
+Make sure that you have a fresh backup.</source>
         <translation></translation>
     </message>
 </context>
@@ -1023,6 +1056,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation></translation>
     </message>
     <message>
+        <source>The file isn&apos;t signed, is signed by another publisher or by the same one with another root certificate</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Country</source>
         <translation></translation>
     </message>
@@ -1107,6 +1144,22 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <translation></translation>
     </message>
     <message>
+        <source>Program&apos;s publisher mismatch</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Program&apos;s file changed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Program&apos;s file unverified</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Paused till the process&apos;s file is checked</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Not bound to its interface</source>
         <translation></translation>
     </message>
@@ -1168,6 +1221,22 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     </message>
     <message>
         <source>QUIC isn&apos;t proxied: the browsers fall back to TCP</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Accept the file&apos;s change in the Program&apos;s window to allow it</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The process&apos;s file can&apos;t be verified: it&apos;s open for writing, replaced, not readable by the Service, its signature can&apos;t be checked or its check timed out</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Restart the program to check its file again</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Expected publisher: %1</source>
         <translation></translation>
     </message>
     <message>
@@ -1633,6 +1702,72 @@ Only with the NRPT rule above</source>
     </message>
 </context>
 <context>
+    <name>FileChangeField</name>
+    <message>
+        <source>Accept</source>
+        <extracomment>Accept the file&apos;s change</extracomment>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Save the changed file as the program&apos;s one:
+without it the program alerts again</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>another publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>not found or not accessible</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>can&apos;t be verified</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The program&apos;s other changed files alert one by one.
+To accept them all at once, check &quot;Accept all the files&apos; changes&quot;
+on the &quot;More&quot; tab.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>older version</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>not signed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>publisher changed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>other content</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Updated: %1 → %2, %3</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>FileSignatureField</name>
+    <message>
+        <source>Add the publisher…</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>%1 (another root)</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Root Certificate: %1</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>FilterEditDialog</name>
     <message>
         <source>Action:</source>
@@ -1880,7 +2015,43 @@ a path with spaces or symbols in quotes</source>
         <translation></translation>
     </message>
     <message>
+        <source>The Publisher and File Changed aren&apos;t taken into account: the driver doesn&apos;t check the file in this case.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The file is being checked: simulate again to get the result by its check.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>No publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Trusted publisher: %1</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Not found</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Rejected</source>
         <translation></translation>
     </message>
     <message>
@@ -1901,6 +2072,22 @@ a path with spaces or symbols in quotes</source>
     </message>
     <message>
         <source>Program with &quot;Rules inheritance&quot;</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Publisher:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The publisher of the process&apos;s file. By default it&apos;s of the file&apos;s signature, as the Service checks it.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>File Changed:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Whether the process&apos;s file differs from its Program&apos;s snapshot or can&apos;t be verified (e.g. it&apos;s open for writing). By default it&apos;s checked as by the Service.</source>
         <translation></translation>
     </message>
     <message>
@@ -1988,11 +2175,31 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
         <translation></translation>
     </message>
     <message>
+        <source>File:</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Program:</source>
         <translation></translation>
     </message>
     <message>
         <source>Filter Simulator</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The File&apos;s</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Yes</source>
         <translation></translation>
     </message>
     <message>
@@ -3582,6 +3789,10 @@ then it switches to &quot;Ask to Connect&quot; (Disabled: no limit)</source>
         <translation></translation>
     </message>
     <message>
+        <source>Cannot encrypt the VirusTotal API key: it isn&apos;t changed</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>How long a connection waits for your decision, then it is blocked</source>
         <translation></translation>
     </message>
@@ -3616,6 +3827,65 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
     </message>
     <message>
         <source>Don&apos;t delete the programs of the drives which are not mounted now</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Ask again on a file&apos;s change:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>On the publisher&apos;s change</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>On any change</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Check the files:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>By the button</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Automatically in the Alert</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal how many antivirus engines detect a program&apos;s file.
+Only the file&apos;s SHA-256 is sent, not the file. Requires the API key.
+
+By the button: in the Alert Program window and on editing a program.
+Automatically in the Alert: also at once for the program shown there.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>API key:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The API key of your VirusTotal account.
+
+It&apos;s saved encrypted for this computer: its other users can decrypt it,
+and on another computer the key has to be entered again.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>VirusTotal&apos;s public API: up to 4 requests per minute and 500 per day, not for business use</source>
         <translation></translation>
     </message>
     <message>
@@ -3868,6 +4138,14 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation></translation>
     </message>
     <message>
+        <source>Publisher:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>File Change:</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Name:</source>
         <translation></translation>
     </message>
@@ -4105,6 +4383,28 @@ so the traffic is blocked before the firewall starts and while it is stopped</so
         <translation></translation>
     </message>
     <message>
+        <source>Check the file&apos;s changes</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Ask again, when a Program&apos;s file differs from the saved one
+
+No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
+and for a wildcard program with a publisher.
+
+A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Accept all the files&apos; changes</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Forget the saved files of the wildcard program:
+their next checked files are saved as they are</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Collect allowed connections</source>
         <translation></translation>
     </message>
@@ -4339,6 +4639,10 @@ It isn&apos;t used, when the program has a proxy.</source>
 </context>
 <context>
     <name>ProgramEditController</name>
+    <message>
+        <source>Failed to add the publisher!</source>
+        <translation></translation>
+    </message>
     <message>
         <source>Attention: This option is very dangerous!!!
 
@@ -4810,6 +5114,174 @@ Clear &quot;Proxy UDP&quot; in the proxy&apos;s settings to block them instead.<
     </message>
     <message>
         <source>Change Time</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>PublisherEditDialog</name>
+    <message>
+        <source>Publisher:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Root Certificates:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The files signed by a removed root certificate aren&apos;t the publisher&apos;s anymore: its trust doesn&apos;t allow them, and the Programs with this publisher reject them (&quot;%1&quot;).
+
+The built-in root certificates of Microsoft and the last one can&apos;t be removed.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Edit Publisher</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>PublisherField</name>
+    <message>
+        <source>Trust</source>
+        <extracomment>Trust the publisher</extracomment>
+        <translation></translation>
+    </message>
+    <message>
+        <source>With the Ask action: allow the connections without asking,
+while the publisher is enabled in the Publishers window</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The publisher is enabled now</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The publisher isn&apos;t enabled now</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>PublisherListModel</name>
+    <message>
+        <source>Publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Root Certificates</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The programs already in the Programs list keep their action,
+the ones blocked automatically too.
+Remove such a program from the list to allow it by the trusted publisher.
+
+The trusted publisher&apos;s files are proxied by the Default Proxy for All Programs only:
+add a program or a wildcard with this publisher and its own proxy for another one.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The new programs allowed by the publisher are added to the Programs list,
+without showing the alert window.
+They are asked in any filter mode, when the publisher is disabled or removed.</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>PublisherSelector</name>
+    <message>
+        <source>Publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The file must be signed by the publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Other publishers&apos; files are blocked or asked,
+the blocked ones are shown in Connections only</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>PublishersController</name>
+    <message>
+        <source>Publisher Configuration Error</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Failed to trust the publisher!</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot edit the publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot delete the publisher</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>PublishersWindow</name>
+    <message>
+        <source>Add the publisher &quot;%1&quot;?</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Are you sure to remove selected publisher?</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Select a file signed by the publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*.*)</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Publishers</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Select Publisher</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The file has no valid signature: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Trust this publisher (another root)?
+
+The publisher &quot;%1&quot; is known by another root certificate: the file&apos;s root certificate is added to it.</source>
         <translation></translation>
     </message>
 </context>
@@ -5714,6 +6186,14 @@ so Fort can see it separately from the other services</source>
         <translation></translation>
     </message>
     <message>
+        <source>Gets the computer&apos;s network address from the router. When it&apos;s blocked, the network connection may be lost.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Checks the Internet access. When it&apos;s blocked, Windows and some programs may take the computer as offline.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Synchronizes the computer&apos;s clock. With a wrong time the secure connections fail.</source>
         <translation></translation>
     </message>
@@ -6494,6 +6974,10 @@ A path added as a Program of its own stays apart.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Publishers</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Connections History</source>
         <translation></translation>
     </message>
@@ -6675,6 +7159,104 @@ A path added as a Program of its own stays apart.</source>
     <name>ValueRange</name>
     <message>
         <source>Error at line %1: %2 (%3)</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalField</name>
+    <message>
+        <source>Open VirusTotal Report</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot read the file or it was changed meanwhile:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Up to 4 requests are sent per minute:
+the answer may come in a few minutes.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Ask VirusTotal about the file by its SHA-256: the file isn&apos;t sent.
+
+The current file at this path is checked, not the running process&apos;s image.
+The engines&apos; result is kept for 7 days: it isn&apos;t requested again earlier.</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>VirusTotalReport</name>
+    <message>
+        <source>No API key</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Unknown to VirusTotal</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>API key is rejected</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Request limit is exceeded</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Check failed: no answer</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Try again after: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The request is sent by FortFirewall.exe: it must be allowed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Check failed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Cannot read the file</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Service requires the password</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Not analyzed yet</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Flagged by %1 of %2 engines</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Enter the VirusTotal API key in the Options window</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Error:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Malicious: %1, suspicious: %2</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Analyzed: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Checked: %1</source>
         <translation></translation>
     </message>
 </context>

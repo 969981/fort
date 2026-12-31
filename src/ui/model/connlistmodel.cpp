@@ -12,7 +12,9 @@
 #include <appinfo/appinfocache.h>
 #include <common/fortconf_conn.h>
 #include <common/fortcountry.h>
+#include <conf/confappmanager.h>
 #include <conf/confproxymanager.h>
+#include <conf/confpublishermanager.h>
 #include <conf/confrulemanager.h>
 #include <conf/confzonemanager.h>
 #include <fortglobal.h>
@@ -34,6 +36,27 @@
 using namespace Fort;
 
 namespace {
+
+// Permanent: the saved headers have them
+inline constexpr const char *columnIds[] = {
+    "Program",
+    "FileName",
+    "FilePath",
+    "ProcessId",
+    "Protocol",
+    "LocalHostName",
+    "LocalIp",
+    "LocalPort",
+    "RemoteHostName",
+    "RemoteIp",
+    "RemotePort",
+    "Country",
+    "Direction",
+    "Action",
+    "Reason",
+    "Time",
+};
+static_assert(std::size(columnIds) == int(ConnListColumn::Count));
 
 const QLoggingCategory LC("connListModel");
 
@@ -67,6 +90,27 @@ QString portServiceText(quint16 port, quint8 ipProto)
     }
 
     return NetUtil::serviceName(port).toLower();
+}
+
+// Of the path's Program, else of the masks which list the path
+QStringList expectedPublisherTexts(const QString &appPath)
+{
+    const App app = confAppManager()->appByPath(appPath);
+    if (app.publisherId != 0) {
+        return { confPublisherManager()->publisherTextById(app.publisherId) };
+    }
+
+    QStringList list;
+
+    const auto appIds = confPublisherManager()->publisherMaskAppIds(appPath);
+    for (const qint64 appId : appIds) {
+        list.append(confPublisherManager()->publisherTextById(
+                confAppManager()->appById(appId).publisherId));
+    }
+
+    list.removeDuplicates();
+
+    return list;
 }
 
 bool isProxyBlockedReason(FortConnReason reason)
@@ -338,6 +382,10 @@ QVariant ConnListModel::headerData(int section, Qt::Orientation orientation, int
     // Icon
     case Qt::DecorationRole:
         return headerDataDecoration(section);
+
+    // Permanent name
+    case ColumnIdRole:
+        return columnIds[section];
     }
 
     return {};
@@ -692,6 +740,10 @@ QString ConnListModel::reasonText(FortConnReason reason)
         QT_TR_NOOP("Proxy redirect lost by Windows"),
         QT_TR_NOOP("Query to the DNS Forwarder"),
         QT_TR_NOOP("Block LAN"),
+        QT_TR_NOOP("Program's publisher mismatch"),
+        QT_TR_NOOP("Program's file changed"),
+        QT_TR_NOOP("Program's file unverified"),
+        QT_TR_NOOP("Paused till the process's file is checked"),
     };
     static_assert(
             std::size(reasonTexts) == FORT_CONN_REASON_COUNT - FORT_CONN_REASON_IP_BLOCK_INET);
@@ -737,6 +789,10 @@ QString ConnListModel::reasonIconPath(FortConnReason reason)
         ":/icons/disconnect.png",
         ":/icons/server_components.png",
         ":/icons/hostname_block.png",
+        ":/icons/error.png",
+        ":/icons/pencil.png",
+        ":/icons/help.png",
+        ":/icons/time.png",
     };
     static_assert(
             std::size(reasonIcons) == FORT_CONN_REASON_COUNT - FORT_CONN_REASON_IP_BLOCK_INET);
@@ -796,17 +852,22 @@ QString ConnListModel::reasonCauseText(const Conn &conn)
     const auto reason = FortConnReason(conn.reason);
     const QString text = reasonText(reason);
 
-    const QString proxyBlocked =
-            proxyBlockedText(reason, conn.ipProto, conn.remotePort, conn.isIPv6);
-    if (!proxyBlocked.isEmpty()) {
-        return text + '\n' + proxyBlocked;
-    }
-
+    QString cause = proxyBlockedText(reason, conn.ipProto, conn.remotePort, conn.isIPv6);
     if (reason == FORT_CONN_REASON_BIND_BLOCKED) {
-        return text + '\n' + bindBlockedText(conn.inbound, conn.ipProto);
+        cause = bindBlockedText(conn.inbound, conn.ipProto);
     }
 
-    return text;
+    if (cause.isEmpty()) {
+        // The inherited Program's publisher is expected
+        const bool inherited = !conn.inheritAppPath.isEmpty();
+
+        cause = appFileCauseText(reason, inherited ? conn.inheritAppPath : conn.appPath);
+    }
+
+    if (cause.isEmpty())
+        return text;
+
+    return text + '\n' + cause;
 }
 
 QString ConnListModel::terminatedText()
@@ -922,6 +983,33 @@ QString ConnListModel::bindBlockedText(bool inbound, quint8 ipProto)
     }
 
     return tr("Only TCP and UDP are bound: the other protocols (e.g. ICMP) are blocked");
+}
+
+QString ConnListModel::appFileCauseText(FortConnReason reason, const QString &appPath)
+{
+    if (reason == FORT_CONN_REASON_APP_FILE_CHANGED) {
+        return tr("Accept the file's change in the Program's window to allow it");
+    }
+
+    if (reason == FORT_CONN_REASON_APP_FILE_UNVERIFIED) {
+        return tr("The process's file can't be verified: it's open for writing, replaced, not"
+                  " readable by the Service, its signature can't be checked or its check timed out")
+                + '\n' + tr("Restart the program to check its file again");
+    }
+
+    if (reason != FORT_CONN_REASON_APP_PUBLISHER_MISMATCH)
+        return {};
+
+    const QStringList publisherTexts = expectedPublisherTexts(appPath);
+
+    const QString expectedText = publisherTexts.isEmpty()
+            ? QString()
+            : tr("Expected publisher: %1").arg(publisherTexts.join(", ")) + '\n';
+
+    // The connection's file may be replaced since: its signature isn't known
+    return expectedText
+            + tr("The file isn't signed, is signed by another publisher or by the same one with"
+                 " another root certificate");
 }
 
 QString ConnListModel::countryIconPath(const Conn &conn)

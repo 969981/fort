@@ -18,6 +18,9 @@ public:
     bool passwordEdited() const { return m_passwordEdited; }
     void setPasswordEdited(bool v) { m_passwordEdited = v; }
 
+    bool virusTotalApiKeyEdited() const { return m_virusTotalApiKeyEdited; }
+    void setVirusTotalApiKeyEdited(bool v) { m_virusTotalApiKeyEdited = v; }
+
     static LabelSpinCombo *createTimedOption(
             int seconds, const std::function<void(int value)> &onValueChanged);
 
@@ -33,6 +36,9 @@ protected slots:
     void onRetranslateUi() override;
 
 private:
+    void savePassword();
+    void saveVirusTotalApiKey();
+
     void retranslateComboBlockTraffic();
     void retranslateComboFilterMode();
     void retranslateComboCmdLineMode();
@@ -40,6 +46,8 @@ private:
     static void retranslateTimedOption(LabelSpinCombo *c);
     void retranslateEditPassword();
     void retranslatePasswordLock();
+    void retranslateProgBox();
+    void retranslateVirusTotalBox();
 
     void setupUi();
     QLayout *setupColumn1();
@@ -56,6 +64,10 @@ private:
     void setupPasswordLock();
     void setupProgBox();
     void setupLogApp();
+    QLayout *setupFileChangeAskLayout();
+    void setupVirusTotalBox();
+    QLayout *setupVirusTotalModeLayout();
+    QLayout *setupVirusTotalApiKeyLayout();
     void setupUpdateBox();
     void setupLogsBox();
 
@@ -66,12 +78,14 @@ private:
 
 private:
     bool m_passwordEdited : 1 = false;
+    bool m_virusTotalApiKeyEdited : 1 = false;
 
     QGroupBox *m_gbTraffic = nullptr;
     QGroupBox *m_gbProtection = nullptr;
+    QGroupBox *m_gbProg = nullptr;
+    QGroupBox *m_gbVirusTotal = nullptr;
     QGroupBox *m_gbUpdate = nullptr;
     QGroupBox *m_gbLogs = nullptr;
-    QGroupBox *m_gbProg = nullptr;
 
     QCheckBox *m_cbFilterEnabled = nullptr;
     QLabel *m_labelBlockTraffic = nullptr;
@@ -99,6 +113,14 @@ private:
     QCheckBox *m_cbLogApp = nullptr;
     QCheckBox *m_cbRemoveLearntApps = nullptr;
     QCheckBox *m_cbPurgeOnMounted = nullptr;
+    QLabel *m_labelFileChangeAsk = nullptr;
+    QComboBox *m_comboFileChangeAsk = nullptr;
+
+    QLabel *m_labelVirusTotalMode = nullptr;
+    QComboBox *m_comboVirusTotalMode = nullptr;
+    QLabel *m_labelVirusTotalApiKey = nullptr;
+    QLineEdit *m_editVirusTotalApiKey = nullptr;
+    QLabel *m_labelVirusTotalLimits = nullptr;
 
     QCheckBox *m_cbUpdateKeepCurrentVersion = nullptr;
     QCheckBox *m_cbUpdateAutoDownload = nullptr;

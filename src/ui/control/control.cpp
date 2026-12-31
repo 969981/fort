@@ -46,6 +46,8 @@ static const QHash<Command, const char *> g_commandNames = {
 
     CASE_STRING(Rpc_AppInfoManager_lookupAppInfo),
     CASE_STRING(Rpc_AppInfoManager_checkLookupInfoFinished),
+    CASE_STRING(Rpc_AppInfoManager_lookupContentHash),
+    CASE_STRING(Rpc_AppInfoManager_lookupContentHashFinished),
 
     CASE_STRING(Rpc_AutoUpdateManager_startDownload),
     CASE_STRING(Rpc_AutoUpdateManager_runInstaller),
@@ -63,6 +65,7 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(Rpc_ConfAppManager_addOrUpdateAppPath),
     CASE_STRING(Rpc_ConfAppManager_addOrUpdateApp),
     CASE_STRING(Rpc_ConfAppManager_updateAppName),
+    CASE_STRING(Rpc_ConfAppManager_acceptAppFileChanges),
     CASE_STRING(Rpc_ConfAppManager_deleteApps),
     CASE_STRING(Rpc_ConfAppManager_clearAlerts),
     CASE_STRING(Rpc_ConfAppManager_purgeApps),
@@ -78,6 +81,14 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(Rpc_ConfAppManager_appsChanged),
     CASE_STRING(Rpc_ConfAppManager_appUpdated),
     CASE_STRING(Rpc_ConfAppManager_appDeleted),
+
+    CASE_STRING(Rpc_ConfPublisherManager_addPublisher),
+    CASE_STRING(Rpc_ConfPublisherManager_updatePublisherRoots),
+    CASE_STRING(Rpc_ConfPublisherManager_deletePublisher),
+    CASE_STRING(Rpc_ConfPublisherManager_addTrustedPublisher),
+    CASE_STRING(Rpc_ConfPublisherManager_updateTrustedPublisherEnabled),
+    CASE_STRING(Rpc_ConfPublisherManager_deleteTrustedPublisher),
+    CASE_STRING(Rpc_ConfPublisherManager_publishersChanged),
 
     CASE_STRING(Rpc_ConfRuleManager_addOrUpdateRule),
     CASE_STRING(Rpc_ConfRuleManager_deleteRule),
@@ -202,6 +213,9 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(Rpc_ReportManager_createReport),
     CASE_STRING(Rpc_ReportManager_removeReport),
     CASE_STRING(Rpc_ReportManager_reportCreated),
+
+    CASE_STRING(Rpc_VirusTotalManager_checkFile),
+    CASE_STRING(Rpc_VirusTotalManager_checkFinished),
 };
 
 const char *const commandString(Command cmd)
@@ -263,6 +277,7 @@ static const QHash<RpcManager, const char *> g_managerNames = {
     CASE_STRING(Rpc_AutoUpdateManager),
     CASE_STRING(Rpc_ConfManager),
     CASE_STRING(Rpc_ConfAppManager),
+    CASE_STRING(Rpc_ConfPublisherManager),
     CASE_STRING(Rpc_ConfRuleManager),
     CASE_STRING(Rpc_ConfZoneManager),
     CASE_STRING(Rpc_ConfGroupManager),
@@ -282,6 +297,7 @@ static const QHash<RpcManager, const char *> g_managerNames = {
     CASE_STRING(Rpc_ServiceInfoManager),
     CASE_STRING(Rpc_TaskManager),
     CASE_STRING(Rpc_ReportManager),
+    CASE_STRING(Rpc_VirusTotalManager),
 };
 
 const char *const rpcManagerString(RpcManager rpcManager)
@@ -327,6 +343,8 @@ static const RpcManager g_commandManagers[] = {
 
     Rpc_AppInfoManager, // Rpc_AppInfoManager_lookupAppInfo,
     Rpc_AppInfoManager, // Rpc_AppInfoManager_checkLookupInfoFinished,
+    Rpc_AppInfoManager, // Rpc_AppInfoManager_lookupContentHash,
+    Rpc_AppInfoManager, // Rpc_AppInfoManager_lookupContentHashFinished,
 
     Rpc_AutoUpdateManager, // Rpc_AutoUpdateManager_startDownload,
     Rpc_AutoUpdateManager, // Rpc_AutoUpdateManager_runInstaller,
@@ -344,6 +362,7 @@ static const RpcManager g_commandManagers[] = {
     Rpc_ConfAppManager, // Rpc_ConfAppManager_addOrUpdateAppPath,
     Rpc_ConfAppManager, // Rpc_ConfAppManager_addOrUpdateApp,
     Rpc_ConfAppManager, // Rpc_ConfAppManager_updateAppName,
+    Rpc_ConfAppManager, // Rpc_ConfAppManager_acceptAppFileChanges,
     Rpc_ConfAppManager, // Rpc_ConfAppManager_deleteApps,
     Rpc_ConfAppManager, // Rpc_ConfAppManager_clearAlerts,
     Rpc_ConfAppManager, // Rpc_ConfAppManager_purgeApps,
@@ -360,6 +379,14 @@ static const RpcManager g_commandManagers[] = {
     Rpc_ConfAppManager, // Rpc_ConfAppManager_appsChanged,
     Rpc_ConfAppManager, // Rpc_ConfAppManager_appUpdated,
     Rpc_ConfAppManager, // Rpc_ConfAppManager_appDeleted,
+
+    Rpc_ConfPublisherManager, // Rpc_ConfPublisherManager_addPublisher,
+    Rpc_ConfPublisherManager, // Rpc_ConfPublisherManager_updatePublisherRoots,
+    Rpc_ConfPublisherManager, // Rpc_ConfPublisherManager_deletePublisher,
+    Rpc_ConfPublisherManager, // Rpc_ConfPublisherManager_addTrustedPublisher,
+    Rpc_ConfPublisherManager, // Rpc_ConfPublisherManager_updateTrustedPublisherEnabled,
+    Rpc_ConfPublisherManager, // Rpc_ConfPublisherManager_deleteTrustedPublisher,
+    Rpc_ConfPublisherManager, // Rpc_ConfPublisherManager_publishersChanged,
 
     Rpc_ConfRuleManager, // Rpc_ConfRuleManager_addOrUpdateRule,
     Rpc_ConfRuleManager, // Rpc_ConfRuleManager_deleteRule,
@@ -484,6 +511,9 @@ static const RpcManager g_commandManagers[] = {
     Rpc_ReportManager, // Rpc_ReportManager_createReport,
     Rpc_ReportManager, // Rpc_ReportManager_removeReport,
     Rpc_ReportManager, // Rpc_ReportManager_reportCreated,
+
+    Rpc_VirusTotalManager, // Rpc_VirusTotalManager_checkFile,
+    Rpc_VirusTotalManager, // Rpc_VirusTotalManager_checkFinished,
 };
 
 static_assert(std::size(g_commandManagers) == CommandCount);
@@ -531,6 +561,8 @@ static const qint8 g_commandValidations[] = {
 
     true, // Rpc_AppInfoManager_lookupAppInfo,
     0, // Rpc_AppInfoManager_checkLookupInfoFinished,
+    true, // Rpc_AppInfoManager_lookupContentHash,
+    0, // Rpc_AppInfoManager_lookupContentHashFinished,
 
     true, // Rpc_AutoUpdateManager_startDownload,
     true, // Rpc_AutoUpdateManager_runInstaller,
@@ -548,6 +580,7 @@ static const qint8 g_commandValidations[] = {
     true, // Rpc_ConfAppManager_addOrUpdateAppPath,
     true, // Rpc_ConfAppManager_addOrUpdateApp,
     true, // Rpc_ConfAppManager_updateAppName,
+    true, // Rpc_ConfAppManager_acceptAppFileChanges,
     true, // Rpc_ConfAppManager_deleteApps,
     true, // Rpc_ConfAppManager_clearAlerts,
     true, // Rpc_ConfAppManager_purgeApps,
@@ -564,6 +597,14 @@ static const qint8 g_commandValidations[] = {
     0, // Rpc_ConfAppManager_appsChanged,
     0, // Rpc_ConfAppManager_appUpdated,
     0, // Rpc_ConfAppManager_appDeleted,
+
+    true, // Rpc_ConfPublisherManager_addPublisher,
+    true, // Rpc_ConfPublisherManager_updatePublisherRoots,
+    true, // Rpc_ConfPublisherManager_deletePublisher,
+    true, // Rpc_ConfPublisherManager_addTrustedPublisher,
+    true, // Rpc_ConfPublisherManager_updateTrustedPublisherEnabled,
+    true, // Rpc_ConfPublisherManager_deleteTrustedPublisher,
+    0, // Rpc_ConfPublisherManager_publishersChanged,
 
     true, // Rpc_ConfRuleManager_addOrUpdateRule,
     true, // Rpc_ConfRuleManager_deleteRule,
@@ -688,6 +729,9 @@ static const qint8 g_commandValidations[] = {
     true, // Rpc_ReportManager_createReport,
     0, // Rpc_ReportManager_removeReport,
     0, // Rpc_ReportManager_reportCreated,
+
+    true, // Rpc_VirusTotalManager_checkFile,
+    0, // Rpc_VirusTotalManager_checkFinished,
 };
 
 static_assert(std::size(g_commandValidations) == CommandCount);

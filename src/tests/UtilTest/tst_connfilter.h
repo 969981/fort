@@ -74,7 +74,8 @@ protected:
     bool connFlagsFiltered(FORT_CONF_META_CONN &conn);
     DriverCommon::ConnFilterConf connFilterConf(
             const QVector<quint64> *hostNameIds = nullptr) const;
-    FORT_CONF_APP_FIND_RESULT confAppFind(const QString &appPath) const;
+    FORT_CONF_APP_FIND_RESULT confAppFind(
+            const QString &appPath, const FORT_APP_FILE &file = {}) const;
     DriverCommon::ConnFilterResult connFilter(const QString &appPath, FORT_CONF_META_CONN &conn,
             const QVector<quint64> *hostNameIds = nullptr);
     // The connection of the process of the path, of the Program's App
@@ -86,6 +87,7 @@ protected:
 
 protected:
     QList<App> m_apps;
+    QList<quint16> m_trustedPublisherIds;
 
     FirewallConf m_conf;
 
@@ -131,7 +133,7 @@ void ConnFilterTest::setFilterMode(FirewallConf::FilterMode mode)
 void ConnFilterTest::writeConf(const ConfDriverState &state)
 {
     EnvManager envManager;
-    const TestApps apps(m_apps);
+    const TestApps apps(m_apps, m_trustedPublisherIds);
 
     m_conf.resetEdited(FirewallConf::AllEdited);
 
@@ -198,11 +200,13 @@ DriverCommon::ConnFilterConf ConnFilterTest::connFilterConf(
     };
 }
 
-FORT_CONF_APP_FIND_RESULT ConnFilterTest::confAppFind(const QString &appPath) const
+FORT_CONF_APP_FIND_RESULT ConnFilterTest::confAppFind(
+        const QString &appPath, const FORT_APP_FILE &file) const
 {
     const char *drvConf = m_confBuf.data() + DriverCommon::confIoConfOff();
 
-    return DriverCommon::confAppFind(drvConf, appPath);
+    return DriverCommon::confAppFileFind(
+            drvConf, appPath, DriverCommon::confAppFind(drvConf, appPath), file);
 }
 
 DriverCommon::ConnFilterResult ConnFilterTest::connFilter(
@@ -214,7 +218,7 @@ DriverCommon::ConnFilterResult ConnFilterTest::connFilter(
 DriverCommon::ConnFilterResult ConnFilterTest::connFilterProc(const QString &appPath,
         const QString &procPath, FORT_CONF_META_CONN &conn, const QVector<quint64> *hostNameIds)
 {
-    const DriverCommon::ConnRealPath realPath(conn, procPath);
+    const DriverCommon::ConnPaths paths(conn, appPath, procPath);
 
     return DriverCommon::confConnFilter(connFilterConf(hostNameIds), &conn, confAppFind(appPath));
 }
@@ -780,6 +784,7 @@ TEST_F(ConnFilterTest, appAsked)
         bool askToConnect;
         bool logApp;
         bool found;
+        bool publisherMismatch = false;
         bool alerted;
         bool asked;
     } cases[] = {
@@ -789,6 +794,10 @@ TEST_F(ConnFilterTest, appAsked)
         // The unknown App only when it's logged
         { .askToConnect = true, .logApp = false, .found = false, .alerted = false, .asked = false },
         { .askToConnect = true, .logApp = true, .found = false, .alerted = false, .asked = true },
+        // The Program's file mismatch, logged or not
+        { .askToConnect = false, .publisherMismatch = true, .asked = false },
+        { .askToConnect = true, .logApp = false, .publisherMismatch = true, .asked = true },
+        { .askToConnect = true, .logApp = true, .publisherMismatch = true, .asked = true },
         // The known App only when it's alerted, logged or not
         { .askToConnect = true, .logApp = true, .found = true, .alerted = false, .asked = false },
         { .askToConnect = true, .logApp = false, .found = true, .alerted = true, .asked = true },
@@ -803,6 +812,7 @@ TEST_F(ConnFilterTest, appAsked)
 
         FORT_APP_DATA appData = {};
         appData.flags.found = c.found;
+        appData.flags.publisher_mismatch = c.publisherMismatch;
         appData.flags.alerted = c.alerted;
 
         ASSERT_EQ(DriverCommon::confAppAsked(confFlags, appData), c.asked) << "case: " << index;

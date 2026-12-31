@@ -40,7 +40,7 @@
     (FORT_LOG_CONN_INHERIT_PATH_OFFSET(path_len, isIPv6)                                           \
             + FORT_ALIGN_SIZE(inherit_path_len, FORT_LOG_ALIGN))
 
-/* The process's header, which PROC_START and PROC_NEW begin with */
+/* The process's header, which PROC_START, PROC_NEW and PROC_SIGN begin with */
 #define FORT_LOG_PROC_HEADER_SIZE (2 * sizeof(UINT32))
 
 typedef struct fort_log_proc_header
@@ -64,6 +64,23 @@ typedef struct fort_log_proc_start_header
 } FORT_LOG_PROC_START_HEADER, *PFORT_LOG_PROC_START_HEADER;
 
 typedef const FORT_LOG_PROC_START_HEADER *PCFORT_LOG_PROC_START_HEADER;
+
+#define FORT_LOG_PROC_SIGN_HEADER_SIZE (FORT_LOG_PROC_HEADER_SIZE + 10 * sizeof(UINT32))
+
+#define FORT_LOG_PROC_SIGN_SIZE(path_len)                                                          \
+    (FORT_LOG_PROC_SIGN_HEADER_SIZE + FORT_ALIGN_SIZE(path_len, FORT_LOG_ALIGN))
+
+/* The process's image file to be checked by the service */
+typedef struct fort_log_proc_sign_header
+{
+    UCHAR inherited : 1; /* the Program is found by the process's inherited name */
+    UINT32 app_id; /* the Program found by the path, which the file is checked for; 0 - none */
+    INT64 create_time;
+    FORT_LOG_PROC_HEADER proc;
+    FORT_PSFILE file;
+} FORT_LOG_PROC_SIGN_HEADER, *PFORT_LOG_PROC_SIGN_HEADER;
+
+typedef const FORT_LOG_PROC_SIGN_HEADER *PCFORT_LOG_PROC_SIGN_HEADER;
 
 #define FORT_LOG_PROC_NEW_HEADER_SIZE (FORT_LOG_PROC_HEADER_SIZE + 2 * sizeof(UINT32))
 
@@ -115,6 +132,9 @@ typedef const FORT_LOG_PROC_NEW_HEADER *PCFORT_LOG_PROC_NEW_HEADER;
 
 #define FORT_LOG_FLOW_CLOSED_SIZE (sizeof(UINT32) + FORT_LOG_FLOW_STAT_SIZE)
 
+/* The asked connection decided by the driver itself: no longer pending */
+#define FORT_LOG_PENDING_DECIDED_SIZE (sizeof(UINT32) + sizeof(UINT64))
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -147,6 +167,13 @@ FORT_API void fort_log_proc_start_write(
 
 FORT_API void fort_log_proc_start_header_read(const char *p, PFORT_LOG_PROC_START_HEADER header);
 
+FORT_API void fort_log_proc_sign_header_write(char *p, PCFORT_LOG_PROC_SIGN_HEADER header);
+
+FORT_API void fort_log_proc_sign_write(
+        char *p, PCFORT_LOG_PROC_SIGN_HEADER header, PCFORT_APP_PATH path);
+
+FORT_API void fort_log_proc_sign_header_read(const char *p, PFORT_LOG_PROC_SIGN_HEADER header);
+
 FORT_API void fort_log_proc_new_header_write(char *p, PCFORT_LOG_PROC_NEW_HEADER header);
 
 FORT_API void fort_log_proc_new_write(
@@ -178,6 +205,10 @@ FORT_API void fort_log_flow_stat_read(const char *p, PFORT_FLOW_STAT flow_stat);
 FORT_API void fort_log_flow_closed_write(char *p, PCFORT_FLOW_STAT flow_stat);
 
 FORT_API void fort_log_flow_closed_read(const char *p, PFORT_FLOW_STAT flow_stat);
+
+FORT_API void fort_log_pending_decided_write(char *p, UINT64 flow_id);
+
+FORT_API void fort_log_pending_decided_read(const char *p, UINT64 *flow_id);
 
 #ifdef __cplusplus
 } // extern "C"

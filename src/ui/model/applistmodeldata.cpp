@@ -1,11 +1,15 @@
 #include "applistmodeldata.h"
 
+#include <QGuiApplication>
+#include <QPalette>
+
 #include <appinfo/appinfocache.h>
 #include <conf/app.h>
 #include <conf/confappmanager.h>
 #include <conf/confbindmanager.h>
 #include <conf/confgroupmanager.h>
 #include <conf/confproxymanager.h>
+#include <conf/confpublishermanager.h>
 #include <conf/confrulemanager.h>
 #include <conf/confspeedlimitmanager.h>
 #include <conf/confzonemanager.h>
@@ -37,8 +41,21 @@ QVariant dataDisplayName(const App &app, int role)
             + (role == Qt::ToolTipRole && !app.notes.isEmpty() ? "\n\n" + app.notes : QString());
 }
 
+App::Action appActualAction(const App &app)
+{
+    return app.publisherAllowed ? App::ActionAllow : app.action();
+}
+
 QVariant dataDisplayAction(const App &app, int role)
 {
+    if (app.publisherAllowed) {
+        const QString text = ActionRange::actionTypeText(FORT_RULE_FILTER_ACTION_ALLOW);
+
+        return (role == Qt::ToolTipRole)
+                ? text + '\n' + AppListModel::tr("By the trusted publisher, else asked")
+                : text;
+    }
+
     if (app.killProcess) {
         return AppListModel::tr("Kill Process");
     }
@@ -229,14 +246,38 @@ QVariant dataDisplayFilePath(const App &app, int /*role*/)
     return app.appOriginPath;
 }
 
-QVariant dataDisplayCreationTime(const App &app, int /*role*/)
+QVariant dataDisplayPublisher(const App &app, int /*role*/)
 {
-    return app.creatTime;
+    return confPublisherManager()->publisherTextById(app.publisherId);
+}
+
+// A wildcard has no file of its own
+VirusTotalReport appVirusTotalReport(const App &app)
+{
+    if (app.isWildcard)
+        return {};
+
+    return appInfoCache()->appInfo(app.appPath).virusTotalReport;
+}
+
+QVariant dataDisplayVirusTotal(const App &app, int role)
+{
+    const VirusTotalReport report = appVirusTotalReport(app);
+
+    if (!report.isFileAnswer())
+        return {};
+
+    return (role == Qt::ToolTipRole) ? report.fullText() : report.resultText();
 }
 
 QVariant dataDisplayNotes(const App &app, int /*role*/)
 {
     return app.notes;
+}
+
+QVariant dataDisplayCreationTime(const App &app, int /*role*/)
+{
+    return app.creatTime;
 }
 
 using dataDisplay_func = QVariant (*)(const App &app, int role);
@@ -254,8 +295,10 @@ static const dataDisplay_func dataDisplay_funcList[] = {
     &dataDisplayScheduled,
     &dataDisplayAction,
     &dataDisplayFilePath,
-    &dataDisplayCreationTime,
+    &dataDisplayPublisher,
+    &dataDisplayVirusTotal,
     &dataDisplayNotes,
+    &dataDisplayCreationTime,
 };
 }
 
@@ -279,7 +322,7 @@ QString AppListModelData::appActionIconPath() const
     if (app().alerted)
         return ":/icons/error.png";
 
-    const App::Action action = app().action();
+    const App::Action action = appActualAction(app());
 
     if (action == App::ActionAllow && app().blockInet)
         return ":/icons/global_telecom_block.png";
@@ -300,10 +343,18 @@ QColor AppListModelData::appActionColor() const
     if (app().blocked)
         return blockColor;
 
-    if (app().ask)
+    if (appActualAction(app()) == App::ActionAsk)
         return askColor;
 
     return allowColor;
+}
+
+QVariant AppListModelData::appVirusTotalColor() const
+{
+    if (!appVirusTotalReport(app()).isFlagged())
+        return {};
+
+    return GuiUtil::redTextColor(QGuiApplication::palette());
 }
 
 bool AppListModelData::appFileExists() const
@@ -391,8 +442,10 @@ QVariant AppListModelData::dataDecorationIcon() const
         &AppListModelData::appScheduledIcon, // Scheduled
         &AppListModelData::appActionIcon, // Action
         nullptr, // File Path
-        nullptr, // Creation Time
+        nullptr, // Publisher
+        nullptr, // VirusTotal
         nullptr, // Notes
+        nullptr, // Creation Time
     };
 
     static_assert(std::size(appIcon_funcList) == int(AppListColumn::Count));
@@ -409,6 +462,8 @@ QVariant AppListModelData::dataForeground() const
     switch (AppListColumn(column())) {
     case AppListColumn::Action:
         return appActionColor();
+    case AppListColumn::VirusTotal:
+        return appVirusTotalColor();
     }
 
     return {};

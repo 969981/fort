@@ -49,6 +49,8 @@ class ConfUtilTest : public Test
 protected:
     void SetUp();
     void TearDown();
+
+    void writeAppFileConf(ConfBuffer &confBuf);
 };
 
 void ConfUtilTest::SetUp() { }
@@ -454,6 +456,9 @@ TEST_F(ConfUtilTest, confAppPrefixFind)
 
     const auto appFind = [&](const QString &path) { return DriverCommon::confAppFind(data, path); };
 
+    // The masks check their files' changes
+    ASSERT_TRUE(PCFORT_CONF(data)->file_checks);
+
     // Nested prefixes
     ASSERT_TRUE(appFind("C:\\A\\e.exe").data.flags.found);
     ASSERT_FALSE(appFind("C:\\A\\e.exe").data.flags.blocked);
@@ -471,6 +476,280 @@ TEST_F(ConfUtilTest, confAppPrefixFind)
     ASSERT_FALSE(appFind("C:\\A").data.flags.found);
 
     ASSERT_FALSE(appFind("C:\\B\\x.exe").data.flags.found);
+}
+
+// The Programs checked by the process's file: of a publisher, with a snapshot, the publishers'
+// masks; the trusted publisher 4
+void ConfUtilTest::writeAppFileConf(ConfBuffer &confBuf)
+{
+    EnvManager envManager;
+    FirewallConf conf;
+
+    App exactApp;
+    exactApp.publisherId = 1;
+    exactApp.blocked = true;
+    exactApp.appPath = "C:\\Exact\\a.exe";
+
+    App snapshotApp;
+    snapshotApp.blocked = true;
+    snapshotApp.appPath = "C:\\Exact\\snapshot.exe";
+    snapshotApp.fileSnapshot.version = "1.0";
+
+    App plainApp;
+    plainApp.blocked = true;
+    plainApp.appPath = "C:\\Exact\\plain.exe";
+
+    const QList<App> apps = {
+        exactApp,
+        snapshotApp,
+        plainApp,
+        publisherApp(1, "C:\\Pub\\**\n"),
+        publisherApp(1, "C:\\Pub\\Sub\\*.exe\n", /*blocked=*/true),
+        publisherApp(4, "C:\\Pub4\\**\n", /*blocked=*/true),
+        wildcardApp("C:\\Other\\**\n"),
+    };
+
+    const TestApps testApps(apps, /*trustedPublisherIds=*/ { 4 });
+
+    conf.resetEdited(FirewallConf::AllEdited);
+
+    if (!confBuf.writeConf(conf, &testApps, &envManager)) {
+        qCritical() << "Error:" << confBuf.errorMessage();
+        Q_UNREACHABLE();
+    }
+}
+
+TEST_F(ConfUtilTest, confAppFileFind)
+{
+    ConfBuffer confBuf;
+    writeAppFileConf(confBuf);
+
+    const char *data = confBuf.data() + DriverCommon::confIoConfOff();
+
+    const auto appFind = [&](const QString &path, quint16 publisherId, bool changed = false) {
+        const FORT_APP_FILE file = { .changed = changed, .publisher_id = publisherId };
+        return DriverCommon::confAppFileFind(
+                data, path, DriverCommon::confAppFind(data, path), file);
+    };
+
+    ASSERT_TRUE(PCFORT_CONF(data)->file_checks);
+
+    // Exact path with a snapshot: the changed file doesn't match
+    ASSERT_TRUE(appFind("C:\\Exact\\snapshot.exe", 0).data.flags.blocked);
+    {
+        const FORT_CONF_APP_FIND_RESULT app =
+                appFind("C:\\Exact\\snapshot.exe", 0, /*changed=*/true);
+        ASSERT_FALSE(app.data.flags.found);
+        ASSERT_TRUE(app.data.flags.file_changed);
+        ASSERT_FALSE(app.data.flags.publisher_mismatch);
+    }
+
+    // Exact path without a snapshot: the file's changes aren't checked
+    ASSERT_TRUE(appFind("C:\\Exact\\plain.exe", 0, /*changed=*/true).data.flags.blocked);
+
+    // Exact path of the publisher
+    ASSERT_TRUE(appFind("C:\\Exact\\a.exe", 1).data.flags.blocked);
+    ASSERT_TRUE(appFind("C:\\Exact\\a.exe", 1, /*changed=*/true).data.flags.blocked);
+
+    // Exact path of another publisher or of an unsigned file
+    {
+        const FORT_CONF_APP_FIND_RESULT app = appFind("C:\\Exact\\a.exe", 2);
+        ASSERT_FALSE(app.data.flags.found);
+        ASSERT_TRUE(app.data.flags.publisher_mismatch);
+    }
+    ASSERT_TRUE(appFind("C:\\Exact\\a.exe", 0).data.flags.publisher_mismatch);
+
+    // Prefix of the publisher
+    ASSERT_TRUE(appFind("C:\\Pub\\x.exe", 1).data.flags.found);
+    ASSERT_FALSE(appFind("C:\\Pub\\x.exe", 1).data.flags.blocked);
+
+    // The narrower wildcard comes first
+    ASSERT_TRUE(appFind("C:\\Pub\\Sub\\y.exe", 1).data.flags.blocked);
+    ASSERT_FALSE(appFind("C:\\Pub\\Sub\\Deep\\y.exe", 1).data.flags.blocked);
+
+    // Masks of the publisher only: another publisher's or an unsigned file doesn't match
+    for (const quint16 publisherId : { 0, 3 }) {
+        const FORT_CONF_APP_FIND_RESULT app = appFind("C:\\Pub\\x.exe", publisherId);
+        ASSERT_FALSE(app.data.flags.found);
+        ASSERT_TRUE(app.data.flags.publisher_mismatch);
+        ASSERT_EQ(app.data.app_id, 0);
+    }
+
+    // The path isn't listed
+    ASSERT_FALSE(appFind("D:\\any.exe", 1).data.flags.found);
+    ASSERT_FALSE(appFind("D:\\any.exe", 1).data.flags.publisher_mismatch);
+
+    // The trusted publisher's file under another publisher's mask
+    ASSERT_TRUE(appFind("C:\\Pub\\x.exe", 4).data.flags.found);
+    ASSERT_EQ(appFind("C:\\Pub\\x.exe", 4).data.app_id, 0);
+
+    // All files of the trusted publisher are allowed
+    ASSERT_TRUE(appFind("D:\\any.exe", 4).data.flags.found);
+    ASSERT_FALSE(appFind("D:\\any.exe", 4).data.flags.blocked);
+    ASSERT_EQ(appFind("D:\\any.exe", 4).data.app_id, 0);
+
+    // The publisher's mask of a Program wins
+    ASSERT_TRUE(appFind("C:\\Pub4\\x.exe", 4).data.flags.blocked);
+
+    // The path wins: also when its file doesn't match
+    ASSERT_TRUE(appFind("C:\\Exact\\plain.exe", 4).data.flags.blocked);
+    ASSERT_TRUE(appFind("C:\\Exact\\a.exe", 4).data.flags.publisher_mismatch);
+
+    // A mask's files are checked against their snapshots, a publisher's mask's files aren't
+    ASSERT_TRUE(appFind("C:\\Other\\z.exe", 0, /*changed=*/true).data.flags.file_changed);
+    ASSERT_TRUE(appFind("C:\\Pub\\x.exe", 1, /*changed=*/true).data.flags.found);
+}
+
+TEST_F(ConfUtilTest, confAppFileUnverified)
+{
+    ConfBuffer confBuf;
+    writeAppFileConf(confBuf);
+
+    const char *data = confBuf.data() + DriverCommon::confIoConfOff();
+
+    const auto appFind = [&](const QString &path) {
+        return DriverCommon::confAppFileFind(
+                data, path, DriverCommon::confAppFind(data, path), { .unverified = true });
+    };
+
+    // The Programs checking their files don't match it
+    for (const auto path : { "C:\\Exact\\snapshot.exe", "C:\\Exact\\a.exe" }) {
+        const FORT_CONF_APP_FIND_RESULT app = appFind(path);
+        ASSERT_FALSE(app.data.flags.found);
+        ASSERT_TRUE(app.data.flags.file_unverified);
+        ASSERT_FALSE(app.data.flags.publisher_mismatch);
+        ASSERT_FALSE(app.data.flags.file_changed);
+    }
+    ASSERT_TRUE(appFind("C:\\Exact\\plain.exe").data.flags.blocked);
+
+    // Nor the trusted publishers
+    ASSERT_FALSE(appFind("D:\\any.exe").data.flags.found);
+    ASSERT_FALSE(appFind("D:\\any.exe").data.flags.file_unverified);
+
+    // Nor the publishers' masks
+    ASSERT_FALSE(appFind("C:\\Pub\\x.exe").data.flags.found);
+    ASSERT_TRUE(appFind("C:\\Pub\\x.exe").data.flags.file_unverified);
+
+    // Nor the masks checking their files
+    ASSERT_TRUE(appFind("C:\\Other\\z.exe").data.flags.file_unverified);
+}
+
+// The Default Proxy for all programs is of the ones not in the list after their file's check too
+TEST_F(ConfUtilTest, confAppFileUnknownProxy)
+{
+    EnvManager envManager;
+    FirewallConf conf;
+
+    const TestApps testApps({ publisherApp(1, "C:\\Pub\\**\n") }, /*trustedPublisherIds=*/ { 4 });
+
+    conf.resetEdited(FirewallConf::AllEdited);
+    conf.setDefaultProxy({ .allPrograms = true, .proxyId = 3 });
+
+    ConfBuffer confBuf;
+    ASSERT_TRUE(confBuf.writeConf(conf, &testApps, &envManager));
+
+    const char *data = confBuf.data() + DriverCommon::confIoConfOff();
+
+    const auto checkProxy = [&](const QString &path, const FORT_APP_FILE &file) {
+        const FORT_CONF_APP_FIND_RESULT app = DriverCommon::confAppFileFind(
+                data, path, DriverCommon::confAppFind(data, path), file);
+
+        ASSERT_EQ(app.data.proxy_id, 3);
+        ASSERT_TRUE(app.data.flags.proxy_unset);
+    };
+
+    for (const char *path : { "D:\\any.exe", "C:\\Pub\\x.exe" }) {
+        SCOPED_TRACE(path);
+        checkProxy(path, { .publisher_id = 0 }); // of no or another publisher
+        checkProxy(path, { .publisher_id = 4 }); // of the trusted publisher
+        checkProxy(path, { .unverified = true });
+    }
+}
+
+TEST_F(ConfUtilTest, confAppPublisherProxyDiffers)
+{
+    EnvManager envManager;
+    FirewallConf conf;
+
+    App prefixApp = publisherApp(1, "C:\\Proxied\\**\n");
+    prefixApp.proxyId = 2;
+
+    App wildApp = publisherApp(2, "C:\\Default\\*.exe\n");
+    wildApp.proxyId = App::ProxyIdDefault;
+
+    App maskApp = wildcardApp("C:\\Other\\**\n");
+    maskApp.proxyId = 2;
+
+    App noProxyApp = publisherApp(3, "C:\\NoProxy\\**\n");
+    noProxyApp.proxyId = App::ProxyIdNone;
+
+    // The trusted publisher's files go by the unknown programs' Proxy
+    const TestApps testApps(
+            { publisherApp(1, "C:\\Unset\\**\n"), prefixApp, wildApp, maskApp, noProxyApp },
+            /*trustedPublisherIds=*/ { 4 });
+
+    ConfBuffer confBuf;
+
+    const auto writeDefaultProxy = [&](const DefaultProxy &defaultProxy) {
+        conf.resetEdited(FirewallConf::AllEdited);
+        conf.setDefaultProxy(defaultProxy);
+
+        ASSERT_TRUE(confBuf.writeConf(conf, &testApps, &envManager));
+    };
+
+    const auto proxyDiffers = [&](const char *path, bool direct = false) {
+        return DriverCommon::confAppPublisherProxyDiffers(
+                confBuf.data() + DriverCommon::confIoConfOff(), path, direct);
+    };
+
+    // The unknown programs go directly
+    writeDefaultProxy({ .proxyId = 3 });
+
+    ASSERT_TRUE(proxyDiffers("C:\\Proxied\\Sub\\x.exe"));
+    ASSERT_TRUE(proxyDiffers("C:\\Default\\x.exe"));
+
+    ASSERT_FALSE(proxyDiffers("C:\\NoProxy\\x.exe"));
+    ASSERT_FALSE(proxyDiffers("C:\\Unset\\x.exe"));
+    ASSERT_FALSE(proxyDiffers("C:\\Other\\x.exe"));
+    ASSERT_FALSE(proxyDiffers("D:\\any.exe"));
+
+    // ... by the Default Proxy for all programs
+    writeDefaultProxy({ .allPrograms = true, .proxyId = 3 });
+
+    ASSERT_TRUE(proxyDiffers("C:\\Proxied\\Sub\\x.exe"));
+    ASSERT_TRUE(proxyDiffers("C:\\NoProxy\\x.exe"));
+
+    // The direct connection isn't changed by "No Proxy"
+    ASSERT_TRUE(proxyDiffers("C:\\Proxied\\Sub\\x.exe", /*direct=*/true));
+    ASSERT_FALSE(proxyDiffers("C:\\NoProxy\\x.exe", /*direct=*/true));
+
+    ASSERT_FALSE(proxyDiffers("C:\\Default\\x.exe"));
+    ASSERT_FALSE(proxyDiffers("C:\\Unset\\x.exe"));
+    ASSERT_FALSE(proxyDiffers("C:\\Other\\x.exe"));
+    ASSERT_FALSE(proxyDiffers("D:\\any.exe"));
+}
+
+TEST_F(ConfUtilTest, appTextPathMatched)
+{
+    const QString text = "# C:\\Comment\\a.exe\n"
+                         "C:\\Exact\\a.exe\n"
+                         "\n"
+                         "  C:\\Prefix\\**\n"
+                         "\"C:\\Wild\\*.exe\"\n";
+
+    const QStringList lines = ConfUtil::appTextLines(text);
+
+    const auto matched = [&](const char *path) {
+        return ConfUtil::appTextPathMatched(lines, FileUtil::normalizePath(path));
+    };
+
+    ASSERT_TRUE(matched("C:\\Exact\\A.exe"));
+    ASSERT_FALSE(matched("C:\\Exact\\b.exe"));
+    ASSERT_TRUE(matched("C:\\Prefix\\Sub\\b.exe"));
+    ASSERT_FALSE(matched("C:\\PrefixB\\b.exe"));
+    ASSERT_TRUE(matched("C:\\Wild\\c.exe"));
+    ASSERT_FALSE(matched("C:\\Wild\\c.dll"));
+    ASSERT_FALSE(matched("C:\\Comment\\a.exe"));
 }
 
 TEST_F(ConfUtilTest, checkEnvManager)
@@ -1574,6 +1853,7 @@ TEST_F(ConfUtilTest, confValid)
             wildcardApp("C:\\Program Files\\Skype\\Phone\\Skype.exe\n"
                         "?:\\Utils\\Dev\\Git\\**\n"
                         "D:\\Programs\\**\n"),
+            publisherApp(1, "C:\\Pub\\**\n"),
     });
 
     conf.resetEdited(FirewallConf::AllEdited);
@@ -1614,6 +1894,15 @@ TEST_F(ConfUtilTest, confValid)
         PFORT_CONF conf = confRef(badBuf);
         ASSERT_NE(conf->exe_apps_n, 0);
         ++conf->exe_apps_n;
+
+        ASSERT_FALSE(confValid(badBuf, badBuf.size()));
+    }
+
+    {
+        QByteArray badBuf = buf;
+        PFORT_CONF conf = confRef(badBuf);
+        ASSERT_NE(conf->publisher_apps_n, 0);
+        ++conf->publisher_apps_n;
 
         ASSERT_FALSE(confValid(badBuf, badBuf.size()));
     }
@@ -1837,6 +2126,66 @@ TEST_F(ConfUtilTest, autoLearnSecondsOldIni)
     ASSERT_TRUE(fileIni.contains("conf/initialAutoLearnSeconds"));
 }
 
+TEST_F(ConfUtilTest, virusTotalMode)
+{
+    QTemporaryDir tempDir;
+
+    IniFileSettings settings(tempDir.filePath("test.ini"));
+    IniOptions ini(&settings);
+    ASSERT_EQ(ini.virusTotalMode(), IniOptions::VirusTotalOff);
+
+    ini.setVirusTotalMode(IniOptions::VirusTotalAutoAlert);
+    ini.saveAndClear();
+    ASSERT_EQ(ini.virusTotalMode(), IniOptions::VirusTotalAutoAlert);
+}
+
+TEST_F(ConfUtilTest, virusTotalApiKey)
+{
+    const QString apiKey = "0123456789abcdef";
+
+    QTemporaryDir tempDir;
+    const QString filePath = tempDir.filePath("test.ini");
+
+    const auto savedText = [&] {
+        return QSettings(filePath, QSettings::IniFormat).value("virusTotal/apiKey").toString();
+    };
+
+    {
+        IniFileSettings settings(filePath);
+        IniOptions ini(&settings);
+        ASSERT_TRUE(ini.virusTotalApiKey().isEmpty());
+
+        ASSERT_TRUE(ini.setVirusTotalApiKey(apiKey));
+        ini.saveAndClear();
+        ASSERT_EQ(ini.virusTotalApiKey(), apiKey);
+    }
+
+    const QString text = savedText();
+    ASSERT_FALSE(text.isEmpty());
+    ASSERT_FALSE(text.contains(apiKey));
+    ASSERT_FALSE(QByteArray::fromBase64(text.toLatin1()).contains(apiKey.toLatin1()));
+
+    // Read from the file
+    IniFileSettings settings(filePath);
+    IniOptions ini(&settings);
+    ASSERT_EQ(ini.virusTotalApiKey(), apiKey);
+
+    // The same key isn't encrypted again
+    ASSERT_TRUE(ini.setVirusTotalApiKey(apiKey));
+    ASSERT_TRUE(ini.map().isEmpty());
+
+    // Encrypted by another machine
+    ini.setValue("virusTotal/apiKey", "bm90IGVuY3J5cHRlZA==");
+    ASSERT_TRUE(ini.virusTotalApiKey().isEmpty());
+
+    // Removed
+    ASSERT_TRUE(ini.setVirusTotalApiKey(apiKey));
+    ASSERT_TRUE(ini.setVirusTotalApiKey({}));
+    ini.saveAndClear();
+    ASSERT_TRUE(ini.virusTotalApiKey().isEmpty());
+    ASSERT_TRUE(savedText().isEmpty());
+}
+
 TEST_F(ConfUtilTest, setupWizardShown)
 {
     QTemporaryDir tempDir;
@@ -2010,6 +2359,16 @@ TEST_F(ConfUtilTest, appFiltersValid)
     ConfBuffer noFiltersBuf;
     ASSERT_TRUE(noFiltersBuf.writeAppEntry(app));
     ASSERT_EQ(PCFORT_APP_ENTRY(noFiltersBuf.data())->rule_size, 0u);
+    ASSERT_TRUE(appEntryValid(noFiltersBuf.buffer()));
+
+    // Odd path's length
+    {
+        QByteArray badBuf = noFiltersBuf.buffer();
+        badBuf.append('\0');
+        appEntry(badBuf)->path_len += 1;
+
+        ASSERT_FALSE(appEntryValid(badBuf));
+    }
 }
 
 TEST_F(ConfUtilTest, zonesValid)
@@ -2122,11 +2481,17 @@ TEST_F(ConfUtilTest, rulesValid)
 
     // Too many rules
     {
-        QByteArray badBuf = buf;
-        PFORT_CONF_RULES rules = PFORT_CONF_RULES(badBuf.data());
-        rules->max_rule_id = FORT_CONF_RULE_ID_MAX + 1;
+        // Absent rules by zero offsets
+        QByteArray absentBuf(
+                FORT_CONF_RULES_DATA_OFF + FORT_CONF_RULES_OFFSETS_SIZE(FORT_CONF_RULE_ID_MAX + 1),
+                '\0');
+        PFORT_CONF_RULES rules = PFORT_CONF_RULES(absentBuf.data());
 
-        ASSERT_FALSE(rulesValid(badBuf, badBuf.size()));
+        rules->max_rule_id = FORT_CONF_RULE_ID_MAX;
+        ASSERT_TRUE(rulesValid(absentBuf, absentBuf.size()));
+
+        rules->max_rule_id = FORT_CONF_RULE_ID_MAX + 1;
+        ASSERT_FALSE(rulesValid(absentBuf, absentBuf.size()));
     }
 
     // Overlapped rules

@@ -11,11 +11,12 @@
 #include <form/prog/pages/progmainpage.h>
 #include <form/prog/pages/progpendingpage.h>
 #include <fortglobal.h>
-#include <stat/pendingconnmanager.h>
+#include <manager/windowmanager.h>
 #include <user/iniuser.h>
 #include <util/window/widgetwindowstatewatcher.h>
 
 #include "programeditcontroller.h"
+#include "putoffalerts.h"
 
 using namespace Fort;
 
@@ -25,39 +26,42 @@ namespace {
 inline constexpr int pendingConnWaitMsec = 2000;
 
 // The oldest pending connection's Program, except the given one: it's blocked by the timeout first
-App pendingConnApp(const App &exceptApp)
+App pendingConnApp(const App &exceptApp, bool withPutOff)
 {
-    const auto connApp = pendingConnManager()->oldestConnApp(exceptApp.appId, exceptApp.appPath);
-    if (connApp.appPath.isEmpty())
+    const auto connApp =
+            windowManager()->putOffAlerts()->oldestConnApp(exceptApp.connApp(), withPutOff);
+    if (connApp.isNull())
         return {};
 
-    return confAppManager()->appByIdOrPath(connApp.confAppId, connApp.appPath);
+    return confAppManager()->appByConnApp(connApp);
 }
 
-App alertingApp()
+App alertingApp(bool withPutOff)
 {
-    auto confAppManager = Fort::confAppManager();
+    const qint64 appId = windowManager()->putOffAlerts()->alertAppId(withPutOff);
 
-    const qint64 appId = confAppManager->getAlertAppId();
-
-    return confAppManager->appById(appId);
+    return confAppManager()->appById(appId);
 }
 
 // The pending connections' Program first
-App alertApp(const App &savedApp)
+App alertApp(const App &savedApp, bool withPutOff)
 {
     // The saved Program's pending connections are deleted by their reauthorization or asked later
-    const App app = pendingConnApp(savedApp);
-    if (!app.appPath.isEmpty())
+    const App app = pendingConnApp(savedApp, withPutOff);
+    if (app.hasConnApp())
         return app;
 
-    return alertingApp();
+    return alertingApp(withPutOff);
 }
 
 }
 
 ProgramAlertWindow::ProgramAlertWindow(QWidget *parent) : ProgramEditDialog(parent, {})
 {
+    // The alerted file is accepted by saving
+    ctrl()->setAcceptFileChange(true);
+    ctrl()->setAutoCheckVirusTotal(true);
+
     setupUi();
 
     setupFormWindow();
@@ -72,19 +76,19 @@ QString ProgramAlertWindow::iniGroup() const
     return IniUser::progAlertWindowGroup();
 }
 
-bool ProgramAlertWindow::hasAlertApp()
-{
-    return !alertApp({}).appPath.isEmpty();
-}
-
 bool ProgramAlertWindow::isAutoActive() const
 {
     return iniUser().progAlertWindowAutoActive();
 }
 
-void ProgramAlertWindow::initialize()
+void ProgramAlertWindow::showPutOffApps()
 {
-    initializeApp(alertApp(ctrl()->app()));
+    m_withPutOff = true;
+
+    // Opened with the put off programs only
+    if (!ctrl()->app().hasConnApp()) {
+        initialize();
+    }
 }
 
 void ProgramAlertWindow::addConnFilter(const Conn &conn)
@@ -106,16 +110,20 @@ void ProgramAlertWindow::restoreWindowState()
     restoreIniWindowGeometry(QSize(500, 400));
 }
 
+void ProgramAlertWindow::onWindowClosed()
+{
+    // Without an answer: the answered program is left before
+    windowManager()->putOffAlerts()->putOffApp(ctrl()->app());
+}
+
 void ProgramAlertWindow::closeOnSave()
 {
+    windowManager()->putOffAlerts()->removeApp(ctrl()->app().connApp());
+
     if (continueSavedApp())
         return;
 
-    initialize();
-
-    if (isNew()) {
-        ProgramEditDialog::closeOnSave();
-    }
+    switchApp(alertApp(ctrl()->app(), m_withPutOff));
 }
 
 AppConnsWindow *ProgramAlertWindow::createConnsWindow()
@@ -128,10 +136,13 @@ AppPendingConnsWindow *ProgramAlertWindow::createPendingConnsWindow()
     return new AppAlertPendingConnsWindow(ctrl()->app(), this);
 }
 
-void ProgramAlertWindow::onAppDeleted(qint64 appId)
+void ProgramAlertWindow::onAppDeleted(qint64 appId, const QString &appPath)
 {
-    if (appId == ctrl()->app().appId) {
-        close(); // The alerted app was deleted, close the alert window
+    const ConnApp deletedApp = { .confAppId = appId, .appPath = appPath };
+
+    // By the path too: the window may be opened for the deleted program's paused connection
+    if (deletedApp.isSameApp(ctrl()->app().connApp())) {
+        switchApp({}); // The alerted app was deleted, close the alert window
     }
 }
 
@@ -199,6 +210,11 @@ void ProgramAlertWindow::setupPendingViewButton()
     mainPage()->addCornerButton(m_btPendingView);
 }
 
+void ProgramAlertWindow::initialize()
+{
+    initializeApp(alertApp({}, m_withPutOff));
+}
+
 void ProgramAlertWindow::initializeApp(const App &app)
 {
     ProgramEditDialog::initialize(app);
@@ -208,6 +224,15 @@ void ProgramAlertWindow::initializeApp(const App &app)
     m_initTimer.start();
 
     onPendingConnsChanged();
+}
+
+void ProgramAlertWindow::switchApp(const App &app)
+{
+    initializeApp(app);
+
+    if (!app.hasConnApp()) {
+        close();
+    }
 }
 
 bool ProgramAlertWindow::continueSavedApp()
@@ -273,12 +298,7 @@ void ProgramAlertWindow::onPendingConnsChanged()
 
 void ProgramAlertWindow::onPendingConnsDecided()
 {
-    const App app = pendingConnApp(ctrl()->app());
+    windowManager()->putOffAlerts()->putOffAlert(ctrl()->app());
 
-    if (app.appPath.isEmpty()) {
-        close();
-        return;
-    }
-
-    initializeApp(app);
+    switchApp(pendingConnApp(ctrl()->app(), m_withPutOff));
 }

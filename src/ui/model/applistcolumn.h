@@ -14,8 +14,10 @@ enum class AppListColumn : qint8 {
     Scheduled,
     Action,
     FilePath,
-    CreationTime,
+    Publisher,
+    VirusTotal,
     Notes,
+    CreationTime,
     Count,
 };
 

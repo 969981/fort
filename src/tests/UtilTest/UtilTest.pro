@@ -2,10 +2,13 @@ include(../Common/Common.pri)
 
 HEADERS += \
     testconfwalkers.h \
+    tst_appinfomanager.h \
+    tst_appsignutil.h \
     tst_autoupdate.h \
     tst_bitutil.h \
     tst_confutil.h \
     tst_connfilter.h \
+    tst_connfilterappfile.h \
     tst_connfilterbind.h \
     tst_connfiltercountry.h \
     tst_connfilterpath.h \
@@ -14,6 +17,7 @@ HEADERS += \
     tst_connlistmodel.h \
     tst_consoleinput.h \
     tst_controlcommandutil.h \
+    tst_controlworker.h \
     tst_controlworkerrequest.h \
     tst_countrytable.h \
     tst_cryptutil.h \
@@ -28,6 +32,7 @@ HEADERS += \
     tst_ioccontainer.h \
     tst_jsonfilter.h \
     tst_netadapter.h \
+    tst_netdownloader.h \
     tst_netutil.h \
     tst_osutil.h \
     tst_processinfo.h \
@@ -41,6 +46,11 @@ HEADERS += \
     tst_taskinfozonedownloader.h \
     tst_timeperiod.h \
     tst_uitestutil.h \
+    tst_virustotalcache.h \
+    tst_virustotallimiter.h \
+    tst_virustotalmanager.h \
+    tst_virustotalmanagerrpc.h \
+    tst_virustotalutil.h \
     tst_wildmatch.h \
     tst_workermanager.h
 

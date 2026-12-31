@@ -11,6 +11,7 @@
 #include <conf/confgroupmanager.h>
 #include <conf/confmanager.h>
 #include <conf/confproxymanager.h>
+#include <conf/confpublishermanager.h>
 #include <conf/confspeedlimitmanager.h>
 #include <fortglobal.h>
 #include <manager/translationmanager.h>
@@ -22,7 +23,31 @@
 
 using namespace Fort;
 
+// The Program isn't allowed by its trusted publisher
+#define SQL_APP_ASKED "(t.ask = 1 AND NOT " SQL_APP_PUBLISHER_ALLOWED ")"
+
 namespace {
+
+// Permanent: the saved headers have them
+inline constexpr const char *columnIds[] = {
+    "Name",
+    "Zones",
+    "Filters",
+    "Rule",
+    "Groups",
+    "Group",
+    "SpeedLimits",
+    "Proxy",
+    "Bind",
+    "Scheduled",
+    "Action",
+    "FilePath",
+    "Publisher",
+    "VirusTotal",
+    "Notes",
+    "CreationTime",
+};
+static_assert(std::size(columnIds) == int(AppListColumn::Count));
 
 QString sqlText(QString text)
 {
@@ -146,7 +171,17 @@ void AppListModel::initialize()
 
     connect(confBindManager(), &ConfBindManager::bindRemoved, this, &TableItemModel::reset);
 
+    connect(confPublisherManager(), &ConfPublisherManager::publishersChanged, this,
+            &TableItemModel::refresh);
+
     connect(appInfoCache(), &AppInfoCache::cacheChanged, this, &AppListModel::refresh);
+}
+
+void AppListModel::sort(int column, Qt::SortOrder order)
+{
+    if (isSortable(AppListColumn(column))) {
+        FtsTableSqlModel::sort(column, order);
+    }
 }
 
 int AppListModel::columnCount(const QModelIndex & /*parent*/) const
@@ -172,6 +207,10 @@ QVariant AppListModel::headerData(int section, Qt::Orientation orientation, int 
 
             return data.headerDataDecoration();
         }
+
+        // Permanent name
+        case ColumnIdRole:
+            return columnIds[section];
         }
     }
     return {};
@@ -251,9 +290,9 @@ const AppRow &AppListModel::appRowAt(int row) const
 AppStatesCount AppListModel::appStatesCount() const
 {
     const auto sql = "SELECT"
-                     "    SUM(CASE WHEN blocked = 0 AND ask = 0 THEN 1 ELSE 0 END)," // Allowed
+                     "    SUM(CASE WHEN blocked = 0 AND asked = 0 THEN 1 ELSE 0 END)," // Allowed
                      "    SUM(CASE WHEN blocked = 1 THEN 1 ELSE 0 END)," // Blocked
-                     "    SUM(CASE WHEN ask = 1 THEN 1 ELSE 0 END)," // Asked
+                     "    SUM(CASE WHEN asked = 1 THEN 1 ELSE 0 END)," // Asked
                      "    SUM(CASE WHEN alerted = 1 THEN 1 ELSE 0 END)" // Alerted
                      "  FROM ("
             + sqlBase() + sqlWhere() + ");";
@@ -296,10 +335,11 @@ QString AppListModel::sqlBase() const
     return "SELECT"
            "    t.app_id,"
            "    t.blocked,"
-           "    t.ask,"
+           "    " SQL_APP_ASKED " AS asked,"
            "    (a.app_id IS NOT NULL) as alerted"
            "  FROM app t"
            "    LEFT JOIN app_alert a ON a.app_id = t.app_id"
+           "    LEFT JOIN publisher p ON p.publisher_id = t.publisher_id"
            "    LEFT JOIN rule r ON r.rule_id = (SELECT ar.rule_id FROM app_rule ar"
            "      WHERE ar.app_id = t.app_id ORDER BY ar.order_index LIMIT 1)";
 }
@@ -316,7 +356,7 @@ QString AppListModel::sqlWhere() const
         addSqlFilter(list, "alerted", FilterAlerted);
         addSqlFilter(list, "t.is_wildcard", FilterWildcard);
         addSqlFilter(list, "t.parked", FilterParked);
-        addSqlFilter(list, "t.ask", FilterAsk);
+        addSqlFilter(list, "asked", FilterAsk);
         addSqlFilter(list, "t.kill_process", FilterKillProcess);
         addSqlObsoleteFilter(list);
         addSqlFilter(list, sqlSystemApp, FilterSystem);
@@ -350,7 +390,7 @@ QString AppListModel::sqlOrderColumn() const
         "t.blocked ASC", // SortAllowed
         "t.blocked DESC", // SortBlocked
         "alerted DESC", // SortAlerted
-        "t.ask DESC", // SortAsked
+        "asked DESC", // SortAsked
     };
 
     // %1 - the sort order
@@ -366,10 +406,12 @@ QString AppListModel::sqlOrderColumn() const
         "t.proxy_id%1", // Proxy
         "t.bind_id%1", // Interface
         "t.end_action%1, t.end_time%1", // Scheduled
-        "t.blocked%1, t.ask%1", // Action
+        "t.blocked%1, asked%1", // Action
         pathColumn + "%1", // File Path
-        "t.app_id%1", // Creation Time ~ App ID
+        "p.name IS NULL, lower(p.name)%1, p.signer%1", // Publisher
+        nameColumn + "%1", // VirusTotal: not sorted
         "t.notes%1", // Notes
+        "t.app_id%1", // Creation Time ~ App ID
     };
 
     static const QStringList postOrderColumns = {
@@ -385,8 +427,10 @@ QString AppListModel::sqlOrderColumn() const
         nameColumn, // Scheduled
         nameColumn, // Action
         nameColumn, // File Path
-        nameColumn, // Creation Time ~ App ID
+        nameColumn, // Publisher
+        pathColumn, // VirusTotal
         nameColumn, // Notes
+        nameColumn, // Creation Time ~ App ID
     };
 
     Q_ASSERT(sortColumn() >= 0 && sortColumn() < orderColumns.size()
@@ -494,8 +538,10 @@ QString AppListModel::columnName(const AppListColumn column)
             tr("Scheduled"),
             tr("Action"),
             tr("File Path"),
-            tr("Creation Time"),
+            tr("Publisher"),
+            "VirusTotal",
             tr("Notes"),
+            tr("Creation Time"),
         };
     }
 

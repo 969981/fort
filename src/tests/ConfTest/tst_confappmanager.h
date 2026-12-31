@@ -1,8 +1,11 @@
 #pragma once
 
+#include <QDir>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 
 #include <googletest.h>
+#include <inifilesettings.h>
 #include <mocks/mockdrivermanager.h>
 
 #include <sqlite/dbquery.h>
@@ -12,8 +15,14 @@
 
 #include <conf/app.h>
 #include <conf/confappmanager.h>
+#include <conf/confbindmanager.h>
 #include <conf/confmanager.h>
+#include <conf/confmigration.h>
 #include <conf/confproxymanager.h>
+#include <conf/confpublishermanager.h>
+#include <conf/conftimeperiodmanager.h>
+#include <driver/drivermanager.h>
+#include <manager/envmanager.h>
 #include <rpc/confappmanagerrpc.h>
 #include <util/conf/confutil.h>
 #include <util/ioc/ioccontainer.h>
@@ -30,18 +39,23 @@ namespace {
 
 struct ConfAppTestEnv
 {
+    QTemporaryDir tempDir;
     IocContainer ioc;
+    IniFileSettings settings { tempDir.filePath("test.ini") };
     ConfManager confManager { ":memory:" };
     ConfAppManager confAppManager;
     ConfProxyManager confProxyManager;
+    ConfPublisherManager confPublisherManager;
     NiceMock<MockDriverManager> driverManager;
 
     ConfAppTestEnv()
     {
         ioc.pinToThread();
+        ioc.set<FortSettings>(settings);
         ioc.set<ConfManager>(confManager);
         ioc.set<ConfAppManager>(confAppManager);
         ioc.set<ConfProxyManager>(confProxyManager);
+        ioc.set<ConfPublisherManager>(confPublisherManager);
         ioc.set<DriverManager>(driverManager);
 
         confManager.setUp();
@@ -75,14 +89,19 @@ TEST_F(ConfAppManagerTest, addAlertedApp)
     IocContainer ioc;
     ioc.pinToThread();
 
+    QTemporaryDir tempDir;
+    IniFileSettings settings(tempDir.filePath("test.ini"));
     ConfManager confManager(":memory:");
     ConfAppManager confAppManager;
     ConfProxyManager confProxyManager;
+    ConfPublisherManager confPublisherManager;
     NiceMock<MockDriverManager> driverManager;
 
+    ioc.set<FortSettings>(settings);
     ioc.set<ConfManager>(confManager);
     ioc.set<ConfAppManager>(confAppManager);
     ioc.set<ConfProxyManager>(confProxyManager);
+    ioc.set<ConfPublisherManager>(confPublisherManager);
     ioc.set<DriverManager>(driverManager);
 
     confManager.setUp();
@@ -148,6 +167,44 @@ TEST_F(ConfAppManagerTest, addAlertedApp)
 
     ASSERT_TRUE(confAppManager.addAlertedApp(appId3));
     ASSERT_EQ(alertsCount(), 2);
+}
+
+// The first alerted file is kept till it's reset or the alert's end
+TEST_F(ConfAppManagerTest, addAlertedAppFile)
+{
+    ConfAppTestEnv env;
+    ON_CALL(env.driverManager, writeApp).WillByDefault(Return(true));
+
+    App app;
+    app.appOriginPath = app.appPath = "C:\\test\\app.exe";
+    ASSERT_TRUE(env.confAppManager.addOrUpdateApp(app));
+
+    const auto alertFilePath = [&] { return env.confAppManager.appById(app.appId).alertFilePath; };
+
+    // By a Rule
+    ASSERT_TRUE(env.confAppManager.addAlertedApp(app.appId));
+    ASSERT_TRUE(alertFilePath().isEmpty());
+
+    ASSERT_TRUE(env.confAppManager.addAlertedApp(app.appId, "C:\\test\\a.exe"));
+    ASSERT_EQ(alertFilePath(), "C:\\test\\a.exe");
+
+    ASSERT_TRUE(env.confAppManager.addAlertedApp(app.appId, "C:\\test\\b.exe"));
+    ASSERT_TRUE(env.confAppManager.addAlertedApp(app.appId));
+    ASSERT_EQ(alertFilePath(), "C:\\test\\a.exe");
+
+    // Another file's reset
+    ASSERT_TRUE(env.confAppManager.resetAlertedAppFile(app.appId, "C:\\test\\b.exe"));
+    ASSERT_EQ(alertFilePath(), "C:\\test\\a.exe");
+
+    ASSERT_TRUE(env.confAppManager.resetAlertedAppFile(app.appId, "C:\\test\\a.exe"));
+    ASSERT_TRUE(alertFilePath().isEmpty());
+    ASSERT_TRUE(env.confAppManager.appById(app.appId).alerted);
+
+    ASSERT_TRUE(env.confAppManager.addAlertedApp(app.appId, "C:\\test\\b.exe"));
+    ASSERT_EQ(alertFilePath(), "C:\\test\\b.exe");
+
+    ASSERT_TRUE(env.confAppManager.updateApp(app));
+    ASSERT_TRUE(alertFilePath().isEmpty());
 }
 
 TEST_F(ConfAppManagerTest, updateAppsGroup)
@@ -387,4 +444,175 @@ TEST_F(ConfAppManagerTest, appFieldsSaved)
     app.parked = true;
     ASSERT_TRUE(env.confAppManager.updateApp(app));
     ASSERT_TRUE(env.confAppManager.appById(app.appId).isOptionsEqual(app));
+}
+
+TEST_F(ConfAppManagerTest, saveAppFileCheck)
+{
+    IocContainer ioc;
+    ioc.pinToThread();
+
+    QTemporaryDir tempDir;
+    IniFileSettings settings(tempDir.filePath("test.ini"));
+    ConfManager confManager(":memory:");
+    ConfAppManager confAppManager;
+    ConfProxyManager confProxyManager;
+    ConfPublisherManager confPublisherManager;
+    DriverManager driverManager(nullptr, /*useDevice=*/false);
+
+    ioc.set<FortSettings>(settings);
+    ioc.set<ConfManager>(confManager);
+    ioc.set<ConfAppManager>(confAppManager);
+    ioc.set<ConfProxyManager>(confProxyManager);
+    ioc.set<ConfPublisherManager>(confPublisherManager);
+    ioc.set<DriverManager>(driverManager);
+
+    confManager.setUp();
+
+    App app;
+    app.appOriginPath = app.appPath = "c:\\test\\app.exe";
+    app.filtersText = "tcp(80)";
+    app.trustPublisher = true;
+    app.setAction(App::ActionAsk);
+    app.publisherId = 7;
+    app.alertFilePath = "C:\\test\\alerted.exe";
+    app.fileSnapshot = {
+        .signStatus = 1,
+        .updateTime = QDateTime::fromMSecsSinceEpoch(1700000000000),
+        .version = "1.2.3",
+        .prevVersion = "1.2.2",
+        .signer = "CN=Test, O=Test Inc, C=US",
+        .signerRoot = "0123456789ABCDEF0123456789ABCDEF01234567",
+        .subject = "CN=Test, O=Test Inc, L=City, C=US",
+        .hash = QByteArray(32, 'h'),
+    };
+    app.ruleSet = { 3 };
+    app.scheduleAction = App::ActionAllow;
+
+    const auto checkSavedApp = [&] {
+        const App savedApp = confAppManager.appById(app.appId);
+
+        ASSERT_TRUE(savedApp.isFileEqual(app));
+        ASSERT_EQ(savedApp.filtersText, app.filtersText);
+        ASSERT_EQ(savedApp.ruleSet, app.ruleSet);
+        ASSERT_EQ(savedApp.scheduleAction, app.scheduleAction);
+    };
+
+    ASSERT_TRUE(confAppManager.addOrUpdateApp(app));
+    ASSERT_TRUE(app.isValid());
+    ASSERT_FALSE(app.fileSnapshot.acceptTime.isNull()); // accepted on the save
+    checkSavedApp();
+
+    // By the RPC
+    const App rpcApp = ConfAppManagerRpc::varListToApp(ConfAppManagerRpc::appToVarList(app));
+    ASSERT_TRUE(rpcApp.isOptionsEqual(app));
+
+    app.trustPublisher = false;
+    app.publisherId = 0;
+    app.checkFileChanges = false;
+    app.fileSnapshot = {};
+    app.scheduleAction = App::ActionBlock;
+
+    ASSERT_TRUE(confAppManager.updateApp(app));
+    checkSavedApp();
+
+    const auto count = [&](const char *sql) {
+        return DbQuery(confManager.sqliteDb()).sql(sql).execute().toInt();
+    };
+
+    ASSERT_EQ(count("SELECT COUNT(*) FROM app WHERE publisher_id IS NULL;"), 1);
+    ASSERT_EQ(count("SELECT COUNT(*) FROM app_file;"), 0);
+}
+
+namespace {
+
+void createAppsBackup(const QString &filePath)
+{
+    SqliteDb backupDb(filePath);
+    auto opt = ConfMigration::migrateOptions();
+    ASSERT_TRUE(backupDb.openAndMigrate(opt));
+
+    ASSERT_TRUE(DbQuery(&backupDb)
+                    .sql("INSERT INTO publisher(publisher_id, signer, name, roots)"
+                         "  VALUES(1, 'B', 'b', '0B');")
+                    .executeOk());
+    ASSERT_TRUE(DbQuery(&backupDb)
+                    .sql("INSERT INTO trusted_publisher(publisher_id, enabled) VALUES(1, 1);")
+                    .executeOk());
+    ASSERT_TRUE(DbQuery(&backupDb)
+                    .sql("INSERT INTO app(app_id, path, name, blocked, ask, publisher_id,"
+                         "    trust_publisher, check_file_changes, creat_time)"
+                         "  VALUES(1, 'b.exe', 'b', 0, 0, 1, 0, 0, 0),"
+                         "    (2, 'a.exe', 'a', 0, 0, 1, 0, 0, 0),"
+                         "    (3, 'c.exe', 'c', 0, 1, 1, 1, 0, 0);")
+                    .executeOk());
+    ASSERT_TRUE(DbQuery(&backupDb)
+                    .sql("INSERT INTO app_file(app_id, path, file_hash, accept_time)"
+                         "  VALUES(1, 'b.exe', x'0B', 1), (2, 'a.exe', x'0A', 1);")
+                    .executeOk());
+}
+
+}
+
+TEST_F(ConfAppManagerTest, importAppsBackup)
+{
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+
+    const QString dbFileName = "conf.db";
+    const QString backupDir = tempDir.filePath("backup");
+    ASSERT_TRUE(QDir().mkpath(backupDir));
+
+    ASSERT_NO_FATAL_FAILURE(createAppsBackup(backupDir + '/' + dbFileName));
+
+    IocContainer ioc;
+    ioc.pinToThread();
+
+    IniFileSettings settings(tempDir.filePath("test.ini"));
+    ConfManager confManager(tempDir.filePath(dbFileName));
+    ConfAppManager confAppManager;
+    ConfBindManager confBindManager;
+    ConfProxyManager confProxyManager;
+    ConfPublisherManager confPublisherManager;
+    ConfTimePeriodManager confTimePeriodManager;
+    EnvManager envManager;
+    NiceMock<MockDriverManager> driverManager;
+
+    ioc.set<FortSettings>(settings);
+    ioc.set<ConfManager>(confManager);
+    ioc.set<ConfAppManager>(confAppManager);
+    ioc.set<ConfBindManager>(confBindManager);
+    ioc.set<ConfProxyManager>(confProxyManager);
+    ioc.set<ConfPublisherManager>(confPublisherManager);
+    ioc.set<ConfTimePeriodManager>(confTimePeriodManager);
+    ioc.set<DriverManager>(driverManager);
+    ioc.set<EnvManager>(envManager);
+
+    confManager.setUp();
+
+    ASSERT_TRUE(DbQuery(confManager.sqliteDb())
+                    .sql("INSERT INTO app(path, name, blocked, creat_time)"
+                         "  VALUES('a.exe', 'a', 0, 0);")
+                    .executeOk());
+
+    ASSERT_TRUE(confAppManager.importAppsBackup(backupDir));
+
+    const auto queryText = [&](const char *sql) {
+        return DbQuery(confManager.sqliteDb()).sql(sql).execute().toString();
+    };
+
+    // The existing Program is kept as is, the new ones are imported with their files' snapshots
+    ASSERT_EQ(queryText("SELECT group_concat(item, ',') FROM"
+                        "  (SELECT t.path || ':' || hex(ifnull(f.file_hash, '')) AS item"
+                        "    FROM app t LEFT JOIN app_file f USING(app_id)"
+                        "    ORDER BY t.path);"),
+            QString("a.exe:,b.exe:0B,c.exe:"));
+
+    // The publisher's one is asked, its file's changes are checked
+    ASSERT_EQ(queryText("SELECT group_concat(path, ',') FROM app"
+                        "  WHERE ask = 1 AND trust_publisher = 0 AND check_file_changes = 1;"),
+            QString("c.exe"));
+
+    // The publishers aren't imported
+    ASSERT_EQ(queryText("SELECT COUNT(*) FROM app WHERE publisher_id IS NOT NULL;"), QString("0"));
+    ASSERT_EQ(queryText("SELECT COUNT(*) FROM publisher WHERE signer = 'B';"), QString("0"));
 }

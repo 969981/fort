@@ -18,8 +18,9 @@
 
 using namespace Fort;
 
-ListWindow::ListWindow(BaseController *ctrl, TableItemModel *listModel, QWidget *parent) :
-    FormWindow(parent), m_ctrl(ctrl), m_listModel(listModel)
+ListWindow::ListWindow(
+        BaseController *ctrl, TableItemModel *listModel, QWidget *parent, Qt::WindowFlags f) :
+    FormWindow(parent, f), m_ctrl(ctrl), m_listModel(listModel)
 {
     ctrl->setParent(this);
 
@@ -50,19 +51,18 @@ void ListWindow::insertInfoWidget(QWidget *w)
     boxLayout->insertWidget(boxLayout->indexOf(m_listView), w);
 }
 
-void ListWindow::saveListWindowState(const QString &headerName, int headerVersion)
+void ListWindow::saveListWindowState(const QString &headerName)
 {
     saveIniWindowGeometry();
-    saveIniWindowHeader(listView()->horizontalHeader(), headerName, headerVersion);
+    saveIniWindowHeader(listView()->horizontalHeader(), headerName);
 
     confManager()->saveIniUser();
 }
 
-void ListWindow::restoreListWindowState(
-        const QString &headerName, int headerVersion, const QSize &defaultSize)
+void ListWindow::restoreListWindowState(const QString &headerName, const QSize &defaultSize)
 {
     restoreIniWindowGeometry(defaultSize);
-    restoreIniWindowHeader(listView()->horizontalHeader(), headerName, headerVersion);
+    restoreIniWindowHeader(listView()->horizontalHeader(), headerName);
 }
 
 void ListWindow::setupController()
@@ -152,7 +152,8 @@ void ListWindow::setupListView()
 
     m_listView->setMenu(m_btEdit->menu());
 
-    connect(m_listView, &TableView::activated, m_actEdit, &QAction::trigger);
+    connect(m_listView, &TableView::activated, this,
+            [&](const QModelIndex &index) { activateItem(index.row()); });
 }
 
 void ListWindow::setupListViewChanged()

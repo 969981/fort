@@ -10,8 +10,10 @@ class LogEntryApp;
 class LogEntryConn;
 class LogEntryFlowClosed;
 class LogEntryFlowTraf;
+class LogEntryPendingDecided;
 class LogEntryProc;
 class LogEntryProcNew;
+class LogEntryProcSign;
 class LogEntryProcStart;
 class LogEntryStatTraf;
 class LogEntryTime;
@@ -39,6 +41,9 @@ public:
     void writeEntryProcStart(const LogEntryProcStart *logEntry);
     void readEntryProcStart(LogEntryProcStart *logEntry);
 
+    void writeEntryProcSign(const LogEntryProcSign *logEntry);
+    void readEntryProcSign(LogEntryProcSign *logEntry);
+
     void writeEntryProcNew(const LogEntryProcNew *logEntry);
     void readEntryProcNew(LogEntryProcNew *logEntry);
 
@@ -56,6 +61,9 @@ public:
 
     void writeEntryFlowClosed(const LogEntryFlowClosed *logEntry);
     void readEntryFlowClosed(LogEntryFlowClosed *logEntry);
+
+    void writeEntryPendingDecided(const LogEntryPendingDecided *logEntry);
+    void readEntryPendingDecided(LogEntryPendingDecided *logEntry);
 
 public slots:
     void reset(int top = 0);

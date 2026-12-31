@@ -16,9 +16,17 @@ public:
     static bool processServerCommand(const ProcessCommandArgs &p, ProcessCommandResult &r);
 
     static void setupServerSignals(RpcManager *rpcManager);
+    static void setupClientSignals(RpcManager *rpcManager);
 
 public slots:
-    void lookupAppInfo(const QString &appPath) override;
+    bool lookupAppInfo(const QString &appPath, bool withSign) override;
+    bool lookupContentHash(const QString &appPath, QString *errorText = nullptr) override;
+
+private:
+    bool isSignLookupRefused() const;
+
+private:
+    bool m_isSignLookupFailed = false;
 };
 
 #endif // APPINFOMANAGERRPC_H

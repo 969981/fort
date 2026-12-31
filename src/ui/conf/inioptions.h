@@ -20,6 +20,18 @@
 class IniOptions : public MapSettings
 {
 public:
+    enum FileChangeAskMode : qint8 {
+        FileChangeAskNever = 0,
+        FileChangeAskPublisher, // on the publisher's change
+        FileChangeAskAny,
+    };
+
+    enum VirusTotalMode : qint8 {
+        VirusTotalOff = 0,
+        VirusTotalByButton,
+        VirusTotalAutoAlert, // also at once for the program shown by the Alert Program window
+    };
+
     explicit IniOptions(Settings *settings = nullptr);
 
     bool logDebug() const { return valueBool("base/debug"); }
@@ -70,6 +82,13 @@ public:
     // The Setup Wizard is shown on the start with a new conf, till it's closed
     bool setupWizardShown() const { return valueBool("conf/setupWizardShown"); }
     void setSetupWizardShown(bool v) { setValue("conf/setupWizardShown", v); }
+
+    // Ask again on a Program's file change
+    int fileChangeAskMode() const
+    {
+        return valueInt("conf/fileChangeAskMode", FileChangeAskPublisher);
+    }
+    void setFileChangeAskMode(int v) { setValue("conf/fileChangeAskMode", v); }
 
     bool taskInfoListSet() const { return contains("task/infoList_"); }
 
@@ -190,6 +209,15 @@ public:
     // Empty for the adapters' DNS servers
     QStringList dnsServers() const { return valueList("dns/servers"); }
     void setDnsServers(const QStringList &v) { setValue("dns/servers", v); }
+
+    // Check the programs' files by the API key
+    int virusTotalMode() const { return valueInt("virusTotal/mode", VirusTotalOff); }
+    void setVirusTotalMode(int v) { setValue("virusTotal/mode", v); }
+
+    // Encrypted for the local machine: empty, when the .ini is of another one
+    QString virusTotalApiKey() const;
+    // Returns false, when it can't be encrypted: the key isn't changed
+    bool setVirusTotalApiKey(const QString &v);
 
     // "{YYYY}" and "{MM}" are of the current month by UTC; a local file's path too
     QString countryDbUrl() const { return valueText("country/dbUrl", DEFAULT_COUNTRY_DB_URL); }

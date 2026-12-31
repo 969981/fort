@@ -3,6 +3,7 @@
 #include <QLoggingCategory>
 
 #include <sqlite/dbquery.h>
+#include <sqlite/dbutil.h>
 #include <sqlite/dbvar.h>
 #include <sqlite/sqlitedb.h>
 #include <sqlite/sqlitestmt.h>
@@ -24,10 +25,12 @@
 #include <util/stringutil.h>
 #include <util/variantutil.h>
 
+#include "appfilepurge.h"
 #include "confappbackup.h"
 #include "confappsql.h"
 #include "confmanager.h"
 #include "confproxymanager.h"
+#include "confpublishermanager.h"
 #include "firewallconf.h"
 
 using namespace Fort;
@@ -35,6 +38,9 @@ using namespace Fort;
 namespace {
 
 const QLoggingCategory LC("confApp");
+
+// The masks' deleted files, whose highest versions are kept
+inline constexpr int APP_FILE_MISSING_MAX_COUNT = 1000;
 
 inline constexpr int APP_END_TIMER_INTERVAL_MIN = 100;
 inline constexpr int APP_END_TIMER_INTERVAL_MAX = 24 * 60 * 60 * 1000; // 1 day
@@ -48,6 +54,12 @@ quint32 obsoleteAppsDriveMask()
         return -1;
 
     return FileUtil::mountedDriveMask(FileUtil::driveMask());
+}
+
+QVariantList appActionVars(const App &app)
+{
+    return { app.appId, app.blocked, app.ask, app.killProcess, DbVar::nullable(app.publisherId),
+        app.trustPublisher, app.checkFileChanges };
 }
 
 }
@@ -87,7 +99,7 @@ void ConfAppManager::setupConfManager()
     connect(confManager, &ConfManager::imported, this, [&] {
         updateAppEndTimer();
 
-        emitAppAlerted(getAlertAppId() != 0);
+        emitAppAlerted(hasAskedAlerts());
     });
 }
 
@@ -117,7 +129,7 @@ void ConfAppManager::updateAppEndTimer()
 
 void ConfAppManager::checkAppAlerted()
 {
-    if (getAlertAppId() != 0) {
+    if (hasAskedAlerts()) {
         emitAppAlerted();
     }
 }
@@ -133,7 +145,7 @@ bool ConfAppManager::addApp(App &app)
 
     const bool ok = addOrUpdateApp(app);
 
-    if (ok && app.alerted) {
+    if (ok && app.isAlertAsked()) {
         emitAppAlerted();
     }
 
@@ -142,6 +154,8 @@ bool ConfAppManager::addApp(App &app)
 
 void ConfAppManager::beginAddOrUpdateApp(App &app, bool onlyUpdate, bool &ok)
 {
+    app.checkTrustPublisher();
+
     const QVariantList vars = {
         app.appId,
         app.appOriginPath,
@@ -175,6 +189,9 @@ void ConfAppManager::beginAddOrUpdateApp(App &app, bool onlyUpdate, bool &ok)
         app.zones.accept_mask,
         app.zones.reject_mask,
         DbVar::nullable(app.filtersText),
+        DbVar::nullable(app.publisherId),
+        app.trustPublisher,
+        app.checkFileChanges,
         app.scheduleAction,
         DbVar::nullable(app.scheduleTime),
         DbVar::nullable(DateUtil::now(), onlyUpdate),
@@ -215,6 +232,92 @@ void ConfAppManager::endUpdateApps(const QVector<qint64> &changedAppIdList)
     updateDriverApps(changedAppIdList);
 
     emit appsDriverUpdated(changedAppIdList);
+}
+
+void ConfAppManager::saveAppFiles(App &app, bool &ok)
+{
+    const QString &filePath = app.snapshotFilePath();
+
+    if (!filePath.isEmpty()) {
+        saveAppFile(app.appId, filePath, app.fileSnapshot, ok);
+    }
+
+    if (!ok)
+        return;
+
+    if (app.isWildcard) {
+        deleteUnmatchedAppFiles(app, ok);
+    } else {
+        deleteOtherAppFiles(app, ok);
+    }
+}
+
+void ConfAppManager::saveAppFile(
+        qint64 appId, const QString &normPath, AppFileSnapshot &snapshot, bool &ok)
+{
+    if (snapshot.isEmpty()) {
+        deleteAppFile(appId, normPath, ok);
+        return;
+    }
+
+    if (snapshot.acceptTime.isNull()) {
+        snapshot.acceptTime = DateUtil::now();
+    }
+
+    const QVariantList vars = ConfAppSql::appFileVars(appId, normPath, snapshot);
+
+    DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlUpsertAppFile).vars(vars).executeOk();
+}
+
+void ConfAppManager::deleteAppFile(qint64 appId, const QString &normPath, bool &ok)
+{
+    DbQuery(sqliteDb(), &ok)
+            .sql(ConfAppSql::sqlDeleteAppFile)
+            .vars({ appId, normPath })
+            .executeOk();
+}
+
+// The snapshots of the exact Program's former paths
+void ConfAppManager::deleteOtherAppFiles(const App &app, bool &ok)
+{
+    DbQuery(sqliteDb(), &ok)
+            .sql(ConfAppSql::sqlDeleteOtherAppFiles)
+            .vars({ app.appId, app.appPath })
+            .executeOk();
+}
+
+// The snapshots of the files no longer listed by the mask's text
+void ConfAppManager::deleteUnmatchedAppFiles(const App &app, bool &ok)
+{
+    const QStringList paths = appFilePaths(app.appId);
+    if (paths.isEmpty())
+        return;
+
+    const QStringList lines = ConfUtil::appTextLines(envManager()->expandString(app.appOriginPath));
+
+    for (const QString &path : paths) {
+        if (ConfUtil::appTextPathMatched(lines, path))
+            continue;
+
+        deleteAppFile(app.appId, path, ok);
+        if (!ok)
+            return;
+    }
+}
+
+QStringList ConfAppManager::appFilePaths(qint64 appId)
+{
+    QStringList paths;
+
+    SqliteStmt stmt;
+    if (!DbQuery(sqliteDb()).sql(ConfAppSql::sqlSelectAppFilePaths).vars({ appId }).prepare(stmt))
+        return paths;
+
+    while (stmt.step() == SqliteStmt::StepRow) {
+        paths.append(stmt.columnText(0));
+    }
+
+    return paths;
 }
 
 void ConfAppManager::emitAppAlerted(bool alerted)
@@ -290,6 +393,36 @@ qint64 ConfAppManager::appIdByPath(const QString &appOriginPath, QString &normPa
             .toLongLong();
 }
 
+QSet<QString> ConfAppManager::noSnapshotAppPaths()
+{
+    QSet<QString> appPaths;
+
+    SqliteStmt stmt;
+    if (!DbQuery(sqliteDb()).sql(ConfAppSql::sqlSelectNoSnapshotAppPaths).prepare(stmt))
+        return appPaths;
+
+    while (stmt.step() == SqliteStmt::StepRow) {
+        appPaths.insert(stmt.columnText(0));
+    }
+
+    return appPaths;
+}
+
+AppFileSnapshot ConfAppManager::appFileSnapshot(qint64 appId, const QString &normPath)
+{
+    AppFileSnapshot snapshot;
+
+    SqliteStmt stmt;
+    if (DbQuery(sqliteDb())
+                    .sql(ConfAppSql::sqlSelectAppFile)
+                    .vars({ appId, normPath })
+                    .prepareRow(stmt)) {
+        ConfAppSql::fillAppFileSnapshot(snapshot, stmt, 0);
+    }
+
+    return snapshot;
+}
+
 bool ConfAppManager::addOrUpdateAppPath(const QString &appOriginPath, App::Action action)
 {
     App app;
@@ -327,10 +460,19 @@ bool ConfAppManager::addOrUpdateApp(App &app, bool onlyUpdate)
                 app.ruleSet);
     }
 
+    if (ok) {
+        saveAppFiles(app, ok);
+    }
+
     endTransaction(ok);
 
     if (ok) {
         endAddOrUpdateApp(app, onlyUpdate);
+    }
+
+    // The Program's former publisher
+    if (ok && onlyUpdate) {
+        confPublisherManager()->deleteUnusedPublishers();
     }
 
     return ok;
@@ -351,6 +493,146 @@ bool ConfAppManager::updateAppName(qint64 appId, const QString &appName)
     return true;
 }
 
+bool ConfAppManager::acceptAppFileChanges(qint64 appId)
+{
+    bool ok = false;
+
+    beginWriteTransaction();
+
+    deleteAppFileRows({ appId }, ok);
+
+    endTransaction(ok);
+
+    if (!ok)
+        return false;
+
+    // The Program may be deleted meanwhile
+    const App app = appById(appId);
+    if (app.isValid()) {
+        endAddOrUpdateApp(app, /*onlyUpdate=*/true);
+    }
+
+    return true;
+}
+
+bool ConfAppManager::updateAppFileSnapshot(const App &app, const QString &normPath)
+{
+    AppFileSnapshot snapshot = app.fileSnapshot;
+
+    bool ok = true;
+
+    beginWriteTransaction();
+
+    saveAppFile(app.appId, normPath, snapshot, ok);
+
+    endTransaction(ok);
+
+    if (!ok)
+        return false;
+
+    // A mask's files aren't in the driver's conf
+    if (!app.isWildcard) {
+        endAddOrUpdateApp(app, /*onlyUpdate=*/true);
+    }
+
+    return true;
+}
+
+bool ConfAppManager::isAppFileChanged(const App &app, const QString &path,
+        const AppFileSnapshot &file, IniOptions::FileChangeAskMode askMode)
+{
+    if (!app.hasSnapshotCheck(askMode))
+        return false;
+
+    if (!app.fileSnapshot.isEmpty()) {
+        return file.isChanged(app.fileSnapshot, askMode);
+    }
+
+    // A mask's new file isn't taken as the first one, when the Program knows its higher version by
+    // another path
+    return hasNewerAppFile(app.appId, FileUtil::normalizePath(path), file);
+}
+
+bool ConfAppManager::hasNewerAppFile(
+        qint64 appId, const QString &normPath, const AppFileSnapshot &file)
+{
+    if (file.signer.isEmpty())
+        return false;
+
+    const QVariantList vars = {
+        appId,
+        file.signer,
+        DbVar::nullable(file.signerRoot),
+        QString('\\' + FileUtil::fileName(normPath)),
+    };
+
+    SqliteStmt stmt;
+    if (!DbQuery(sqliteDb()).sql(ConfAppSql::sqlSelectPublisherAppFiles).vars(vars).prepare(stmt))
+        return false;
+
+    while (stmt.step() == SqliteStmt::StepRow) {
+        AppFileSnapshot snapshot;
+        ConfAppSql::fillAppFileSnapshot(snapshot, stmt, 0);
+
+        if (file.isDowngrade(snapshot))
+            return true;
+    }
+
+    return false;
+}
+
+QVector<AppFileRow> ConfAppManager::maskAppFiles()
+{
+    QVector<AppFileRow> rows;
+
+    SqliteStmt stmt;
+    if (!DbQuery(sqliteDb()).sql(ConfAppSql::sqlSelectMaskAppFiles).prepare(stmt))
+        return rows;
+
+    while (stmt.step() == SqliteStmt::StepRow) {
+        AppFileRow row;
+        ConfAppSql::fillAppFileSnapshot(row.snapshot, stmt, 0);
+        row.appId = stmt.columnInt64(APP_FILE_FIELDS_COUNT);
+        row.path = stmt.columnText(APP_FILE_FIELDS_COUNT + 1);
+
+        rows.append(row);
+    }
+
+    return rows;
+}
+
+bool ConfAppManager::purgeAppFiles()
+{
+    QVector<AppFileRow> rows = maskAppFiles();
+
+    // The files of a not mounted drive aren't deleted
+    const quint32 driveMask = FileUtil::mountedDriveMask(FileUtil::driveMask());
+
+    for (AppFileRow &row : rows) {
+        const bool isMounted = (FileUtil::driveMaskByPath(row.path) & driveMask) != 0;
+
+        row.missing = isMounted && !AppInfoUtil::fileExists(row.path);
+    }
+
+    const auto obsoleteRows = AppFilePurge::obsoleteRows(rows, APP_FILE_MISSING_MAX_COUNT);
+    if (obsoleteRows.isEmpty())
+        return true;
+
+    bool ok = true;
+
+    beginWriteTransaction();
+
+    for (const AppFileRow &row : obsoleteRows) {
+        deleteAppFile(row.appId, row.path, ok);
+        if (!ok)
+            break;
+    }
+
+    endTransaction(ok);
+
+    return ok;
+}
+
 bool ConfAppManager::deleteApps(const QVector<qint64> &appIdList)
 {
     bool ok = true;
@@ -367,22 +649,60 @@ bool ConfAppManager::deleteApps(const QVector<qint64> &appIdList)
         updateDriverConf();
     }
 
+    confPublisherManager()->deleteUnusedPublishers();
+
     return ok;
 }
 
-bool ConfAppManager::addAlertedApp(qint64 appId)
+bool ConfAppManager::addAlertedApp(qint64 appId, const QString &normFilePath)
 {
-    const bool ok =
-            DbQuery(sqliteDb()).sql(ConfAppSql::sqlInsertAppAlert).vars({ appId }).executeOk();
+    bool alerted = false;
+    const bool ok = saveAppAlert(appId, normFilePath, alerted);
 
     // The already alerted or deleted app isn't alerted again
-    if (!ok || sqliteDb()->changes() == 0)
+    if (!ok || !alerted)
         return ok;
 
-    emitAppAlerted();
+    const App app = appById(appId);
+
+    if (app.isAlertAsked()) {
+        emitAppAlerted();
+    }
+    emitAppUpdated();
 
     // Its next process is asked at once, not after its file's check
-    return updateDriverUpdateAppConf(appById(appId));
+    return updateDriverUpdateAppConf(app);
+}
+
+bool ConfAppManager::saveAppAlert(qint64 appId, const QString &normFilePath, bool &alerted)
+{
+    bool ok = true;
+
+    beginWriteTransaction();
+
+    DbQuery(sqliteDb(), &ok)
+            .sql(ConfAppSql::sqlInsertAppAlert)
+            .vars({ appId, DbVar::nullable(normFilePath) })
+            .executeOk();
+    alerted = (sqliteDb()->changes() != 0);
+
+    // The file isn't confirmed by the trusted publisher
+    if (ok && !normFilePath.isEmpty()) {
+        DbQuery(sqliteDb(), &ok)
+                .sql(ConfAppSql::sqlResetAppTrustPublisher)
+                .vars({ appId })
+                .executeOk();
+        alerted |= (sqliteDb()->changes() != 0);
+    }
+
+    endTransaction(ok);
+
+    return ok;
+}
+
+bool ConfAppManager::resetAlertedAppFile(qint64 appId, const QString &normFilePath)
+{
+    return executeWrite(ConfAppSql::sqlResetAppAlertFile, { appId, normFilePath });
 }
 
 bool ConfAppManager::deleteAlertedApps()
@@ -421,18 +741,7 @@ bool ConfAppManager::deleteApp(qint64 appId, bool &isWildcard)
 
     beginWriteTransaction();
 
-    const QVariantList vars = { appId };
-
-    const auto resList =
-            DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteApp).vars(vars).execute(2).toList();
-
-    if (ok) {
-        DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteAppAlert).vars(vars).executeOk();
-    }
-
-    if (ok) {
-        DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteAppRules).vars(vars).executeOk();
-    }
+    const auto resList = deleteAppRows(appId, ok);
 
     endTransaction(ok);
 
@@ -447,10 +756,38 @@ bool ConfAppManager::deleteApp(qint64 appId, bool &isWildcard)
 
         emitAppsChanged();
 
-        emit appDeleted(appId);
+        emit appDeleted(appId, appPath);
     }
 
     return ok;
+}
+
+QVariantList ConfAppManager::deleteAppRows(qint64 appId, bool &ok)
+{
+    const QVariantList vars = { appId };
+
+    const auto resList =
+            DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteApp).vars(vars).execute(2).toList();
+
+    if (ok) {
+        DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteAppRules).vars(vars).executeOk();
+    }
+
+    if (ok) {
+        deleteAppFileRows(vars, ok);
+    }
+
+    return resList;
+}
+
+// The Program's files' snapshots and its alert
+void ConfAppManager::deleteAppFileRows(const QVariantList &vars, bool &ok)
+{
+    DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteAppFiles).vars(vars).executeOk();
+
+    if (ok) {
+        DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteAppAlert).vars(vars).executeOk();
+    }
 }
 
 bool ConfAppManager::purgeApps()
@@ -465,44 +802,45 @@ bool ConfAppManager::purgeApps()
 
 bool ConfAppManager::updateAppsBlocked(const QVector<qint64> &appIdList, App::Action action)
 {
-    bool ok = true;
-    bool isWildcard = (appIdList.size() > 7);
-
-    for (const qint64 appId : appIdList) {
-        if (!updateAppBlocked(appId, action, isWildcard)) {
-            ok = false;
-            break;
-        }
-    }
-
-    if (isWildcard) {
-        updateDriverConf();
-    }
-
-    emit appsDriverUpdated(appIdList);
-
-    return ok;
+    return updateAppsAction(
+            appIdList, /*isWildcard=*/(appIdList.size() > 7), [&](qint64 appId, bool &isWildcard) {
+                return updateAppBlocked(appId, action, isWildcard);
+            });
 }
 
 bool ConfAppManager::updateAppsTimer(const QVector<qint64> &appIdList, int minutes)
 {
-    bool ok = true;
-    bool isWildcard = false;
-
     const auto scheduleTime = (minutes > 0) ? DateUtil::now().addSecs(minutes * 60) : QDateTime();
 
+    const bool ok =
+            updateAppsAction(appIdList, /*isWildcard=*/false, [&](qint64 appId, bool &isWildcard) {
+                return updateAppTimer(appId, scheduleTime, isWildcard);
+            });
+
+    updateAppEndTimer();
+
+    return ok;
+}
+
+template<class Func>
+bool ConfAppManager::updateAppsAction(
+        const QVector<qint64> &appIdList, bool isWildcard, Func &&updateFn)
+{
+    bool ok = true;
+
     for (const qint64 appId : appIdList) {
-        if (!updateAppTimer(appId, scheduleTime, isWildcard)) {
+        if (!updateFn(appId, isWildcard)) {
             ok = false;
             break;
         }
     }
 
-    updateAppEndTimer();
-
     if (isWildcard) {
         updateDriverConf();
     }
+
+    // The exact Programs' former ones
+    confPublisherManager()->deleteUnusedPublishers();
 
     emit appsDriverUpdated(appIdList);
 
@@ -608,13 +946,12 @@ bool ConfAppManager::updateAppBlocked(qint64 appId, App::Action action, bool &is
 
 bool ConfAppManager::checkAppBlockedChanged(App &app, App::Action action)
 {
-    const bool wasAlerted = app.alerted;
+    const bool wasNew = app.alerted || (app.trustPublisher && !app.isWildcard);
     app.alerted = false;
+    app.resetTrustPublisher();
 
-    if (!wasAlerted) {
-        if (app.action() == action)
-            return false;
-    }
+    if (!wasNew && app.action() == action)
+        return false;
 
     app.setAction(action);
 
@@ -630,6 +967,7 @@ bool ConfAppManager::updateAppTimer(qint64 appId, QDateTime scheduleTime, bool &
     const bool timerDisabled = scheduleTime.isNull();
 
     app.alerted = false;
+    app.resetTrustPublisher();
     app.setAction(timerDisabled ? App::ActionBlock : App::ActionAllow);
     app.scheduleAction = timerDisabled ? App::ActionAllow : App::ActionBlock;
     app.scheduleTime = scheduleTime;
@@ -658,20 +996,21 @@ bool ConfAppManager::addAppRule(App &app, quint16 ruleId, bool &changed)
     return changed;
 }
 
-QVector<qint64> ConfAppManager::alertedAppIds()
+bool ConfAppManager::hasAskedAlerts()
 {
-    QVector<qint64> appIdList;
+    return !alertedAppIds(/*onlyAsked=*/true).isEmpty();
+}
+
+QVector<qint64> ConfAppManager::alertedAppIds(bool onlyAsked)
+{
+    const char *sql =
+            onlyAsked ? ConfAppSql::sqlSelectAskedAppAlertIds : ConfAppSql::sqlSelectAppAlertIds;
 
     SqliteStmt stmt;
-    if (!DbQuery(sqliteDb()).sql(ConfAppSql::sqlSelectAppAlertIds).prepare(stmt))
-        return appIdList;
+    if (!DbQuery(sqliteDb()).sql(sql).prepare(stmt))
+        return {};
 
-    while (stmt.step() == SqliteStmt::StepRow) {
-        const qint64 appId = stmt.columnInt64(0);
-        appIdList.append(appId);
-    }
-
-    return appIdList;
+    return DbUtil::stepIds(&stmt);
 }
 
 QVector<qint64> ConfAppManager::collectObsoleteApps(bool withParked)
@@ -715,45 +1054,32 @@ bool ConfAppManager::walkApps(const std::function<walkAppsCallback> &func) const
     });
 }
 
+bool ConfAppManager::walkTrustedPublishers(
+        const std::function<walkTrustedPublishersCallback> &func) const
+{
+    return confPublisherManager()->walkTrustedPublishers(func);
+}
+
 bool ConfAppManager::saveAppBlocked(const App &app)
 {
-    bool ok = true;
-
-    beginWriteTransaction();
-
-    const QVariantList vars = { app.appId, app.blocked, app.ask, app.killProcess };
-
-    DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlUpdateAppBlocked).vars(vars).executeOk();
-
-    if (ok) {
-        DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteAppAlert).vars({ app.appId }).executeOk();
-    }
-
-    endTransaction(ok);
-
-    if (ok) {
-        emitAppUpdated();
-    }
-
-    return ok;
+    return saveAppAction(app, ConfAppSql::sqlUpdateAppBlocked, appActionVars(app));
 }
 
 bool ConfAppManager::saveAppTimer(const App &app)
 {
-    bool ok = true;
+    const QVariantList vars = appActionVars(app)
+            << app.scheduleAction << DbVar::nullable(app.scheduleTime);
 
-    const QVariantList vars = {
-        app.appId,
-        app.blocked,
-        app.ask,
-        app.killProcess,
-        app.scheduleAction,
-        DbVar::nullable(app.scheduleTime),
-    };
+    return saveAppAction(app, ConfAppSql::sqlUpdateAppTimer, vars);
+}
+
+bool ConfAppManager::saveAppAction(const App &app, const char *sql, const QVariantList &vars)
+{
+    bool ok = true;
 
     beginWriteTransaction();
 
-    DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlUpdateAppTimer).vars(vars).executeOk();
+    DbQuery(sqliteDb(), &ok).sql(sql).vars(vars).executeOk();
 
     if (ok) {
         DbQuery(sqliteDb(), &ok).sql(ConfAppSql::sqlDeleteAppAlert).vars({ app.appId }).executeOk();
@@ -788,6 +1114,10 @@ void ConfAppManager::updateAppEndTimes()
             app.setAction(App::Action(app.scheduleAction));
             app.scheduleTime = {};
 
+            if (!app.canTrustPublisher()) {
+                app.resetTrustPublisher();
+            }
+
             updateApp(app);
         }
     }
@@ -797,11 +1127,6 @@ void ConfAppManager::updateAppEndTimes()
     }
 
     updateAppEndTimer();
-}
-
-qint64 ConfAppManager::getAlertAppId()
-{
-    return DbQuery(sqliteDb()).sql(ConfAppSql::sqlSelectMaxAlertAppId).execute().toLongLong();
 }
 
 bool ConfAppManager::importAppsBackup(const QString &path)
@@ -918,11 +1243,17 @@ void ConfAppManager::fillApp(App &app, const SqliteStmt &stmt)
     app.zones.accept_mask = stmt.columnUInt(29);
     app.zones.reject_mask = stmt.columnUInt(30);
     app.filtersText = stmt.columnText(31);
-    app.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(32));
-    app.scheduleAction = stmt.columnInt(33);
-    app.scheduleTime = stmt.columnDateTime(34);
-    app.creatTime = stmt.columnDateTime(35);
-    app.alerted = stmt.columnBool(36);
+    app.publisherId = stmt.columnUInt(32);
+    app.trustPublisher = stmt.columnBool(33);
+    app.checkFileChanges = stmt.columnBool(34);
+    ConfAppSql::fillAppFileSnapshot(app.fileSnapshot, stmt, 35);
+    app.ruleSet = ConfUtil::parseRuleSetIds(stmt.columnText(44));
+    app.scheduleAction = stmt.columnInt(45);
+    app.scheduleTime = stmt.columnDateTime(46);
+    app.creatTime = stmt.columnDateTime(47);
+    app.alerted = stmt.columnBool(48);
+    app.alertFilePath = stmt.columnText(49);
+    app.publisherAllowed = stmt.columnBool(50);
 }
 
 bool ConfAppManager::updateDriverDeleteApp(const QString &appPath)
@@ -938,6 +1269,7 @@ bool ConfAppManager::updateDriverUpdateApp(const App &app, bool remove)
     ConfBuffer confBuf;
     confBuf.setDefaultProxy(Fort::conf().defaultProxy());
     confBuf.setProxies(Fort::confProxyManager()->proxyMasks());
+    confBuf.setFileChangeAskMode(IniOptions::FileChangeAskMode(ini().fileChangeAskMode()));
 
     const bool ok = Fort::confManager()->writeConfBuffer(
             confBuf, [&] { return confBuf.writeAppEntry(app); });

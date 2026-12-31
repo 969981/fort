@@ -62,6 +62,8 @@ private:
     bool processLogEntryFlowClosed(LogBuffer *logBuffer);
     bool processLogEntryProcStart(LogBuffer *logBuffer);
     bool processLogEntryProcExit(LogBuffer *logBuffer);
+    bool processLogEntryProcSign(LogBuffer *logBuffer);
+    bool processLogEntryPendingDecided(LogBuffer *logBuffer);
     bool processLogEntryError(LogBuffer *logBuffer, FortLogType logType);
 
 private:
