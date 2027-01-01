@@ -55,6 +55,9 @@ public:
     /* The program's not timed out pending connections, as AppPendingConnSearchModel lists them */
     int appConnsCount(const App &app) const;
 
+    /* All the not timed out pending connections */
+    int connsCount() const;
+
     /* The connections logged till the time are timed out */
     static qint64 expireTime();
 

@@ -8,7 +8,7 @@ Sections of this file by the command line: `FortCtl help agent` prints all of it
 
 - The firewall protects the user's computer. Change only what the user asked for, and say what you have changed.
 - Never turn the filter off, switch the filter mode, import a backup, clear the history or delete objects as a way around a problem: ask the user first.
-- Read the current state first: `filter report`, `filter-mode report`, `block report`, `conf get`, `prog get`, `prog get-rules`.
+- Start with `status`: see "The firewall's state". Then read what you are going to change: `conf get`, `prog get`, `prog get-rules`.
 - Check a change by `simulate`, before and after it. It changes nothing.
 - To undo a change later, save the old values: the output of `prog get --json` and `rule get --json`, or all the settings by `backup export <folder>`. The backup has the proxies' passwords in plain text: keep it out of shared folders and repositories.
 - Fort may ask the user for a password or a confirmation in its own window: see "Password and confirmation". Don't ask for the password in the chat.
@@ -60,7 +60,7 @@ The user chooses the command line's mode in Fort's options:
 - Read-only: only the reading commands work.
 - Disabled: none works.
 
-The reading commands are the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions. `simulate`, `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
+The reading commands are `status` and the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions. `simulate`, `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
 
 `--password-stdin` reads the password from the first line of the standard input. It is for the user's own scripts with a password file. It doesn't replace the confirmation in the Confirmed mode.
 
@@ -82,6 +82,17 @@ The reading commands are the `report`, `get`, `get-text`, `get-filters`, `get-ru
 - `zone add` only saves the Zone: load its addresses by `zone update`, which updates all the Zones and returns before it's done. Check `lastSuccess` and `addressCount` of `zone get <zone> --json`.
 
 ## Common tasks
+
+### The firewall's state
+
+```
+FortCtl status --json
+```
+
+- `driver` false: nothing is filtered, see `driverError`. `service`: `running`, `disconnected` (the settings can't be changed) or `none` (Fort works without its service).
+- `filter`, `filterMode` and `block` (Block Traffic): see "How Fort decides". `scenario`: the active Scenario, which sets the last two.
+- `cmdLineMode` and `hasPassword`: see "Password and confirmation".
+- `alertedPrograms`: the new programs, not reviewed by the user yet. `pendingConns`: the connections paused by Ask to Connect, list them by `pending list`.
 
 ### Why is a program blocked?
 

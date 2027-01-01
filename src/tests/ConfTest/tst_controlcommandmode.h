@@ -8,6 +8,7 @@
 
 #include <fort_version.h>
 
+#include <appinfo/appfilemanager.h>
 #include <conf/inioptions.h>
 #include <control/command/controlcommandgraph.h>
 #include <control/command/controlcommandmain.h>
@@ -53,6 +54,7 @@ protected:
     bool writeIni(const QByteArray &protectText);
 
 protected:
+    AppFileManager m_appFileManager; // of the pending connections' manager
     EnvManager m_envManager;
     RpcManager m_rpcManager;
     StatManager m_statManager { ":memory:" };
@@ -104,6 +106,7 @@ void ControlCommandModeTest::SetUp()
 {
     ControlCommandListTest::SetUp();
 
+    m_ioc.set<AppFileManager>(m_appFileManager);
     m_ioc.set<EnvManager>(m_envManager);
     m_ioc.set<RpcManager>(m_rpcManager);
     m_ioc.set<StatManager>(m_statManager);
@@ -119,6 +122,7 @@ void ControlCommandModeTest::SetUp()
 QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands()
 {
     return {
+        { Control::CommandStatus, {} },
         { Control::CommandFilter, { "report" } },
         { Control::CommandFilterMode, { "report" } },
         { Control::CommandBlock, { "report" } },
@@ -332,6 +336,66 @@ int ControlCommandClientTest::groupsCount() const
     return int(list(ControlCommandGroup()).size());
 }
 
+TEST_F(ControlCommandModeTest, status)
+{
+    const auto status = [](Control::CmdLineMode cmdLineMode) {
+        const ProcessCommandResult r =
+                process({ Control::CommandStatus, { "--json" } }, cmdLineMode);
+        EXPECT_TRUE(r.ok) << r.errorMessage.toStdString();
+
+        return r.errorMessage;
+    };
+    const auto text = [](const QJsonObject &fields) {
+        return QString::fromUtf8(QJsonDocument(fields).toJson(QJsonDocument::Compact));
+    };
+
+    ASSERT_TRUE(
+            ControlCommandListTest::process(ControlCommandScenario(), { "set", "1", "name=Home" })
+                    .ok);
+
+    QJsonObject fields = {
+        { "version", APP_VERSION_STR },
+        { "filter", true },
+        { "filterMode", "block" },
+        { "block", "no" },
+        { "driver", false },
+        { "driverError", "The driver isn't installed" },
+        { "service", "none" },
+        { "scenario", "Home" },
+        { "cmdLineMode", "full" },
+        { "hasPassword", false },
+        { "alertedPrograms", 0 },
+        { "pendingConns", 0 },
+    };
+    ASSERT_EQ(status(Control::CmdLineFull), text(fields));
+
+    FirewallConf &conf = m_confManager.conf();
+    conf.setFilterEnabled(false);
+    conf.setFilterMode(FirewallConf::ModeAskToConnect);
+    conf.setBlockTrafficIndex(FirewallConf::BlockTrafficInetLan);
+
+    App app;
+    app.appOriginPath = app.appPath = "C:\\test\\app1.exe";
+    app.alerted = true;
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    m_settings.setPassword("password");
+
+    fields["filter"] = false;
+    fields["filterMode"] = "ask";
+    fields["block"] = "inet-lan";
+    fields["cmdLineMode"] = "read-only";
+    fields["hasPassword"] = true;
+    fields["alertedPrograms"] = 1;
+    ASSERT_EQ(status(Control::CmdLineReadOnly), text(fields));
+
+    fields["cmdLineMode"] = "confirmed";
+    ASSERT_EQ(status(Control::CmdLineConfirmed), text(fields));
+
+    ASSERT_EQ(process({ Control::CommandStatus, { "x" } }, Control::CmdLineReadOnly).errorMessage,
+            "Usage: status");
+}
+
 TEST_F(ControlCommandModeTest, readingCommands)
 {
     for (const Command &command : readingCommands()) {
@@ -342,7 +406,11 @@ TEST_F(ControlCommandModeTest, readingCommands)
             const ProcessCommandResult r = process(command, cmdLineMode);
             ASSERT_EQ(r.ok, fullResult.ok) << command.toString();
             ASSERT_EQ(r.commandResult, fullResult.commandResult) << command.toString();
-            ASSERT_EQ(r.errorMessage, fullResult.errorMessage) << command.toString();
+
+            // The status has the mode itself
+            if (command.command != Control::CommandStatus) {
+                ASSERT_EQ(r.errorMessage, fullResult.errorMessage) << command.toString();
+            }
         }
 
         ASSERT_EQ(process(command, Control::CmdLineDisabled).errorMessage, "Command line disabled")

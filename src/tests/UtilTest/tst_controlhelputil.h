@@ -73,7 +73,7 @@ TEST_F(ControlHelpUtilTest, commandHelps)
         ASSERT_FALSE(help.usages.isEmpty()) << name.toStdString();
 
         for (const QString &usage : help.usages) {
-            ASSERT_TRUE(usage.startsWith(name + ' ')) << usage.toStdString();
+            ASSERT_EQ(usage.section(' ', 0, 0), name) << usage.toStdString();
         }
     }
 }
@@ -124,7 +124,7 @@ TEST_F(ControlHelpUtilTest, unknownCommand)
     ASSERT_FALSE(ControlHelpUtil::processCommand({ "bad" }, r));
     ASSERT_EQ(r.errorCode, Control::ErrorUnknownCommand);
     ASSERT_EQ(r.errorMessage, "Unknown control command: bad");
-    ASSERT_TRUE(r.hint.startsWith("Commands: home, graph, ")) << r.hint.toStdString();
+    ASSERT_TRUE(r.hint.startsWith("Commands: home, status, ")) << r.hint.toStdString();
 
     ASSERT_FALSE(ControlHelpUtil::setUnknownCommandResult(r, "--json"));
     ASSERT_EQ(r.hint, "Place the options after the command");

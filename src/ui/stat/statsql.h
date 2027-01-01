@@ -72,6 +72,7 @@ public:
     static const char *const sqlSelectPendingConnApps;
     static const char *const sqlSelectAppPendingConns;
     static const char *const sqlSelectAppPendingConnsCount;
+    static const char *const sqlSelectPendingConnsCount;
     static const char *const sqlSelectProcPendingConnIds;
     static const char *const sqlSelectPendingConnIds;
 

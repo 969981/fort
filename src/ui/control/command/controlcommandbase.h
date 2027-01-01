@@ -21,6 +21,9 @@ public:
 
     virtual ControlCommandHelp help() const = 0;
 
+    // The command has an action or another argument
+    virtual bool needsArgs() const { return true; }
+
     // The error result of the invalid arguments; returns false
     bool setUsageResult(ProcessCommandResult &r) const;
 

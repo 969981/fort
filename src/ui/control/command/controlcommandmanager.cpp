@@ -27,6 +27,7 @@
 #include "controlcommandrule.h"
 #include "controlcommandscenario.h"
 #include "controlcommandsimulate.h"
+#include "controlcommandstatus.h"
 #include "controlcommandtraffic.h"
 #include "controlcommandui.h"
 #include "controlcommandutil.h"
@@ -36,6 +37,7 @@
 namespace {
 
 inline constexpr ControlCommandMain commandMain;
+inline constexpr ControlCommandStatus commandStatus;
 inline constexpr ControlCommandGraph commandGraph;
 inline constexpr ControlCommandFilter commandFilter;
 inline constexpr ControlCommandFilterMode commandFilterMode;
@@ -64,6 +66,7 @@ inline constexpr ControlCommandRpc commandRpc;
 
 inline constexpr const ControlCommandBase *commandList[] = {
     &commandMain, // Control::CommandMain,
+    &commandStatus, // Control::CommandStatus,
     &commandGraph, // Control::CommandGraph,
     &commandFilter, // Control::CommandFilter,
     &commandFilterMode, // Control::CommandFilterMode,
@@ -137,8 +140,8 @@ bool ControlCommandManager::processCommandClient(
 {
     const ControlCommandBase *controlCommand = commandByType(command);
 
-    // Each command has an action or another argument
-    if (args.isEmpty()) {
+    // Shows the usage without the running instance
+    if (args.isEmpty() && controlCommand->needsArgs()) {
         return controlCommand->setUsageResult(r);
     }
 

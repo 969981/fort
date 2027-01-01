@@ -12,6 +12,7 @@ enum Command : quint8 {
     CommandNone = 0,
 
     CommandMain,
+    CommandStatus,
     CommandGraph,
     CommandFilter,
     CommandFilterMode,

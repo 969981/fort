@@ -12,6 +12,7 @@ static const QHash<Command, const char *> g_commandNames = {
     CASE_STRING(CommandNone),
 
     CASE_STRING(CommandMain),
+    CASE_STRING(CommandStatus),
     CASE_STRING(CommandGraph),
     CASE_STRING(CommandFilter),
     CASE_STRING(CommandFilterMode),
@@ -226,6 +227,7 @@ const char *const commandString(Command cmd)
 // The names in the command line
 static const char *const g_cmdLineNames[] = {
     "home", // CommandMain,
+    "status", // CommandStatus,
     "graph", // CommandGraph,
     "filter", // CommandFilter,
     "filter-mode", // CommandFilterMode,
@@ -336,6 +338,7 @@ static const RpcManager g_commandManagers[] = {
     Rpc_NoneManager, // CommandNone = 0,
 
     Rpc_NoneManager, // CommandMain,
+    Rpc_NoneManager, // CommandStatus,
     Rpc_NoneManager, // CommandGraph,
     Rpc_NoneManager, // CommandFilter,
     Rpc_NoneManager, // CommandFilterMode,
@@ -554,6 +557,7 @@ static const qint8 g_commandValidations[] = {
     0, // CommandNone = 0,
 
     0, // CommandMain,
+    0, // CommandStatus,
     0, // CommandGraph,
     0, // CommandFilter,
     0, // CommandFilterMode,
