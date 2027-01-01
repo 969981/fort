@@ -222,8 +222,7 @@ bool listConns(ProcessCommandResult &r, const QVariantList &args)
         { "since", ControlCommandUtil::nullField<QString>() },
     };
 
-    const bool hasAppPath =
-            args.size() > 1 && !ControlCommandUtil::isFieldArg(args[1].toString(), fields);
+    const bool hasAppPath = args.size() > 1 && !ControlCommandUtil::isKeyArg(args[1].toString());
 
     if (!ControlCommandUtil::parseFieldArgs(args, hasAppPath ? 2 : 1, fields, r))
         return false;

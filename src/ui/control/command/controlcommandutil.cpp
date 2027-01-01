@@ -107,6 +107,11 @@ QString argKey(const QString &arg)
     return (sepIndex > 0) ? arg.left(sepIndex) : QString();
 }
 
+bool isPathChar(QChar c)
+{
+    return c == '\\' || c == '/' || c == ':';
+}
+
 bool parseFieldArg(const QString &arg, QVariantMap &fields, ProcessCommandResult &r)
 {
     const QString key = argKey(arg);
@@ -645,6 +650,14 @@ bool ControlCommandUtil::isFieldArg(const QString &arg, const QVariantMap &field
     const QString key = argKey(arg);
 
     return !key.isEmpty() && fields.contains(key);
+}
+
+bool ControlCommandUtil::isKeyArg(const QString &arg)
+{
+    const QString key = argKey(arg);
+
+    return !key.isEmpty()
+            && std::none_of(key.begin(), key.end(), [](QChar c) { return isPathChar(c); });
 }
 
 QString ControlCommandUtil::invalidValueText(const QString &key, const QString &text)

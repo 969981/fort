@@ -726,6 +726,11 @@ TEST_F(ControlCommandModeTest, listConns)
         ASSERT_FALSE(r.ok) << badArg;
         ASSERT_EQ(r.errorMessage, QString("Invalid value: ") + badArg);
     }
+
+    // Not the program's path
+    ASSERT_EQ(listResult({ "limt=5" }).errorMessage, "Invalid field: limt=5");
+
+    ASSERT_EQ(listIds({ "C:\\a=b.exe" }), "");
 }
 
 TEST_F(ControlCommandClientTest, noPasswordWait)

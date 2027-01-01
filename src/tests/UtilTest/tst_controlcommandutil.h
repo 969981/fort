@@ -77,6 +77,18 @@ TEST_F(ControlCommandUtilTest, isFieldArg)
     ASSERT_FALSE(ControlCommandUtil::isFieldArg("C:\\a=b\\c.exe", fields()));
 }
 
+TEST_F(ControlCommandUtilTest, isKeyArg)
+{
+    ASSERT_TRUE(ControlCommandUtil::isKeyArg("count=1"));
+    ASSERT_TRUE(ControlCommandUtil::isKeyArg("limt="));
+    ASSERT_TRUE(ControlCommandUtil::isKeyArg("limt=C:\\a.exe"));
+
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("count"));
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("=1"));
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("C:\\a=b\\c.exe"));
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("\\\\server\\a=b.exe"));
+}
+
 TEST_F(ControlCommandUtilTest, nameIndex)
 {
     const QStringList names = { "A", "B" };

@@ -99,6 +99,9 @@ public:
     // The argument is "key=value" of the fields' key
     static bool isFieldArg(const QString &arg, const QVariantMap &fields);
 
+    // The argument is "key=value" of any key, not a full path
+    static bool isKeyArg(const QString &arg);
+
     // The error message of the field's invalid value
     static QString invalidValueText(const QString &key, const QString &text);
 
