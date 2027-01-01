@@ -35,6 +35,10 @@ const char *const sqlSelectTimePeriodNameById =
 const char *const sqlSelectTimePeriodIds = "SELECT period_id FROM time_period"
                                            "  WHERE period_id <= ?1 ORDER BY period_id;";
 
+const char *const sqlSelectTimePeriods = "SELECT period_id, enabled, name, notes, mod_time"
+                                         "  FROM time_period"
+                                         "  ORDER BY period_id;";
+
 const char *const sqlDeleteTimePeriod = "DELETE FROM time_period WHERE period_id = ?1;";
 
 const char *const sqlDeleteGroupTimePeriod = "UPDATE app_group SET period_id = NULL"
@@ -77,6 +81,15 @@ void fillTimePeriodInterval(TimePeriodInterval &interval, const SqliteStmt &stmt
     interval.weekDays = stmt.columnInt(column);
     interval.timeFrom = stmt.columnText(column + 1);
     interval.timeTo = stmt.columnText(column + 2);
+}
+
+void fillTimePeriod(TimePeriod &period, const SqliteStmt &stmt)
+{
+    period.periodId = stmt.columnInt(0);
+    period.enabled = stmt.columnBool(1);
+    period.name = stmt.columnText(2);
+    period.notes = stmt.columnText(3);
+    period.modTime = stmt.columnDateTime(4);
 }
 
 // The disabled Time Period is always active, as if it isn't set
@@ -238,6 +251,17 @@ bool ConfTimePeriodManager::loadTimePeriodIntervals(
     }
 
     return true;
+}
+
+bool ConfTimePeriodManager::walkTimePeriods(
+        const std::function<walkTimePeriodsCallback> &func) const
+{
+    return DbQuery(sqliteDb()).sql(sqlSelectTimePeriods).walkRows([&](const SqliteStmt &stmt) {
+        TimePeriod period;
+        fillTimePeriod(period, stmt);
+
+        return loadTimePeriodIntervals(period.intervals, period.periodId) && func(period);
+    });
 }
 
 bool ConfTimePeriodManager::isTimePeriodActive(bool periodEnabled, quint8 periodId)

@@ -55,6 +55,8 @@ The driver names a network drive's file by its UNC path (`\\server\share\…`, `
 
 Groups, Speed Limits and Rules may refer to a `TimePeriod` (`conf/timeperiod.h`, max 64: intervals of week days and time from/to) by `period_id`, applied while their `period_enabled` is set. `ConfTimePeriodManager` tracks their activity by minutes; for the Groups and Speed Limits it's folded into their enabled masks written to the driver (`writeGroupFlags()`/`writeSpeedLimitFlags()`). The driver checks a Rule's `period_id` (0: always) against the active Time Periods' mask, sent in `FORT_CONF_IO.periods` with `SETCONF` and updated by `SETPERIODS`.
 
+The intervals have two texts: `intervalsText()` of the windows, by the locale's names of the days, and `intervalsCode()` of the command line, parsed back by `parseIntervals()`.
+
 ## Hosts Zones
 
 A Zone of the Hosts type (`host` in `conf/zone/types.json`, sources `host_text`, `host_file`) lists host names, parsed by `HostRange` (`util/net/`): `example.com` matches itself only, `*.example.com` its subdomains of any depth, `.example.com` both (kept as the two names); other masks are `HostPattern`s (`ads*.example.com`, `google.*`, `*telemetry*`: `*` is any characters of a label, the leading and trailing ones also any labels before/after), each checked for every name, so a list has at most `HostRange::patternNamesMax`. Names are case-insensitive, without the root's trailing dot; IDNs in Punycode (`QUrl::toAce()`).

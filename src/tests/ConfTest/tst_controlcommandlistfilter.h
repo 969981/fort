@@ -114,6 +114,30 @@ TEST_F(ControlCommandListFilterTest, rule)
     ASSERT_EQ(listError(ControlCommandRule(), "txt=a"), "Invalid field: txt=a");
 }
 
+TEST_F(ControlCommandListFilterTest, period)
+{
+    const ControlCommandPeriod command;
+
+    ASSERT_TRUE(list(command).isEmpty());
+
+    ASSERT_TRUE(process(command, { "add", "Always", "1-7", "notes=N" }).ok);
+    ASSERT_TRUE(process(command, { "add", "Work", "1-5/09:00-18:00,6,7/10:00-12:00" }).ok);
+    ASSERT_TRUE(m_confTimePeriodManager.updateTimePeriodEnabled(2, false));
+
+    // Never active: without week days
+    TimePeriod period;
+    period.name = "Never";
+    period.intervals = { { .weekDays = 0, .timeFrom = "00:00", .timeTo = "00:00" } };
+    ASSERT_TRUE(m_confTimePeriodManager.addOrUpdateTimePeriod(period));
+
+    // The disabled one is always active
+    ASSERT_EQ(list(command),
+            QStringList({ "active=1 enabled=1 id=1 intervals=1-7/00:00-00:00 name=Always notes=N",
+                    "active=1 enabled=0 id=2 intervals=1-5/09:00-18:00,6-7/10:00-12:00"
+                    " name=Work notes=",
+                    "active=0 enabled=1 id=3 intervals= name=Never notes=" }));
+}
+
 TEST_F(ControlCommandListFilterTest, unknownArg)
 {
     const auto checkErrors = [](const ControlCommandBase &command) {
@@ -121,6 +145,7 @@ TEST_F(ControlCommandListFilterTest, unknownArg)
     };
 
     checkErrors(ControlCommandGroup());
+    checkErrors(ControlCommandPeriod());
     checkErrors(ControlCommandProxy());
     checkErrors(ControlCommandScenario());
     checkErrors(ControlCommandZone());

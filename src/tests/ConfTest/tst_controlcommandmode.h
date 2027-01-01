@@ -144,6 +144,7 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands
         { Control::CommandZone, { "list" } },
         { Control::CommandAddr, { "get-text", "local-net", "a.txt" } },
         { Control::CommandAddr, { "get-zones", "local-net" } },
+        { Control::CommandPeriod, { "list" } },
         { Control::CommandProxy, { "get", "1" } },
         { Control::CommandProxy, { "list" } },
         { Control::CommandProxy, { "report" } },

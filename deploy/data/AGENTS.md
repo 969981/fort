@@ -264,7 +264,9 @@ The rule's keys:
 - `action=allow|block|ask`: for the connections matched by the text.
 - `terminate=1 terminateAction=allow|block|ask|drop`: for all the connections not matched by it. Such a rule always decides, nothing after it is checked. Without it a rule only adds exceptions: an allowing rule of an allowed program restricts nothing.
 - `type=app|global-before|global-after|preset`: an `app` rule works only after it is added to a program by `prog add-rule` or to a Group by `group set <group> rule=<rule-name>`. A `preset` is a part of other rules, it may be added to a program too.
-- `enabled`, `period` with `periodEnabled` (a Time Period): an inactive rule is skipped.
+- `enabled`, `period` with `periodEnabled` (a Time Period): an inactive rule is skipped. List the Time Periods by `period list`:
+  - `intervals`: as `period add` takes them, `<days>/<from>-<to>,...`, where 1 is Monday. Equal times are the whole 24 hours. Empty: never active.
+  - `active`: whether the rules, Groups and Speed Limits of the Time Period are applied now. A disabled one (`enabled` is 0) doesn't limit them, so it's always active.
 
 A program has up to 32 Rules. An error in a text is reported with its line and column, and nothing is saved.
 
