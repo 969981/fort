@@ -4,17 +4,23 @@
 #include <conf/confmanager.h>
 #include <conf/confzonemanager.h>
 #include <conf/firewallconf.h>
+#include <conf/inioptions.h>
 #include <conf/zone.h>
 #include <dns/dnsmanager.h>
 #include <driver/drivermanager.h>
 #include <form/opt/pages/dnspage.h>
 #include <fortglobal.h>
+#include <stat/quotamanager.h>
+#include <stat/statmanager.h>
 #include <util/dateutil.h>
 #include <util/iconcache.h>
 
 using namespace Fort;
 
 namespace {
+
+// Longer than the interval of the service's writes of the traffic to the DB
+inline constexpr int quotaCheckMsecs = 12 * 1000;
 
 void addDriverItem(QVector<ProblemItem> &items)
 {
@@ -80,6 +86,33 @@ void addZoneItems(QVector<ProblemItem> &items)
     });
 }
 
+bool isQuotaExceeded(qint64 quotaMb, const TrafBytes &bytes)
+{
+    return quotaMb != 0 && bytes.inBytes > quotaMb * 1024 * 1024;
+}
+
+void addQuotaItem(QVector<ProblemItem> &items, QuotaManager::AlertType alertType)
+{
+    items.append({
+            .type = ProblemItem::TypeQuota,
+            .text = QuotaManager::alertTypeText(alertType),
+    });
+}
+
+// By the traffic: a client doesn't get the quotas' alerted state
+void addQuotaItems(QVector<ProblemItem> &items)
+{
+    auto statManager = Fort::statManager();
+
+    if (isQuotaExceeded(ini().quotaDayMb(), statManager->getTrafficDay())) {
+        addQuotaItem(items, QuotaManager::AlertDay);
+    }
+
+    if (isQuotaExceeded(ini().quotaMonthMb(), statManager->getTrafficMonth())) {
+        addQuotaItem(items, QuotaManager::AlertMonth);
+    }
+}
+
 // The same programs as the tray alerts of
 void addAlertsItem(QVector<ProblemItem> &items)
 {
@@ -95,7 +128,11 @@ void addAlertsItem(QVector<ProblemItem> &items)
 
 }
 
-OverviewModel::OverviewModel(QObject *parent) : TableItemModel(parent) { }
+OverviewModel::OverviewModel(QObject *parent) :
+    TableItemModel(parent), m_quotaTimer(quotaCheckMsecs, this)
+{
+    connect(&m_quotaTimer, &QTimer::timeout, this, &OverviewModel::reset);
+}
 
 void OverviewModel::initialize()
 {
@@ -103,6 +140,8 @@ void OverviewModel::initialize()
     setupConfManager();
     setupDnsManager();
     setupZoneManager();
+    setupQuotaManager();
+    setupStatManager();
     setupAppManager();
 
     reset();
@@ -151,6 +190,7 @@ void OverviewModel::reset()
     addFilterItem(items);
     addDnsItem(items);
     addZoneItems(items);
+    addQuotaItems(items);
     addAlertsItem(items);
 
     // Without changes the model isn't reset, so the current row stays
@@ -198,6 +238,25 @@ void OverviewModel::setupZoneManager()
     connect(confZoneManager, &ConfZoneManager::zoneAdded, this, &OverviewModel::resetLater);
     connect(confZoneManager, &ConfZoneManager::zoneRemoved, this, &OverviewModel::resetLater);
     connect(confZoneManager, &ConfZoneManager::zoneUpdated, this, &OverviewModel::resetLater);
+}
+
+void OverviewModel::setupQuotaManager()
+{
+    // The client may read the exceeding traffic only after its write to the DB
+    connect(quotaManager(), &QuotaManager::alert, this, [&] {
+        resetLater();
+        m_quotaTimer.start();
+    });
+}
+
+void OverviewModel::setupStatManager()
+{
+    auto statManager = Fort::statManager();
+
+    connect(statManager, &StatManager::trafficCleared, this, &OverviewModel::resetLater);
+
+    // Also by the first traffic of the new day or month
+    connect(statManager, &StatManager::trafficAdded, &m_quotaTimer, &TriggerTimer::startTrigger);
 }
 
 void OverviewModel::setupAppManager()

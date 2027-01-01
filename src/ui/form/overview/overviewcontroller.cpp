@@ -38,6 +38,9 @@ void OverviewController::activateItem(int row)
     case ProblemItem::TypeZone: {
         windowManager->showZonesWindowZone(item.zoneId);
     } break;
+    case ProblemItem::TypeQuota: {
+        windowManager->showOptionsWindowTab(OptMainPage::TabStatistics);
+    } break;
     case ProblemItem::TypeAlerts: {
         windowManager->showProgramAlertWindow();
     } break;
