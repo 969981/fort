@@ -197,10 +197,10 @@ bool getZoneText(ProcessCommandResult &r, const QVariantList &args)
     return true;
 }
 
-bool listZones(ProcessCommandResult &r)
+bool listZones(ProcessCommandResult &r, const QVariantList &args)
 {
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confZoneManager()->walkZones(func); },
+            r, args, [](const auto &func) { return confZoneManager()->walkZones(func); },
             [&](const Zone &zone) { return zoneObject(zone, r.isJson); });
 }
 
@@ -233,7 +233,7 @@ bool processCommandZoneAction(
         return getZoneText(r, args);
     }
     case ZoneActionList: {
-        return listZones(r);
+        return listZones(r, args);
     }
     default: // Del
         return deleteZone(r, args);

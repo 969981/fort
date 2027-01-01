@@ -46,9 +46,15 @@ QStringList decisionNames()
 
 bool listPendingConns(ProcessCommandResult &r, const QVariantList &args)
 {
+    int keysIndex;
+    const QString appPath = ControlCommandConn::listAppPath(args, keysIndex);
+
+    if (!ControlCommandUtil::checkNoListArgs(args, keysIndex, r))
+        return false;
+
     const auto model =
             ControlCommandConn::createConnModel<PendingConnSearchModel, AppPendingConnSearchModel>(
-                    args.value(1).toString().trimmed());
+                    appPath);
 
     QVector<ConnRow> connRows;
     model->loadConnRows(/*connIdFrom=*/0, connRows);

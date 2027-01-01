@@ -232,10 +232,11 @@ bool getProxyFields(ProcessCommandResult &r, const QVariantList &args)
     return ControlCommandUtil::setObjectResult(r, proxyObject(proxy));
 }
 
-bool listProxies(ProcessCommandResult &r)
+bool listProxies(ProcessCommandResult &r, const QVariantList &args)
 {
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confProxyManager()->walkProxies(func); }, proxyObject);
+            r, args, [](const auto &func) { return confProxyManager()->walkProxies(func); },
+            proxyObject);
 }
 
 QVariantMap proxyStateFields(const ProxyRelayProxyState &state)
@@ -358,7 +359,7 @@ bool processProxyAction(ProcessCommandResult &r, ProxyAction proxyAction, const 
     case ProxyActionDefault:
         return setDefaultProxy(r, args);
     case ProxyActionList:
-        return listProxies(r);
+        return listProxies(r, args);
     default:
         return reportStatus(r);
     }

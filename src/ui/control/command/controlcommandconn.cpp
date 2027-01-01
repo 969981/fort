@@ -216,17 +216,18 @@ bool listConns(ProcessCommandResult &r, const QVariantList &args)
         { "since", ControlCommandUtil::nullField<QString>() },
     };
 
-    const bool hasAppPath = args.size() > 1 && !ControlCommandUtil::isKeyArg(args[1].toString());
+    int keysIndex;
+    const QString appPath = ControlCommandConn::listAppPath(args, keysIndex);
 
-    if (!ControlCommandUtil::parseFieldArgs(args, hasAppPath ? 2 : 1, fields, r))
+    if (!ControlCommandUtil::parseFieldArgs(args, keysIndex, fields, r))
         return false;
 
     ConnsQuery query;
     if (!parseQuery(r, fields, query))
         return false;
 
-    const auto model = ControlCommandConn::createConnModel<ConnSearchModel, AppConnSearchModel>(
-            hasAppPath ? args[1].toString().trimmed() : QString());
+    const auto model =
+            ControlCommandConn::createConnModel<ConnSearchModel, AppConnSearchModel>(appPath);
 
     return ControlCommandConn::setConnsResult(r, loadConns(*model, query));
 }
@@ -271,6 +272,16 @@ bool ControlCommandConn::isReadOnly(const QVariantList & /*args*/) const
 int ControlCommandConn::resultWaitMsecs(const QVariantList & /*args*/) const
 {
     return listResultWaitMsecs;
+}
+
+QString ControlCommandConn::listAppPath(const QVariantList &args, int &keysIndex)
+{
+    const QString appPath = args.value(1).toString();
+    const bool hasAppPath = args.size() > 1 && !ControlCommandUtil::isKeyArg(appPath);
+
+    keysIndex = hasAppPath ? 2 : 1;
+
+    return hasAppPath ? appPath.trimmed() : QString();
 }
 
 bool ControlCommandConn::setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows)

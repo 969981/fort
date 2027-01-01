@@ -31,6 +31,9 @@ public:
         return model;
     }
 
+    // The list's optional <app-path>, empty for all programs, and the index of the keys after it
+    static QString listAppPath(const QVariantList &args, int &keysIndex);
+
     // The result of the connections' list
     static bool setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows);
 

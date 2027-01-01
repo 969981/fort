@@ -4,6 +4,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <control/command/controlcommandpending.h>
+
 #include "tst_controlcommandlist.h"
 
 class ControlCommandListFilterTest : public ControlCommandListTest
@@ -110,4 +112,24 @@ TEST_F(ControlCommandListFilterTest, rule)
 
     ASSERT_EQ(listError(ControlCommandRule(), "text=/("), "Invalid value: text=/(");
     ASSERT_EQ(listError(ControlCommandRule(), "txt=a"), "Invalid field: txt=a");
+}
+
+TEST_F(ControlCommandListFilterTest, unknownArg)
+{
+    const auto checkErrors = [](const ControlCommandBase &command) {
+        ASSERT_EQ(listError(command, "limt=5"), "Invalid field: limt=5");
+    };
+
+    checkErrors(ControlCommandGroup());
+    checkErrors(ControlCommandProxy());
+    checkErrors(ControlCommandScenario());
+    checkErrors(ControlCommandZone());
+    checkErrors(ControlCommandPending());
+
+    ASSERT_EQ(listError(ControlCommandGroup(), "Group"), "Invalid field: Group");
+
+    const ProcessCommandResult r =
+            process(ControlCommandPending(), { "list", "C:\\a.exe", "C:\\b.exe" });
+    ASSERT_FALSE(r.ok);
+    ASSERT_EQ(r.errorMessage, "Invalid field: C:\\b.exe");
 }

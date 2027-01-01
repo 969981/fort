@@ -172,6 +172,15 @@ bool checkListFields(ProcessCommandResult &r, const QVariantList &objects)
     return true;
 }
 
+// The fields of takeListArgs()
+QVariantMap listArgFields()
+{
+    return {
+        { "brief", false },
+        { "fields", QString() },
+    };
+}
+
 // The object's fields by the arguments of takeListArgs()
 QVariantMap listObjectFields(const ProcessCommandResult &r, const QVariantMap &object)
 {
@@ -524,10 +533,7 @@ bool ControlCommandUtil::takeListArgs(QVariantList &args, ProcessCommandResult &
     if (args.value(0).toString() != "list")
         return true;
 
-    QVariantMap fields = {
-        { "brief", false },
-        { "fields", QString() },
-    };
+    QVariantMap fields = listArgFields();
 
     QVariantList listArgs;
     QVariantList otherArgs;
@@ -545,6 +551,15 @@ bool ControlCommandUtil::takeListArgs(QVariantList &args, ProcessCommandResult &
     r.listFields = fields["fields"].toString().split(',', Qt::SkipEmptyParts);
 
     return true;
+}
+
+bool ControlCommandUtil::checkNoListArgs(
+        const QVariantList &args, int index, ProcessCommandResult &r)
+{
+    // The common ones are already taken: they are for the error's hint
+    QVariantMap fields = listArgFields();
+
+    return parseFieldArgs(args, index, fields, r);
 }
 
 bool ControlCommandUtil::setTextResult(

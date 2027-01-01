@@ -45,6 +45,9 @@ public:
     // Remove the list action's arguments of its output, if any: "fields=" and "brief="
     static bool takeListArgs(QVariantList &args, ProcessCommandResult &r);
 
+    // The list action has no own arguments from the index
+    static bool checkNoListArgs(const QVariantList &args, int index, ProcessCommandResult &r);
+
     // The result's text, or its fields as a JSON object
     static bool setTextResult(
             ProcessCommandResult &r, const QString &text, const QVariantMap &fields);
@@ -76,6 +79,14 @@ public:
         });
 
         return setListResult(r, ok, objects);
+    }
+
+    // The same of a list action without its own arguments
+    template<class WalkFunc, class FieldsFunc>
+    static bool listObjects(ProcessCommandResult &r, const QVariantList &args, const WalkFunc &walk,
+            const FieldsFunc &fields)
+    {
+        return checkNoListArgs(args, 1, r) && listObjects(r, walk, fields);
     }
 
     // The command is allowed by the command line's mode and the password.
