@@ -9,8 +9,12 @@
 #include <conf/app.h>
 #include <conf/confappmanager.h>
 #include <conf/confbindmanager.h>
+#include <conf/confgroupmanager.h>
+#include <conf/confproxymanager.h>
 #include <conf/confpublishermanager.h>
 #include <conf/confrulemanager.h>
+#include <conf/confspeedlimitmanager.h>
+#include <conf/confzonemanager.h>
 #include <conf/rule.h>
 #include <fortglobal.h>
 #include <manager/windowmanager.h>
@@ -331,8 +335,26 @@ void addAppReadOnlyFields(QVariantMap &fields, const App &app)
     fields.insert("publisherName", confPublisherManager()->publisherTextById(app.publisherId));
     fields.insert("interface", int(app.bindId));
     fields.insert("interfaceName", confBindManager()->bindNameById(app.bindId));
+    fields.insert("proxyName", confProxyManager()->proxyNameById(app.proxyId));
+    fields.insert("inLimitName",
+            confSpeedLimitManager()->speedLimitNameById(app.speedLimits.in_limit_id));
+    fields.insert("outLimitName",
+            confSpeedLimitManager()->speedLimitNameById(app.speedLimits.out_limit_id));
 
     addAppFileFields(fields, app);
+}
+
+void addAppJsonFields(QVariantMap &fields, const App &app)
+{
+    QVariantList ruleIds;
+    VariantUtil::vectorToList(app.ruleSet, ruleIds);
+
+    fields.insert("filters", app.filtersText);
+    fields.insert("rules", ruleIds);
+    fields.insert("ruleNames", confRuleManager()->ruleNamesByIds(app.ruleSet));
+    fields.insert("groupNames", confGroupManager()->groupNamesByMask(app.groups));
+    fields.insert("acceptZoneNames", confZoneManager()->zoneNamesByMask(app.zones.accept_mask));
+    fields.insert("rejectZoneNames", confZoneManager()->zoneNamesByMask(app.zones.reject_mask));
 }
 
 // The JSON has also the texts of many lines and the lists
@@ -344,11 +366,7 @@ QVariantMap appObject(const App &app, bool isJson)
     addAppReadOnlyFields(fields, app);
 
     if (isJson) {
-        QVariantList ruleIds;
-        VariantUtil::vectorToList(app.ruleSet, ruleIds);
-
-        fields.insert("filters", app.filtersText);
-        fields.insert("rules", ruleIds);
+        addAppJsonFields(fields, app);
     }
 
     return fields;
@@ -593,8 +611,8 @@ ControlCommandHelp ControlCommandProg::help() const
                 "text: the words in the path, name or notes, or a regular expression after /",
                 "<key>: as printed by prog get; the groups, zones, speed limits and proxy by their "
                 "ids or unique names",
-                "Read-only keys: alerted, id, interface, interfaceName, name, path, publisher, "
-                "publisherName, signStatus, signer, virusTotal",
+                "Read-only keys: the ids' names (proxyName, ruleNames, ...), alerted, id, "
+                "interface, name, path, publisher, signStatus, signer, virusTotal",
                 "<file-path> of set-filters and set-rules: - is the standard input",
                 "The file of set-rules has a Rule's name per line", ControlCommandHelp::listNote },
     };

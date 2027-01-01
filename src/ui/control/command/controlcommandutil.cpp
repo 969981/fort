@@ -143,6 +143,9 @@ bool isEmptyValue(const QVariant &value)
     case QMetaType::QVariantList: {
         return value.toList().isEmpty();
     }
+    case QMetaType::QStringList: {
+        return value.toStringList().isEmpty();
+    }
     case QMetaType::QString: {
         return value.toString().isEmpty();
     }

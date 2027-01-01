@@ -101,6 +101,7 @@ FortCtl rule list text="/^app: " --json
 - `name`, `alerted`.
 - `publisher` and `publisherName`: the program's publisher, 0 is none. A mask's files have to be signed by it. A program of a full path has it only with the action `ask`: its connections are allowed without asking while the publisher is trusted.
 - `interface` and `interfaceName`: the network interface which the program's Internet connections are bound to, 0 is any.
+- `proxyName`, `inLimitName`, `outLimitName`, and by `--json` only `groupNames`, `acceptZoneNames`, `rejectZoneNames`, `ruleNames`: the names of the ids of `proxy`, `inLimit`, `outLimit`, `groups`, `acceptZones`, `rejectZones` and `rules`, in the same order. `proxy` has two ids without a name: 254 is never by a proxy, 255 is the default Proxy.
 - `signStatus` (`none`, `unsigned`, `valid`, `invalid`, `untrusted`, `error`), `signer` and `virusTotal` (the engines which flagged the file, e.g. `3/72`; `?`: no verdict): the file's last check. The file may have changed since then. `none` and an empty `virusTotal` mean that the file wasn't checked, not that it's unsigned or clean. A mask has no file, so it's never checked.
 
 ### Texts and files

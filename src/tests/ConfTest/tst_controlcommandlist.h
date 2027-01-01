@@ -287,6 +287,7 @@ TEST_F(ControlCommandListTest, json)
     ASSERT_EQ(appObject["id"].toInt(), app.appId);
     ASSERT_EQ(appObject["filters"].toString(), app.filtersText);
     ASSERT_EQ(appObject["rules"].toArray(), QJsonArray { int(rule.ruleId) });
+    ASSERT_EQ(appObject["ruleNames"].toArray(), QJsonArray { rule.ruleName });
     ASSERT_TRUE(appObject["parked"].isBool());
     ASSERT_TRUE(appObject["inLimit"].isDouble());
     ASSERT_TRUE(appObject["proxy"].isDouble());

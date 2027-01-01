@@ -143,6 +143,24 @@ TEST_F(ControlCommandObjectTest, fieldNames)
     ASSERT_EQ(appObject["rejectZones"].toArray(), QJsonArray { 1 });
     ASSERT_EQ(appObject["proxy"].toInt(), 2);
 
+    ASSERT_EQ(appObject["groupNames"].toArray(), QJsonArray({ "A", "C" }));
+    ASSERT_EQ(appObject["acceptZoneNames"].toArray(), QJsonArray({ "B b", "C" }));
+    ASSERT_EQ(appObject["rejectZoneNames"].toArray(), QJsonArray { "A" });
+    ASSERT_EQ(appObject["proxyName"].toString(), "B b");
+
+    // The lists' names are of the JSON only
+    const QString appText = process(command, { "get", "C:\\a.exe" }).errorMessage;
+    ASSERT_TRUE(appText.contains(" proxyName=\"B b\"")) << appText.toStdString();
+    ASSERT_FALSE(appText.contains("groupNames")) << appText.toStdString();
+
+    // The empty list of names is skipped only
+    ProcessCommandResult briefResult;
+    briefResult.isJson = true;
+    briefResult.isBrief = true;
+    briefResult.listFields = { "groupNames", "ruleNames" };
+    ASSERT_TRUE(command.processCommand({ .args = { "list" } }, briefResult));
+    ASSERT_EQ(briefResult.errorMessage, "[{\"groupNames\":[\"A\",\"C\"]}]");
+
     // Nothing is set with an unknown name
     const ProcessCommandResult r =
             process(command, { "set", "C:\\a.exe", "proxy=A", "groups=A,D" });
@@ -263,6 +281,10 @@ TEST_F(ControlCommandObjectTest, progSpeedLimits)
     ASSERT_TRUE(setFields({ "inLimit=1", "outLimit=Fast" }).ok);
     ASSERT_EQ(speedLimits().in_limit_id, 1);
     ASSERT_EQ(speedLimits().out_limit_id, 2);
+
+    const QJsonObject appObject = json(command, { "get", "C:\\a.exe" }).object();
+    ASSERT_EQ(appObject["inLimitName"].toString(), "Slow");
+    ASSERT_EQ(appObject["outLimitName"].toString(), "Fast");
 
     for (const char *key : { "inLimit=", "outLimit=" }) {
         for (const char *limit : { "3", "33", "254", "257", "Bad" }) {
