@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDataStream>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
@@ -23,8 +24,10 @@
 #include <rpc/drivermanagerrpc.h>
 #include <rpc/proxymanagerrpc.h>
 #include <rpc/quotamanagerrpc.h>
+#include <rpc/taskmanagerrpc.h>
 #include <sqlite/dbquery.h>
 #include <stat/statmanager.h>
+#include <task/taskinfocountrydownloader.h>
 #include <util/dateutil.h>
 #include <util/ioc/ioccontainer.h>
 #include <util/triggertimer.h>
@@ -58,6 +61,9 @@ protected:
     int addZone(const QString &name, bool enabled = true);
     void setZoneRun(int zoneId, const QDateTime &lastRun, const QDateTime &lastSuccess);
 
+    // As saved by the service
+    void setCountriesRun(CountryDbError::ErrorCode errorCode, const QDateTime &lastSuccess);
+
     // As written to the DB by the service
     void setTraffic(const char *table, qint32 trafTime, qint64 inBytes);
     void setTrafficDay(qint64 inBytes);
@@ -79,6 +85,7 @@ protected:
     ProxyManagerRpc m_proxyManager;
     QuotaManagerRpc m_quotaManager;
     StatManager m_statManager { ":memory:" };
+    TaskManagerRpc m_taskManager;
 
     OverviewModel m_model;
     QSignalSpy m_resetSpy { &m_model, &OverviewModel::modelReset };
@@ -99,6 +106,7 @@ void OverviewModelTest::SetUp()
     m_ioc.set<ProxyManager>(m_proxyManager);
     m_ioc.set<QuotaManager>(m_quotaManager);
     m_ioc.set<StatManager>(m_statManager);
+    m_ioc.set<TaskManager>(m_taskManager);
 
     m_confManager.setUp();
     m_confManager.conf().setFilterEnabled(true);
@@ -161,6 +169,22 @@ void OverviewModelTest::setZoneRun(
     zone.lastRun = lastRun;
     zone.lastSuccess = lastSuccess;
     ASSERT_TRUE(m_confZoneManager.updateZoneResult(zone));
+}
+
+void OverviewModelTest::setCountriesRun(
+        CountryDbError::ErrorCode errorCode, const QDateTime &lastSuccess)
+{
+    QByteArray data;
+    QDataStream stream(&data, QDataStream::WriteOnly);
+    stream << quint16(1) << qint8(errorCode) << qint8(0) << int(0) << int(0);
+
+    TaskInfo *taskInfo = m_taskManager.taskInfoCountryDownloader();
+    taskInfo->setData(data);
+    taskInfo->setLastSuccess(lastSuccess);
+
+    ASSERT_TRUE(m_taskManager.saveSettings());
+
+    m_taskManager.onTaskFinished(TaskInfo::CountryDownloader);
 }
 
 void OverviewModelTest::setTraffic(const char *table, qint32 trafTime, qint64 inBytes)
@@ -285,6 +309,36 @@ TEST_F(OverviewModelTest, zones)
     ASSERT_EQ(types(), QVector { ProblemItem::TypeZone });
 
     ASSERT_TRUE(m_confZoneManager.updateZoneEnabled(neverId, false));
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
+TEST_F(OverviewModelTest, countries)
+{
+    const QDateTime old = DateUtil::now().addDays(-1);
+
+    setCountriesRun(CountryDbError::ErrorDownload, /*lastSuccess=*/ {});
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeCountries });
+
+    const QString neverText = m_model.itemAt(0).text;
+
+    setCountriesRun(CountryDbError::ErrorDownload, old);
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeCountries });
+    ASSERT_NE(m_model.itemAt(0).text, neverText);
+    ASSERT_TRUE(m_model.itemAt(0).text.contains(DateUtil::localeDateTime(old)));
+
+    TaskInfo *taskInfo = m_taskManager.taskInfoCountryDownloader();
+
+    for (const bool enabled : { false, true }) {
+        taskInfo->setEnabled(enabled);
+        emit m_confManager.confChanged(/*onlyFlags=*/true, FirewallConf::TaskEdited);
+        ASSERT_TRUE(waitReset());
+        ASSERT_EQ(m_model.rowCount(), enabled ? 1 : 0);
+    }
+
+    setCountriesRun(CountryDbError::ErrorOk, DateUtil::now());
     ASSERT_TRUE(waitReset());
     ASSERT_EQ(m_model.rowCount(), 0);
 }

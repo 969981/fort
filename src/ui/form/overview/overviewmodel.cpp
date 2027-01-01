@@ -13,6 +13,8 @@
 #include <proxy/proxymanager.h>
 #include <stat/quotamanager.h>
 #include <stat/statmanager.h>
+#include <task/taskinfocountrydownloader.h>
+#include <task/taskmanager.h>
 #include <util/dateutil.h>
 #include <util/iconcache.h>
 
@@ -107,6 +109,28 @@ void addZoneItems(QVector<ProblemItem> &items)
     });
 }
 
+QString countriesText(const QDateTime &lastSuccess)
+{
+    if (lastSuccess.isNull()) {
+        return OverviewModel::tr("The countries' database has never been downloaded");
+    }
+
+    return OverviewModel::tr("The countries' database hasn't been updated since %1")
+            .arg(DateUtil::localeDateTime(lastSuccess));
+}
+
+void addCountriesItem(QVector<ProblemItem> &items)
+{
+    const TaskInfo *taskInfo = taskManager()->taskInfoCountryDownloader();
+    if (!taskInfo->enabled() || taskInfo->lastErrorText().isEmpty())
+        return;
+
+    items.append({
+            .type = ProblemItem::TypeCountries,
+            .text = countriesText(taskInfo->lastSuccess()),
+    });
+}
+
 bool isQuotaExceeded(qint64 quotaMb, const TrafBytes &bytes)
 {
     return quotaMb != 0 && bytes.inBytes > quotaMb * 1024 * 1024;
@@ -162,6 +186,7 @@ void OverviewModel::initialize()
     setupDnsManager();
     setupProxyManager();
     setupZoneManager();
+    setupTaskManager();
     setupQuotaManager();
     setupStatManager();
     setupAppManager();
@@ -213,6 +238,7 @@ void OverviewModel::reset()
     addDnsItem(items);
     addProxyItem(items);
     addZoneItems(items);
+    addCountriesItem(items);
     addQuotaItems(items);
     addAlertsItem(items);
 
@@ -270,6 +296,11 @@ void OverviewModel::setupZoneManager()
     connect(confZoneManager, &ConfZoneManager::zoneAdded, this, &OverviewModel::resetLater);
     connect(confZoneManager, &ConfZoneManager::zoneRemoved, this, &OverviewModel::resetLater);
     connect(confZoneManager, &ConfZoneManager::zoneUpdated, this, &OverviewModel::resetLater);
+}
+
+void OverviewModel::setupTaskManager()
+{
+    connect(taskManager(), &TaskManager::taskFinished, this, &OverviewModel::resetLater);
 }
 
 void OverviewModel::setupQuotaManager()

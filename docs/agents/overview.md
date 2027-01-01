@@ -19,6 +19,7 @@ The state and the problems are two cards (`createCard()` in `overviewwindow.cpp`
 | `TypeDns` | the DNS Forwarder's status is an error; the text is the DNS page's warning (`DnsPage::forwarderWarningText()`) | Options ▸ DNS |
 | `TypeProxy` | the proxies' relay has an error, the same as of the tray's message (`ProxyRelayStatus::errorMessage`); none on Windows 7 | Proxies |
 | `TypeZone`, a row per Zone | an enabled Zone's last update failed (`Zone::isUpdateFailed()`); the text has the last success's time | Zones, the Zone selected (`WindowManager::showZonesWindowZone()`) |
+| `TypeCountries` | the Countries Downloader task is enabled and its last run failed (`lastErrorText()`); the text has the last success's time | Options ▸ Schedule |
 | `TypeQuota`, a row for the day and the month | the quota is set and the downloaded traffic of the current day or month exceeds it (`QuotaManager::alertTypeText()`) | Options ▸ Statistics |
 | `TypeAlerts`, one row with the count | there are programs which the tray alerts of (`alertedAppIds(/*onlyAsked=*/true)`) | Alert Program |
 

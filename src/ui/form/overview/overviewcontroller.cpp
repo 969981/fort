@@ -8,6 +8,27 @@
 
 using namespace Fort;
 
+namespace {
+
+// The Options' tab solving the problem, -1 for another window
+int optionsTabByType(ProblemItem::Type type)
+{
+    switch (type) {
+    case ProblemItem::TypeFilter:
+        return OptMainPage::TabOptions;
+    case ProblemItem::TypeDns:
+        return OptMainPage::TabDns;
+    case ProblemItem::TypeCountries:
+        return OptMainPage::TabSchedule;
+    case ProblemItem::TypeQuota:
+        return OptMainPage::TabStatistics;
+    default:
+        return -1;
+    }
+}
+
+}
+
 OverviewController::OverviewController(QObject *parent) :
     BaseController(parent), m_overviewModel(new OverviewModel(this))
 {
@@ -25,15 +46,15 @@ void OverviewController::activateItem(int row)
     // Copied: the model may be reset while the password is asked
     const ProblemItem item = overviewModel()->itemAt(row);
 
+    const int optionsTab = optionsTabByType(item.type);
+    if (optionsTab != -1) {
+        windowManager->showOptionsWindowTab(optionsTab);
+        return;
+    }
+
     switch (item.type) {
     case ProblemItem::TypeDriver: {
         windowManager->showInstallationWindow();
-    } break;
-    case ProblemItem::TypeFilter: {
-        windowManager->showOptionsWindowTab(OptMainPage::TabOptions);
-    } break;
-    case ProblemItem::TypeDns: {
-        windowManager->showOptionsWindowTab(OptMainPage::TabDns);
     } break;
     case ProblemItem::TypeProxy: {
         windowManager->showProxiesWindow();
@@ -41,11 +62,10 @@ void OverviewController::activateItem(int row)
     case ProblemItem::TypeZone: {
         windowManager->showZonesWindowZone(item.zoneId);
     } break;
-    case ProblemItem::TypeQuota: {
-        windowManager->showOptionsWindowTab(OptMainPage::TabStatistics);
-    } break;
     case ProblemItem::TypeAlerts: {
         windowManager->showProgramAlertWindow();
     } break;
+    default:
+        break;
     }
 }

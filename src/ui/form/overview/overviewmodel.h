@@ -13,6 +13,7 @@ struct ProblemItem
         TypeDns,
         TypeProxy,
         TypeZone,
+        TypeCountries,
         TypeQuota,
         TypeAlerts,
     };
@@ -61,6 +62,7 @@ private:
     void setupDnsManager();
     void setupProxyManager();
     void setupZoneManager();
+    void setupTaskManager();
     void setupQuotaManager();
     void setupStatManager();
     void setupAppManager();
