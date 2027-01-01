@@ -67,14 +67,15 @@ public:
     // of takeListArgs(), else the error of a failed walk or an unknown field
     static bool setListResult(ProcessCommandResult &r, bool ok, const QVariantList &objects);
 
-    // The list command's result by the objects' walk and an object's fields
+    // The list command's result by the objects' walk and an object's fields:
+    // the walk's arguments are the fields' ones
     template<class WalkFunc, class FieldsFunc>
     static bool listObjects(ProcessCommandResult &r, const WalkFunc &walk, const FieldsFunc &fields)
     {
         QVariantList objects;
 
-        const bool ok = walk([&](const auto &object) {
-            objects.append(fields(object));
+        const bool ok = walk([&](const auto &...object) {
+            objects.append(fields(object...));
             return true;
         });
 

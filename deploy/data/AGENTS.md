@@ -116,6 +116,13 @@ FortCtl rule list text="/^app: " --json
 - `ip4` and `ip6`: its addresses in use now. Empty ones: it isn't connected, so the Internet connections of its programs are blocked ("Not bound to its interface").
 - `bindUdp`: 0 blocks UDP of its programs instead of binding it.
 
+`publisher list` prints the trusted publishers, whose new programs are allowed and added to the list without asking:
+
+- `enabled`: 0 is not trusted now. The known publishers can't be deleted, only disabled.
+- `id` and `name`: as `publisher` and `publisherName` of `prog list`. A publisher, which is only required by a program, isn't listed.
+- `signer`: the CN, O and C of the certificate. `simulate` takes it as `publisher=` too.
+- `roots`: the SHA-1 thumbprints of the allowed root certificates. A certificate of the same signer by another root isn't of this publisher.
+
 ### Texts and files
 
 `rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.

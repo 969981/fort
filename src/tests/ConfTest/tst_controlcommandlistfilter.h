@@ -6,6 +6,7 @@
 
 #include <control/command/controlcommandinterface.h>
 #include <control/command/controlcommandpending.h>
+#include <control/command/controlcommandpublisher.h>
 #include <control/command/controlcommandspeedlimit.h>
 
 #include "tst_confbindmanager.h"
@@ -217,6 +218,44 @@ TEST_F(ControlCommandListFilterTest, interface)
     ASSERT_EQ(list(command), QStringList({ vpnLine.arg(""), missingLine }));
 }
 
+TEST_F(ControlCommandListFilterTest, publisher)
+{
+    const ControlCommandPublisher command;
+
+    ASSERT_TRUE(list(command).isEmpty());
+
+    Publisher test;
+    test.signer = "CN=Test, O=Test Inc, C=US";
+    test.name = "Test";
+    test.roots = { "AA", "BB" };
+    ASSERT_TRUE(m_confPublisherManager.addTrustedPublisher(test));
+
+    Publisher disabled;
+    disabled.signer = "CN=Other, O=Other Inc, C=US";
+    disabled.name = "Other";
+    disabled.roots = { "CC" };
+    ASSERT_TRUE(m_confPublisherManager.addTrustedPublisher(disabled));
+    ASSERT_TRUE(m_confPublisherManager.updateTrustedPublisherEnabled(disabled.publisherId, false));
+
+    // Not trusted
+    Publisher required;
+    required.signer = "CN=Required, O=Required Inc, C=US";
+    required.name = "Required";
+    required.roots = { "DD" };
+    ASSERT_TRUE(m_confPublisherManager.addPublisher(required));
+
+    ASSERT_EQ(list(command),
+            QStringList({ "enabled=1 id=1 name=Test roots=AA,BB"
+                          " signer=\"CN=Test, O=Test Inc, C=US\"",
+                    "enabled=0 id=2 name=Other roots=CC"
+                    " signer=\"CN=Other, O=Other Inc, C=US\"" }));
+
+    const QJsonArray array = json(command, { "list" }).array();
+    ASSERT_EQ(array.size(), 2);
+    ASSERT_EQ(array[0]["roots"].toArray(), QJsonArray({ "AA", "BB" }));
+    ASSERT_EQ(array[1]["enabled"].toBool(true), false);
+}
+
 TEST_F(ControlCommandListFilterTest, unknownArg)
 {
     const auto checkErrors = [](const ControlCommandBase &command) {
@@ -228,6 +267,7 @@ TEST_F(ControlCommandListFilterTest, unknownArg)
     checkErrors(ControlCommandSpeedLimit());
     checkErrors(ControlCommandProxy());
     checkErrors(ControlCommandInterface());
+    checkErrors(ControlCommandPublisher());
     checkErrors(ControlCommandScenario());
     checkErrors(ControlCommandZone());
     checkErrors(ControlCommandPending());

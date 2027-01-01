@@ -53,6 +53,13 @@ const char *const sqlDeleteUnusedPublishers =
 const char *const sqlSelectEnabledTrustedPublisherIds =
         "SELECT publisher_id FROM trusted_publisher WHERE enabled = 1 ORDER BY publisher_id;";
 
+// The columns of SELECT_PUBLISHER first
+const char *const sqlSelectTrustedPublishers =
+        "SELECT p.publisher_id, p.signer, p.name, p.subject, p.roots, t.enabled"
+        "  FROM trusted_publisher t"
+        "    JOIN publisher p ON p.publisher_id = t.publisher_id"
+        "  ORDER BY p.publisher_id;";
+
 const char *const sqlSelectTrustedPublisherEnabled =
         "SELECT enabled FROM trusted_publisher WHERE publisher_id = ?1;";
 
@@ -348,6 +355,16 @@ bool ConfPublisherManager::walkTrustedPublishers(
     }
 
     return true;
+}
+
+bool ConfPublisherManager::walkTrustedPublisherRows(
+        const std::function<walkTrustedPublisherRowsCallback> &func) const
+{
+    return DbQuery(sqliteDb())
+            .sql(sqlSelectTrustedPublishers)
+            .walkRows([&](const SqliteStmt &stmt) {
+                return func(stmtPublisher(stmt), stmt.columnBool(5));
+            });
 }
 
 void ConfPublisherManager::deleteUnusedPublishers()

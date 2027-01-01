@@ -23,6 +23,7 @@
 #include "controlcommandperiod.h"
 #include "controlcommandprog.h"
 #include "controlcommandproxy.h"
+#include "controlcommandpublisher.h"
 #include "controlcommandreport.h"
 #include "controlcommandrpc.h"
 #include "controlcommandrule.h"
@@ -56,6 +57,7 @@ inline constexpr ControlCommandPeriod commandPeriod;
 inline constexpr ControlCommandSpeedLimit commandSpeedLimit;
 inline constexpr ControlCommandProxy commandProxy;
 inline constexpr ControlCommandInterface commandInterface;
+inline constexpr ControlCommandPublisher commandPublisher;
 inline constexpr ControlCommandScenario commandScenario;
 inline constexpr ControlCommandSimulate commandSimulate;
 inline constexpr ControlCommandConn commandConn;
@@ -87,6 +89,7 @@ inline constexpr const ControlCommandBase *commandList[] = {
     &commandSpeedLimit, // Control::CommandSpeedLimit,
     &commandProxy, // Control::CommandProxy,
     &commandInterface, // Control::CommandInterface,
+    &commandPublisher, // Control::CommandPublisher,
     &commandScenario, // Control::CommandScenario,
     &commandSimulate, // Control::CommandSimulate,
     &commandConn, // Control::CommandConn,

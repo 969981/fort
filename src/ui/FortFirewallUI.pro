@@ -79,6 +79,7 @@ SOURCES += \
     control/command/controlcommandperiod.cpp \
     control/command/controlcommandprog.cpp \
     control/command/controlcommandproxy.cpp \
+    control/command/controlcommandpublisher.cpp \
     control/command/controlcommandreport.cpp \
     control/command/controlcommandrpc.cpp \
     control/command/controlcommandrule.cpp \
@@ -635,6 +636,7 @@ HEADERS += \
     control/command/controlcommandperiod.h \
     control/command/controlcommandprog.h \
     control/command/controlcommandproxy.h \
+    control/command/controlcommandpublisher.h \
     control/command/controlcommandreport.h \
     control/command/controlcommandrpc.h \
     control/command/controlcommandrule.h \
