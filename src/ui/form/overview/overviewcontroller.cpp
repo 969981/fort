@@ -35,6 +35,9 @@ void OverviewController::activateItem(int row)
     case ProblemItem::TypeDns: {
         windowManager->showOptionsWindowTab(OptMainPage::TabDns);
     } break;
+    case ProblemItem::TypeProxy: {
+        windowManager->showProxiesWindow();
+    } break;
     case ProblemItem::TypeZone: {
         windowManager->showZonesWindowZone(item.zoneId);
     } break;

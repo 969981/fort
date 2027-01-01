@@ -11,6 +11,7 @@ struct ProblemItem
         TypeDriver = 0,
         TypeFilter,
         TypeDns,
+        TypeProxy,
         TypeZone,
         TypeQuota,
         TypeAlerts,
@@ -58,6 +59,7 @@ private:
     void setupDriverManager();
     void setupConfManager();
     void setupDnsManager();
+    void setupProxyManager();
     void setupZoneManager();
     void setupQuotaManager();
     void setupStatManager();

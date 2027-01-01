@@ -21,6 +21,7 @@
 #include <fortglobal.h>
 #include <rpc/dnsmanagerrpc.h>
 #include <rpc/drivermanagerrpc.h>
+#include <rpc/proxymanagerrpc.h>
 #include <rpc/quotamanagerrpc.h>
 #include <sqlite/dbquery.h>
 #include <stat/statmanager.h>
@@ -75,6 +76,7 @@ protected:
     ConfZoneManager m_confZoneManager;
     DnsManagerRpc m_dnsManager;
     OverviewDriverManager m_driverManager;
+    ProxyManagerRpc m_proxyManager;
     QuotaManagerRpc m_quotaManager;
     StatManager m_statManager { ":memory:" };
 
@@ -94,6 +96,7 @@ void OverviewModelTest::SetUp()
     m_ioc.set<ConfZoneManager>(m_confZoneManager);
     m_ioc.set<DnsManager>(m_dnsManager);
     m_ioc.set<DriverManager>(m_driverManager);
+    m_ioc.set<ProxyManager>(m_proxyManager);
     m_ioc.set<QuotaManager>(m_quotaManager);
     m_ioc.set<StatManager>(m_statManager);
 
@@ -236,6 +239,19 @@ TEST_F(OverviewModelTest, dns)
     }
 
     m_dnsManager.updateState({ .status = DnsForwarderStatus::StatusStarted });
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
+TEST_F(OverviewModelTest, proxy)
+{
+    m_proxyManager.updateState({ .errorMessage = "Error 1\nError 2" });
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeProxy });
+    ASSERT_TRUE(m_model.itemAt(0).text.contains("Error 1; Error 2"));
+
+    // An unresolved host isn't the relay's error
+    m_proxyManager.updateState({ .unresolvedMask = 1 });
     ASSERT_TRUE(waitReset());
     ASSERT_EQ(m_model.rowCount(), 0);
 }

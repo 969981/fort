@@ -17,12 +17,14 @@ The state and the problems are two cards (`createCard()` in `overviewwindow.cpp`
 | `TypeDriver` (error) | the driver isn't opened or has an error | Installation |
 | `TypeFilter` (error) | Filter Enabled is off | Options ▸ Options |
 | `TypeDns` | the DNS Forwarder's status is an error; the text is the DNS page's warning (`DnsPage::forwarderWarningText()`) | Options ▸ DNS |
+| `TypeProxy` | the proxies' relay has an error, the same as of the tray's message (`ProxyRelayStatus::errorMessage`); none on Windows 7 | Proxies |
 | `TypeZone`, a row per Zone | an enabled Zone's last update failed (`Zone::isUpdateFailed()`); the text has the last success's time | Zones, the Zone selected (`WindowManager::showZonesWindowZone()`) |
 | `TypeQuota`, a row for the day and the month | the quota is set and the downloaded traffic of the current day or month exceeds it (`QuotaManager::alertTypeText()`) | Options ▸ Statistics |
 | `TypeAlerts`, one row with the count | there are programs which the tray alerts of (`alertedAppIds(/*onlyAsked=*/true)`) | Alert Program |
 
 - A Zone never run isn't a problem. A Block Zone which isn't loaded may give two rows, the DNS Forwarder's and the Zone's.
 - The quotas are checked by the traffic of `StatManager`'s DB: a client gets neither `quota/dayAlerted` nor `dayChanged`. The service writes the traffic once per 10 seconds, so `m_quotaTimer` checks it later, after `QuotaManager::alert` and while there is traffic (`trafficAdded`), and resets the model on a change only. Without "Collect Traffic Statistics" the traffic isn't written, so there is no row, though the quota's alert is shown.
+- The proxies' unresolved hosts (`ProxyRelayStatus::unresolvedMask`) aren't shown.
 - The programs with paused connections but without an alert aren't shown.
 - A long text (the DNS's one) is elided in the list and shown whole in its tool tip.
 - Without problems the list is replaced by the "No problems" page of the `QStackedWidget`, which keeps the focus in the window.

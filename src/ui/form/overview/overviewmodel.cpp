@@ -10,6 +10,7 @@
 #include <driver/drivermanager.h>
 #include <form/opt/pages/dnspage.h>
 #include <fortglobal.h>
+#include <proxy/proxymanager.h>
 #include <stat/quotamanager.h>
 #include <stat/statmanager.h>
 #include <util/dateutil.h>
@@ -59,6 +60,26 @@ void addDnsItem(QVector<ProblemItem> &items)
     items.append({
             .type = ProblemItem::TypeDns,
             .text = DnsPage::forwarderWarningText(status),
+    });
+}
+
+// The same error as of the tray's message
+void addProxyItem(QVector<ProblemItem> &items)
+{
+    const auto proxyManager = Fort::proxyManager(); // none on Windows 7
+    if (!proxyManager)
+        return;
+
+    QString errorMessage = proxyManager->status().errorMessage;
+    if (errorMessage.isEmpty())
+        return;
+
+    // A line per listener
+    errorMessage.replace('\n', "; ");
+
+    items.append({
+            .type = ProblemItem::TypeProxy,
+            .text = OverviewModel::tr("Proxy relay error: %1").arg(errorMessage),
     });
 }
 
@@ -139,6 +160,7 @@ void OverviewModel::initialize()
     setupDriverManager();
     setupConfManager();
     setupDnsManager();
+    setupProxyManager();
     setupZoneManager();
     setupQuotaManager();
     setupStatManager();
@@ -189,6 +211,7 @@ void OverviewModel::reset()
     addDriverItem(items);
     addFilterItem(items);
     addDnsItem(items);
+    addProxyItem(items);
     addZoneItems(items);
     addQuotaItems(items);
     addAlertsItem(items);
@@ -229,6 +252,15 @@ void OverviewModel::setupDnsManager()
         return;
 
     connect(dnsManager, &DnsManager::statusChanged, this, &OverviewModel::resetLater);
+}
+
+void OverviewModel::setupProxyManager()
+{
+    auto proxyManager = Fort::proxyManager(); // none on Windows 7
+    if (!proxyManager)
+        return;
+
+    connect(proxyManager, &ProxyManager::statusChanged, this, &OverviewModel::resetLater);
 }
 
 void OverviewModel::setupZoneManager()
