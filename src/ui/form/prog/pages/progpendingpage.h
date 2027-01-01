@@ -1,9 +1,8 @@
 #ifndef PROGPENDINGPAGE_H
 #define PROGPENDINGPAGE_H
 
-#include <QElapsedTimer>
-
 #include <conf/app.h>
+#include <form/controls/clickguard.h>
 #include <model/pendingconncards.h>
 #include <stat/pendingconnmanager.h>
 
@@ -15,10 +14,12 @@ QT_FORWARD_DECLARE_CLASS(QProgressBar)
 class AllowProcessButton;
 class AllowTimeButton;
 class AppInfo;
+class AppPathChecker;
 class AppPendingConnSearchModel;
 class FileSignatureField;
 class GraphAnimation;
 class ProgHeaderButtons;
+class SuspiciousFileField;
 class VirusTotalField;
 
 // The Program's paused connections shown one by one to decide them or the Program
@@ -76,6 +77,8 @@ private:
     void setupAllowButton();
     void setupTimeoutAnimation();
     void setupModel();
+    void setupPathCheckers();
+    AppPathChecker *createPathChecker(SuspiciousFileField *field);
 
     void copyAsFilter();
 
@@ -89,6 +92,8 @@ private:
     void updateCardProgram(const PendingConnCard &card);
     void updateCardFile(const QString &appPath, const AppInfo &appInfo);
     void updateCardProcess(const PendingConnCard &card);
+    void updateSuspiciousFile(
+            AppPathChecker *pathChecker, SuspiciousFileField *field, const QString &appPath);
     void updateCardConn(const PendingConnCard &card);
     void updateCardStatus(const PendingConnCard &card);
     void updateCardTimeout(const PendingConnCard &card);
@@ -96,6 +101,8 @@ private:
     void updateCardConnGroup(const PendingConnCard &card);
 
     void toggleConnGroupBox();
+
+    void onPathChecked(const AppPathChecker &pathChecker, SuspiciousFileField *field);
 
     void moveCard(int offset);
 
@@ -110,6 +117,8 @@ private:
 
 private:
     AppPendingConnSearchModel *m_connListModel = nullptr;
+    AppPathChecker *m_pathChecker = nullptr;
+    AppPathChecker *m_childPathChecker = nullptr;
 
     QLabel *m_labelIcon = nullptr;
     QLineEdit *m_lineName = nullptr;
@@ -118,10 +127,12 @@ private:
 
     FileSignatureField *m_fileSignatureField = nullptr;
     VirusTotalField *m_virusTotalField = nullptr;
+    SuspiciousFileField *m_suspiciousFileField = nullptr;
 
     QLabel *m_labelProcess = nullptr;
     QLineEdit *m_linePath = nullptr;
     QLabel *m_labelPid = nullptr;
+    SuspiciousFileField *m_childSuspiciousFileField = nullptr;
 
     QLabel *m_labelAddress = nullptr;
     QLabel *m_labelDirection = nullptr;
@@ -149,8 +160,9 @@ private:
     QPushButton *m_btRule = nullptr;
     QLabel *m_labelRuleAsked = nullptr;
 
-    // Since the card's replacing by a decision or another program, or the tabs' one by the card
-    QElapsedTimer m_replaceTimer;
+    // Since the card's replacing by a decision or another program, or the tabs' one by the card,
+    // or the buttons' moving by the file's late check
+    ClickGuard m_clickGuard;
 
     PendingConnCards m_cards;
 };

@@ -6,6 +6,7 @@
 #include <fortglobal.h>
 
 #include "controlcommandutil.h"
+#include "controlobjectutil.h"
 
 using namespace Fort;
 
@@ -50,11 +51,8 @@ bool reportCommandGroupAction(ProcessCommandResult &r, const Group &group)
 {
     const auto groupAction = group.enabled ? GroupActionOn : GroupActionOff;
 
-    r.commandResult = Control::CommandResult(Control::CommandResultBase + groupAction);
-
-    r.errorMessage = groupActionNames().value(groupAction);
-
-    return true;
+    return ControlCommandUtil::setReportResult(
+            r, groupAction, groupActionNames().value(groupAction));
 }
 
 QVariantMap groupFields(const Group &group)
@@ -82,8 +80,8 @@ void fillGroupOptions(Group &group, const QVariantMap &fields)
 bool fillGroupName(ProcessCommandResult &r, Group &group, const QString &groupName)
 {
     if (groupName.isEmpty()) {
-        r.errorMessage = ControlCommandUtil::invalidValueText("name", groupName);
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                ControlCommandUtil::invalidValueText("name", groupName));
     }
 
     group.groupName = groupName;
@@ -95,19 +93,19 @@ bool setGroupFields(ProcessCommandResult &r, Group &group, const QVariantList &a
 {
     QVariantMap fields = groupFields(group);
 
-    if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r.errorMessage))
+    if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r))
         return false;
 
     if (!fillGroupName(r, group, fields["name"].toString()))
         return false;
 
-    if (!ControlCommandUtil::findRuleIdByName(
-                fields["rule"].toString(), group.ruleId, r.errorMessage))
+    if (!ControlCommandUtil::findRuleIdByName(fields["rule"].toString(), group.ruleId, r))
         return false;
 
     fillGroupOptions(group, fields);
 
-    return confGroupManager()->addOrUpdateGroup(group);
+    return ControlCommandUtil::checkActionResult(
+            r, confGroupManager()->addOrUpdateGroup(group), "Cannot save the Group");
 }
 
 bool addGroup(ProcessCommandResult &r, const QVariantList &args)
@@ -118,9 +116,7 @@ bool addGroup(ProcessCommandResult &r, const QVariantList &args)
     if (!setGroupFields(r, group, args, 2))
         return false;
 
-    r.errorMessage = QString::number(group.groupId);
-
-    return true;
+    return ControlCommandUtil::setIdResult(r, group.groupId);
 }
 
 QVariantMap groupObject(const Group &group)
@@ -135,6 +131,13 @@ bool listGroups(ProcessCommandResult &r)
 {
     return ControlCommandUtil::listObjects(
             r, [](const auto &func) { return confGroupManager()->walkGroups(func); }, groupObject);
+}
+
+bool loadGroupByArg(ProcessCommandResult &r, Group &group, const QVariantList &args)
+{
+    return ControlObjectUtil::loadObject(
+            ControlObjectUtil::ObjectGroup, args.value(1).toString(),
+            [&](int id) { return confGroupManager()->loadGroupById(group, id); }, r);
 }
 
 bool processCommandGroupAction(
@@ -152,10 +155,8 @@ bool processCommandGroupAction(
 
     Group group;
 
-    if (!confGroupManager->loadGroupById(group, args.value(1).toInt())) {
-        ControlCommandUtil::setErrorResult(r, "Group not found");
-        return true;
-    }
+    if (!loadGroupByArg(r, group, args))
+        return false;
 
     if (report) {
         return reportCommandGroupAction(r, group);
@@ -163,16 +164,30 @@ bool processCommandGroupAction(
 
     switch (groupAction) {
     case GroupActionDel: {
-        return confGroupManager->deleteGroup(group.groupId);
+        return ControlCommandUtil::checkActionResult(
+                r, confGroupManager->deleteGroup(group.groupId), "Cannot delete the Group");
     }
     case GroupActionSet: {
         return setGroupFields(r, group, args, 2);
     }
     default: // On or Off
-        return confGroupManager->updateGroupEnabled(group.groupId, groupAction == GroupActionOn);
+        return ControlCommandUtil::checkActionResult(r,
+                confGroupManager->updateGroupEnabled(group.groupId, groupAction == GroupActionOn),
+                "Cannot switch the Group");
     }
 }
 
+}
+
+ControlCommandHelp ControlCommandGroup::help() const
+{
+    return {
+        .summary = "Manage the Groups of programs",
+        .usages = { "group list", "group on|off|report|del <group>",
+                "group add <group-name> [<key>=<value>...]", "group set <group> <key>=<value>..." },
+        .notes = { "<group>: its id or unique name",
+                "<key>: as printed by group list, except id; the period by its id or unique name" },
+    };
 }
 
 bool ControlCommandGroup::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
@@ -182,11 +197,7 @@ bool ControlCommandGroup::checkArgs(const QVariantList &args, ProcessCommandResu
 
     const bool isValidAction = (groupAction != GroupActionInvalid || report);
     if (!isValidAction || args.size() < groupActionArgsCount(groupAction)) {
-        r.errorMessage = "Usage: group on|off|report|del <group-id>"
-                         " | group add <group-name> [<key>=<value>...]"
-                         " | group set <group-id> <key>=<value>..."
-                         " | group list";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;
@@ -206,11 +217,4 @@ bool ControlCommandGroup::isReadOnly(const QVariantList &args) const
     const GroupAction groupAction = groupActionByText(args.value(0).toString(), report);
 
     return report || groupAction == GroupActionList;
-}
-
-bool ControlCommandGroup::supportsJson(const QVariantList &args) const
-{
-    bool report = false;
-
-    return groupActionByText(args.value(0).toString(), report) == GroupActionList;
 }

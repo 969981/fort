@@ -160,10 +160,6 @@
         <translation>필터로 복사</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>IP 조회</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>필터 시뮬레이터</translation>
     </message>
@@ -695,6 +691,10 @@ IPv4로도 보내는 IPv6 소켓은 IPv6로만 전송되며, 인터페이스에 
         <source>Too many values</source>
         <translation>너무 많은 값</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>%1행 %2열: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ IPv4로도 보내는 IPv6 소켓은 IPv6로만 전송되며, 인터페이스에 
     <message>
         <source>Copy</source>
         <translation>복사</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>IP 조회</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ a path with spaces or symbols in quotes</source>
         <translation>텍스트는 필터 한 줄이어야 합니다</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>필터에 해당하는 필드가 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>대신 사용: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
@@ -2365,6 +2369,45 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Block LAN Traffic</source>
         <translation>LAN 트래픽 차단</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>설치됨</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>설치 안됨</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>필터링</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>필터 모드</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>트래픽 차단</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>활성화됨</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>비활성화됨</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>드라이버</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>시나리오</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com은 IP 주소당 분당 45개의 요청을 허용합니다.</translati
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>조회</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Unlock</source>
         <translation>잠금해제</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>지우기</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ and on another computer the key has to be entered again.</source>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>드라이버: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>드라이버가 설치되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>필터링이 비활성화되었습니다</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>영역 &quot;%1&quot;이(가) 한 번도 업데이트되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>영역 &quot;%1&quot;이(가) %2 이후로 업데이트되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>알림이 있는 프로그램: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>문제 없음</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>개요</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ and on another computer the key has to be entered again.</source>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>프로그램의 파일이 저장된 파일과 다를 때 다시 묻기
 
 &quot;파일 변경 시 다시 묻기&quot; 옵션이 &quot;안 함&quot;인 경우와
-게시자가 지정된 와일드카드 프로그램에는 효과가 없습니다.
+게시자가 지정된 와일드카드 프로그램 및 Windows 서비스에는 효과가 없습니다.
 
 읽을 수 없는 와일드카드 프로그램의 파일은 한 번 읽혀 저장될 때까지 허용됩니다.</translation>
     </message>
@@ -6247,6 +6342,61 @@ Fort가 다른 서비스와 별도로 볼 수 있게 함</translation>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>게시자의 신뢰를 변경할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>파일 검사</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall은 프로그램의 파일을 검사할 수 있습니다: 누가 서명했는지, 파일이 바뀌었는지, 몇 개의 바이러스 백신 엔진이 탐지하는지 확인합니다.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>신뢰할 수 있는 게시자는 게시자 창에, 나머지는 옵션에 있습니다.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Windows 파일 신뢰</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Microsoft의 다른 프로그램 신뢰</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>&quot;Microsoft Windows&quot;가 서명한 프로그램과 서비스는 Windows 업데이트와 원격 분석을 포함하여 모든 필터 모드에서 허용됩니다. 신뢰하지 않으면 새 항목은 다른 프로그램과 마찬가지로 묻거나 차단됩니다.
+PowerShell, curl 등 다른 사람의 코드를 실행하거나 파일을 다운로드할 수 있는 도구는 포함되지 않습니다. 프로그램 목록에 이미 있는 프로그램은 자체 동작을 유지합니다.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Edge, Office, Visual Studio 등 &quot;Microsoft Corporation&quot;이 서명한 프로그램도 같은 방식으로 허용됩니다. Office 매크로나 Visual Studio Code 확장처럼 다른 사람의 코드를 실행할 수 있는 프로그램도 있습니다.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>허용된 프로그램의 파일이 바뀌면 그 프로그램에 대해 다시 묻습니다. 같은 게시자가 서명한 업데이트는 묻지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>프로그램의 파일을 탐지하는 바이러스 백신 엔진의 수를 표시합니다. 파일은 전송하지 않고 파일의 SHA-256만 전송합니다.
+게시자와는 관계가 없습니다: 결과는 표시만 되며 프로그램을 허용하거나 차단하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>신뢰할 수 있는 게시자로 허용된 프로그램은 알림 창을 표시하지 않으므로 자동으로 검사되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>키가 없으면 아무것도 검사하지 않습니다: VirusTotal 계정에서 키를 받으세요.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6740,6 +6890,30 @@ Packet loss: %2</source>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>%1 폴더의 파일</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>숨김</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>의심스러운 하위 프로세스: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>의심: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6794,6 +6968,13 @@ Packet loss: %2</source>
     <message>
         <source>Alert</source>
         <translation>경고</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>잘못된 값</translation>
     </message>
 </context>
 <context>
@@ -7159,6 +7340,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>필터 모드</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>개요</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>시나리오</translation>
     </message>
@@ -7210,44 +7395,8 @@ A path added as a Program of its own stays apart.</source>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>활성화됨</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>비활성화됨</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>필터링</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>드라이버</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>설치됨</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>설치 안됨</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>필터 모드</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>트래픽 차단</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>스누즈 알림</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>시나리오</translation>
     </message>
     <message>
         <source>My IP</source>

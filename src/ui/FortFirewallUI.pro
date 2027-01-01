@@ -24,6 +24,7 @@ SOURCES += \
     appinfo/appnamecache.cpp \
     appinfo/apppathchecker.cpp \
     appinfo/appsignutil.cpp \
+    appinfo/suspiciousfile.cpp \
     conf/addressgroup.cpp \
     conf/app.cpp \
     conf/bind.cpp \
@@ -68,6 +69,7 @@ SOURCES += \
     control/command/controlcommandfiltermode.cpp \
     control/command/controlcommandgraph.cpp \
     control/command/controlcommandgroup.cpp \
+    control/command/controlcommandhelp.cpp \
     control/command/controlcommandhistory.cpp \
     control/command/controlcommandmain.cpp \
     control/command/controlcommandmanager.cpp \
@@ -85,6 +87,9 @@ SOURCES += \
     control/command/controlcommandutil.cpp \
     control/command/controlcommandwindow.cpp \
     control/command/controlcommandzone.cpp \
+    control/command/controlhelputil.cpp \
+    control/command/controlobjectutil.cpp \
+    control/command/controlruletextutil.cpp \
     control/command/uitestutil.cpp \
     control/command/windowshow.cpp \
     control/control.cpp \
@@ -140,6 +145,7 @@ SOURCES += \
     form/controls/controlutil.cpp \
     form/controls/doublespinbox.cpp \
     form/controls/editcombo.cpp \
+    form/controls/firewallstateview.cpp \
     form/controls/focusablemenu.cpp \
     form/controls/formwindow.cpp \
     form/controls/headerbuttons.cpp \
@@ -152,6 +158,7 @@ SOURCES += \
     form/controls/listview.cpp \
     form/controls/listwindow.cpp \
     form/controls/logowidget.cpp \
+    form/controls/lookupmenu.cpp \
     form/controls/menubutton.cpp \
     form/controls/menuutil.cpp \
     form/controls/menuwidget.cpp \
@@ -241,6 +248,9 @@ SOURCES += \
     form/opt/pages/optmainpage.cpp \
     form/opt/pages/schedulepage.cpp \
     form/opt/pages/statisticspage.cpp \
+    form/overview/overviewcontroller.cpp \
+    form/overview/overviewmodel.cpp \
+    form/overview/overviewwindow.cpp \
     form/prog/appgroupsmenu.cpp \
     form/prog/appoptionmenu.cpp \
     form/prog/pages/progbasepage.cpp \
@@ -248,6 +258,7 @@ SOURCES += \
     form/prog/pages/general/filesignaturefield.cpp \
     form/prog/pages/general/networkpathfield.cpp \
     form/prog/pages/general/publisherfield.cpp \
+    form/prog/pages/general/suspiciousfilefield.cpp \
     form/prog/pages/general/virustotalfield.cpp \
     form/prog/pages/proggeneralpage.cpp \
     form/prog/pages/progheaderbuttons.cpp \
@@ -278,6 +289,7 @@ SOURCES += \
     form/scenario/scenarioswindow.cpp \
     form/setup/pages/setupbasepage.cpp \
     form/setup/pages/setupdnspage.cpp \
+    form/setup/pages/setupfilecheckspage.cpp \
     form/setup/pages/setupfiltermodepage.cpp \
     form/setup/pages/setupschedulepage.cpp \
     form/setup/pages/setupservicespage.cpp \
@@ -443,6 +455,7 @@ SOURCES += \
     user/inigraph.cpp \
     user/iniuser.cpp \
     user/usersettings.cpp \
+    util/apptranslator.cpp \
     util/bitutil.cpp \
     util/conf/addressrange.cpp \
     util/conf/appparseoptions.cpp \
@@ -491,6 +504,7 @@ SOURCES += \
     util/net/hostrange.cpp \
     util/net/iprange.cpp \
     util/net/ipverrange.cpp \
+    util/net/lookupservice.cpp \
     util/net/myipfetcher.cpp \
     util/net/netadapter.cpp \
     util/net/netaddresswatcher.cpp \
@@ -560,6 +574,7 @@ HEADERS += \
     appinfo/appnamecache.h \
     appinfo/apppathchecker.h \
     appinfo/appsignutil.h \
+    appinfo/suspiciousfile.h \
     conf/addressgroup.h \
     conf/app.h \
     conf/bind.h \
@@ -606,6 +621,7 @@ HEADERS += \
     control/command/controlcommandfiltermode.h \
     control/command/controlcommandgraph.h \
     control/command/controlcommandgroup.h \
+    control/command/controlcommandhelp.h \
     control/command/controlcommandhistory.h \
     control/command/controlcommandmain.h \
     control/command/controlcommandmanager.h \
@@ -623,6 +639,9 @@ HEADERS += \
     control/command/controlcommandutil.h \
     control/command/controlcommandwindow.h \
     control/command/controlcommandzone.h \
+    control/command/controlhelputil.h \
+    control/command/controlobjectutil.h \
+    control/command/controlruletextutil.h \
     control/command/uitestutil.h \
     control/command/windowshow.h \
     control/control.h \
@@ -674,11 +693,13 @@ HEADERS += \
     form/controls/applinks.h \
     form/controls/checkspincombo.h \
     form/controls/clickablemenu.h \
+    form/controls/clickguard.h \
     form/controls/clipcontainer.h \
     form/controls/combobox.h \
     form/controls/controlutil.h \
     form/controls/doublespinbox.h \
     form/controls/editcombo.h \
+    form/controls/firewallstateview.h \
     form/controls/focusablemenu.h \
     form/controls/formwindow.h \
     form/controls/headerbuttons.h \
@@ -691,6 +712,7 @@ HEADERS += \
     form/controls/listview.h \
     form/controls/listwindow.h \
     form/controls/logowidget.h \
+    form/controls/lookupmenu.h \
     form/controls/menubutton.h \
     form/controls/menuutil.h \
     form/controls/menuwidget.h \
@@ -781,6 +803,9 @@ HEADERS += \
     form/opt/pages/optmainpage.h \
     form/opt/pages/schedulepage.h \
     form/opt/pages/statisticspage.h \
+    form/overview/overviewcontroller.h \
+    form/overview/overviewmodel.h \
+    form/overview/overviewwindow.h \
     form/prog/appgroupsmenu.h \
     form/prog/appoptionmenu.h \
     form/prog/pages/progbasepage.h \
@@ -788,6 +813,7 @@ HEADERS += \
     form/prog/pages/general/filesignaturefield.h \
     form/prog/pages/general/networkpathfield.h \
     form/prog/pages/general/publisherfield.h \
+    form/prog/pages/general/suspiciousfilefield.h \
     form/prog/pages/general/virustotalfield.h \
     form/prog/pages/proggeneralpage.h \
     form/prog/pages/progheaderbuttons.h \
@@ -818,6 +844,7 @@ HEADERS += \
     form/scenario/scenarioswindow.h \
     form/setup/pages/setupbasepage.h \
     form/setup/pages/setupdnspage.h \
+    form/setup/pages/setupfilecheckspage.h \
     form/setup/pages/setupfiltermodepage.h \
     form/setup/pages/setupschedulepage.h \
     form/setup/pages/setupservicespage.h \
@@ -1002,6 +1029,7 @@ HEADERS += \
     user/inigraph.h \
     user/iniuser.h \
     user/usersettings.h \
+    util/apptranslator.h \
     util/bitutil.h \
     util/byteskey.h \
     util/classhelpers.h \
@@ -1063,6 +1091,7 @@ HEADERS += \
     util/net/hostrange.h \
     util/net/iprange.h \
     util/net/ipverrange.h \
+    util/net/lookupservice.h \
     util/net/myipfetcher.h \
     util/net/netadapter.h \
     util/net/netaddresswatcher.h \

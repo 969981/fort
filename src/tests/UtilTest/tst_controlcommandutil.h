@@ -29,11 +29,11 @@ QVariantMap ControlCommandUtilTest::fields() const
 TEST_F(ControlCommandUtilTest, parseFieldArgs)
 {
     QVariantMap map = fields();
-    QString errorMessage;
+    ProcessCommandResult r;
 
     ASSERT_TRUE(ControlCommandUtil::parseFieldArgs(
             { "set", "flag=1", "seconds=65535", "count=-2", "id=255", "name=B C=D", "ids=1,32" }, 1,
-            map, errorMessage));
+            map, r));
 
     ASSERT_EQ(map["flag"], QVariant(true));
     ASSERT_EQ(map["seconds"], QVariant::fromValue(quint16(65535)));
@@ -43,10 +43,10 @@ TEST_F(ControlCommandUtilTest, parseFieldArgs)
     ASSERT_EQ(map["ids"], QVariant(QVariantList { 1, 32 }));
     ASSERT_EQ(ControlCommandUtil::idsMask(map["ids"]), 0x80000001);
 
-    ASSERT_TRUE(ControlCommandUtil::parseFieldArgs({ "flag=false" }, 0, map, errorMessage));
+    ASSERT_TRUE(ControlCommandUtil::parseFieldArgs({ "flag=false" }, 0, map, r));
     ASSERT_EQ(map["flag"], QVariant(false));
 
-    ASSERT_TRUE(ControlCommandUtil::parseFieldArgs({ "name=", "ids=" }, 0, map, errorMessage));
+    ASSERT_TRUE(ControlCommandUtil::parseFieldArgs({ "name=", "ids=" }, 0, map, r));
     ASSERT_EQ(map["name"], QVariant(QString()));
     ASSERT_EQ(map["ids"], QVariant(QVariantList {}));
 }
@@ -58,11 +58,11 @@ TEST_F(ControlCommandUtilTest, parseFieldArgsBad)
 
     for (const QString &arg : badArgs) {
         QVariantMap map = fields();
-        QString errorMessage;
+        ProcessCommandResult r;
 
-        ASSERT_FALSE(ControlCommandUtil::parseFieldArgs({ arg }, 0, map, errorMessage))
-                << arg.toStdString();
-        ASSERT_TRUE(errorMessage.endsWith(": " + arg)) << errorMessage.toStdString();
+        ASSERT_FALSE(ControlCommandUtil::parseFieldArgs({ arg }, 0, map, r)) << arg.toStdString();
+        ASSERT_TRUE(r.errorMessage.endsWith(": " + arg)) << r.errorMessage.toStdString();
+        ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument);
         ASSERT_EQ(map, fields()) << arg.toStdString();
     }
 }
@@ -80,13 +80,146 @@ TEST_F(ControlCommandUtilTest, isFieldArg)
 TEST_F(ControlCommandUtilTest, nameIndex)
 {
     const QStringList names = { "A", "B" };
-    QString errorMessage;
+    ProcessCommandResult r;
 
-    ASSERT_EQ(ControlCommandUtil::nameIndex(fields(), "name", names, errorMessage), 0);
-    ASSERT_TRUE(errorMessage.isEmpty());
+    ASSERT_EQ(ControlCommandUtil::nameIndex(fields(), "name", names, r), 0);
+    ASSERT_TRUE(r.errorMessage.isEmpty());
 
-    ASSERT_EQ(ControlCommandUtil::nameIndex({ { "name", "C" } }, "name", names, errorMessage), -1);
-    ASSERT_EQ(errorMessage, "Invalid value: name=C");
+    ASSERT_EQ(ControlCommandUtil::nameIndex({ { "name", "C" } }, "name", names, r), -1);
+    ASSERT_EQ(r.errorMessage, "Invalid value: name=C");
+    ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument);
+    ASSERT_EQ(r.hint, "Values: A, B");
+}
+
+TEST_F(ControlCommandUtilTest, checkActionResult)
+{
+    ProcessCommandResult r;
+
+    ASSERT_TRUE(ControlCommandUtil::checkActionResult(r, /*ok=*/true, "Cannot save"));
+    ASSERT_FALSE(ControlCommandUtil::isErrorResult(r, /*ok=*/true));
+    ASSERT_TRUE(r.errorMessage.isEmpty());
+
+    ASSERT_FALSE(ControlCommandUtil::checkActionResult(r, /*ok=*/false, "Cannot save"));
+    ASSERT_EQ(r.errorCode, Control::ErrorFailed);
+    ASSERT_EQ(r.errorMessage, "Cannot save");
+
+    // The action's own error is kept
+    r = {};
+    r.errorMessage = "No tooltip";
+
+    ASSERT_FALSE(ControlCommandUtil::checkActionResult(r, /*ok=*/false, "Cannot save"));
+    ASSERT_EQ(r.errorCode, Control::ErrorFailed);
+    ASSERT_EQ(r.errorMessage, "No tooltip");
+
+    ControlCommandUtil::setErrorResult(r, Control::ErrorNotFound, "Rule not found", "List them");
+
+    ASSERT_FALSE(ControlCommandUtil::checkActionResult(r, /*ok=*/false, "Cannot save"));
+    ASSERT_EQ(r.errorCode, Control::ErrorNotFound);
+    ASSERT_EQ(r.errorMessage, "Rule not found");
+}
+
+TEST_F(ControlCommandUtilTest, resultVariants)
+{
+    ProcessCommandResult r;
+    ControlCommandUtil::setErrorResult(r, Control::ErrorNotFound, "Rule not found", "List them");
+
+    ProcessCommandResult sent;
+    ControlCommandUtil::resultFromVariants(sent, ControlCommandUtil::resultToVariants(r));
+
+    ASSERT_EQ(sent.commandResult, Control::CommandResultError);
+    ASSERT_EQ(sent.errorCode, Control::ErrorNotFound);
+    ASSERT_EQ(sent.errorMessage, "Rule not found");
+    ASSERT_EQ(sent.hint, "List them");
+    ASSERT_TRUE(sent.warnings.isEmpty());
+
+    ASSERT_TRUE(ControlCommandUtil::setJsonErrorResult(sent));
+    ASSERT_EQ(sent.errorMessage,
+            R"({"code":"not_found","error":"Rule not found","hint":"List them","ok":false})");
+}
+
+TEST_F(ControlCommandUtilTest, errorResultExitCode)
+{
+    const struct
+    {
+        Control::ErrorCode errorCode;
+        bool isNotFound;
+    } tests[] = {
+        { Control::ErrorNotFound, true },
+        { Control::ErrorAmbiguous, false },
+        { Control::ErrorFailed, false },
+    };
+
+    for (const auto &test : tests) {
+        ProcessCommandResult r;
+        ControlCommandUtil::setErrorResult(r, test.errorCode, "Error", "Hint");
+
+        ProcessCommandResult jsonResult = r;
+
+        // The same with the JSON and without it
+        ASSERT_EQ(ControlCommandUtil::setTextErrorResult(r, /*ok=*/false), test.isNotFound);
+        ASSERT_EQ(ControlCommandUtil::setJsonErrorResult(jsonResult), test.isNotFound);
+
+        ASSERT_EQ(r.commandResult, Control::CommandResultError);
+        ASSERT_EQ(r.errorMessage, "Error\nHint");
+    }
+
+    // The command's own exit code, e.g. of "dns test"
+    ProcessCommandResult r;
+    ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Error");
+
+    ASSERT_TRUE(ControlCommandUtil::setTextErrorResult(r, /*ok=*/true));
+    ASSERT_EQ(r.errorMessage, "Error");
+}
+
+TEST_F(ControlCommandUtilTest, jsonOkResult)
+{
+    ProcessCommandResult r;
+    r.warnings = { "B" };
+
+    // The client's own warnings are kept
+    ProcessCommandResult sent;
+    sent.warnings = { "A" };
+    ControlCommandUtil::resultFromVariants(sent, ControlCommandUtil::resultToVariants(r));
+    ASSERT_EQ(sent.warnings, QStringList({ "A", "B" }));
+
+    ControlCommandUtil::setJsonOkResult(sent);
+    ASSERT_EQ(sent.errorMessage, R"({"ok":true,"warnings":["A","B"]})");
+
+    r = {};
+    ControlCommandUtil::setJsonOkResult(r);
+    ASSERT_EQ(r.errorMessage, R"({"ok":true})");
+
+    // The report's JSON as is, its exit code is of the success
+    r = {};
+    r.isJson = true;
+    ASSERT_TRUE(ControlCommandUtil::setReportResult(r, 1, "off", { { "error", "E" } }));
+    ASSERT_EQ(int(r.commandResult), 71);
+
+    ControlCommandUtil::setJsonOkResult(r);
+    ASSERT_EQ(r.errorMessage, R"({"error":"E","value":"off"})");
+    ASSERT_EQ(r.commandResult, Control::CommandResultNone);
+}
+
+TEST_F(ControlCommandUtilTest, resultVariantsOfOlderInstance)
+{
+    ProcessCommandResult r;
+    ControlCommandUtil::resultFromVariants(r, { Control::CommandResultNone, "Invalid command" });
+
+    ASSERT_EQ(r.errorCode, Control::ErrorNone);
+
+    ASSERT_FALSE(ControlCommandUtil::setJsonErrorResult(r));
+    ASSERT_EQ(
+            r.errorMessage, R"({"code":"failed","error":"Invalid command","hint":"","ok":false})");
+}
+
+TEST_F(ControlCommandUtilTest, errorCodeName)
+{
+    ASSERT_STREQ(Control::errorCodeName(Control::ErrorFailed), "failed");
+    ASSERT_STREQ(Control::errorCodeName(Control::ErrorTooLarge), "too_large");
+
+    // Of a newer instance
+    ASSERT_STREQ(Control::errorCodeName(Control::ErrorCode(100)), "failed");
+    ASSERT_STREQ(Control::errorCodeName(Control::ErrorCode(-1)), "failed");
 }
 
 TEST_F(ControlCommandUtilTest, maskIds)

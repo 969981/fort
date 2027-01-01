@@ -20,15 +20,10 @@ GroupsSelector::GroupsSelector(QWidget *parent) :
 void GroupsSelector::setupFilter()
 {
     menuButton()->setFlat(true);
-    hideListWindowButton();
+    setupIconButton();
     setIsTristate(true);
     enableZeroItem();
-}
-
-void GroupsSelector::resetFilter()
-{
-    setMask(0);
-    setUncheckedMask(0);
+    addClearButton();
 }
 
 void GroupsSelector::retranslateUi()

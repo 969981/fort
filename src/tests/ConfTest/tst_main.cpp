@@ -1,6 +1,7 @@
 #include "tst_appfilemanager.h"
 #include "tst_appfilemanageralert.h"
 #include "tst_appfilemanagerprocstart.h"
+#include "tst_appfilemanagerservice.h"
 #include "tst_appfilesnapshot.h"
 #include "tst_appinfocache.h"
 #include "tst_applistmodel.h"
@@ -16,8 +17,12 @@
 #include "tst_confzonemanager.h"
 #include "tst_controlcommandlist.h"
 #include "tst_controlcommandmode.h"
+#include "tst_controlcommandobject.h"
 #include "tst_dbquery.h"
+#include "tst_overviewmodel.h"
+#include "tst_rulelistmodel.h"
 #include "tst_sqlitedb.h"
+#include "tst_suspiciousfile.h"
 
 #include <QCoreApplication>
 

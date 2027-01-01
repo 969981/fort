@@ -160,10 +160,6 @@
         <translation></translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation></translation>
     </message>
@@ -680,6 +676,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <source>Too many values</source>
         <translation></translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation></translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -731,10 +731,6 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     </message>
     <message>
         <source>Copy</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
         <translation></translation>
     </message>
     <message>
@@ -1969,6 +1965,14 @@ a path with spaces or symbols in quotes</source>
         <translation></translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation></translation>
     </message>
@@ -2283,6 +2287,45 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     </message>
     <message>
         <source>Block LAN Traffic</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Scenario</source>
         <translation></translation>
     </message>
 </context>
@@ -3541,6 +3584,13 @@ ip-api.com allows 45 requests per minute from an IP address.</source>
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3624,6 +3674,13 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     </message>
     <message>
         <source>Unlock</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
         <translation></translation>
     </message>
 </context>
@@ -4045,6 +4102,44 @@ and on another computer the key has to be entered again.</source>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4390,7 +4485,7 @@ and on another computer the key has to be entered again.</source>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation></translation>
@@ -6086,6 +6181,59 @@ so Fort can see it separately from the other services</source>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6577,6 +6725,30 @@ Packet loss: %2</source>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation></translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6630,6 +6802,13 @@ Packet loss: %2</source>
     </message>
     <message>
         <source>Alert</source>
+        <translation></translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
         <translation></translation>
     </message>
 </context>
@@ -6994,6 +7173,10 @@ A path added as a Program of its own stays apart.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation></translation>
     </message>
@@ -7045,43 +7228,7 @@ A path added as a Program of its own stays apart.</source>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation></translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
-        <translation></translation>
-    </message>
-    <message>
-        <source>Scenario</source>
         <translation></translation>
     </message>
     <message>

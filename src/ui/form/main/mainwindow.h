@@ -40,6 +40,8 @@ public:
     PanelDock *addDock(FormWindow *w);
     void removeDock(PanelDock *dock);
 
+    void setFocusToDock(PanelDock *dock);
+
     // The docks as tabs of one group, as they are added
     void resetDocksLayout();
 
@@ -62,9 +64,9 @@ private:
     bool isShownWidget(const QWidget *w) const;
 
     bool switchDockTab(const QKeyEvent *event);
-    void setFocusToDock(PanelDock *dock);
 
     void restoreDocks();
+    void raiseFirstDock();
     void restoreDockedWindows(QList<QPointer<QWidget>> &focuses);
     void setFocusToShown(const QList<QPointer<QWidget>> &focuses);
     void updateLocked();

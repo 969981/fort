@@ -22,11 +22,8 @@ bool reportCommandBlock(ProcessCommandResult &r, const FirewallConf &conf)
 {
     const int blockTrafficIndex = conf.blockTrafficIndex();
 
-    r.commandResult = Control::CommandResult(Control::CommandResultBase + blockTrafficIndex);
-
-    r.errorMessage = ControlCommandUtil::blockTrafficNames().value(blockTrafficIndex);
-
-    return true;
+    return ControlCommandUtil::setReportResult(
+            r, blockTrafficIndex, ControlCommandUtil::blockTrafficNames().value(blockTrafficIndex));
 }
 
 bool processCommandBlockAction(
@@ -42,9 +39,18 @@ bool processCommandBlockAction(
 
     conf.setBlockTrafficIndex(blockAction);
 
-    return confManager->saveFlags();
+    return ControlCommandUtil::checkActionResult(
+            r, confManager->saveFlags(), "Cannot save the settings");
 }
 
+}
+
+ControlCommandHelp ControlCommandBlock::help() const
+{
+    return {
+        .summary = "Block the traffic of all programs",
+        .usages = { "block no|inet|lan|inet-lan|all|report" },
+    };
 }
 
 bool ControlCommandBlock::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
@@ -54,8 +60,7 @@ bool ControlCommandBlock::checkArgs(const QVariantList &args, ProcessCommandResu
             blockActionByText(args.value(0).toString(), report);
 
     if (blockAction == FirewallConf::BlockTrafficInvalid && !report) {
-        r.errorMessage = "Usage: block no|inet|lan|inet-lan|all|report";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;

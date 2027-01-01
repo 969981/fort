@@ -34,6 +34,10 @@ public:
     bool autoCheckVirusTotal() const { return m_autoCheckVirusTotal; }
     void setAutoCheckVirusTotal(bool v) { m_autoCheckVirusTotal = v; }
 
+    // The alerted file's place and attributes are checked
+    bool warnSuspiciousFile() const { return m_warnSuspiciousFile; }
+    void setWarnSuspiciousFile(bool v) { m_warnSuspiciousFile = v; }
+
     void initialize(const App &app, const QVector<qint64> &appIdList = {});
 
 signals:
@@ -49,6 +53,7 @@ signals:
     void allowToggled(bool allowed);
 
     void isWildcardSwitched();
+    void exactPathChanged(const QString &normPath); // empty for a wildcard or several programs
 
 public slots:
     void closeWindow();
@@ -86,6 +91,7 @@ private:
     bool m_isWildcard = false;
     bool m_acceptFileChange = false;
     bool m_autoCheckVirusTotal = false;
+    bool m_warnSuspiciousFile = false;
 
     App m_app;
     QVector<qint64> m_appIdList;

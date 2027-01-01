@@ -17,8 +17,7 @@ bool getAppTraffic(ProcessCommandResult &r, const QVariantList &args)
 
     const qint64 appId = statManager->getAppId(FileUtil::normalizePath(args.value(1).toString()));
     if (appId < 0) {
-        ControlCommandUtil::setErrorResult(r, "App not found");
-        return true;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorNotFound, "App not found");
     }
 
     statManager->flushMasterTraffic();
@@ -33,11 +32,19 @@ bool getAppTraffic(ProcessCommandResult &r, const QVariantList &args)
 
 }
 
+ControlCommandHelp ControlCommandTraffic::help() const
+{
+    return {
+        .summary = "Show a program's traffic",
+        .usages = { "traffic get <app-path>" },
+        .notes = { "The result is in bytes" },
+    };
+}
+
 bool ControlCommandTraffic::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
     if (args.value(0).toString() != "get" || args.size() < 2) {
-        r.errorMessage = "Usage: traffic get <app-path>";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;
@@ -50,11 +57,6 @@ bool ControlCommandTraffic::processCommand(
 }
 
 bool ControlCommandTraffic::isReadOnly(const QVariantList & /*args*/) const
-{
-    return true;
-}
-
-bool ControlCommandTraffic::supportsJson(const QVariantList & /*args*/) const
 {
     return true;
 }

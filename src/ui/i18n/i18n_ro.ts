@@ -160,10 +160,6 @@
         <translation>Copiază ca filtru</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>Caută IP-ul</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>Simulator de filtrare</translation>
     </message>
@@ -695,6 +691,10 @@ Când este dezactivat, conexiunile UDP ale programelor la Internet sunt blocate.
         <source>Too many values</source>
         <translation>Prea multe valori</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>Rândul %1, coloana %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ Când este dezactivat, conexiunile UDP ale programelor la Internet sunt blocate.
     <message>
         <source>Copy</source>
         <translation>Copiază</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>Caută IP-ul</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ o cale cu spații sau simboluri între ghilimele</translation>
         <translation>Textul trebuie să fie un singur rând de filtre</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>Nu există câmp pentru filtrul: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>Folosiți în schimb: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Golește</translation>
     </message>
@@ -2365,6 +2369,45 @@ Fără Serviciu, este filtrată ca ale celorlalte programe.</translation>
     <message>
         <source>Block LAN Traffic</source>
         <translation>Blochează traficul LAN</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>Instalat</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>Neinstalat</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtru</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>Mod de filtrare</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>Blocare trafic</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activat</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Dezactivat</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>Driver</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>Scenariu</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com permite 45 de cereri pe minut de la o adresă IP.</translation>
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>Consultare</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Sau mutați aici o fereastră cu elementul &quot;Andochează în Fortul meu&quot
     <message>
         <source>Unlock</source>
         <translation>Descuie</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>Golește</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ iar pe alt computer cheia trebuie introdusă din nou.</translation>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>Driver: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>Driverul nu este instalat</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>Filtrul este dezactivat</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>Zona „%1” nu a fost actualizată niciodată</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>Zona „%1” nu a fost actualizată din %2</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>Programe cu alerte: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>Nicio problemă</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Prezentare generală</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ iar pe alt computer cheia trebuie introdusă din nou.</translation>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>Întreabă din nou, când fișierul unui Program diferă de cel salvat
 
-Fără efect când opțiunea „Întreabă din nou la modificarea unui fișier” este „Niciodată”
-și pentru un program cu șablon care are un editor.
+Fără efect când opțiunea „Întreabă din nou la modificarea unui fișier” este „Niciodată”,
+pentru un program cu șablon care are un editor și pentru un serviciu Windows.
 
 Fișierul unui program cu șablon care nu poate fi citit este permis,
 până când este citit o dată și salvat.</translation>
@@ -6248,6 +6343,61 @@ astfel încât Fort să îl vadă separat de celelalte servicii</translation>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>Nu se poate schimba încrederea în editori: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>Verificarea fișierelor</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall poate verifica fișierele programelor: cine le-a semnat, dacă au fost înlocuite și câte motoare antivirus le detectează.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>Editorii de încredere sunt în fereastra Editori, restul este în Opțiuni.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Încredere în fișierele Windows</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Încredere în celelalte programe Microsoft</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>Programele și serviciile semnate de „Microsoft Windows” sunt permise în orice Mod de filtrare, inclusiv actualizările și telemetria Windows. Altfel, se întreabă despre cele noi sau sunt blocate ca orice alt program.
+Nu sunt incluse instrumentele care pot rula cod străin sau pot descărca fișiere, de ex. PowerShell și curl. Programele aflate deja în lista Programe își păstrează acțiunea.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Programele semnate de „Microsoft Corporation”, de ex. Edge, Office și Visual Studio, sunt permise la fel. Unele dintre ele pot rula și cod străin, de ex. macrocomenzile Office și extensiile Visual Studio Code.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>Când fișierul unui program permis este înlocuit, se întreabă din nou despre program. Despre o actualizare semnată de același editor nu se întreabă.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>Arată câte motoare antivirus detectează fișierul unui program. Se trimite doar SHA-256 al fișierului, nu fișierul.
+Nu depinde de editori: rezultatul este doar afișat, nu permite și nu blochează programul.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>Programele permise printr-un editor de încredere nu afișează fereastra de alertă, deci nu sunt verificate automat.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>Fără cheie nu se verifică nimic: o obțineți din contul dvs. VirusTotal.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6741,6 +6891,30 @@ Pierdere de pachete: %2</translation>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>fișier în dosarul %1</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>ascuns</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>Proces copil suspect: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>Suspect: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6795,6 +6969,13 @@ Pierdere de pachete: %2</translation>
     <message>
         <source>Alert</source>
         <translation>Alertă</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>Valoare greșită</translation>
     </message>
 </context>
 <context>
@@ -7160,6 +7341,10 @@ O cale adăugată ca program propriu rămâne separată.</translation>
         <translation>Mod de filtrare</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>Prezentare generală</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>Scenariu</translation>
     </message>
@@ -7211,44 +7396,8 @@ O cale adăugată ca program propriu rămâne separată.</translation>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>Activat</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Dezactivat</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Filtru</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>Driver</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>Instalat</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>Neinstalat</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>Mod de filtrare</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>Blocare trafic</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>Amână alertele</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>Scenariu</translation>
     </message>
     <message>
         <source>My IP</source>

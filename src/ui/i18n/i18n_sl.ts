@@ -160,10 +160,6 @@
         <translation>Kopiraj kot filter</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>Iskanje IP-ja</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>Simulator filtra</translation>
     </message>
@@ -695,6 +691,10 @@ Ko je izklopljeno, so povezave UDP programov z internetom blokirane.</translatio
         <source>Too many values</source>
         <translation>Preveč vrednosti</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>Vrstica %1, stolpec %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ Ko je izklopljeno, so povezave UDP programov z internetom blokirane.</translatio
     <message>
         <source>Copy</source>
         <translation>Kopiraj</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>Iskanje IP-ja</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ pot s presledki ali simboli v narekovajih</translation>
         <translation>Besedilo mora biti ena vrstica filtrov</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>Ni polja za filter: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>Namesto tega uporabite: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Počisti</translation>
     </message>
@@ -2365,6 +2369,45 @@ Brez Storitve je filtrirana kot povezave drugih programov.</translation>
     <message>
         <source>Block LAN Traffic</source>
         <translation>Blokiraj LAN promet</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>Nameščen</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>Ni nameščen</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>Način filtra</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>Blokiraj promet</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Omogočeno</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Onemogočeno</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>Gonilnik</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>Scenarij</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com dovoljuje 45 zahtev na minuto z enega naslova IP.</translation>
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>Iskanje</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Ali premaknite okno sem z elementom &quot;Zasidraj v Mojo trdnjavo&quot; njegove
     <message>
         <source>Unlock</source>
         <translation>Odkleni</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>Počisti</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ na drugem računalniku pa je treba ključ vnesti znova.</translation>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>Gonilnik: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>Gonilnik ni nameščen</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>Filter je onemogočen</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>Področje &quot;%1&quot; še ni bilo posodobljeno</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>Področje &quot;%1&quot; ni bilo posodobljeno od %2</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>Programi z opozorili: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>Ni težav</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Pregled</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ na drugem računalniku pa je treba ključ vnesti znova.</translation>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>Ponovno vprašaj, ko se datoteka Programa razlikuje od shranjene
 
 Brez učinka, ko je možnost &quot;Ponovno vprašaj ob spremembi datoteke&quot; nastavljena na &quot;Nikoli&quot;,
-in za program z nadomestnimi znaki z izdajateljem.
+za program z nadomestnimi znaki z izdajateljem in za storitev Windows.
 
 Datoteka programa z nadomestnimi znaki, ki je ni mogoče prebrati, je dovoljena,
 dokler ni enkrat prebrana in shranjena.</translation>
@@ -6248,6 +6343,61 @@ da jo Fort vidi ločeno od drugih storitev</translation>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>Zaupanja izdajateljem ni mogoče spremeniti: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>Preverjanje datotek</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall lahko preverja datoteke programov: kdo jih je podpisal, ali so bile zamenjane in koliko protivirusnih pogonov jih zazna.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>Zaupanja vredni izdajatelji so v oknu Izdajatelji, ostalo je v Možnostih.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Zaupaj datotekam sistema Windows</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Zaupaj drugim programom družbe Microsoft</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>Programi in storitve s podpisom &quot;Microsoft Windows&quot; so dovoljeni v vsakem Načinu filtra, tudi posodobitve in telemetrija sistema Windows. Sicer so za nove vprašanja ali pa so blokirani kot vsak drug program.
+To ne velja za orodja, ki lahko izvajajo tujo kodo ali prenašajo datoteke, npr. PowerShell in curl. Programi, ki so že na seznamu Programi, ohranijo svojo akcijo.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Programi s podpisom &quot;Microsoft Corporation&quot;, npr. Edge, Office in Visual Studio, so dovoljeni enako. Nekateri med njimi lahko prav tako izvajajo tujo kodo, npr. makri v Officeu in razširitve za Visual Studio Code.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>Ko je datoteka dovoljenega programa zamenjana, se za program znova prikaže vprašanje. Za posodobitev s podpisom istega izdajatelja ni vprašanja.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>Prikaže, koliko protivirusnih pogonov zazna datoteko programa. Pošlje se samo SHA-256 datoteke, ne datoteka.
+To ni odvisno od izdajateljev: rezultat se samo prikaže, programa ne dovoli in ne blokira.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>Programi, dovoljeni po zaupanja vrednem izdajatelju, ne prikažejo okna z opozorili, zato se ne preverijo samodejno.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>Brez ključa se nič ne preveri: dobite ga v svojem računu VirusTotal.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6741,6 +6891,30 @@ Izguba paketov: %2</translation>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>datoteka v mapi %1</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>skrita</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>Sumljiv podrejeni proces: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>Sumljivo: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6795,6 +6969,13 @@ Izguba paketov: %2</translation>
     <message>
         <source>Alert</source>
         <translation>Opozorilo</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>Napačna vrednost</translation>
     </message>
 </context>
 <context>
@@ -7160,6 +7341,10 @@ Pot, dodana kot samostojen program, ostane ločena.</translation>
         <translation>Način filtra</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>Pregled</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>Scenarij</translation>
     </message>
@@ -7211,44 +7396,8 @@ Pot, dodana kot samostojen program, ostane ločena.</translation>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>Omogočeno</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Onemogočeno</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Filter</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>Gonilnik</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>Nameščen</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>Ni nameščen</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>Način filtra</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>Blokiraj promet</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>Dremež opozoril</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>Scenarij</translation>
     </message>
     <message>
         <source>My IP</source>

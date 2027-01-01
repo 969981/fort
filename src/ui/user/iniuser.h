@@ -160,11 +160,20 @@ public:
     bool confirmQuit() const { return valueBool("confirm/quit", true); }
     void setConfirmQuit(bool v) { setValue("confirm/quit", v, true); }
 
+    // The texts of LookupService, edited in the .ini only
+    static QStringList lookupServicesDefault();
+    QStringList lookupServices() const
+    {
+        return value("lookup/services", lookupServicesDefault()).toStringList();
+    }
+
     static QString mainWindowGroup() { return "mainWindow"; }
 
     QStringList mainWindowDocks() const
     {
-        return value("mainWindow/docks", QStringList { activityWindowGroup() }).toStringList();
+        const QStringList defaultDocks = { overviewWindowGroup(), activityWindowGroup() };
+
+        return value("mainWindow/docks", defaultDocks).toStringList();
     }
     void setMainWindowDocks(const QStringList &v) { setValue("mainWindow/docks", v); }
 
@@ -391,6 +400,8 @@ public:
     {
         setValue("connHistoryWindow/graphSplit", v);
     }
+
+    static QString overviewWindowGroup() { return "overviewWindow"; }
 
     static QString activityWindowGroup() { return "activityWindow"; }
 

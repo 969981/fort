@@ -8,21 +8,25 @@
 #include <algorithm>
 #include <functional>
 
-#include <conf/confgroupmanager.h>
 #include <conf/confproxymanager.h>
 #include <conf/confrulemanager.h>
+#include <conf/confzonemanager.h>
 #include <conf/rule.h>
 #include <control/control.h>
 #include <control/controlworker.h>
 #include <fortglobal.h>
 #include <fortsettings.h>
 #include <manager/windowmanager.h>
+#include <model/connlistmodel.h>
 #include <qtcompat.h>
-#include <util/conf/confbuffer.h>
+#include <util/apptranslator.h>
 #include <util/conf/confutil.h>
+#include <util/consoleinput.h>
 #include <util/fileutil.h>
 #include <util/json/jsonutil.h>
 #include <util/variantutil.h>
+
+#include "controlobjectutil.h"
 
 using namespace Fort;
 
@@ -30,6 +34,9 @@ namespace {
 
 // The <file-path> argument's index, after the action and its object
 inline constexpr int clientFileArgIndex = 2;
+
+// The <file-path> argument of a text read from the standard input
+inline constexpr const char *stdinFileArg = "-";
 
 // Of the command's text shown to the user
 inline constexpr int shownLineMaxSize = 1000;
@@ -44,6 +51,31 @@ QString clientFileArgPath(const QVariantList &args)
     return ControlCommandUtil::clientFilePath(args.value(clientFileArgIndex).toString());
 }
 
+bool readClientFile(const QString &filePath, QString &text, ProcessCommandResult &r)
+{
+    if (!FileUtil::fileExists(filePath)) {
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorNotFound, "File not found: " + filePath);
+    }
+
+    // A directory or an unreadable file
+    if (!FileUtil::readFile(filePath, text)) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot read the file");
+    }
+
+    return true;
+}
+
+bool readClientStdin(QString &text, ProcessCommandResult &r)
+{
+    if (!ConsoleInput::readAll(text)) {
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, "No text in the redirected standard input");
+    }
+
+    return true;
+}
+
 bool writeClientFile(const QString &filePath, const QString &text, bool isBase64Data)
 {
     if (isBase64Data) {
@@ -51,6 +83,12 @@ bool writeClientFile(const QString &filePath, const QString &text, bool isBase64
     }
 
     return FileUtil::writeFile(filePath, text);
+}
+
+// The error has the own exit code: CommandResultError
+bool isNotFoundResult(const ProcessCommandResult &r)
+{
+    return r.errorCode == Control::ErrorNotFound;
 }
 
 bool parseValue(const QString &text, QVariant &value)
@@ -69,21 +107,25 @@ QString argKey(const QString &arg)
     return (sepIndex > 0) ? arg.left(sepIndex) : QString();
 }
 
-bool parseFieldArg(const QString &arg, QVariantMap &fields, QString &errorMessage)
+bool parseFieldArg(const QString &arg, QVariantMap &fields, ProcessCommandResult &r)
 {
     const QString key = argKey(arg);
     const auto it = fields.find(key);
 
     if (key.isEmpty() || it == fields.end()) {
-        errorMessage = "Invalid field: " + arg;
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                "Invalid field: " + arg, "Fields: " + fields.keys().join(", "));
     }
 
     const QString text = arg.mid(key.size() + 1);
 
-    if (!parseValue(text, it.value())) {
-        errorMessage = ControlCommandUtil::invalidValueText(key, text);
+    QString idsText = text;
+    if (!ControlObjectUtil::convertFieldToIds(key, idsText, r))
         return false;
+
+    if (!parseValue(idsText, it.value())) {
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, ControlCommandUtil::invalidValueText(key, text));
     }
 
     return true;
@@ -204,8 +246,8 @@ bool isCommandTooLarge(const QVariantList &args)
 bool checkReadOnlyCommand(ProcessCommandResult &r)
 {
     if (!r.isReadOnly) {
-        r.errorMessage = "Command line is read-only";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorReadOnly, "Command line is read-only");
     }
 
     return true;
@@ -215,6 +257,7 @@ bool checkReadOnlyCommand(ProcessCommandResult &r)
 struct ClientPasswordDialog
 {
     bool isOtherOpen = false;
+    Control::ErrorCode rejectedCode = Control::ErrorPasswordRequired;
     const char *rejectedText = nullptr;
     std::function<bool()> ask;
     std::function<void()> close;
@@ -240,13 +283,13 @@ bool checkClientPassword(
         const ProcessCommandArgs &p, ProcessCommandResult &r, const ClientPasswordDialog &dialog)
 {
     if (settings()->isService()) {
-        r.errorMessage = "The service cannot ask for the password: run the tray process";
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorPasswordRequired,
+                "The service cannot ask for the password: run the tray process");
     }
 
     if (!askClientPassword(p, dialog)) {
-        r.errorMessage = dialog.isOtherOpen ? otherDialogText : dialog.rejectedText;
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, dialog.rejectedCode, dialog.isOtherOpen ? otherDialogText : dialog.rejectedText);
     }
 
     settings()->setPasswordTemporaryChecked(true);
@@ -282,14 +325,14 @@ bool checkCommandPassword(const ProcessCommandArgs &p, ProcessCommandResult &r)
 bool checkConfirmable(const ProcessCommandArgs &p, ProcessCommandResult &r)
 {
     if (!settings()->hasPassword()) {
-        r.errorMessage = "Set the password first";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorPasswordRequired, "Set the password first");
     }
 
     // The args are compressed by the client
     if (isCommandTooLarge(p.args)) {
-        r.errorMessage = "Too large command to confirm";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorTooLarge, "Too large command to confirm");
     }
 
     return true;
@@ -308,6 +351,7 @@ bool checkCommandConfirmed(const ProcessCommandArgs &p, ProcessCommandResult &r)
     return checkClientPassword(p, r,
             {
                     .isOtherOpen = windowManager()->isCommandDialogOpen(),
+                    .rejectedCode = Control::ErrorNotConfirmed,
                     .rejectedText = "Command not confirmed",
                     .ask = [&] { return windowManager()->confirmCommand(text); },
                     .close = [] { windowManager()->closeCommandDialog(); },
@@ -316,10 +360,90 @@ bool checkCommandConfirmed(const ProcessCommandArgs &p, ProcessCommandResult &r)
 
 }
 
-void ControlCommandUtil::setErrorResult(ProcessCommandResult &r, const QString &errorMessage)
+bool ControlCommandUtil::setErrorResult(ProcessCommandResult &r, Control::ErrorCode errorCode,
+        const QString &errorMessage, const QString &hint)
 {
     r.commandResult = Control::CommandResultError;
+    r.errorCode = errorCode;
     r.errorMessage = errorMessage;
+    r.hint = hint;
+
+    return false;
+}
+
+bool ControlCommandUtil::checkActionResult(
+        ProcessCommandResult &r, bool ok, const char *errorMessage)
+{
+    // The action may have set a more exact error
+    if (!ok && r.errorCode == Control::ErrorNone) {
+        setErrorResult(r, Control::ErrorFailed,
+                r.errorMessage.isEmpty() ? QString(errorMessage) : r.errorMessage);
+    }
+
+    return ok;
+}
+
+bool ControlCommandUtil::isErrorResult(const ProcessCommandResult &r, bool ok)
+{
+    return !ok || r.commandResult == Control::CommandResultError;
+}
+
+QVariantList ControlCommandUtil::resultToVariants(const ProcessCommandResult &r)
+{
+    return { r.commandResult, r.errorMessage, r.errorCode, r.hint, r.warnings };
+}
+
+void ControlCommandUtil::resultFromVariants(ProcessCommandResult &r, const QVariantList &args)
+{
+    // An older instance sends only the first two
+    if (args.size() < 2)
+        return;
+
+    r.commandResult = args[0].value<Control::CommandResult>();
+    r.errorMessage = args[1].toString();
+    r.errorCode = args.value(2).value<Control::ErrorCode>();
+    r.hint = args.value(3).toString();
+    r.warnings += args.value(4).toStringList(); // after the client's own ones
+}
+
+bool ControlCommandUtil::setTextErrorResult(ProcessCommandResult &r, bool ok)
+{
+    if (!r.hint.isEmpty()) {
+        r.errorMessage += '\n' + r.hint;
+    }
+
+    return ok || isNotFoundResult(r);
+}
+
+bool ControlCommandUtil::setJsonErrorResult(ProcessCommandResult &r)
+{
+    const QVariantMap fields = {
+        { "ok", false },
+        { "code", Control::errorCodeName(r.errorCode) },
+        { "error", r.errorMessage },
+        { "hint", r.hint },
+    };
+
+    r.errorMessage = JsonUtil::variantToJsonText(fields);
+
+    return isNotFoundResult(r);
+}
+
+void ControlCommandUtil::setJsonOkResult(ProcessCommandResult &r)
+{
+    r.commandResult = Control::CommandResultNone;
+
+    // The running instance has made the JSON
+    if (!r.errorMessage.isEmpty())
+        return;
+
+    QVariantMap fields = { { "ok", true } };
+
+    if (!r.warnings.isEmpty()) {
+        fields.insert("warnings", r.warnings);
+    }
+
+    r.errorMessage = JsonUtil::variantToJsonText(fields);
 }
 
 void ControlCommandUtil::appendJsonArg(QVariantList &args)
@@ -337,6 +461,14 @@ bool ControlCommandUtil::takeJsonArg(QVariantList &args)
     return true;
 }
 
+bool ControlCommandUtil::setTextResult(
+        ProcessCommandResult &r, const QString &text, const QVariantMap &fields)
+{
+    r.errorMessage = r.isJson ? JsonUtil::variantToJsonText(fields) : text;
+
+    return true;
+}
+
 bool ControlCommandUtil::setObjectResult(ProcessCommandResult &r, const QVariantMap &fields)
 {
     r.errorMessage = r.isJson ? JsonUtil::variantToJsonText(fields) : fieldsToText(fields);
@@ -344,12 +476,27 @@ bool ControlCommandUtil::setObjectResult(ProcessCommandResult &r, const QVariant
     return true;
 }
 
+bool ControlCommandUtil::setReportResult(ProcessCommandResult &r, int stateIndex,
+        const QString &stateName, const QVariantMap &details)
+{
+    r.commandResult = Control::CommandResult(Control::CommandResultBase + stateIndex);
+
+    QVariantMap fields = details;
+    fields.insert("value", stateName);
+
+    return setTextResult(r, stateName, fields);
+}
+
+bool ControlCommandUtil::setIdResult(ProcessCommandResult &r, qint64 id)
+{
+    return setTextResult(r, QString::number(id), { { "ok", true }, { "id", id } });
+}
+
 bool ControlCommandUtil::setListResult(
         ProcessCommandResult &r, bool ok, const QVariantList &objects)
 {
     if (!ok) {
-        r.errorMessage = "Cannot read the list";
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot read the list");
     }
 
     if (r.isJson) {
@@ -382,8 +529,8 @@ bool ControlCommandUtil::checkCommandActionPassword(
         return checkReadOnlyCommand(r);
     }
     default:
-        r.errorMessage = "Command line disabled";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorDisabled, "Command line disabled");
     }
 }
 
@@ -393,10 +540,10 @@ void ControlCommandUtil::uncheckCommandActionPassword()
 }
 
 bool ControlCommandUtil::parseFieldArgs(
-        const QVariantList &args, int index, QVariantMap &fields, QString &errorMessage)
+        const QVariantList &args, int index, QVariantMap &fields, ProcessCommandResult &r)
 {
     for (int i = index; i < args.size(); ++i) {
-        if (!parseFieldArg(args[i].toString(), fields, errorMessage))
+        if (!parseFieldArg(args[i].toString(), fields, r))
             return false;
     }
 
@@ -416,13 +563,14 @@ QString ControlCommandUtil::invalidValueText(const QString &key, const QString &
 }
 
 int ControlCommandUtil::nameIndex(const QVariantMap &fields, const QString &key,
-        const QStringList &names, QString &errorMessage)
+        const QStringList &names, ProcessCommandResult &r)
 {
     const QString text = fields[key].toString();
     const int index = names.indexOf(text);
 
     if (index < 0) {
-        errorMessage = invalidValueText(key, text);
+        setErrorResult(r, Control::ErrorInvalidArgument, invalidValueText(key, text),
+                "Values: " + names.join(", "));
     }
 
     return index;
@@ -523,19 +671,11 @@ void ControlCommandUtil::convertClientAppPathArg(QVariantList &args, int index)
 
 bool ControlCommandUtil::readClientFileArg(QVariantList &args, ProcessCommandResult &r)
 {
-    const QString filePath = clientFileArgPath(args);
+    const bool isStdin = (args.value(clientFileArgIndex).toString() == stdinFileArg);
 
-    if (!FileUtil::fileExists(filePath)) {
-        r.errorMessage = "File not found";
-        return false;
-    }
-
-    // A directory or an unreadable file
     QString text;
-    if (!FileUtil::readFile(filePath, text)) {
-        r.errorMessage = "Cannot read the file";
+    if (!(isStdin ? readClientStdin(text, r) : readClientFile(clientFileArgPath(args), text, r)))
         return false;
-    }
 
     // The texts' lines are split by '\n'
     args[clientFileArgIndex] = text.replace("\r\n", "\n");
@@ -546,12 +686,8 @@ bool ControlCommandUtil::readClientFileArg(QVariantList &args, ProcessCommandRes
 bool ControlCommandUtil::writeClientFileArg(
         const QVariantList &args, ProcessCommandResult &r, bool isBase64Data)
 {
-    if (r.commandResult == Control::CommandResultError)
-        return true;
-
     if (!writeClientFile(clientFileArgPath(args), r.errorMessage, isBase64Data)) {
-        r.errorMessage = "Cannot write the file";
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot write the file");
     }
 
     r.errorMessage.clear();
@@ -559,13 +695,33 @@ bool ControlCommandUtil::writeClientFileArg(
     return true;
 }
 
-bool ControlCommandUtil::findRuleByName(const QString &ruleName, Rule &rule, QString &errorMessage)
+QVariantMap ControlCommandUtil::reasonFields(int reason, quint16 ruleId, quint8 zoneId)
+{
+    const AppTranslator::SourceTextScope sourceTextScope;
+
+    return {
+        { "reason", reason },
+        { "reasonText", ConnListModel::reasonText(FortConnReason(reason)) },
+        { "rule", int(ruleId) },
+        { "ruleName", confRuleManager()->ruleNameById(ruleId) },
+        { "zone", int(zoneId) },
+        { "zoneName", confZoneManager()->zoneNameById(zoneId) },
+    };
+}
+
+bool ControlCommandUtil::findRuleByName(
+        const QString &ruleName, Rule &rule, ProcessCommandResult &r)
 {
     const auto ruleList = confRuleManager()->getRulesByName(ruleName);
 
-    if (ruleList.size() != 1) {
-        errorMessage = ruleList.isEmpty() ? "Rule not found" : "Rule name is ambiguous";
-        return false;
+    if (ruleList.isEmpty()) {
+        return setErrorResult(
+                r, Control::ErrorNotFound, "Rule not found: " + ruleName, "List them: rule list");
+    }
+
+    if (ruleList.size() > 1) {
+        return setErrorResult(r, Control::ErrorAmbiguous, "Rule name is ambiguous: " + ruleName,
+                "Rename the rules of the same name in the Rules window");
     }
 
     rule = ruleList.first();
@@ -574,28 +730,14 @@ bool ControlCommandUtil::findRuleByName(const QString &ruleName, Rule &rule, QSt
 }
 
 bool ControlCommandUtil::findRuleIdByName(
-        const QString &ruleName, quint16 &ruleId, QString &errorMessage)
+        const QString &ruleName, quint16 &ruleId, ProcessCommandResult &r)
 {
     Rule rule;
 
-    if (!ruleName.isEmpty() && !findRuleByName(ruleName, rule, errorMessage))
+    if (!ruleName.isEmpty() && !findRuleByName(ruleName, rule, r))
         return false;
 
     ruleId = rule.ruleId;
-
-    return true;
-}
-
-bool ControlCommandUtil::validateRuleText(ProcessCommandResult &r, const QString &ruleText)
-{
-    if (ruleText.isEmpty())
-        return true;
-
-    ConfBuffer confBuf;
-    if (!confBuf.validateRuleText(ruleText)) {
-        r.errorMessage = confBuf.errorMessage();
-        return false;
-    }
 
     return true;
 }
@@ -606,11 +748,6 @@ bool ControlCommandUtil::proxyExists(uint proxyId)
         return false;
 
     return !confProxyManager()->proxyNameById(proxyId).isEmpty();
-}
-
-bool ControlCommandUtil::groupsExist(quint32 groupsMask)
-{
-    return !confGroupManager()->groupNamesByMask(groupsMask).contains(QString());
 }
 
 QStringList ControlCommandUtil::blockTrafficNames()

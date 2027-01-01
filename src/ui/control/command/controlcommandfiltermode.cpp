@@ -21,11 +21,8 @@ bool reportCommandFilterMode(ProcessCommandResult &r, const FirewallConf &conf)
 {
     const auto filterMode = conf.filterMode();
 
-    r.commandResult = Control::CommandResult(Control::CommandResultBase + filterMode);
-
-    r.errorMessage = ControlCommandUtil::filterModeNames().value(filterMode);
-
-    return true;
+    return ControlCommandUtil::setReportResult(
+            r, filterMode, ControlCommandUtil::filterModeNames().value(filterMode));
 }
 
 bool processCommandFilterModeAction(
@@ -41,9 +38,18 @@ bool processCommandFilterModeAction(
 
     conf.setFilterMode(filterMode);
 
-    return confManager->saveFlags();
+    return ControlCommandUtil::checkActionResult(
+            r, confManager->saveFlags(), "Cannot save the settings");
 }
 
+}
+
+ControlCommandHelp ControlCommandFilterMode::help() const
+{
+    return {
+        .summary = "Switch the filter mode",
+        .usages = { "filter-mode learn|ask|block|allow|ignore|report" },
+    };
 }
 
 bool ControlCommandFilterMode::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
@@ -52,8 +58,7 @@ bool ControlCommandFilterMode::checkArgs(const QVariantList &args, ProcessComman
     const FirewallConf::FilterMode filterMode = filterModeByText(args.value(0).toString(), report);
 
     if (filterMode == FirewallConf::ModeInvalid && !report) {
-        r.errorMessage = "Usage: filter-mode learn|ask|block|allow|ignore|report";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;

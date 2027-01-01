@@ -6,6 +6,7 @@
 #include <util/net/actionrange.h>
 
 #include "controlcommandutil.h"
+#include "controlruletextutil.h"
 
 using namespace Fort;
 
@@ -66,25 +67,11 @@ QString argRuleName(const QVariantList &args)
     return args.value(1).toString();
 }
 
-bool loadRuleByName(ProcessCommandResult &r, Rule &rule, const QString &ruleName)
-{
-    if (!ControlCommandUtil::findRuleByName(ruleName, rule, r.errorMessage)) {
-        r.commandResult = Control::CommandResultError;
-        return false;
-    }
-
-    return true;
-}
-
 bool reportCommandRuleAction(ProcessCommandResult &r, const Rule &rule)
 {
     const auto ruleAction = rule.enabled ? RuleActionOn : RuleActionOff;
 
-    r.commandResult = Control::CommandResult(Control::CommandResultBase + ruleAction);
-
-    r.errorMessage = ruleActionNames().value(ruleAction);
-
-    return true;
+    return ControlCommandUtil::setReportResult(r, ruleAction, ruleActionNames().value(ruleAction));
 }
 
 QString actionTypeName(quint8 actionTypeId)
@@ -137,13 +124,14 @@ void fillRuleIds(Rule &rule, const QVariantMap &fields)
 
 // The field's action of the allowed ones, 0 - invalid
 quint8 fieldActionTypeId(const QVariantMap &fields, const QString &key, quint8 actionTypesMask,
-        QString &errorMessage)
+        ProcessCommandResult &r)
 {
     const QString text = fields[key].toString();
     const quint8 actionTypeId = ActionRange::actionTypeIdByName(text) & actionTypesMask;
 
     if (actionTypeId == 0) {
-        errorMessage = ControlCommandUtil::invalidValueText(key, text);
+        ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, ControlCommandUtil::invalidValueText(key, text));
     }
 
     return actionTypeId;
@@ -155,13 +143,12 @@ bool fillRuleActions(ProcessCommandResult &r, Rule &rule, const QVariantMap &fie
             | FORT_RULE_FILTER_ACTION_ASK;
     constexpr quint8 terminateActionTypesMask = actionTypesMask | FORT_RULE_FILTER_ACTION_DROP;
 
-    const quint8 actionTypeId =
-            fieldActionTypeId(fields, "action", actionTypesMask, r.errorMessage);
+    const quint8 actionTypeId = fieldActionTypeId(fields, "action", actionTypesMask, r);
     if (actionTypeId == 0)
         return false;
 
     const quint8 terminateActionTypeId =
-            fieldActionTypeId(fields, "terminateAction", terminateActionTypesMask, r.errorMessage);
+            fieldActionTypeId(fields, "terminateAction", terminateActionTypesMask, r);
     if (terminateActionTypeId == 0)
         return false;
 
@@ -174,8 +161,8 @@ bool fillRuleActions(ProcessCommandResult &r, Rule &rule, const QVariantMap &fie
 bool checkRuleNameUnused(ProcessCommandResult &r, const QString &ruleName)
 {
     if (!confRuleManager()->getRulesByName(ruleName).isEmpty()) {
-        r.errorMessage = "Rule already exists";
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorAlreadyExists,
+                "Rule already exists: " + ruleName, "Change it: rule set or rule set-text");
     }
 
     return true;
@@ -187,8 +174,8 @@ bool fillRuleName(ProcessCommandResult &r, Rule &rule, const QString &ruleName)
         return true;
 
     if (ruleName.isEmpty()) {
-        r.errorMessage = ControlCommandUtil::invalidValueText("name", ruleName);
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                ControlCommandUtil::invalidValueText("name", ruleName));
     }
 
     if (!checkRuleNameUnused(r, ruleName))
@@ -201,15 +188,15 @@ bool fillRuleName(ProcessCommandResult &r, Rule &rule, const QString &ruleName)
 
 bool fillRuleType(ProcessCommandResult &r, Rule &rule, const QVariantMap &fields)
 {
-    const auto ruleType = Rule::RuleType(
-            ControlCommandUtil::nameIndex(fields, "type", ruleTypeNames(), r.errorMessage));
+    const auto ruleType =
+            Rule::RuleType(ControlCommandUtil::nameIndex(fields, "type", ruleTypeNames(), r));
 
     if (ruleType == Rule::RuleNone)
         return false;
 
     if (ruleType != rule.ruleType && confRuleManager()->isGlobalRulesCountExceeded(ruleType)) {
-        r.errorMessage = "Global rules count exceeded";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorTooLarge, "Global rules count exceeded");
     }
 
     rule.ruleType = ruleType;
@@ -233,7 +220,7 @@ bool setRuleFields(ProcessCommandResult &r, Rule &rule, const QVariantList &args
 {
     QVariantMap fields = ruleFields(rule);
 
-    if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r.errorMessage))
+    if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r))
         return false;
 
     if (!fillRuleChecked(r, rule, fields))
@@ -244,7 +231,8 @@ bool setRuleFields(ProcessCommandResult &r, Rule &rule, const QVariantList &args
 
     rule.notes = fields["notes"].toString();
 
-    return confRuleManager()->addOrUpdateRule(rule);
+    return ControlCommandUtil::checkActionResult(
+            r, confRuleManager()->addOrUpdateRule(rule), "Cannot save the rule");
 }
 
 // The JSON has also the text of many lines
@@ -283,15 +271,13 @@ bool addRule(ProcessCommandResult &r, const QVariantList &args)
     rule.ruleName = ruleName;
     rule.ruleText = args.value(2).toString();
 
-    if (!ControlCommandUtil::validateRuleText(r, rule.ruleText))
+    if (!ControlRuleTextUtil::validateRuleText(r, rule.ruleText))
         return false;
 
     if (!setRuleFields(r, rule, args, 3))
         return false;
 
-    r.errorMessage = QString::number(rule.ruleId);
-
-    return true;
+    return ControlCommandUtil::setIdResult(r, rule.ruleId);
 }
 
 bool setRuleText(ProcessCommandResult &r, const Rule &rule, const QString &ruleText)
@@ -299,10 +285,12 @@ bool setRuleText(ProcessCommandResult &r, const Rule &rule, const QString &ruleT
     if (ruleText == rule.ruleText)
         return true;
 
-    if (!ControlCommandUtil::validateRuleText(r, ruleText))
+    if (!ControlRuleTextUtil::validateRuleText(r, ruleText))
         return false;
 
-    return confRuleManager()->updateRuleText(rule.ruleId, ruleText);
+    return ControlCommandUtil::checkActionResult(r,
+            confRuleManager()->updateRuleText(rule.ruleId, ruleText),
+            "Cannot save the rule's text");
 }
 
 bool getRuleText(ProcessCommandResult &r, const Rule &rule)
@@ -318,7 +306,8 @@ bool processCommandRuleOfName(
 {
     switch (ruleAction) {
     case RuleActionDel: {
-        return confRuleManager()->deleteRule(rule.ruleId);
+        return ControlCommandUtil::checkActionResult(
+                r, confRuleManager()->deleteRule(rule.ruleId), "Cannot delete the rule");
     }
     case RuleActionGet: {
         return getRuleFields(r, rule);
@@ -333,7 +322,9 @@ bool processCommandRuleOfName(
         return getRuleText(r, rule);
     }
     default: // On or Off
-        return confRuleManager()->updateRuleEnabled(rule.ruleId, ruleAction == RuleActionOn);
+        return ControlCommandUtil::checkActionResult(r,
+                confRuleManager()->updateRuleEnabled(rule.ruleId, ruleAction == RuleActionOn),
+                "Cannot switch the rule");
     }
 }
 
@@ -350,8 +341,8 @@ bool processCommandRuleAction(
 
     Rule rule;
 
-    if (!loadRuleByName(r, rule, argRuleName(args)))
-        return true;
+    if (!ControlCommandUtil::findRuleByName(argRuleName(args), rule, r))
+        return false;
 
     if (report) {
         return reportCommandRuleAction(r, rule);
@@ -362,6 +353,19 @@ bool processCommandRuleAction(
 
 }
 
+ControlCommandHelp ControlCommandRule::help() const
+{
+    return {
+        .summary = "Manage the Rules: the named texts of filters",
+        .usages = { "rule list", "rule on|off|report|get|del <rule-name>",
+                "rule add <rule-name> <file-path> [<key>=<value>...]",
+                "rule set <rule-name> <key>=<value>...",
+                "rule set-text|get-text <rule-name> <file-path>" },
+        .notes = { "<file-path> of add and set-text: - is the standard input",
+                "<key>: as printed by rule get, except id; the period by its id or unique name" },
+    };
+}
+
 bool ControlCommandRule::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
     bool report = false;
@@ -369,17 +373,12 @@ bool ControlCommandRule::checkArgs(const QVariantList &args, ProcessCommandResul
 
     const bool isValidAction = (ruleAction != RuleActionInvalid || report);
     if (!isValidAction || args.size() < ruleActionArgsCount(ruleAction)) {
-        r.errorMessage = "Usage: rule on|off|report|get|del <rule-name>"
-                         " | rule add <rule-name> <file-path> [<key>=<value>...]"
-                         " | rule set <rule-name> <key>=<value>..."
-                         " | rule set-text|get-text <rule-name> <file-path>"
-                         " | rule list";
-        return false;
+        return setUsageResult(r);
     }
 
     if (ruleAction != RuleActionList && argRuleName(args).isEmpty()) {
-        r.errorMessage = "<rule-name> is empty";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, "<rule-name> is empty");
     }
 
     return true;
@@ -405,14 +404,6 @@ bool ControlCommandRule::isReadOnly(const QVariantList &args) const
     default:
         return report;
     }
-}
-
-bool ControlCommandRule::supportsJson(const QVariantList &args) const
-{
-    bool report = false;
-    const RuleAction ruleAction = ruleActionByText(args.value(0).toString(), report);
-
-    return ruleAction == RuleActionGet || ruleAction == RuleActionList;
 }
 
 ControlCommandBase::ClientFileArg ControlCommandRule::clientFileArg(const QVariantList &args) const

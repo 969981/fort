@@ -3,19 +3,29 @@
 #include <fortglobal.h>
 #include <manager/windowmanager.h>
 
+#include "controlcommandutil.h"
+
 using namespace Fort;
+
+ControlCommandHelp ControlCommandMain::help() const
+{
+    return {
+        .summary = "Show the main window",
+        .usages = { "home show" },
+    };
+}
 
 bool ControlCommandMain::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
     if (args.value(0).toString() == "show")
         return true;
 
-    r.errorMessage = "Usage: home show";
-    return false;
+    return setUsageResult(r);
 }
 
 bool ControlCommandMain::processCommand(
-        const ProcessCommandArgs & /*p*/, ProcessCommandResult & /*r*/) const
+        const ProcessCommandArgs & /*p*/, ProcessCommandResult &r) const
 {
-    return windowManager()->exposeMainWindow();
+    return ControlCommandUtil::checkActionResult(
+            r, windowManager()->exposeMainWindow(), "Cannot show the window");
 }

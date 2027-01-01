@@ -124,24 +124,22 @@ void AppListModel::setFilterValue(FilterFlag v, Qt::CheckState checkState)
     resetLater();
 }
 
+void AppListModel::clearFilters()
+{
+    m_filterValues = FilterNone;
+    m_obsoleteAppIds.clear();
+
+    setFilters(FilterNone);
+}
+
 void AppListModel::setGroupFilter(const GroupFilter &v)
 {
     if (m_groupFilter == v)
         return;
 
     m_groupFilter = v;
-    emit filtersChanged();
 
     resetLater();
-}
-
-void AppListModel::clearFilters()
-{
-    m_filterValues = FilterNone;
-    m_obsoleteAppIds.clear();
-
-    setGroupFilter({});
-    setFilters(FilterNone);
 }
 
 SqliteDb *AppListModel::sqliteDb() const
@@ -387,7 +385,7 @@ QString AppListModel::sqlOrderColumn() const
     static const QString pathColumn = "t.path";
 
     static const QStringList sortStateColumns = {
-        "t.blocked ASC", // SortAllowed
+        "t.blocked ASC, asked ASC", // SortAllowed
         "t.blocked DESC", // SortBlocked
         "alerted DESC", // SortAlerted
         "asked DESC", // SortAsked

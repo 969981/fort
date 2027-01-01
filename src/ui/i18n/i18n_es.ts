@@ -160,10 +160,6 @@
         <translation>Copiar como Filtro</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>Consultar IP</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>Simulador de filtros</translation>
     </message>
@@ -695,6 +691,10 @@ Si está desactivado, se bloquean las conexiones UDP de los programas a Internet
         <source>Too many values</source>
         <translation>Demasiados valores</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>Línea %1, columna %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ Si está desactivado, se bloquean las conexiones UDP de los programas a Internet
     <message>
         <source>Copy</source>
         <translation>Copiar</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>Consultar IP</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ una ruta con espacios o símbolos, entre comillas</translation>
         <translation>El texto debe ser una línea de filtros</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>No hay campo para el filtro: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>Use en su lugar: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Borrar</translation>
     </message>
@@ -2365,6 +2369,45 @@ Sin el Servicio se filtra como las de los demás programas.</translation>
     <message>
         <source>Block LAN Traffic</source>
         <translation>Bloquear tráfico LAN</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>Instalado</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>No instalado</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>Modo de filtrado</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>Bloquear tráfico</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activado</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>Controlador</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>Escenario</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com permite 45 solicitudes por minuto desde una dirección IP.</translati
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>Consultar</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ O mueva aquí una ventana con el elemento &quot;Acoplar a My Fort&quot; de su me
     <message>
         <source>Unlock</source>
         <translation>Desbloquear</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>Borrar</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ y en otro equipo hay que introducir la clave de nuevo.</translation>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>Controlador: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>El controlador no está instalado</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>El filtro está desactivado</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>La zona &quot;%1&quot; nunca se ha actualizado</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>La zona &quot;%1&quot; no se ha actualizado desde %2</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>Programas con alertas: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>Sin problemas</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Resumen</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ y en otro equipo hay que introducir la clave de nuevo.</translation>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>Volver a preguntar cuando el archivo de un Programa difiera del guardado
 
 Sin efecto cuando la opción &quot;Volver a preguntar al cambiar un archivo&quot; es &quot;Nunca&quot;,
-y para un programa comodín con un editor.
+para un programa comodín con un editor y para un servicio de Windows.
 
 El archivo de un programa comodín que no se puede leer se permite
 hasta que se lea una vez y se guarde.</translation>
@@ -6251,6 +6346,61 @@ para que Fort pueda verlo por separado de los demás servicios</translation>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>No se puede cambiar la confianza en los editores: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>Comprobación de archivos</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall puede comprobar los archivos de los programas: quién los ha firmado, si se han reemplazado y cuántos motores antivirus los detectan.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>Los editores de confianza están en la ventana Editores, lo demás está en las Opciones.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Confiar en los archivos de Windows</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Confiar en los demás programas de Microsoft</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>Los programas y servicios firmados por &quot;Microsoft Windows&quot; se permiten en cualquier Modo de filtrado, también las actualizaciones y la telemetría de Windows. De lo contrario, se consulta sobre los nuevos o se bloquean como cualquier otro programa.
+No se incluyen las herramientas que pueden ejecutar código ajeno o descargar archivos, p. ej. PowerShell y curl. Los programas que ya están en la lista de Programas conservan su acción.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Los programas firmados por &quot;Microsoft Corporation&quot;, p. ej. Edge, Office y Visual Studio, se permiten del mismo modo. Algunos también pueden ejecutar código ajeno, p. ej. las macros de Office y las extensiones de Visual Studio Code.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>Cuando se reemplaza el archivo de un programa permitido, se vuelve a consultar sobre el programa. No se consulta sobre una actualización firmada por el mismo editor.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>Muestra cuántos motores antivirus detectan el archivo de un programa. Solo se envía el SHA-256 del archivo, no el archivo.
+No depende de los editores: el resultado solo se muestra, no permite ni bloquea el programa.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>Los programas permitidos por un editor de confianza no muestran la ventana de alerta, por lo que no se comprueban automáticamente.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>Sin la clave no se comprueba nada: obténgala en su cuenta de VirusTotal.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6744,6 +6894,30 @@ Paquetes perdidos: %2</translation>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>archivo en la carpeta %1</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>oculto</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>Proceso hijo sospechoso: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>Sospechoso: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6798,6 +6972,13 @@ Paquetes perdidos: %2</translation>
     <message>
         <source>Alert</source>
         <translation>Alerta</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>Valor incorrecto</translation>
     </message>
 </context>
 <context>
@@ -7163,6 +7344,10 @@ Una ruta añadida como programa propio queda aparte.</translation>
         <translation>Modo de filtrado</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>Resumen</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>Escenario</translation>
     </message>
@@ -7214,44 +7399,8 @@ Una ruta añadida como programa propio queda aparte.</translation>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>Activado</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Desactivado</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Filtro</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>Controlador</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>Instalado</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>No instalado</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>Modo de filtrado</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>Bloquear tráfico</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>Posponer alertas</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>Escenario</translation>
     </message>
     <message>
         <source>My IP</source>

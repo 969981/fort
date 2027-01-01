@@ -37,6 +37,7 @@
 #include "general/filechangefield.h"
 #include "general/networkpathfield.h"
 #include "general/publisherfield.h"
+#include "general/suspiciousfilefield.h"
 #include "general/virustotalfield.h"
 
 using namespace Fort;
@@ -198,6 +199,7 @@ void ProgGeneralPage::onRetranslateUi()
 
     m_labelFileChange->setText(tr("File Change:"));
     m_fileChangeField->retranslateUi();
+    m_suspiciousFileField->retranslateUi();
 
     m_labelEditName->setText(tr("Name:"));
     m_btGetName->setToolTip(tr("Get Program Name"));
@@ -425,6 +427,11 @@ QLayout *ProgGeneralPage::setupFormLayout()
     layout->addRow("File Change:", m_fileChangeField);
     m_labelFileChange = ControlUtil::formRowLabel(layout, m_fileChangeField);
     m_labelFileChange->setVisible(false);
+
+    // Suspicious File
+    m_suspiciousFileField = new SuspiciousFileField();
+
+    layout->addRow(nullptr, m_suspiciousFileField);
 
     // Name
     auto nameLayout = setupNameLayout();
@@ -713,7 +720,11 @@ void ProgGeneralPage::setupQuickActions()
 
 QToolButton *ProgGeneralPage::createQuickActionButton(App::Action action)
 {
-    auto bt = ControlUtil::createToolButton({}, [this, action] { saveAction(action); });
+    auto bt = ControlUtil::createToolButton({}, [this, action] {
+        if (canSaveByClick()) {
+            saveAction(action);
+        }
+    });
     bt->setIcon(actionButton(action)->icon());
 
     return bt;
@@ -764,6 +775,9 @@ void ProgGeneralPage::setupTimedAction()
     updateTimedAction();
 
     connect(m_btTimedAction, &QToolButton::clicked, this, [&] {
+        if (!canSaveByClick())
+            return;
+
         const int minutes = timedActionMinutes(m_btTimedAction);
 
         saveTimedAction(timedActionType(), /*nextAction=*/checkedAction(), minutes);
@@ -777,6 +791,9 @@ void ProgGeneralPage::setupTimedRemove()
     m_btTimedRemove->setIcon(IconCache::icon(":/icons/delete.png"));
 
     connect(m_btTimedRemove, &QToolButton::clicked, this, [&] {
+        if (!canSaveByClick())
+            return;
+
         const int minutes = timedActionMinutes(m_btTimedRemove);
 
         saveScheduleAction(App::ActionRemove, minutes);
@@ -951,6 +968,10 @@ void ProgGeneralPage::updateAppFileInfo()
     m_virusTotalField->setAppInfo(appInfo, m_pathChecker->filePath(), realMaskFilePath());
     m_fileChangeField->setAppInfo(savedFileApp(), appInfo, realMaskFilePath());
     m_labelFileChange->setVisible(!m_fileChangeField->isHidden());
+
+    if (ctrl()->warnSuspiciousFile()) {
+        m_suspiciousFileField->setFile(*m_pathChecker);
+    }
 }
 
 QString ProgGeneralPage::appFilePath() const
@@ -1056,13 +1077,27 @@ void ProgGeneralPage::onPathChanged()
     m_networkPathField->setPathText(m_editPath->toPlainText());
 
     updateAppFileInfo();
+
+    emitExactPathChanged();
+}
+
+void ProgGeneralPage::emitExactPathChanged()
+{
+    emit ctrl()->exactPathChanged(FileUtil::normalizePath(appFilePath()));
 }
 
 void ProgGeneralPage::onPathChecked()
 {
     appInfoCache()->lookupSignInfo(m_pathChecker->filePath());
 
+    const bool wasHidden = m_suspiciousFileField->isHidden();
+
     updateAppIconAndFileInfo();
+
+    // The buttons below are moved, when the row doesn't fit in the window's height
+    if (wasHidden != m_suspiciousFileField->isHidden()) {
+        m_clickGuard.start();
+    }
 
     // Not edited by the user meanwhile
     if (m_isStoredName && !m_editName->isModified()) {
@@ -1080,6 +1115,8 @@ void ProgGeneralPage::onWildcardSwitched()
     m_publisherField->setWildcard(isWildcard());
 
     updateWildcard();
+
+    emitExactPathChanged();
 }
 
 void ProgGeneralPage::onActionToggled(int id, bool checked)

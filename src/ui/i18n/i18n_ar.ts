@@ -160,10 +160,6 @@
         <translation>نسخ كمرشّح</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>البحث عن عنوان IP</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>محاكي المرشّح</translation>
     </message>
@@ -695,6 +691,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <source>Too many values</source>
         <translation>قيم كثيرة جداً</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>السطر %1، العمود %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Copy</source>
         <translation>نسخ</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>البحث عن عنوان IP</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ a path with spaces or symbols in quotes</source>
         <translation>يجب أن يكون النص سطرًا واحدًا من المرشّحات</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>لا يوجد حقل للمرشّح: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>استخدم بدلاً من ذلك: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>مسح</translation>
     </message>
@@ -2365,6 +2369,45 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Block LAN Traffic</source>
         <translation>احظر حركة مرور LAN</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>مثبّت</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>غير مثبّت</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>المرشّح</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>نمط المرشّح</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>حظر حركة المرور</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>مفعّل</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>معطّل</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>برنامج التشغيل</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>السيناريو</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com allows 45 requests per minute from an IP address.</source>
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>استعلام</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Unlock</source>
         <translation>فك القفل</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>مسح</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ and on another computer the key has to be entered again.</source>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>برنامج التشغيل: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>برنامج التشغيل غير مثبت</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>المرشّح معطل</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>لم يتم تحديث المنطقة &quot;%1&quot; أبدًا</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>لم يتم تحديث المنطقة &quot;%1&quot; منذ %2</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>البرامج ذات التنبيهات: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>لا توجد مشكلات</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>نظرة عامة</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ and on another computer the key has to be entered again.</source>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>اسأل مجددًا عندما يختلف ملف البرنامج عن الملف المحفوظ
 
 لا أثر له عندما يكون الخيار &quot;اسأل مجددًا عند تغيّر الملف&quot; مضبوطًا على &quot;أبدًا&quot;،
-ولا لبرنامج حرف الاستبدال ذي الناشر.
+ولا لبرنامج حرف الاستبدال ذي الناشر ولا لخدمة Windows.
 
 يُسمح بملف برنامج حرف الاستبدال الذي تتعذر قراءته، إلى أن يُقرأ مرة واحدة ويُحفظ.</translation>
     </message>
@@ -6247,6 +6342,61 @@ so Fort can see it separately from the other services</source>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>تعذر تغيير الوثوق بالناشرين: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>فحص الملفات</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>يمكن لـ Fort Firewall فحص ملفات البرامج: من وقّعها، وهل استُبدلت، وكم عدد محركات مكافحة الفيروسات التي تكتشفها.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>الناشرون الموثوقون في نافذة الناشرون، والباقي في الخيارات.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>الوثوق بملفات Windows</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>الوثوق ببرامج Microsoft الأخرى</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>يُسمح بالبرامج والخدمات الموقّعة من &quot;Microsoft Windows&quot; في أي نمط للمرشّح، بما فيها تحديثات Windows وبيانات القياس عن بُعد. وإلا فيُسأل عن الجديدة منها أو تُحظر كأي برنامج آخر.
+لا يشمل ذلك الأدوات التي يمكنها تشغيل تعليمات برمجية خارجية أو تنزيل الملفات، مثل PowerShell و curl. البرامج الموجودة بالفعل في قائمة البرامج تحتفظ بإجرائها.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>يُسمح بالطريقة نفسها بالبرامج الموقّعة من &quot;Microsoft Corporation&quot;، مثل Edge و Office و Visual Studio. يمكن لبعضها أيضًا تشغيل تعليمات برمجية خارجية، مثل وحدات ماكرو Office وإضافات Visual Studio Code.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>عند استبدال ملف برنامج مسموح به، يُسأل عن البرنامج مجددًا. لا يُسأل عن التحديث الموقّع من الناشر نفسه.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>يعرض عدد محركات مكافحة الفيروسات التي تكتشف ملف البرنامج. يتم إرسال SHA-256 للملف فقط، وليس الملف.
+لا يعتمد ذلك على الناشرين: تُعرض النتيجة فقط، ولا تسمح بالبرنامج ولا تحظره.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>البرامج المسموح بها بواسطة ناشر موثوق لا تعرض نافذة التنبيه، لذا لا يتم فحصها تلقائيًا.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>لا يتم فحص أي شيء بدون المفتاح: احصل عليه من حسابك في VirusTotal.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6740,6 +6890,30 @@ Packet loss: %2</source>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>ملف في المجلد %1</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>مخفي</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>عملية فرعية مشبوهة: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>مشبوه: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6794,6 +6968,13 @@ Packet loss: %2</source>
     <message>
         <source>Alert</source>
         <translation>تنبيه</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>قيمة غير صالحة</translation>
     </message>
 </context>
 <context>
@@ -7159,6 +7340,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>نمط المرشّح</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>نظرة عامة</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>السيناريو</translation>
     </message>
@@ -7210,44 +7395,8 @@ A path added as a Program of its own stays apart.</source>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>مفعّل</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>معطّل</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>المرشّح</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>برنامج التشغيل</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>مثبّت</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>غير مثبّت</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>نمط المرشّح</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>حظر حركة المرور</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>تأجيل التنبيهات</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>السيناريو</translation>
     </message>
     <message>
         <source>My IP</source>

@@ -160,10 +160,6 @@
         <translation>フィルターとしてコピー</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>IP 検索</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>フィルターシミュレーター</translation>
     </message>
@@ -695,6 +691,10 @@ IPv4 にも送信する IPv6 ソケットは IPv6 のみを使用し、インタ
         <source>Too many values</source>
         <translation>値が多すぎます</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>行 %1、列 %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ IPv4 にも送信する IPv6 ソケットは IPv6 のみを使用し、インタ
     <message>
         <source>Copy</source>
         <translation>コピー</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>IP 検索</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ a path with spaces or symbols in quotes</source>
         <translation>テキストは 1 行のフィルターである必要があります</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>フィルターに対応するフィールドがありません: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>代わりに使用: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>消去</translation>
     </message>
@@ -2365,6 +2369,45 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Block LAN Traffic</source>
         <translation>LANトラフィックをブロックする</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>インストール済み</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>インストールされていません</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>フィルター</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>フィルターモード</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>トラフィックのブロック</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>有効</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>無効</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>ドライバー</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>シナリオ</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com は 1 つの IP アドレスにつき毎分 45 件の要求を許可�
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>調べる</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Unlock</source>
         <translation>ロック解除</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>消去</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ and on another computer the key has to be entered again.</source>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>ドライバー: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>ドライバーがインストールされていません</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>フィルターが無効です</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>ゾーン「%1」は一度も更新されていません</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>ゾーン「%1」は %2 から更新されていません</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>警告のあるプログラム: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>問題はありません</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>概要</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ and on another computer the key has to be entered again.</source>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>プログラムのファイルが保存されたものと異なる場合に再確認します
 
 オプション「ファイルの変更時に再確認」が「しない」の場合、
-および発行元が設定されたワイルドカードのプログラムには効果がありません。
+発行元が設定されたワイルドカードのプログラム、および Windows サービスには効果がありません。
 
 ワイルドカードのプログラムの読み取れないファイルは、
 一度読み取られて保存されるまで許可されます。</translation>
@@ -6248,6 +6343,61 @@ Fort が他のサービスと区別して認識できるようにする</transla
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>発行元の信頼を変更できません: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>ファイルの確認</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall はプログラムのファイルを確認できます: 署名者、ファイルが置き換えられたかどうか、検出するウイルス対策エンジンの数。</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>信頼された発行元は発行元ウィンドウに、その他はオプションにあります。</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Windows のファイルを信頼する</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Microsoft のその他のプログラムを信頼する</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>「Microsoft Windows」が署名したプログラムとサービスは、Windows の更新とテレメトリも含め、どのフィルターモードでも許可されます。信頼しない場合、新しいものは他のプログラムと同様に確認またはブロックされます。
+PowerShell や curl など、他者のコードの実行やファイルのダウンロードができるツールは対象外です。プログラムの一覧に既にあるプログラムは、その操作を維持します。</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Edge、Office、Visual Studio など、「Microsoft Corporation」が署名したプログラムも同様に許可されます。Office のマクロや Visual Studio Code の拡張機能など、他者のコードを実行できるものもあります。</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>許可されたプログラムのファイルが置き換えられると、そのプログラムについて再確認します。同じ発行元が署名した更新は確認されません。</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>プログラムのファイルを検出するウイルス対策エンジンの数を表示します。ファイルの SHA-256 のみが送信され、ファイルは送信されません。
+発行元には依存しません: 結果は表示されるだけで、プログラムを許可もブロックもしません。</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>信頼された発行元によって許可されたプログラムは警告ウィンドウを表示しないため、自動的には確認されません。</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>キーがないと何も確認されません: お使いの VirusTotal アカウントで取得してください。</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6741,6 +6891,30 @@ Packet loss: %2</source>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>%1 フォルダー内のファイル</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>隠しファイル</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>疑わしい子プロセス: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>疑わしい: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6795,6 +6969,13 @@ Packet loss: %2</source>
     <message>
         <source>Alert</source>
         <translation>警告</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>不正な値</translation>
     </message>
 </context>
 <context>
@@ -7160,6 +7341,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>フィルターモード</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>概要</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>シナリオ</translation>
     </message>
@@ -7211,44 +7396,8 @@ A path added as a Program of its own stays apart.</source>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>有効</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>無効</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>フィルター</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>ドライバー</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>インストール済み</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>インストールされていません</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>フィルターモード</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>トラフィックのブロック</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>スヌーズ通知</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>シナリオ</translation>
     </message>
     <message>
         <source>My IP</source>

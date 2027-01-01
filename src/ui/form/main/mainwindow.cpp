@@ -53,6 +53,7 @@ inline constexpr DockWindow dockWindows[] = {
     { WindowScenarios, &IniUser::scenarioWindowGroup },
     { WindowPublishers, &IniUser::publisherWindowGroup },
     { WindowServices, &IniUser::serviceWindowGroup },
+    { WindowOverview, &IniUser::overviewWindowGroup },
     { WindowActivity, &IniUser::activityWindowGroup },
     { WindowConnections, &IniUser::connWindowGroup },
     { WindowConnHistory, &IniUser::connHistoryWindowGroup },
@@ -248,6 +249,20 @@ void MainWindow::removeDock(PanelDock *dock)
     updateHint();
 }
 
+void MainWindow::setFocusToDock(PanelDock *dock)
+{
+    // The last focused one in the dock
+    auto w = dock->focusWidget();
+    const bool focusable = w && w->isEnabled() && w->isVisibleTo(dock);
+
+    // The window itself is enough for its shortcuts and help
+    if (!focusable) {
+        w = dock->formWindow();
+    }
+
+    w->setFocus();
+}
+
 void MainWindow::resetDocksLayout()
 {
     const auto docks = this->docks();
@@ -375,20 +390,6 @@ bool MainWindow::switchDockTab(const QKeyEvent *event)
     return true;
 }
 
-void MainWindow::setFocusToDock(PanelDock *dock)
-{
-    // The last focused one in the dock
-    auto w = dock->focusWidget();
-    const bool focusable = w && w->isEnabled() && w->isVisibleTo(dock);
-
-    // The window itself is enough for its shortcuts and help
-    if (!focusable) {
-        w = dock->formWindow();
-    }
-
-    w->setFocus();
-}
-
 void MainWindow::restoreDocks()
 {
     if (!isVisible())
@@ -404,7 +405,13 @@ void MainWindow::restoreDocks()
 
     restoreDockedWindows(focuses);
 
-    m_dockHost->restoreState(iniUser().mainWindowDocksState(), DOCKS_STATE_VERSION);
+    const bool layoutRestored =
+            m_dockHost->restoreState(iniUser().mainWindowDocksState(), DOCKS_STATE_VERSION);
+
+    // Without a saved layout the last added dock is current
+    if (!layoutRestored) {
+        raiseFirstDock();
+    }
 
     for (PanelDock *dock : shownDocks) {
         dock->raise();
@@ -412,6 +419,14 @@ void MainWindow::restoreDocks()
 
     // The restoring hides the docks, moving the focus out of them
     setFocusToShown(focuses);
+}
+
+void MainWindow::raiseFirstDock()
+{
+    const auto docks = this->docks();
+    if (!docks.isEmpty()) {
+        docks.first()->raise();
+    }
 }
 
 void MainWindow::restoreDockedWindows(QList<QPointer<QWidget>> &focuses)

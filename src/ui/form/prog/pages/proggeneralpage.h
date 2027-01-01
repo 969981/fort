@@ -3,6 +3,7 @@
 
 #include <appinfo/appinfo.h>
 #include <conf/app.h>
+#include <form/controls/clickguard.h>
 
 #include "progbasepage.h"
 
@@ -18,6 +19,7 @@ class NetworkPathField;
 class PlainTextEdit;
 class PublisherField;
 class SpinCombo;
+class SuspiciousFileField;
 class VirusTotalField;
 
 class ProgGeneralPage : public ProgBasePage
@@ -32,6 +34,9 @@ public:
     void selectAction(App::Action action);
     void saveAction(App::Action action);
     void saveTimedAllow(int minutes);
+
+    // Not by a click at a button just moved under the cursor
+    bool canSaveByClick() const { return !m_clickGuard.isActive(); }
 
 public slots:
     bool validateFields() const override;
@@ -131,6 +136,7 @@ private:
     bool isPathValid() const;
 
     void onPathChanged();
+    void emitExactPathChanged();
     void onPathChecked();
     void onWildcardSwitched();
     void onActionToggled(int id, bool checked);
@@ -149,6 +155,9 @@ private:
 private:
     bool m_isStoredName = false; // filled before the file's check
 
+    // Since the buttons' moving by the file's late check
+    ClickGuard m_clickGuard;
+
     AppPathChecker *m_pathChecker = nullptr;
 
     QLabel *m_labelEditPath = nullptr;
@@ -161,6 +170,7 @@ private:
     VirusTotalField *m_virusTotalField = nullptr;
     QLabel *m_labelFileChange = nullptr;
     FileChangeField *m_fileChangeField = nullptr;
+    SuspiciousFileField *m_suspiciousFileField = nullptr;
     QLabel *m_labelEditName = nullptr;
     LineEdit *m_editName = nullptr;
     QToolButton *m_btGetName = nullptr;

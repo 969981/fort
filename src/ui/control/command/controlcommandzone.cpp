@@ -10,6 +10,7 @@
 #include <util/json/jsonfilter.h>
 
 #include "controlcommandutil.h"
+#include "controlobjectutil.h"
 
 using namespace Fort;
 
@@ -76,8 +77,8 @@ bool fillZoneSource(ProcessCommandResult &r, Zone &zone, const QString &sourceCo
     const ZoneSourceWrapper zoneSource(zoneListModel()->zoneSourceByCode(sourceCode));
 
     if (zoneSource.code() != sourceCode) {
-        r.errorMessage = ControlCommandUtil::invalidValueText("source", sourceCode);
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                ControlCommandUtil::invalidValueText("source", sourceCode));
     }
 
     zone.sourceCode = sourceCode;
@@ -88,8 +89,8 @@ bool fillZoneSource(ProcessCommandResult &r, Zone &zone, const QString &sourceCo
 bool fillZoneJsonFilter(ProcessCommandResult &r, Zone &zone, const QString &jsonFilter)
 {
     if (!JsonFilter().parse(jsonFilter)) {
-        r.errorMessage = ControlCommandUtil::invalidValueText("jsonFilter", jsonFilter);
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                ControlCommandUtil::invalidValueText("jsonFilter", jsonFilter));
     }
 
     zone.jsonFilter = jsonFilter;
@@ -101,7 +102,7 @@ bool fillZoneFields(ProcessCommandResult &r, Zone &zone, const QVariantList &arg
 {
     QVariantMap fields = zoneFields(zone);
 
-    if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r.errorMessage))
+    if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r))
         return false;
 
     if (!fillZoneSource(r, zone, fields["source"].toString()))
@@ -123,19 +124,18 @@ bool addZone(ProcessCommandResult &r, const QVariantList &args)
     zone.textInline = args.value(2).toString();
 
     if (zone.zoneName.isEmpty()) {
-        r.errorMessage = "<zone-name> is empty";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, "<zone-name> is empty");
     }
 
     if (!fillZoneFields(r, zone, args, 3))
         return false;
 
-    if (!confZoneManager()->addOrUpdateZone(zone))
-        return false;
+    if (!confZoneManager()->addOrUpdateZone(zone)) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot save the Zone");
+    }
 
-    r.errorMessage = QString::number(zone.zoneId);
-
-    return true;
+    return ControlCommandUtil::setIdResult(r, zone.zoneId);
 }
 
 qint64 timeSecs(const QDateTime &time)
@@ -166,23 +166,19 @@ QVariantMap zoneObject(const Zone &zone, bool isJson)
 
 bool loadZoneByArg(ProcessCommandResult &r, Zone &zone, const QVariantList &args)
 {
-    if (!confZoneManager()->loadZoneById(zone, args.value(1).toInt())) {
-        ControlCommandUtil::setErrorResult(r, "Zone not found");
-        return false;
-    }
-
-    return true;
+    return ControlObjectUtil::loadObject(
+            ControlObjectUtil::ObjectZone, args.value(1).toString(),
+            [&](int id) { return confZoneManager()->loadZoneById(zone, id); }, r);
 }
 
 bool getZoneFields(ProcessCommandResult &r, const QVariantList &args)
 {
     Zone zone;
 
-    if (loadZoneByArg(r, zone, args)) {
-        ControlCommandUtil::setObjectResult(r, zoneObject(zone, r.isJson));
-    }
+    if (!loadZoneByArg(r, zone, args))
+        return false;
 
-    return true;
+    return ControlCommandUtil::setObjectResult(r, zoneObject(zone, r.isJson));
 }
 
 bool getZoneText(ProcessCommandResult &r, const QVariantList &args)
@@ -190,12 +186,12 @@ bool getZoneText(ProcessCommandResult &r, const QVariantList &args)
     Zone zone;
 
     if (!loadZoneByArg(r, zone, args))
-        return true;
+        return false;
 
     // The client writes the text to the file
     if (!taskManager()->taskInfoZoneDownloader()->loadZoneText(zone, r.errorMessage)) {
-        r.errorMessage = "The Zone's addresses aren't loaded";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorFailed, "The Zone's addresses aren't loaded");
     }
 
     return true;
@@ -213,9 +209,10 @@ bool deleteZone(ProcessCommandResult &r, const QVariantList &args)
     Zone zone;
 
     if (!loadZoneByArg(r, zone, args))
-        return true;
+        return false;
 
-    return confZoneManager()->deleteZone(zone.zoneId);
+    return ControlCommandUtil::checkActionResult(
+            r, confZoneManager()->deleteZone(zone.zoneId), "Cannot delete the Zone");
 }
 
 bool processCommandZoneAction(
@@ -245,17 +242,24 @@ bool processCommandZoneAction(
 
 }
 
+ControlCommandHelp ControlCommandZone::help() const
+{
+    return {
+        .summary = "Manage the Zones: the address lists",
+        .usages = { "zone list", "zone update",
+                "zone add <zone-name> <file-path> [<key>=<value>...]", "zone del|get <zone>",
+                "zone get-text <zone> <file-path>" },
+        .notes = { "<zone>: its id or unique name", "<file-path> of add: - is the standard input",
+                "<key>: source, enabled, customUrl, url, formData, jsonFilter" },
+    };
+}
+
 bool ControlCommandZone::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
     const ZoneAction zoneAction = validZoneAction(args);
 
     if (zoneAction == ZoneActionInvalid) {
-        r.errorMessage = "Usage: zone update"
-                         " | zone add <zone-name> <file-path> [<key>=<value>...]"
-                         " | zone del|get <zone-id>"
-                         " | zone get-text <zone-id> <file-path>"
-                         " | zone list";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;
@@ -278,13 +282,6 @@ bool ControlCommandZone::isReadOnly(const QVariantList &args) const
     default:
         return false;
     }
-}
-
-bool ControlCommandZone::supportsJson(const QVariantList &args) const
-{
-    const ZoneAction zoneAction = zoneActionByText(args.value(0).toString());
-
-    return zoneAction == ZoneActionGet || zoneAction == ZoneActionList;
 }
 
 ControlCommandBase::ClientFileArg ControlCommandZone::clientFileArg(const QVariantList &args) const

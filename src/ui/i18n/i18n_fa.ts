@@ -160,10 +160,6 @@
         <translation>کپی به‌عنوان فیلتر</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>جستجوی IP</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>شبیه‌ساز فیلتر</translation>
     </message>
@@ -695,6 +691,10 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
         <source>Too many values</source>
         <translation>تعداد مقادیر بیش از حد است</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>خط %1، ستون %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ When off, the programs&apos; UDP connections to the Internet are blocked.</sourc
     <message>
         <source>Copy</source>
         <translation>کپی</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>جستجوی IP</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ a path with spaces or symbols in quotes</source>
         <translation>متن باید یک خط از فیلترها باشد</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>فیلدی برای این فیلتر وجود ندارد: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>به‌جای آن استفاده کنید: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>پاک کردن</translation>
     </message>
@@ -2365,6 +2369,45 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Block LAN Traffic</source>
         <translation>مسدود کردن ترافیک شبکه محلی</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>نصب شده</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>نصب نشده</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>فیلتر</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>حالت فیلتر</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>مسدودسازی ترافیک</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>فعال</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>غیرفعال</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>درایور</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>سناریو</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com از هر آدرس IP تا 45 درخواست در دقیقه را م�
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>جستجو</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Unlock</source>
         <translation>باز کردن قفل</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>پاک کردن</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ and on another computer the key has to be entered again.</source>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>درایور: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>درایور نصب نشده است</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>فیلتر غیرفعال است</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>منطقه «%1» هرگز به‌روز نشده است</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>منطقه «%1» از %2 به‌روز نشده است</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>برنامه‌های دارای هشدار: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>مشکلی وجود ندارد</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>نمای کلی</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ and on another computer the key has to be entered again.</source>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>پرسش دوباره، وقتی فایل برنامه با فایل ذخیره‌شده متفاوت است
 
 وقتی گزینه «پرسش دوباره هنگام تغییر فایل» روی «هرگز» باشد،
-و برای برنامه الگوی عام دارای ناشر، اثری ندارد.
+و برای برنامه الگوی عام دارای ناشر و سرویس ویندوز، اثری ندارد.
 
 فایل برنامه الگوی عام که قابل خواندن نیست مجاز است، تا زمانی که یک بار خوانده و ذخیره شود.</translation>
     </message>
@@ -6247,6 +6342,61 @@ so Fort can see it separately from the other services</source>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>امکان تغییر اعتماد به ناشران نیست: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>بررسی فایل‌ها</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall می‌تواند فایل‌های برنامه‌ها را بررسی کند: چه کسی آن‌ها را امضا کرده، آیا جایگزین شده‌اند و چند موتور ضدویروس آن‌ها را شناسایی می‌کنند.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>ناشران مورد اعتماد در پنجره ناشران و بقیه در تنظیمات هستند.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>اعتماد به فایل‌های Windows</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>اعتماد به دیگر برنامه‌های Microsoft</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>برنامه‌ها و سرویس‌های امضاشده توسط «Microsoft Windows» در هر حالت فیلتری مجاز هستند، از جمله به‌روزرسانی‌ها و تله‌متری Windows. در غیر این صورت، مانند هر برنامه دیگری درباره موارد جدید پرسیده می‌شود یا مسدود می‌شوند.
+ابزارهایی که می‌توانند کد دیگران را اجرا یا فایل بارگیری کنند، مانند PowerShell و curl، شامل نمی‌شوند. برنامه‌هایی که از قبل در فهرست برنامه‌ها هستند اقدام خود را حفظ می‌کنند.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>برنامه‌های امضاشده توسط «Microsoft Corporation»، مانند Edge، Office و Visual Studio، به همین ترتیب مجاز هستند. برخی از آن‌ها نیز می‌توانند کد دیگران را اجرا کنند، مانند ماکروهای Office و افزونه‌های Visual Studio Code.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>وقتی فایل یک برنامه مجاز جایگزین شود، دوباره درباره برنامه پرسیده می‌شود. درباره به‌روزرسانی امضاشده توسط همان ناشر پرسیده نمی‌شود.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>نشان می‌دهد چند موتور ضدویروس فایل برنامه را شناسایی می‌کنند. فقط SHA-256 فایل ارسال می‌شود، نه خود فایل.
+به ناشران وابسته نیست: نتیجه فقط نمایش داده می‌شود و برنامه را نه مجاز و نه مسدود می‌کند.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>برنامه‌هایی که از طریق ناشر مورد اعتماد مجاز می‌شوند پنجره هشدار را نشان نمی‌دهند، بنابراین به‌طور خودکار بررسی نمی‌شوند.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>بدون کلید چیزی بررسی نمی‌شود: آن را از حساب VirusTotal خود دریافت کنید.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6740,6 +6890,30 @@ Packet loss: %2</source>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>فایل در پوشه %1</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>پنهان</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>فرایند فرزند مشکوک: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>مشکوک: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6794,6 +6968,13 @@ Packet loss: %2</source>
     <message>
         <source>Alert</source>
         <translation>هشدار</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>مقدار نادرست</translation>
     </message>
 </context>
 <context>
@@ -7159,6 +7340,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>حالت فیلتر</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>نمای کلی</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>سناریو</translation>
     </message>
@@ -7210,44 +7395,8 @@ A path added as a Program of its own stays apart.</source>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>فعال</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>غیرفعال</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>فیلتر</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>درایور</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>نصب شده</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>نصب نشده</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>حالت فیلتر</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>مسدودسازی ترافیک</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>تعویق هشدارها</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>سناریو</translation>
     </message>
     <message>
         <source>My IP</source>

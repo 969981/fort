@@ -76,8 +76,8 @@ ConnRow pendingConnRow(const QVariantList &args)
 bool checkPendingConnFound(ProcessCommandResult &r, const ConnRow &connRow)
 {
     if (connRow.connId == 0) {
-        ControlCommandUtil::setErrorResult(r, "Pending connection not found");
-        return false;
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorNotFound,
+                "Pending connection not found", "List them: pending list");
     }
 
     return true;
@@ -87,35 +87,38 @@ bool decidePendingConn(ProcessCommandResult &r, const QVariantList &args)
 {
     const ConnRow connRow = pendingConnRow(args);
     if (!checkPendingConnFound(r, connRow))
-        return true;
+        return false;
 
     const auto decision =
             PendingConnManager::ConnDecision(decisionNames().indexOf(args.value(0).toString()));
 
     // The inbound one's flow id is changed by its re-injection
     if (decision == PendingConnManager::ConnAllow && connRow.inbound) {
-        r.errorMessage = "The inbound connection can't be allowed once";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, "The inbound connection can't be allowed once");
     }
 
-    return pendingConnManager()->decideConn(connRow.connId, decision);
+    return ControlCommandUtil::checkActionResult(r,
+            pendingConnManager()->decideConn(connRow.connId, decision),
+            "Cannot decide the connection");
 }
 
 bool allowPendingConnProcess(ProcessCommandResult &r, const QVariantList &args)
 {
     const ConnRow connRow = pendingConnRow(args);
     if (!checkPendingConnFound(r, connRow))
-        return true;
+        return false;
 
     // 0 - till the process's exit
     bool ok = true;
     const quint32 seconds = (args.size() > 2) ? args[2].toUInt(&ok) : 0;
     if (!ok) {
-        r.errorMessage = "Invalid <seconds>: " + args[2].toString();
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, "Invalid <seconds>: " + args[2].toString());
     }
 
-    return pendingConnManager()->allowProcess(connRow.pid, seconds);
+    return ControlCommandUtil::checkActionResult(r,
+            pendingConnManager()->allowProcess(connRow.pid, seconds), "Cannot allow the process");
 }
 
 bool processPendingAction(
@@ -133,16 +136,23 @@ bool processPendingAction(
 
 }
 
+ControlCommandHelp ControlCommandPending::help() const
+{
+    return {
+        .summary = "List and decide the paused connections of Ask to Connect",
+        .usages = { "pending list [<app-path>]", "pending allow|block|continue <conn-id>",
+                "pending allow-proc <conn-id> [<seconds>]" },
+        .notes = { "<seconds>: 0 is till the process's exit" },
+    };
+}
+
 bool ControlCommandPending::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
 {
     const PendingAction pendingAction = pendingActionByText(args.value(0).toString());
 
     if (pendingAction == PendingActionInvalid
             || args.size() < pendingActionArgsCount(pendingAction)) {
-        r.errorMessage = "Usage: pending list [<app-path>]"
-                         " | pending allow|block|continue <conn-id>"
-                         " | pending allow-proc <conn-id> [<seconds>]";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;
@@ -159,9 +169,4 @@ bool ControlCommandPending::processCommand(
 bool ControlCommandPending::isReadOnly(const QVariantList &args) const
 {
     return pendingActionByText(args.value(0).toString()) == PendingActionList;
-}
-
-bool ControlCommandPending::supportsJson(const QVariantList &args) const
-{
-    return isReadOnly(args);
 }

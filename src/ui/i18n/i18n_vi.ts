@@ -160,10 +160,6 @@
         <translation>Sao chép thành bộ lọc</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>Tra cứu IP</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>Trình mô phỏng bộ lọc</translation>
     </message>
@@ -695,6 +691,10 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
         <source>Too many values</source>
         <translation>Quá nhiều giá trị</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>Dòng %1, cột %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ Khi tắt, các kết nối UDP của các chương trình tới Internet bị c
     <message>
         <source>Copy</source>
         <translation>Sao chép</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>Tra cứu IP</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ a path with spaces or symbols in quotes</source>
         <translation>Văn bản phải là một dòng bộ lọc</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>Không có trường cho bộ lọc: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>Thay vào đó hãy dùng: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Xóa</translation>
     </message>
@@ -2365,6 +2369,45 @@ Khi không có Dịch vụ, nó được lọc như kết nối của các chư�
     <message>
         <source>Block LAN Traffic</source>
         <translation>Chặn lưu lượng LAN</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>Đã cài đặt</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>Chưa cài đặt</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Bộ lọc</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>Chế độ lọc</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>Chặn lưu lượng</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Đã bật</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Đã tắt</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>Trình điều khiển</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>Kịch bản</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com cho phép 45 yêu cầu mỗi phút từ một địa chỉ IP.</tran
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>Tra cứu</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Hoặc chuyển một cửa sổ vào đây bằng mục &quot;Gắn vào Fort c
     <message>
         <source>Unlock</source>
         <translation>Mở khóa</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>Xóa</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ và trên máy tính khác phải nhập lại khóa.</translation>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>Trình điều khiển: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>Trình điều khiển chưa được cài đặt</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>Bộ lọc đã tắt</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>Vùng &quot;%1&quot; chưa từng được cập nhật</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>Vùng &quot;%1&quot; chưa được cập nhật kể từ %2</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>Chương trình có cảnh báo: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>Không có vấn đề</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Tổng quan</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ và trên máy tính khác phải nhập lại khóa.</translation>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>Hỏi lại khi tệp của một Chương trình khác với tệp đã lưu
 
 Không có tác dụng khi tùy chọn &quot;Hỏi lại khi tệp thay đổi&quot; là &quot;Không bao giờ&quot;,
-và đối với chương trình ký tự đại diện có nhà phát hành.
+đối với chương trình ký tự đại diện có nhà phát hành và đối với dịch vụ Windows.
 
 Tệp không đọc được của chương trình ký tự đại diện được cho phép,
 cho đến khi tệp được đọc một lần và lưu lại.</translation>
@@ -6248,6 +6343,61 @@ so Fort can see it separately from the other services</source>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>Không thể thay đổi sự tin cậy đối với các nhà phát hành: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>Kiểm tra tệp</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall có thể kiểm tra tệp của các chương trình: ai đã ký, tệp có bị thay thế không và có bao nhiêu công cụ diệt virus phát hiện chúng.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>Các nhà phát hành tin cậy nằm trong cửa sổ Nhà phát hành, phần còn lại nằm trong Tùy chọn.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Tin cậy các tệp của Windows</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Tin cậy các chương trình khác của Microsoft</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>Các chương trình và dịch vụ do &quot;Microsoft Windows&quot; ký được cho phép trong mọi Chế độ lọc, kể cả các bản cập nhật và dữ liệu đo từ xa của Windows. Nếu không, những chương trình mới sẽ bị hỏi hoặc bị chặn như mọi chương trình khác.
+Không bao gồm các công cụ có thể chạy mã của bên khác hoặc tải tệp xuống, ví dụ PowerShell và curl. Các chương trình đã có trong danh sách Chương trình giữ nguyên hành động của chúng.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Các chương trình do &quot;Microsoft Corporation&quot; ký, ví dụ Edge, Office và Visual Studio, cũng được cho phép như vậy. Một số trong đó cũng có thể chạy mã của bên khác, ví dụ macro của Office và tiện ích mở rộng của Visual Studio Code.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>Khi tệp của một chương trình được cho phép bị thay thế, chương trình đó sẽ bị hỏi lại. Bản cập nhật do cùng nhà phát hành ký thì không bị hỏi.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>Hiển thị có bao nhiêu công cụ diệt virus phát hiện tệp của chương trình. Chỉ gửi SHA-256 của tệp, không gửi tệp.
+Việc này không phụ thuộc vào các nhà phát hành: kết quả chỉ được hiển thị, không cho phép cũng không chặn chương trình.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>Các chương trình được cho phép theo nhà phát hành tin cậy không hiển thị cửa sổ cảnh báo, nên không được kiểm tra tự động.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>Không có khóa thì không có gì được kiểm tra: hãy lấy khóa trong tài khoản VirusTotal của bạn.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6741,6 +6891,30 @@ Mất gói tin: %2</translation>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>tệp trong thư mục %1</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>ẩn</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>Tiến trình con đáng ngờ: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>Đáng ngờ: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6795,6 +6969,13 @@ Mất gói tin: %2</translation>
     <message>
         <source>Alert</source>
         <translation>Cảnh báo</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>Giá trị sai</translation>
     </message>
 </context>
 <context>
@@ -7160,6 +7341,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>Chế độ lọc</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>Tổng quan</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>Kịch bản</translation>
     </message>
@@ -7211,44 +7396,8 @@ A path added as a Program of its own stays apart.</source>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>Đã bật</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Đã tắt</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Bộ lọc</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>Trình điều khiển</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>Đã cài đặt</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>Chưa cài đặt</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>Chế độ lọc</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>Chặn lưu lượng</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>Tạm hoãn cảnh báo</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>Kịch bản</translation>
     </message>
     <message>
         <source>My IP</source>

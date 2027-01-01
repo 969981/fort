@@ -13,6 +13,7 @@
 #include <form/main/mainwindow.h>
 #include <form/main/paneldock.h>
 #include <form/opt/optionswindow.h>
+#include <form/overview/overviewwindow.h>
 #include <form/prog/programalertwindow.h>
 #include <form/prog/programswindow.h>
 #include <form/proxy/proxieswindow.h>
@@ -78,6 +79,7 @@ static const createWindow_func createWindow_funcList[] = {
     &createWindow<BindsWindow>,
     &createWindow<ScenariosWindow>,
     &createWindow<PublishersWindow>,
+    &createWindow<OverviewWindow>,
 };
 
 static_assert(sizeof(createWindow_funcList) / sizeof(createWindow_funcList[0]) == WindowCount,
@@ -298,14 +300,21 @@ bool FormPointer::showDocked(bool activate, bool expose)
     if (!windowManager->showWindowByCode(WindowMain, activate, expose))
         return false;
 
+    auto mainWindow = windowManager->mainWindow();
+
     if (!m_dock) {
-        m_dock = windowManager->mainWindow()->addDock(window());
+        m_dock = mainWindow->addDock(window());
     }
 
     m_dock->show();
     m_dock->raise();
 
     window()->showWindow(activate);
+
+    // Not every window sets its focus on showing: it would stay in the hidden tab's window
+    if (mainWindow->currentDock() != m_dock) {
+        mainWindow->setFocusToDock(m_dock);
+    }
 
     return true;
 }

@@ -80,6 +80,11 @@ QString systemWindowsPath()
     return QString::fromWCharArray(buf, int(len));
 }
 
+QString systemDrive()
+{
+    return systemWindowsPath().left(2);
+}
+
 bool isDriveFilePath(const QString &path)
 {
     return path.size() > 1 && path[0].isLetter() && path[1] == ':';
@@ -399,6 +404,11 @@ bool pathExists(const QString &path)
 bool fileExists(const QString &filePath)
 {
     return QFileInfo::exists(filePath);
+}
+
+bool isFileHidden(const QString &filePath)
+{
+    return QFileInfo(filePath).isHidden();
 }
 
 qint64 fileSize(const QString &filePath)

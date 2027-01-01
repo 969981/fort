@@ -160,10 +160,6 @@
         <translation>Копировать как фильтр</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>Поиск IP</translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>Симулятор фильтра</translation>
     </message>
@@ -695,6 +691,10 @@ IPv6-сокет, из которого отправляют и на IPv4, раб
         <source>Too many values</source>
         <translation>Слишком много значений</translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>Строка %1, столбец %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ IPv6-сокет, из которого отправляют и на IPv4, раб
     <message>
         <source>Copy</source>
         <translation>Копировать</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>Поиск IP</translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ a path with spaces or symbols in quotes</source>
         <translation>Текст должен быть одной строкой фильтров</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>Нет поля для фильтра: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>Используйте вместо него: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Очистить</translation>
     </message>
@@ -2365,6 +2369,45 @@ Without the Service it&apos;s filtered as the other programs&apos; ones.</source
     <message>
         <source>Block LAN Traffic</source>
         <translation>Блокировать LAN-трафик</translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>Установлен</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>Не установлен</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Фильтр</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>Режим фильтра</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>Блокировка трафика</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Включено</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Отключено</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>Драйвер</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>Сценарий</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com допускает 45 запросов в минуту с одног�
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>Поиск</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Or move a window here by its menu&apos;s &quot;Dock to My Fort&quot; item.</sour
     <message>
         <source>Unlock</source>
         <translation>Разблокировать</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>Очистить</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ and on another computer the key has to be entered again.</source>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>Драйвер: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>Драйвер не установлен</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>Фильтр отключён</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>Зона &quot;%1&quot; ни разу не обновлялась</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>Зона &quot;%1&quot; не обновлялась с %2</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>Программы с оповещениями: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>Проблем нет</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Обзор</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ and on another computer the key has to be entered again.</source>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>Спрашивать снова, когда файл Программы отличается от сохранённого
 
 Не действует, если в настройке &quot;Спрашивать снова при изменении файла&quot; выбрано &quot;Никогда&quot;,
-и для программы-маски с издателем.
+для программы-маски с издателем и для службы Windows.
 
 Файл программы-маски, который не удаётся прочитать, пропускается,
 пока не будет один раз прочитан и сохранён.</translation>
@@ -6248,6 +6343,61 @@ so Fort can see it separately from the other services</source>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>Не удалось изменить доверие к издателям: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>Проверка файлов</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall может проверять файлы программ: кто их подписал, не подменены ли они и сколько антивирусных движков обнаруживают в них угрозу.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>Доверенные издатели находятся в окне &quot;Издатели&quot;, остальное — в Опциях.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Доверять файлам Windows</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Доверять другим программам Microsoft</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>Программы и службы с подписью &quot;Microsoft Windows&quot; разрешены в любом режиме фильтра, в том числе обновления и телеметрия Windows. Иначе по новым задаётся вопрос или они блокируются, как любая другая программа.
+Это не касается инструментов, которые могут выполнять чужой код или загружать файлы, например PowerShell и curl. Программы, которые уже есть в списке Программ, сохраняют своё действие.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Программы с подписью &quot;Microsoft Corporation&quot;, например Edge, Office и Visual Studio, разрешаются так же. Некоторые из них тоже могут выполнять чужой код, например макросы Office и расширения Visual Studio Code.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>Если файл разрешённой программы подменён, по ней снова задаётся вопрос. По обновлению с подписью того же издателя вопрос не задаётся.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>Показывает, сколько антивирусных движков обнаруживают угрозу в файле программы. Отправляется только SHA-256 файла, а не сам файл.
+Это не зависит от издателей: результат только показывается, он не разрешает и не блокирует программу.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>Программы, разрешённые по доверенному издателю, не вызывают окно оповещения, поэтому автоматически не проверяются.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>Без ключа ничего не проверяется: получите его в своей учётной записи VirusTotal.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6741,6 +6891,30 @@ Packet loss: %2</source>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>файл в папке %1</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>скрытый</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>Подозрительный дочерний процесс: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>Подозрительно: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6795,6 +6969,13 @@ Packet loss: %2</source>
     <message>
         <source>Alert</source>
         <translation>Оповещение</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>Некорректное значение</translation>
     </message>
 </context>
 <context>
@@ -7160,6 +7341,10 @@ A path added as a Program of its own stays apart.</source>
         <translation>Режим фильтра</translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>Обзор</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>Сценарий</translation>
     </message>
@@ -7211,44 +7396,8 @@ A path added as a Program of its own stays apart.</source>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>Включено</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Отключено</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Фильтр</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>Драйвер</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>Установлен</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>Не установлен</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>Режим фильтра</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>Блокировка трафика</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>Отложить оповещения</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>Сценарий</translation>
     </message>
     <message>
         <source>My IP</source>

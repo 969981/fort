@@ -4,9 +4,12 @@
 #include <QCoreApplication>
 #include <QFileInfo>
 
+#include <algorithm>
+
 #include <fort_version.h>
 
 #include <conf/firewallconf.h>
+#include <control/control.h>
 #include <form/dialog/dialogutil.h>
 #include <manager/envmanager.h>
 #include <qtcompat.h>
@@ -68,6 +71,15 @@ void addInstallOptions(QCommandLineParser &parser)
             "component" });
 
     parser.addOption({ "s", "Stop the service (by the installer). Must be the first argument." });
+}
+
+// The argument is the option itself: "-h", "--help"
+bool isOptionArg(const QString &arg, const QCommandLineOption &option)
+{
+    const QStringList names = option.names();
+
+    return std::any_of(names.begin(), names.end(),
+            [&](const QString &name) { return arg == (name.size() > 1 ? "--" : "-") + name; });
 }
 
 void showHelp(QCommandLineParser &parser)
@@ -292,6 +304,29 @@ void FortSettings::initialize(EnvManager *envManager)
     setupIni(profilePath() + APP_BASE + ".ini");
 }
 
+void FortSettings::parseArguments(
+        QCommandLineParser &parser, const QStringList &args, const QCommandLineOption &helpOption)
+{
+    const bool ok = parser.parse(args);
+
+    const bool isHelp = ok && parser.isSet(helpOption);
+
+    const bool isStopped = !ok || isHelp;
+
+    // The control command's caller reads its output, not a message box
+    if (isStopped && parser.isSet("control")) {
+        m_argumentsError = parser.errorText();
+        return;
+    }
+
+    // Errors, the version and "--help-all" are processed by the parser
+    if (isHelp) {
+        showHelp(parser);
+    }
+
+    parser.process(args);
+}
+
 void FortSettings::processProfileOption(
         const QCommandLineParser &parser, const QCommandLineOption &profileOption)
 {
@@ -340,8 +375,8 @@ void FortSettings::processOutputOption(
 void FortSettings::processJsonOption(
         const QCommandLineParser &parser, const QCommandLineOption &jsonOption)
 {
-    // JSON Output
-    if (parser.isSet(jsonOption)) {
+    // JSON Output, of the error too when the option is placed before the command
+    if (parser.isSet(jsonOption) || parser.value("control") == "--json") {
         m_isJson = true;
     }
 }
@@ -404,7 +439,23 @@ void FortSettings::processControlOption(
         const QCommandLineParser &parser, const QCommandLineOption &controlOption)
 {
     // Control command
+    m_hasControlCommand = parser.isSet(controlOption);
     m_controlCommand = parser.value(controlOption);
+}
+
+void FortSettings::processControlHelpOption(
+        const QCommandLineParser &parser, const QCommandLineOption &helpOption)
+{
+    // "-c -h [<command>]"
+    if (isOptionArg(m_controlCommand, helpOption)) {
+        m_controlCommand = Control::helpCommandName;
+    }
+
+    // "-c <command> -h"
+    if (m_controlCommand != Control::helpCommandName && parser.isSet(helpOption)) {
+        m_args = QStringList { m_controlCommand };
+        m_controlCommand = Control::helpCommandName;
+    }
 }
 
 void FortSettings::processOtherOptions(const QCommandLineParser &parser)
@@ -478,12 +529,7 @@ void FortSettings::processArguments(const QStringList &args)
     parser.addVersionOption();
     const QCommandLineOption helpOption = parser.addHelpOption();
 
-    // Errors, the version and "--help-all" are processed by the parser
-    if (parser.parse(args) && parser.isSet(helpOption)) {
-        showHelp(parser);
-    }
-
-    parser.process(args);
+    parseArguments(parser, args, helpOption);
 
     processProfileOption(parser, profileOption);
     processStatOption(parser, statOption);
@@ -500,6 +546,10 @@ void FortSettings::processArguments(const QStringList &args)
     processServiceOption(parser, serviceOption);
     processControlOption(parser, controlOption);
     processOtherOptions(parser);
+
+    if (hasControlCommand()) {
+        processControlHelpOption(parser, helpOption);
+    }
 }
 
 void FortSettings::setupPaths(EnvManager *envManager)

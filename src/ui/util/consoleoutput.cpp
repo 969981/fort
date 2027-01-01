@@ -19,15 +19,33 @@ BOOL WINAPI consoleCtrlHandler(DWORD /*ctrlType*/)
 
 ConsoleOutput::ConsoleOutput(const QString &filePath) : m_file(filePath)
 {
-    setupStdHandles();
-    setupOutputType();
+    if (openFile())
+        return;
 
-    openOutput();
+    setupStdHandles();
+    openStdOutput();
+}
+
+bool ConsoleOutput::openFile()
+{
+    if (m_file.fileName().isEmpty())
+        return false;
+
+    if (!m_file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+
+    m_outputType = OUT_FILE;
+
+    return true;
 }
 
 void ConsoleOutput::setupStdHandles()
 {
     const HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    // Windows 7 gives the caller's console handle, unusable before the console's attaching
+    if (GetFileType(handle) == FILE_TYPE_UNKNOWN)
+        return;
 
     DWORD mode;
     if (!GetConsoleMode(handle, &mode)) {
@@ -35,28 +53,14 @@ void ConsoleOutput::setupStdHandles()
     }
 }
 
-void ConsoleOutput::setupOutputType()
+void ConsoleOutput::openStdOutput()
 {
-    const QString fileName = m_file.fileName().toLower();
-
-    if (fileName.isEmpty()) {
-        m_outputType = (m_hStdOut != 0) ? OUT_STDOUT : OUT_CONSOLE;
-    } else {
-        m_outputType = OUT_FILE;
-    }
-}
-
-bool ConsoleOutput::openOutput()
-{
-    if (m_outputType == OUT_FILE) {
-        return m_file.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    if (m_hStdOut != 0) {
+        m_outputType = OUT_STDOUT;
+        return;
     }
 
-    if (m_outputType == OUT_CONSOLE) {
-        return attachConsole();
-    }
-
-    return true;
+    attachConsole();
 }
 
 void ConsoleOutput::write(const QString &line)
@@ -130,10 +134,16 @@ bool ConsoleOutput::showConsole(bool visible)
 
 void ConsoleOutput::writeToConsole(const QString &line)
 {
-    const HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
+    // Windows 7 doesn't set the standard handles on attaching, when they are given by the caller
+    const HANDLE handle = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
+            FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (handle == INVALID_HANDLE_VALUE)
+        return;
 
     DWORD nw;
     WriteConsoleW(handle, line.utf16(), line.size(), &nw, nullptr);
+
+    CloseHandle(handle);
 }
 
 void ConsoleOutput::writeToStdOut(const QString &line)

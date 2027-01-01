@@ -2,8 +2,10 @@ include(../Common/Common.pri)
 
 HEADERS += \
     testconfwalkers.h \
+    testrpcclient.h \
     tst_appinfomanager.h \
     tst_appsignutil.h \
+    tst_apptranslator.h \
     tst_autoupdate.h \
     tst_bitutil.h \
     tst_confutil.h \
@@ -17,20 +19,26 @@ HEADERS += \
     tst_connlistmodel.h \
     tst_consoleinput.h \
     tst_controlcommandutil.h \
+    tst_controlhelputil.h \
+    tst_controlmanager.h \
+    tst_controlruletextutil.h \
     tst_controlworker.h \
     tst_controlworkerrequest.h \
     tst_countrytable.h \
     tst_cryptutil.h \
     tst_dateutil.h \
+    tst_dnsmanagerrpc.h \
     tst_expiringhash.h \
     tst_filesecurityutil.h \
     tst_fileutil.h \
     tst_filterline.h \
     tst_formatutil.h \
+    tst_fortsettings.h \
     tst_groupfilter.h \
     tst_idspackutil.h \
     tst_ioccontainer.h \
     tst_jsonfilter.h \
+    tst_lookupservice.h \
     tst_netadapter.h \
     tst_netdownloader.h \
     tst_netutil.h \

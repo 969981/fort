@@ -4,6 +4,8 @@
 #include <conf/firewallconf.h>
 #include <fortglobal.h>
 
+#include "controlcommandutil.h"
+
 using namespace Fort;
 
 namespace {
@@ -35,11 +37,7 @@ bool reportCommandFilter(ProcessCommandResult &r, const FirewallConf &conf)
 
     const FilterAction filterAction = filterEnabled ? FilterActionOn : FilterActionOff;
 
-    r.commandResult = Control::CommandResult(Control::CommandResultBase + filterAction);
-
-    r.errorMessage = filterEnabled ? "on" : "off";
-
-    return true;
+    return ControlCommandUtil::setReportResult(r, filterAction, filterEnabled ? "on" : "off");
 }
 
 bool processCommandFilterAction(ProcessCommandResult &r, FilterAction filterAction, bool report)
@@ -54,9 +52,18 @@ bool processCommandFilterAction(ProcessCommandResult &r, FilterAction filterActi
 
     conf.setFilterEnabled(filterAction == FilterActionOn);
 
-    return confManager->saveFlags();
+    return ControlCommandUtil::checkActionResult(
+            r, confManager->saveFlags(), "Cannot save the settings");
 }
 
+}
+
+ControlCommandHelp ControlCommandFilter::help() const
+{
+    return {
+        .summary = "Turn the filter on or off",
+        .usages = { "filter on|off|report" },
+    };
 }
 
 bool ControlCommandFilter::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
@@ -65,8 +72,7 @@ bool ControlCommandFilter::checkArgs(const QVariantList &args, ProcessCommandRes
     const FilterAction filterAction = filterActionByText(args.value(0).toString(), report);
 
     if (filterAction == FilterActionInvalid && !report) {
-        r.errorMessage = "Usage: filter on|off|report";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;

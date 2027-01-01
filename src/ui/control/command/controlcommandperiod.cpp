@@ -3,9 +3,9 @@
 #include <conf/conftimeperiodmanager.h>
 #include <conf/timeperiod.h>
 #include <fortglobal.h>
-#include <util/conf/confutil.h>
 
 #include "controlcommandutil.h"
+#include "controlobjectutil.h"
 
 using namespace Fort;
 
@@ -40,52 +40,55 @@ bool addTimePeriod(ProcessCommandResult &r, const QVariantList &args)
     period.name = args.value(1).toString();
 
     if (period.name.isEmpty()) {
-        r.errorMessage = "<period-name> is empty";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, "<period-name> is empty");
     }
 
     if (!TimePeriod::parseIntervals(args.value(2).toString(), period.intervals)) {
-        r.errorMessage = "Invalid intervals: " + args.value(2).toString();
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, "Invalid intervals: " + args.value(2).toString());
     }
 
     QVariantMap fields = { { "enabled", period.enabled }, { "notes", period.notes } };
 
-    if (!ControlCommandUtil::parseFieldArgs(args, 3, fields, r.errorMessage))
+    if (!ControlCommandUtil::parseFieldArgs(args, 3, fields, r))
         return false;
 
     period.enabled = fields["enabled"].toBool();
     period.notes = fields["notes"].toString();
 
-    if (!confTimePeriodManager()->addOrUpdateTimePeriod(period))
-        return false;
+    if (!confTimePeriodManager()->addOrUpdateTimePeriod(period)) {
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorFailed, "Cannot save the Time Period");
+    }
 
-    r.errorMessage = QString::number(period.periodId);
-
-    return true;
-}
-
-quint8 argPeriodId(const QVariantList &args)
-{
-    const uint periodId = args.value(1).toUInt();
-
-    return (periodId <= uint(ConfUtil::timePeriodMaxCount())) ? periodId : 0;
+    return ControlCommandUtil::setIdResult(r, period.periodId);
 }
 
 bool deleteTimePeriod(ProcessCommandResult &r, const QVariantList &args)
 {
-    auto confTimePeriodManager = Fort::confTimePeriodManager();
+    const quint8 periodId =
+            ControlObjectUtil::findId(ControlObjectUtil::ObjectPeriod, args.value(1).toString(), r);
 
-    const quint8 periodId = argPeriodId(args);
+    if (periodId == 0)
+        return false;
 
-    if (periodId == 0 || confTimePeriodManager->timePeriodNameById(periodId).isEmpty()) {
-        ControlCommandUtil::setErrorResult(r, "Time Period not found");
-        return true;
-    }
-
-    return confTimePeriodManager->deleteTimePeriod(periodId);
+    return ControlCommandUtil::checkActionResult(r,
+            confTimePeriodManager()->deleteTimePeriod(periodId), "Cannot delete the Time Period");
 }
 
+}
+
+ControlCommandHelp ControlCommandPeriod::help() const
+{
+    return {
+        .summary = "Manage the Time Periods",
+        .usages = { "period add <period-name> <intervals> [<key>=<value>...]",
+                "period del <period>" },
+        .notes = { "<period>: its id or unique name",
+                "<intervals>: <days>/<hh:mm>-<hh:mm>,... e.g. 1-5/09:00-18:00,6,7/10:00-12:00",
+                "<key>: enabled, notes" },
+    };
 }
 
 bool ControlCommandPeriod::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
@@ -93,11 +96,7 @@ bool ControlCommandPeriod::checkArgs(const QVariantList &args, ProcessCommandRes
     const PeriodAction periodAction = periodActionByText(args.value(0).toString());
 
     if (periodAction == PeriodActionInvalid || args.size() < periodActionArgsCount(periodAction)) {
-        r.errorMessage =
-                "Usage: period add <period-name> <intervals> [<key>=<value>...]"
-                " | period del <period-id>;"
-                " <intervals>: <days>/<hh:mm>-<hh:mm>,... e.g. 1-5/09:00-18:00,6,7/10:00-12:00";
-        return false;
+        return setUsageResult(r);
     }
 
     return true;

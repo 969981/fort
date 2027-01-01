@@ -25,6 +25,9 @@ bool isAppFile(const QString &appPath);
 // The shared Windows folder, not the user's private one of a terminal server
 QString systemWindowsPath();
 
+// The drive of Windows, e.g. "C:"
+QString systemDrive();
+
 bool isDriveFilePath(const QString &path);
 
 quint32 driveMask();
@@ -76,6 +79,7 @@ bool makePath(const QString &path);
 bool makePathForFile(const QString &filePath);
 bool pathExists(const QString &path);
 bool fileExists(const QString &filePath);
+bool isFileHidden(const QString &filePath);
 qint64 fileSize(const QString &filePath); // 0 if it doesn't exist
 bool removeFile(const QString &filePath);
 // Replaces the existing new file at once: it stays on a failure

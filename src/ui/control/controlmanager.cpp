@@ -21,6 +21,7 @@
 
 #include "command/controlcommandmanager.h"
 #include "command/controlcommandutil.h"
+#include "command/controlhelputil.h"
 #include "controlworker.h"
 #include "servicepipe.h"
 
@@ -38,12 +39,57 @@ inline constexpr int listenRetryMsecs = 1000;
 // Over the tray process's wait for the service, which checks the password
 inline constexpr int passwordResultWaitMsecs = 2 * ControlWorker::defaultWaitMsecs;
 
-bool postCommandError(ProcessCommandResult *r, const char *errorMessage)
+bool postCommandError(ProcessCommandResult *r, Control::ErrorCode errorCode,
+        const char *errorMessage, const char *hint = nullptr)
 {
-    if (r) {
-        ControlCommandUtil::setErrorResult(*r, errorMessage);
+    return r && ControlCommandUtil::setErrorResult(*r, errorCode, errorMessage, hint);
+}
+
+bool postConnectionError(ProcessCommandResult *r, const ControlWorker &w)
+{
+    return w.isServerRejected()
+            ? postCommandError(r, Control::ErrorFailed, "Cannot verify the running instance")
+            : postCommandError(r, Control::ErrorNotRunning,
+                      "Cannot connect to the running instance",
+                      "Ask the user to start Fort Firewall");
+}
+
+QString outputFilePath()
+{
+    const QString outputPath = settings()->outputPath();
+
+    return outputPath.isEmpty() ? QString() : ControlCommandUtil::clientFilePath(outputPath);
+}
+
+// The command isn't run when its output would be lost
+bool checkOutputFile(const ConsoleOutput &out, ProcessCommandResult &r)
+{
+    if (out.isFileFailed()) {
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorFailed, "Cannot open the output file: " + outputFilePath());
     }
-    return false;
+
+    return true;
+}
+
+// The result's text is the error's output
+bool setErrorOutput(ProcessCommandResult &r, bool ok)
+{
+    return settings()->isJson() ? ControlCommandUtil::setJsonErrorResult(r)
+                                : ControlCommandUtil::setTextErrorResult(r, ok);
+}
+
+// The result's text is the command's output
+void setOkOutput(ProcessCommandResult &r)
+{
+    if (settings()->isJson()) {
+        ControlCommandUtil::setJsonOkResult(r);
+        return;
+    }
+
+    for (const QString &warning : std::as_const(r.warnings)) {
+        r.errorMessage += (r.errorMessage.isEmpty() ? "" : "\n") + ("Warning: " + warning);
+    }
 }
 
 struct ClientCommand
@@ -61,12 +107,12 @@ bool runClientCommand(ControlWorker &w, const ClientCommand &c, Control::Command
 
     // Send data
     if (!w.postCommand(c.command, c.args)) {
-        return postCommandError(r, "Cannot send the command");
+        return postCommandError(r, Control::ErrorFailed, "Cannot send the command");
     }
 
     // Read response
     if (!w.waitCommandResult(resultCommand, c.resultWaitMsecs)) {
-        return postCommandError(r, "No result from the running instance");
+        return postCommandError(r, Control::ErrorTimeout, "No result from the running instance");
     }
 
     return true;
@@ -193,29 +239,15 @@ void ControlManager::closeAllClients()
 
 bool ControlManager::processCommandClient(ProcessCommandResult &r)
 {
-    const auto settings = Fort::settings();
+    ConsoleOutput out(outputFilePath());
 
-    ConsoleOutput out(settings->outputPath());
+    bool ok = checkOutputFile(out, r) && runCommandLine(r);
 
-    const QString controlCommand = settings->controlCommand();
-
-    const Control::Command command = Control::commandByName(controlCommand);
-
-    if (command == Control::CommandNone) {
-        out.write({ "Unknown control command:", controlCommand });
-        return false;
+    if (ControlCommandUtil::isErrorResult(r, ok)) {
+        ok = setErrorOutput(r, ok);
+    } else {
+        setOkOutput(r);
     }
-
-    QVariantList args = ControlWorker::buildArgs(settings->args());
-    if (args.isEmpty()) {
-        out.write({ "Empty arguments for command:", controlCommand });
-        return false;
-    }
-
-    OsUtil::allowOtherForegroundWindows(); // let the running instance to activate a window
-
-    const bool ok =
-            readPassword(r) && ControlCommandManager::processCommandClient(command, args, r);
 
     if (!r.errorMessage.isEmpty()) {
         out.write(QStringList { r.errorMessage });
@@ -238,17 +270,14 @@ bool ControlManager::postCommand(Control::Command command, const QVariantList &a
                     Control::Command command, quint32 /*requestId*/, const QVariantList &args) {
                 commandOk = command;
 
-                if (r && args.size() == 2) {
-                    r->commandResult = args[0].value<Control::CommandResult>();
-                    r->errorMessage = args[1].toString();
+                if (r) {
+                    ControlCommandUtil::resultFromVariants(*r, args);
                 }
             });
 
     // Connect to UI process or Service
     if (!connectToAnyServer(w)) {
-        return postCommandError(r,
-                w.isServerRejected() ? "Cannot verify the running instance"
-                                     : "Cannot connect to the running instance");
+        return postConnectionError(r, w);
     }
 
     if (!postPassword(w, commandOk, r))
@@ -268,14 +297,48 @@ bool ControlManager::postCommand(Control::Command command, const QVariantList &a
     return (commandOk == Control::Rpc_Result_Ok);
 }
 
+bool ControlManager::runCommandLine(ProcessCommandResult &r)
+{
+    const auto settings = Fort::settings();
+
+    if (!settings->argumentsError().isEmpty()) {
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorInvalidArgument, settings->argumentsError());
+    }
+
+    const QString controlCommand = settings->controlCommand();
+
+    if (controlCommand == Control::helpCommandName) {
+        r.isJson = settings->isJson();
+
+        return ControlHelpUtil::processCommand(settings->args(), r);
+    }
+
+    const Control::Command command = Control::commandByName(controlCommand);
+
+    if (command == Control::CommandNone) {
+        return ControlHelpUtil::setUnknownCommandResult(r, controlCommand);
+    }
+
+    QVariantList args;
+    if (!ControlWorker::buildArgs(settings->args(), args)) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorTooLarge, "Too long argument",
+                "Pass a long text by its file or the standard input");
+    }
+
+    OsUtil::allowOtherForegroundWindows(); // let the running instance to activate a window
+
+    return readPassword(r) && ControlCommandManager::processCommandClient(command, args, r);
+}
+
 bool ControlManager::readPassword(ProcessCommandResult &r)
 {
     if (!settings()->isPasswordStdin())
         return true;
 
     if (!ConsoleInput::readLine(m_password) || m_password.isEmpty()) {
-        r.errorMessage = "No password in the standard input";
-        return false;
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorPasswordRequired, "No password in the standard input");
     }
 
     return true;
@@ -303,7 +366,7 @@ bool ControlManager::postPassword(
     if (r && !r->errorMessage.isEmpty())
         return false;
 
-    return postCommandError(r, "Wrong password");
+    return postCommandError(r, Control::ErrorPasswordRequired, "Wrong password");
 }
 
 bool ControlManager::connectToAnyServer(ControlWorker &w)

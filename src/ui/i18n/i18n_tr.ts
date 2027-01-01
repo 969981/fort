@@ -160,10 +160,6 @@
         <translation>Filtre Olarak Kopyala</translation>
     </message>
     <message>
-        <source>Lookup IP</source>
-        <translation>IP Adresini Sorgula </translation>
-    </message>
-    <message>
         <source>Filter Simulator</source>
         <translation>Filtre Simülatörü</translation>
     </message>
@@ -695,6 +691,10 @@ Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</tra
         <source>Too many values</source>
         <translation>Çok Fazla Değer </translation>
     </message>
+    <message>
+        <source>Line %1, column %2: %3</source>
+        <translation>Satır %1, Sütun %2: %3</translation>
+    </message>
 </context>
 <context>
     <name>ConfManager</name>
@@ -747,10 +747,6 @@ Kapalıyken, programların İnternet&apos;e UDP bağlantıları engellenir.</tra
     <message>
         <source>Copy</source>
         <translation>Kopyala</translation>
-    </message>
-    <message>
-        <source>Lookup IP</source>
-        <translation>IP Adresini Sorgula </translation>
     </message>
     <message>
         <source>Filter Simulator</source>
@@ -2046,6 +2042,14 @@ boşluk veya sembol içeren bir yol tırnak içinde</translation>
         <translation>Metin, tek satırlık filtrelerden oluşmalıdır</translation>
     </message>
     <message>
+        <source>No field for the filter: %1</source>
+        <translation>Filtre için alan yok: %1</translation>
+    </message>
+    <message>
+        <source>Use instead: %1</source>
+        <translation>Bunun yerine kullanın: %1</translation>
+    </message>
+    <message>
         <source>Clear</source>
         <translation>Temizle</translation>
     </message>
@@ -2365,6 +2369,45 @@ Hizmet olmadan diğer programlarınkiler gibi filtrelenir.</translation>
     <message>
         <source>Block LAN Traffic</source>
         <translation>LAN Trafiğini Engelle </translation>
+    </message>
+</context>
+<context>
+    <name>FirewallStateView</name>
+    <message>
+        <source>Installed</source>
+        <translation>Yüklü</translation>
+    </message>
+    <message>
+        <source>Not Installed</source>
+        <translation>Yüklü Değil</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtreleme</translation>
+    </message>
+    <message>
+        <source>Filter Mode</source>
+        <translation>Filtreleme Modu</translation>
+    </message>
+    <message>
+        <source>Block Traffic</source>
+        <translation>Trafiği Engelle</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Etkin</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Devre Dışı</translation>
+    </message>
+    <message>
+        <source>Driver</source>
+        <translation>Sürücü</translation>
+    </message>
+    <message>
+        <source>Scenario</source>
+        <translation>Senaryo</translation>
     </message>
 </context>
 <context>
@@ -3630,6 +3673,13 @@ ip-api.com bir IP adresinden dakikada 45 isteğe izin verir.</translation>
     </message>
 </context>
 <context>
+    <name>LookupMenu</name>
+    <message>
+        <source>Lookup</source>
+        <translation>Sorgula</translation>
+    </message>
+</context>
+<context>
     <name>MainMenuBar</name>
     <message>
         <source>File</source>
@@ -3715,6 +3765,13 @@ Veya bir pencereyi menüsündeki &quot;Fort&apos;a Yerleştir&quot; öğesiyle b
     <message>
         <source>Unlock</source>
         <translation>Kilidi Aç</translation>
+    </message>
+</context>
+<context>
+    <name>MaskSelector</name>
+    <message>
+        <source>Clear</source>
+        <translation>Temizle</translation>
     </message>
 </context>
 <context>
@@ -4148,6 +4205,44 @@ başka bir bilgisayarda ise anahtarın yeniden girilmesi gerekir.</translation>
     </message>
 </context>
 <context>
+    <name>OverviewModel</name>
+    <message>
+        <source>Driver: %1</source>
+        <translation>Sürücü: %1</translation>
+    </message>
+    <message>
+        <source>The driver isn&apos;t installed</source>
+        <translation>Sürücü yüklü değil</translation>
+    </message>
+    <message>
+        <source>The filter is disabled</source>
+        <translation>Filtreleme devre dışı</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; has never been updated</source>
+        <translation>&quot;%1&quot; Bölgesi hiç güncellenmedi</translation>
+    </message>
+    <message>
+        <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation>&quot;%1&quot; Bölgesi %2 tarihinden beri güncellenmedi</translation>
+    </message>
+    <message>
+        <source>Programs with alerts: %1</source>
+        <translation>Uyarısı Olan Programlar: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OverviewWindow</name>
+    <message>
+        <source>No problems</source>
+        <translation>Sorun Yok</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Genel Bakış</translation>
+    </message>
+</context>
+<context>
     <name>PanelDock</name>
     <message>
         <source>Close</source>
@@ -4494,13 +4589,13 @@ başka bir bilgisayarda ise anahtarın yeniden girilmesi gerekir.</translation>
         <source>Ask again, when a Program&apos;s file differs from the saved one
 
 No effect, when the option &quot;Ask again on a file&apos;s change&quot; is &quot;Never&quot;,
-and for a wildcard program with a publisher.
+for a wildcard program with a publisher and for a Windows service.
 
 A wildcard program&apos;s file which can&apos;t be read is allowed, until it&apos;s read once and saved.</source>
         <translation>Bir Programın dosyası kaydedilenden farklı olduğunda yeniden sor
 
-&quot;Dosya Değiştiğinde Yeniden Sor&quot; seçeneği &quot;Asla&quot; olduğunda
-ve yayımcısı olan bir joker program için etkisizdir.
+&quot;Dosya Değiştiğinde Yeniden Sor&quot; seçeneği &quot;Asla&quot; olduğunda,
+yayımcısı olan bir joker program ve bir Windows hizmeti için etkisizdir.
 
 Joker programın okunamayan dosyasına, bir kez okunup kaydedilene kadar izin verilir.</translation>
     </message>
@@ -6246,6 +6341,61 @@ böylece Fort onu diğer hizmetlerden ayrı görebilir</translation>
     </message>
 </context>
 <context>
+    <name>SetupFileChecksPage</name>
+    <message>
+        <source>Cannot change the trust of the publishers: %1</source>
+        <translation>Yayımcılara duyulan güven değiştirilemiyor: %1</translation>
+    </message>
+    <message>
+        <source>File Checks</source>
+        <translation>Dosya Denetimleri</translation>
+    </message>
+    <message>
+        <source>Fort Firewall can check the programs&apos; files: who has signed them, whether they are replaced and how many antivirus engines detect them.</source>
+        <translation>Fort Firewall programların dosyalarını denetleyebilir: kimin imzaladığını, değiştirilip değiştirilmediklerini ve kaç antivirüs motorunun onları algıladığını.</translation>
+    </message>
+    <message>
+        <source>The trusted publishers are in the Publishers window, the rest is in the Options.</source>
+        <translation>Güvenilen yayımcılar Yayımcılar penceresinde, geri kalanı Ayarlar&apos;dadır.</translation>
+    </message>
+    <message>
+        <source>Trust the files of Windows</source>
+        <translation>Windows Dosyalarına Güven</translation>
+    </message>
+    <message>
+        <source>Trust the other programs of Microsoft</source>
+        <translation>Diğer Microsoft Programlarına Güven</translation>
+    </message>
+    <message>
+        <source>The programs and services signed by &quot;Microsoft Windows&quot; are allowed in any Filter Mode, the updates and telemetry of Windows too. Otherwise the new ones are asked about or blocked as any other program.
+The tools, which can run others&apos; code or download files, e.g. PowerShell and curl, aren&apos;t covered. The programs already in the Programs list keep their action.</source>
+        <translation>&quot;Microsoft Windows&quot; tarafından imzalanan programlara ve hizmetlere, Windows güncellemeleri ve telemetrisi dahil, her Filtreleme Modunda izin verilir. Aksi halde yenileri diğer tüm programlar gibi sorulur veya engellenir.
+PowerShell ve curl gibi, başkalarının kodunu çalıştırabilen veya dosya indirebilen araçlar kapsam dışıdır. Programlar listesinde zaten bulunan programlar eylemlerini korur.</translation>
+    </message>
+    <message>
+        <source>The programs signed by &quot;Microsoft Corporation&quot;, e.g. Edge, Office and Visual Studio, are allowed likewise. Some of them can run others&apos; code too, e.g. the macros of Office and the extensions of Visual Studio Code.</source>
+        <translation>Edge, Office ve Visual Studio gibi &quot;Microsoft Corporation&quot; tarafından imzalanan programlara da aynı şekilde izin verilir. Bazıları da başkalarının kodunu çalıştırabilir, örneğin Office makroları ve Visual Studio Code uzantıları.</translation>
+    </message>
+    <message>
+        <source>When an allowed program&apos;s file is replaced, ask about the program again. An update signed by the same publisher isn&apos;t asked about.</source>
+        <translation>İzin verilen bir programın dosyası değiştirildiğinde program yeniden sorulur. Aynı yayımcının imzaladığı bir güncelleme sorulmaz.</translation>
+    </message>
+    <message>
+        <source>Shows how many antivirus engines detect a program&apos;s file. Only the file&apos;s SHA-256 is sent, not the file.
+It doesn&apos;t depend on the publishers: the result is only shown, it neither allows nor blocks the program.</source>
+        <translation>Bir programın dosyasını kaç antivirüs motorunun algıladığını gösterir. Yalnızca dosyanın SHA-256 değeri gönderilir, dosya gönderilmez.
+Yayımcılara bağlı değildir: sonuç yalnızca gösterilir, programa ne izin verir ne de onu engeller.</translation>
+    </message>
+    <message>
+        <source>The programs allowed by a trusted publisher don&apos;t show the alert window, so they aren&apos;t checked automatically.</source>
+        <translation>Güvenilen bir yayımcıyla izin verilen programlar Uyarı Penceresini göstermez, bu nedenle otomatik olarak denetlenmezler.</translation>
+    </message>
+    <message>
+        <source>Nothing is checked without the key: get it in your VirusTotal account.</source>
+        <translation>Anahtar olmadan hiçbir şey denetlenmez: anahtarı VirusTotal hesabınızdan alın.</translation>
+    </message>
+</context>
+<context>
     <name>SetupFilterModePage</name>
     <message>
         <source>Filter Mode</source>
@@ -6739,6 +6889,30 @@ Paket kaybı: %2</translation>
     </message>
 </context>
 <context>
+    <name>SuspiciousFile</name>
+    <message>
+        <source>file in the %1 folder</source>
+        <extracomment>The program&apos;s file is right in the folder, e.g. Temp</extracomment>
+        <translation>%1 klasöründeki dosya</translation>
+    </message>
+    <message>
+        <source>hidden</source>
+        <extracomment>The program&apos;s file has the &quot;Hidden&quot; attribute</extracomment>
+        <translation>gizli</translation>
+    </message>
+</context>
+<context>
+    <name>SuspiciousFileField</name>
+    <message>
+        <source>Suspicious child process: %1</source>
+        <translation>Şüpheli alt işlem: %1</translation>
+    </message>
+    <message>
+        <source>Suspicious: %1</source>
+        <translation>Şüpheli: %1</translation>
+    </message>
+</context>
+<context>
     <name>TaskInfo</name>
     <message>
         <source>Fort Firewall Update Checker</source>
@@ -6793,6 +6967,13 @@ Paket kaybı: %2</translation>
     <message>
         <source>Alert</source>
         <translation>Uyarı</translation>
+    </message>
+</context>
+<context>
+    <name>TextRange</name>
+    <message>
+        <source>Bad value</source>
+        <translation>Geçersiz Değer</translation>
     </message>
 </context>
 <context>
@@ -7158,6 +7339,10 @@ Ayrı bir program olarak eklenen yol grubun dışında kalır.</translation>
         <translation>Filtreleme Modu </translation>
     </message>
     <message>
+        <source>Overview</source>
+        <translation>Genel Bakış</translation>
+    </message>
+    <message>
         <source>Scenario</source>
         <translation>Senaryo</translation>
     </message>
@@ -7209,44 +7394,8 @@ Ayrı bir program olarak eklenen yol grubun dışında kalır.</translation>
 <context>
     <name>TrayStatusWindow</name>
     <message>
-        <source>Enabled</source>
-        <translation>Etkin</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Devre Dışı</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation>Filtreleme</translation>
-    </message>
-    <message>
-        <source>Driver</source>
-        <translation>Sürücü</translation>
-    </message>
-    <message>
-        <source>Installed</source>
-        <translation>Yüklü</translation>
-    </message>
-    <message>
-        <source>Not Installed</source>
-        <translation>Yüklü Değil</translation>
-    </message>
-    <message>
-        <source>Filter Mode</source>
-        <translation>Filtreleme Modu</translation>
-    </message>
-    <message>
-        <source>Block Traffic</source>
-        <translation>Trafiği Engelle</translation>
-    </message>
-    <message>
         <source>Snooze Alerts</source>
         <translation>Uyarıları Ertele</translation>
-    </message>
-    <message>
-        <source>Scenario</source>
-        <translation>Senaryo</translation>
     </message>
     <message>
         <source>My IP</source>

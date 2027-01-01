@@ -92,6 +92,35 @@ TEST_F(FilterLineTest, singleLine)
     ASSERT_FALSE(line5.isSingleLine());
 }
 
+TEST_F(FilterLineTest, extraFilter)
+{
+    const auto extraType = [](const QString &text) -> int {
+        FilterLine line(text);
+        if (!line.parse() || !line.isSingleLine())
+            return -2;
+
+        const RuleFilter *filter = line.extraFilter();
+        return filter ? filter->type : FORT_RULE_FILTER_TYPE_INVALID;
+    };
+
+    // All the filters are given by their types
+    for (const char *text : { "", "80", "Port(80)", "1.1.1.1:80", "Dir(Out):Proto(TCP):Port(443)",
+                 "!{Port(80)}:Act(Allow)", "Dir(In):=Local_Port" }) {
+        ASSERT_EQ(extraType(text), FORT_RULE_FILTER_TYPE_INVALID) << text;
+    }
+
+    ASSERT_EQ(extraType("tcp(443)"), FORT_RULE_FILTER_TYPE_PORT_TCP);
+    ASSERT_EQ(extraType("tcp(443):Act(Allow)"), FORT_RULE_FILTER_TYPE_PORT_TCP);
+    ASSERT_EQ(extraType("1.1.1.1:!udp(53)"), FORT_RULE_FILTER_TYPE_PORT_UDP);
+
+    // The repeated type
+    ASSERT_EQ(extraType("Port(80):Port(443)"), FORT_RULE_FILTER_TYPE_PORT);
+
+    // The nested lists
+    ASSERT_EQ(extraType("{Port(80)\nPort(443)}:Act(Allow)"), FORT_RULE_FILTER_TYPE_LIST_OR);
+    ASSERT_EQ(extraType("{Dir(In):Port(80)}"), FORT_RULE_FILTER_TYPE_LIST_OR);
+}
+
 TEST_F(FilterLineTest, valuesLines)
 {
     FilterLineText text;
@@ -207,6 +236,25 @@ TEST_F(FilterLineTest, equalText)
     ASSERT_TRUE(filterLine.filter(FORT_RULE_FILTER_TYPE_LOCAL_PORT)->equalValues);
 
     checkFilter(filterLine, FORT_RULE_FILTER_TYPE_ACTION, { "Allow" });
+}
+
+TEST_F(FilterLineTest, equalTextAtLineStart)
+{
+    FilterLineText line;
+    line.addFilter(FORT_RULE_FILTER_TYPE_LOCAL_PORT, QString(), /*isNot=*/true, /*isEqual=*/true);
+    line.addFilter(FORT_RULE_FILTER_TYPE_ACTION, "Block");
+    ASSERT_EQ(line.text(), "!=Local_Port:Act(Block)");
+
+    ASSERT_TRUE(ConfBuffer().validateRuleText(line.text()));
+
+    FilterLine filterLine(line);
+    ASSERT_TRUE(filterLine.parse());
+    ASSERT_TRUE(filterLine.isSingleLine());
+
+    checkFilter(filterLine, FORT_RULE_FILTER_TYPE_LOCAL_PORT, {}, /*isNot=*/true);
+    ASSERT_TRUE(filterLine.filter(FORT_RULE_FILTER_TYPE_LOCAL_PORT)->equalValues);
+
+    checkFilter(filterLine, FORT_RULE_FILTER_TYPE_ACTION, { "Block" });
 }
 
 TEST_F(FilterLineTest, hostText)

@@ -11,16 +11,50 @@ class Rule;
 class ControlCommandUtil
 {
 public:
-    // The command's error result, e.g. of its object not found
-    static void setErrorResult(ProcessCommandResult &r, const QString &errorMessage);
+    // The command's error result, e.g. of its object not found; returns false
+    static bool setErrorResult(ProcessCommandResult &r, Control::ErrorCode errorCode,
+            const QString &errorMessage, const QString &hint = {});
+
+    // The error result of the failed action
+    static bool checkActionResult(ProcessCommandResult &r, bool ok, const char *errorMessage);
+
+    // The command has failed or reports an error by its own exit code
+    static bool isErrorResult(const ProcessCommandResult &r, bool ok);
+
+    // The result's values sent to the client and back
+    static QVariantList resultToVariants(const ProcessCommandResult &r);
+    static void resultFromVariants(ProcessCommandResult &r, const QVariantList &args);
+
+    // Client: The error as a text with its hint, with its exit code:
+    // the not found one's true and CommandResultError, else the command's ok
+    static bool setTextErrorResult(ProcessCommandResult &r, bool ok);
+
+    // Client: The error as a JSON object with its exit code:
+    // the not found one's true and CommandResultError, else false
+    static bool setJsonErrorResult(ProcessCommandResult &r);
+
+    // Client: The command's success as a JSON, without the exit code of a reported state
+    static void setJsonOkResult(ProcessCommandResult &r);
 
     // Client: Ask the running instance for a JSON result
     static void appendJsonArg(QVariantList &args);
     // Remove the client's argument of appendJsonArg(), if any
     static bool takeJsonArg(QVariantList &args);
 
+    // The result's text, or its fields as a JSON object
+    static bool setTextResult(
+            ProcessCommandResult &r, const QString &text, const QVariantMap &fields);
+
     // The result of the object's fields: a text of "key=value" pairs or a JSON object
     static bool setObjectResult(ProcessCommandResult &r, const QVariantMap &fields);
+
+    // The report command's result: the state's name and its index as the exit code,
+    // the details are of the JSON only
+    static bool setReportResult(ProcessCommandResult &r, int stateIndex, const QString &stateName,
+            const QVariantMap &details = {});
+
+    // The add command's result: the added object's id
+    static bool setIdResult(ProcessCommandResult &r, qint64 id);
 
     // The list command's result: a line per object or a JSON array,
     // else the error of a failed walk
@@ -48,9 +82,9 @@ public:
 
     // Set the fields by the "key=value" arguments from the index:
     // the keys and the values' types are of the fields;
-    // a list is of the ids of a mask, 1-32, separated by commas
+    // a list is of the ids of a mask, 1-32, or the objects' names, separated by commas
     static bool parseFieldArgs(
-            const QVariantList &args, int index, QVariantMap &fields, QString &errorMessage);
+            const QVariantList &args, int index, QVariantMap &fields, ProcessCommandResult &r);
 
     // The argument is "key=value" of the fields' key
     static bool isFieldArg(const QString &arg, const QVariantMap &fields);
@@ -60,7 +94,7 @@ public:
 
     // The field's value index in the names, -1 when invalid
     static int nameIndex(const QVariantMap &fields, const QString &key, const QStringList &names,
-            QString &errorMessage);
+            ProcessCommandResult &r);
 
     // The ids of a mask, 1-32, separated by commas
     static bool parseIds(const QString &text, QVariant &ids);
@@ -90,27 +124,24 @@ public:
     // Client: Convert the program's path of the user's network drive, which the Service doesn't see
     static void convertClientAppPathArg(QVariantList &args, int index);
 
-    // Client: Replace the <file-path> argument with its file's text
+    // Client: Replace the <file-path> argument with its file's text, "-" is the standard input
     static bool readClientFileArg(QVariantList &args, ProcessCommandResult &r);
 
     // Client: Write the result's text, or its data in Base64, to the <file-path> argument's file
     static bool writeClientFileArg(
             const QVariantList &args, ProcessCommandResult &r, bool isBase64Data);
 
+    // The connection's reason, Rule and Zone with their names
+    static QVariantMap reasonFields(int reason, quint16 ruleId, quint8 zoneId);
+
     // The rule of the unique name
-    static bool findRuleByName(const QString &ruleName, Rule &rule, QString &errorMessage);
+    static bool findRuleByName(const QString &ruleName, Rule &rule, ProcessCommandResult &r);
 
     // The empty name is of no rule, 0
-    static bool findRuleIdByName(const QString &ruleName, quint16 &ruleId, QString &errorMessage);
-
-    // The rule's text is valid, else its error message
-    static bool validateRuleText(ProcessCommandResult &r, const QString &ruleText);
+    static bool findRuleIdByName(const QString &ruleName, quint16 &ruleId, ProcessCommandResult &r);
 
     // The Proxy of the id exists
     static bool proxyExists(uint proxyId);
-
-    // All the Groups of the mask exist
-    static bool groupsExist(quint32 groupsMask);
 
     // Sync with enum FirewallConf::BlockTrafficType
     static QStringList blockTrafficNames();
