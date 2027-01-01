@@ -26,6 +26,7 @@ public:
     static bool processServerCommand(const ProcessCommandArgs &p, ProcessCommandResult &r);
 
     static void setupServerSignals(RpcManager *rpcManager);
+    static void setupClientSignals(RpcManager *rpcManager);
 };
 
 #endif // PROXYMANAGERRPC_H

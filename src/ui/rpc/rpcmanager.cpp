@@ -140,6 +140,8 @@ void RpcManager::setupClient()
 
     DnsManagerRpc::setupClientSignals(this);
 
+    ProxyManagerRpc::setupClientSignals(this);
+
     client()->setIsTryReconnect(true);
     client()->reconnectToServer();
 }

@@ -106,3 +106,14 @@ void ProxyManagerRpc::setupServerSignals(RpcManager *rpcManager)
                 Control::Rpc_ProxyManager_updateState, ProxyManagerRpc::updateState_args());
     });
 }
+
+void ProxyManagerRpc::setupClientSignals(RpcManager *rpcManager)
+{
+    auto proxyManager = qobject_cast<ProxyManagerRpc *>(Fort::proxyManager());
+    if (!proxyManager)
+        return; // on Windows 7
+
+    // The connected service sends its status
+    connect(rpcManager->client(), &ControlWorker::disconnected, proxyManager,
+            [=] { proxyManager->updateState({}); });
+}
