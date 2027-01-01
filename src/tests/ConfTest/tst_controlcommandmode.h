@@ -149,6 +149,7 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands
         { Control::CommandProxy, { "get", "1" } },
         { Control::CommandProxy, { "list" } },
         { Control::CommandProxy, { "report" } },
+        { Control::CommandInterface, { "list" } },
         { Control::CommandScenario, { "list" } },
         { Control::CommandScenario, { "report" } },
         { Control::CommandConf, { "get" } },

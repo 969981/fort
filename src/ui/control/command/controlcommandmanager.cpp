@@ -17,6 +17,7 @@
 #include "controlcommandgraph.h"
 #include "controlcommandgroup.h"
 #include "controlcommandhistory.h"
+#include "controlcommandinterface.h"
 #include "controlcommandmain.h"
 #include "controlcommandpending.h"
 #include "controlcommandperiod.h"
@@ -54,6 +55,7 @@ inline constexpr ControlCommandDns commandDns;
 inline constexpr ControlCommandPeriod commandPeriod;
 inline constexpr ControlCommandSpeedLimit commandSpeedLimit;
 inline constexpr ControlCommandProxy commandProxy;
+inline constexpr ControlCommandInterface commandInterface;
 inline constexpr ControlCommandScenario commandScenario;
 inline constexpr ControlCommandSimulate commandSimulate;
 inline constexpr ControlCommandConn commandConn;
@@ -84,6 +86,7 @@ inline constexpr const ControlCommandBase *commandList[] = {
     &commandPeriod, // Control::CommandPeriod,
     &commandSpeedLimit, // Control::CommandSpeedLimit,
     &commandProxy, // Control::CommandProxy,
+    &commandInterface, // Control::CommandInterface,
     &commandScenario, // Control::CommandScenario,
     &commandSimulate, // Control::CommandSimulate,
     &commandConn, // Control::CommandConn,

@@ -71,6 +71,7 @@ SOURCES += \
     control/command/controlcommandgroup.cpp \
     control/command/controlcommandhelp.cpp \
     control/command/controlcommandhistory.cpp \
+    control/command/controlcommandinterface.cpp \
     control/command/controlcommandlist.cpp \
     control/command/controlcommandmain.cpp \
     control/command/controlcommandmanager.cpp \
@@ -626,6 +627,7 @@ HEADERS += \
     control/command/controlcommandgroup.h \
     control/command/controlcommandhelp.h \
     control/command/controlcommandhistory.h \
+    control/command/controlcommandinterface.h \
     control/command/controlcommandlist.h \
     control/command/controlcommandmain.h \
     control/command/controlcommandmanager.h \

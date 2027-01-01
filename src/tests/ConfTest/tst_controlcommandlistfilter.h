@@ -4,9 +4,11 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <control/command/controlcommandinterface.h>
 #include <control/command/controlcommandpending.h>
 #include <control/command/controlcommandspeedlimit.h>
 
+#include "tst_confbindmanager.h"
 #include "tst_controlcommandlist.h"
 
 class ControlCommandListFilterTest : public ControlCommandListTest
@@ -179,6 +181,42 @@ TEST_F(ControlCommandListFilterTest, speedLimit)
     ASSERT_EQ(r.errorMessage, "id=1 packetLoss=0.4\nid=2");
 }
 
+TEST_F(ControlCommandListFilterTest, interface)
+{
+    const ControlCommandInterface command;
+
+    ASSERT_TRUE(list(command).isEmpty());
+
+    TestConfBindManager bindManager;
+    m_ioc.set<ConfBindManager>(bindManager);
+    const auto restoreManager = qScopeGuard([&] { m_ioc.set<ConfBindManager>(m_confBindManager); });
+
+    bindManager.setIp4({ 0x0A080002 });
+
+    Bind vpn;
+    vpn.name = "My VPN";
+    vpn.adapterGuid = testAdapterGuid;
+    ASSERT_TRUE(bindManager.addOrUpdateBind(vpn));
+
+    Bind missing;
+    missing.bindUdp = false;
+    missing.name = "Missing";
+    missing.adapterGuid = "{0}";
+    ASSERT_TRUE(bindManager.addOrUpdateBind(missing));
+
+    const QString vpnLine = QString("adapter=%1 adapterName=VPN bindUdp=1 id=1 ip4=%2 ip6="
+                                    " name=\"My VPN\"")
+                                    .arg(testAdapterGuid);
+    const QString missingLine = "adapter={0} adapterName= bindUdp=0 id=2 ip4= ip6= name=Missing";
+
+    ASSERT_EQ(list(command), QStringList({ vpnLine.arg("10.8.0.2"), missingLine }));
+
+    // Disconnected
+    bindManager.setIp4({});
+    bindManager.onAddressesChanged();
+    ASSERT_EQ(list(command), QStringList({ vpnLine.arg(""), missingLine }));
+}
+
 TEST_F(ControlCommandListFilterTest, unknownArg)
 {
     const auto checkErrors = [](const ControlCommandBase &command) {
@@ -189,6 +227,7 @@ TEST_F(ControlCommandListFilterTest, unknownArg)
     checkErrors(ControlCommandPeriod());
     checkErrors(ControlCommandSpeedLimit());
     checkErrors(ControlCommandProxy());
+    checkErrors(ControlCommandInterface());
     checkErrors(ControlCommandScenario());
     checkErrors(ControlCommandZone());
     checkErrors(ControlCommandPending());

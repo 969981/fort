@@ -28,6 +28,7 @@ enum Command : quint8 {
     CommandPeriod,
     CommandSpeedLimit,
     CommandProxy,
+    CommandInterface,
     CommandScenario,
     CommandSimulate,
     CommandConn,

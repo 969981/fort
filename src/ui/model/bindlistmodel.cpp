@@ -8,7 +8,6 @@
 #include <conf/confmanager.h>
 #include <fortglobal.h>
 #include <util/iconcache.h>
-#include <util/net/netformatutil.h>
 
 using namespace Fort;
 
@@ -178,19 +177,9 @@ QString BindListModel::adapterText(const BindRow &bindRow)
 
 QString BindListModel::addressText(const BindRow &bindRow)
 {
-    const FORT_CONF_BINDS &binds = confBindManager()->driverBinds();
-    const int index = bindRow.bindId - 1;
-
-    QStringList list;
-
-    if (binds.ip4[index] != 0) {
-        list << NetFormatUtil::ip4ToText(binds.ip4[index]);
-    }
-
-    const ip6_addr_t &ip6 = binds.ip6[index];
-    if (ip6.lo64 != 0 || ip6.hi64 != 0) {
-        list << NetFormatUtil::ip6ToText(ip6);
-    }
+    QStringList list = { confBindManager()->driverIp4Text(bindRow.bindId),
+        confBindManager()->driverIp6Text(bindRow.bindId) };
+    list.removeAll(QString());
 
     return list.join(", ");
 }

@@ -110,6 +110,12 @@ FortCtl rule list text="/^app: " --json
 - `kbps` is in kilobits per second, `latency` in milliseconds, `packetLoss` in percent, `bufferSize` in bytes.
 - It works while `enabled` is 1, its `period` is active, if `periodEnabled` is 1 (see `period list`), and `speedLimiterEnabled` of `conf get` is 1.
 
+`interface list` prints the network interfaces, which the programs may be bound to (`interface` of `prog list`):
+
+- `adapter` and `adapterName`: the system's interface, its GUID and name. An empty name: the computer has no such interface now.
+- `ip4` and `ip6`: its addresses in use now. Empty ones: it isn't connected, so the Internet connections of its programs are blocked ("Not bound to its interface").
+- `bindUdp`: 0 blocks UDP of its programs instead of binding it.
+
 ### Texts and files
 
 `rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.

@@ -40,6 +40,10 @@ public:
     // The driver's current addresses of the Binds' interfaces
     const FORT_CONF_BINDS &driverBinds();
 
+    // The Bind's current address of driverBinds(); empty: none
+    QString driverIp4Text(quint8 bindId);
+    QString driverIp6Text(quint8 bindId);
+
     // Of a Bind; null: no such interface now
     NetAdapter adapterByGuid(const QString &guid);
 
