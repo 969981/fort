@@ -72,5 +72,8 @@ HEADERS += \
 SOURCES += \
     tst_main.cpp
 
+# tst_main.obj has more sections than the default format allows
+QMAKE_CXXFLAGS += /bigobj
+
 # Test Data
 RESOURCES += data.qrc

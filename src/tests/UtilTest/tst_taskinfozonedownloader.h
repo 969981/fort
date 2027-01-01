@@ -204,6 +204,50 @@ TEST_F(TaskInfoZoneDownloaderTest, retryAfterRunOfFailedZone)
     ASSERT_FALSE(task()->lastSuccess().isNull());
 }
 
+TEST_F(TaskInfoZoneDownloaderTest, failedRunOfSomeZonesIsRetried)
+{
+    const auto runBadZone = [&] {
+        return runTask([&] { m_taskManager.runZonesTask(Zone::zoneBit(m_badZone.zoneId)); });
+    };
+
+    writeZoneFile("bad");
+    ASSERT_TRUE(runAll());
+
+    const QDateTime lastRun = task()->lastRun();
+
+    ASSERT_TRUE(QFile::remove(filePath("bad")));
+    takeZonesRun();
+
+    // The task's retries count
+    task()->setMaxRetries(2);
+
+    ASSERT_FALSE(runBadZone());
+    for (int i = 0; i < 2; ++i) {
+        ASSERT_TRUE(task()->hasFailedRun());
+        ASSERT_FALSE(runExpired());
+    }
+    ASSERT_FALSE(task()->hasFailedRun());
+    ASSERT_EQ(takeZonesRun(), 1 + 2);
+
+    // The succeeded retry isn't the task's run
+    ASSERT_FALSE(runBadZone());
+    writeZoneFile("bad");
+
+    ASSERT_TRUE(runExpired());
+    ASSERT_EQ(takeZonesRun(), 1 + 1);
+    ASSERT_FALSE(task()->hasFailedRun());
+    ASSERT_EQ(task()->lastRun(), lastRun);
+    ASSERT_EQ(task()->lastSuccess(), lastRun);
+}
+
+TEST_F(TaskInfoZoneDownloaderTest, failedRunOfSomeZonesIsNotRetriedByDisabledTask)
+{
+    task()->setEnabled(false);
+
+    ASSERT_FALSE(runTask([&] { m_taskManager.runZonesTask(Zone::zoneBit(m_badZone.zoneId)); }));
+    ASSERT_FALSE(task()->hasFailedRun());
+}
+
 TEST_F(TaskInfoZoneDownloaderTest, retryWithoutRemovedZone)
 {
     ASSERT_FALSE(runAll());

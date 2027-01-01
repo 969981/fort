@@ -117,6 +117,12 @@ protected slots:
 protected:
     void finishRun(bool success);
 
+    // Whether the next run is planned apart from the interval: a retry or the delayed startup
+    bool hasPlannedRun() const { return !m_plannedRun.isNull(); }
+
+    // Plans the retry of the failed run, or finishes the retries
+    void planRetry(bool success);
+
 private:
     TaskWorker *createWorker();
 

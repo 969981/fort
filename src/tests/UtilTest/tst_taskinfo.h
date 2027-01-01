@@ -79,6 +79,18 @@ TEST_F(TaskInfoTest, failedRunIsRetried)
     ASSERT_FALSE(m_task.isRetryPlanned());
 }
 
+TEST_F(TaskInfoTest, plannedRetryKeepsItsDelay)
+{
+    m_task.runAndFinish(false);
+
+    m_task.setRetrySeconds(10 * testRetrySeconds);
+    ASSERT_TRUE(m_task.isRetryPlanned());
+
+    m_task.runAndFinish(false);
+    ASSERT_FALSE(m_task.isRetryPlanned());
+    ASSERT_TRUE(m_task.hasFailedRun());
+}
+
 TEST_F(TaskInfoTest, abortedRunIsNotRetried)
 {
     m_task.runAndAbort();

@@ -67,15 +67,8 @@ qint64 TaskInfo::secondsToRun(const QDateTime &now, bool isFirstRun)
         return 0;
     }
 
-    QDateTime plannedRun;
-
-    if (!m_plannedRun.isNull()) {
-        plannedRun = m_plannedRun;
-    } else {
-        const qint64 delaySecs = (m_failedCount > 0) ? retrySeconds() : (intervalMinutes() * 60);
-
-        plannedRun = lastRun().addSecs(delaySecs);
-    }
+    const QDateTime plannedRun =
+            hasPlannedRun() ? m_plannedRun : lastRun().addSecs(intervalMinutes() * 60);
 
     return now.secsTo(plannedRun);
 }
@@ -147,17 +140,25 @@ void TaskInfo::handleFinished(bool success)
 
     setLastRun(DateUtil::now());
 
-    m_plannedRun = {}; // clear planned run
-
     if (success) {
         setLastSuccess(lastRun());
-
-        m_failedCount = 0;
-    } else if (aborted() || ++m_failedCount > maxRetries()) {
-        m_failedCount = 0; // an aborted run isn't retried
     }
 
+    planRetry(success);
+
     finishRun(success);
+}
+
+void TaskInfo::planRetry(bool success)
+{
+    // An aborted run isn't retried
+    const bool isRetried = !success && !aborted();
+
+    if (!isRetried || ++m_failedCount > maxRetries()) {
+        m_failedCount = 0;
+    }
+
+    m_plannedRun = hasFailedRun() ? DateUtil::now().addSecs(retrySeconds()) : QDateTime();
 }
 
 void TaskInfo::finishRun(bool success)
