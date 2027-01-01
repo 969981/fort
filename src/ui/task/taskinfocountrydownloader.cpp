@@ -52,6 +52,8 @@ TaskInfoCountryDownloader::TaskInfoCountryDownloader(TaskManager &taskManager) :
     TaskInfo(CountryDownloader, taskManager)
 {
     setEnabled(true);
+    setMaxRetries(TaskDownloadMaxRetries);
+    setRetrySeconds(TaskDownloadRetrySeconds);
     setIntervalMinutes(DEFAULT_INTERVAL_MINUTES);
 }
 

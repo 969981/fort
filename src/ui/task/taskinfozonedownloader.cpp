@@ -29,6 +29,8 @@ const QLoggingCategory LC("task.zoneDownloader");
 TaskInfoZoneDownloader::TaskInfoZoneDownloader(TaskManager &taskManager) :
     TaskInfo(ZoneDownloader, taskManager)
 {
+    setMaxRetries(TaskDownloadMaxRetries);
+    setRetrySeconds(TaskDownloadRetrySeconds);
 }
 
 TaskZoneDownloader *TaskInfoZoneDownloader::zoneDownloader() const

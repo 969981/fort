@@ -11,6 +11,10 @@ class TaskWorker;
 
 constexpr int TaskDefaultIntervalMinutes = 24 * 60;
 
+// The default retries of a failed download
+constexpr int TaskDownloadMaxRetries = 3;
+constexpr int TaskDownloadRetrySeconds = 10 * 60;
+
 class TaskInfo : public QObject
 {
     Q_OBJECT
