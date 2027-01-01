@@ -143,16 +143,7 @@ void TaskListModel::setupTaskRows()
     m_taskRows.resize(taskCount);
 
     for (int i = 0; i < taskCount; ++i) {
-        const TaskInfo *taskInfo = taskInfoAt(i);
-
-        TaskEditInfo &taskRow = taskRowAt(i);
-
-        taskRow.setEnabled(taskInfo->enabled());
-        taskRow.setRunOnStartup(taskInfo->runOnStartup());
-        taskRow.setDelayStartup(taskInfo->delayStartup());
-        taskRow.setMaxRetries(taskInfo->maxRetries());
-        taskRow.setRetrySeconds(taskInfo->retrySeconds());
-        taskRow.setIntervalMinutes(taskInfo->intervalMinutes());
+        taskRowAt(i) = taskInfoAt(i)->editInfo();
     }
 }
 

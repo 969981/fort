@@ -144,7 +144,7 @@ bool TaskManager::saveVariant(const QVariant &v)
     const int taskCount = taskInfoList().size();
     for (int i = 0; i < taskCount; ++i) {
         TaskInfo *task = taskInfoAt(i);
-        task->editFromVariant(list.value(i));
+        task->edit(TaskEditInfo(list.value(i).toULongLong()));
     }
 
     return saveSettings();

@@ -6,14 +6,10 @@
 
 #include <util/classhelpers.h>
 
+#include "taskeditinfo.h"
+
 class TaskManager;
 class TaskWorker;
-
-constexpr int TaskDefaultIntervalMinutes = 24 * 60;
-
-// The default retries of a failed download
-constexpr int TaskDownloadMaxRetries = 3;
-constexpr int TaskDownloadRetrySeconds = 10 * 60;
 
 class TaskInfo : public QObject
 {
@@ -37,14 +33,14 @@ public:
 
     QString name() const { return typeToString(type()); }
 
-    bool enabled() const { return m_enabled; }
-    void setEnabled(bool v) { m_enabled = v; }
+    bool enabled() const { return m_editInfo.enabled(); }
+    void setEnabled(bool v) { m_editInfo.setEnabled(v); }
 
-    bool runOnStartup() const { return m_runOnStartup; }
-    void setRunOnStartup(bool v) { m_runOnStartup = v; }
+    bool runOnStartup() const { return m_editInfo.runOnStartup(); }
+    void setRunOnStartup(bool v) { m_editInfo.setRunOnStartup(v); }
 
-    bool delayStartup() const { return m_delayStartup; }
-    void setDelayStartup(bool v) { m_delayStartup = v; }
+    bool delayStartup() const { return m_editInfo.delayStartup(); }
+    void setDelayStartup(bool v) { m_editInfo.setDelayStartup(v); }
 
     bool aborted() const { return m_aborted; }
 
@@ -60,14 +56,14 @@ public:
     qint64 id() const { return m_id; }
     void setId(qint64 id) { m_id = id; }
 
-    int maxRetries() const { return m_maxRetries; }
-    void setMaxRetries(int v) { m_maxRetries = quint8(v); }
+    int maxRetries() const { return m_editInfo.maxRetries(); }
+    void setMaxRetries(int v) { m_editInfo.setMaxRetries(v); }
 
-    int retrySeconds() const { return m_retrySeconds; }
-    void setRetrySeconds(int v) { m_retrySeconds = quint16(v); }
+    int retrySeconds() const { return m_editInfo.retrySeconds(); }
+    void setRetrySeconds(int v) { m_editInfo.setRetrySeconds(v); }
 
-    int intervalMinutes() const { return m_intervalMinutes; }
-    void setIntervalMinutes(int v) { m_intervalMinutes = quint32(v); }
+    int intervalMinutes() const { return m_editInfo.intervalMinutes(); }
+    void setIntervalMinutes(int v) { m_editInfo.setIntervalMinutes(v); }
 
     QDateTime lastRun() const { return m_lastRun; }
     void setLastRun(const QDateTime &v) { m_lastRun = v; }
@@ -87,7 +83,10 @@ public:
     // Whether the next planned run is a retry of the failed one
     bool hasFailedRun() const { return m_failedCount > 0; }
 
-    void editFromVariant(const QVariant &v);
+    const TaskEditInfo &editInfo() const { return m_editInfo; }
+    void edit(const TaskEditInfo &task) { m_editInfo = task; }
+
+    static TaskEditInfo defaultEditInfo(TaskType type);
 
     qint64 secondsToRun(const QDateTime &now, bool isFirstRun);
 
@@ -127,18 +126,14 @@ private:
     TaskWorker *createWorker();
 
 private:
-    bool m_enabled : 1 = false;
-    bool m_runOnStartup : 1 = false;
-    bool m_delayStartup : 1 = false;
     bool m_running : 1 = false;
     bool m_aborted : 1 = false; // transient
 
     TaskType m_type = TypeNone;
 
     quint8 m_failedCount = 0; // transient
-    quint8 m_maxRetries = 0;
-    quint16 m_retrySeconds = 0;
-    quint32 m_intervalMinutes = TaskDefaultIntervalMinutes;
+
+    TaskEditInfo m_editInfo;
 
     qint64 m_id = 0;
 

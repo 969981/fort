@@ -20,7 +20,6 @@ inline constexpr int TASK_INFO_VERSION = 4;
 TaskInfoUpdateChecker::TaskInfoUpdateChecker(TaskManager &taskManager) :
     TaskInfo(UpdateChecker, taskManager)
 {
-    setEnabled(true);
 }
 
 bool TaskInfoUpdateChecker::isNewVersion() const

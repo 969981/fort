@@ -5,13 +5,25 @@
 #include <util/dateutil.h>
 
 #include "taskcountrydownloader.h"
-#include "taskeditinfo.h"
 #include "taskmanager.h"
 #include "taskupdatechecker.h"
 #include "taskzonedownloader.h"
 
+namespace {
+
+inline constexpr int DEFAULT_INTERVAL_MINUTES = 24 * 60;
+inline constexpr int COUNTRIES_INTERVAL_MINUTES = 7 * 24 * 60;
+
+// The retries of a failed download
+inline constexpr int DOWNLOAD_MAX_RETRIES = 3;
+inline constexpr int DOWNLOAD_RETRY_SECONDS = 10 * 60;
+
+}
+
 TaskInfo::TaskInfo(TaskType type, TaskManager &taskManager) :
-    QObject(&taskManager), m_type(type) { }
+    QObject(&taskManager), m_type(type), m_editInfo(defaultEditInfo(type))
+{
+}
 
 TaskInfo::~TaskInfo()
 {
@@ -45,16 +57,30 @@ QString TaskInfo::title(TaskType type)
     }
 }
 
-void TaskInfo::editFromVariant(const QVariant &v)
+TaskEditInfo TaskInfo::defaultEditInfo(TaskType type)
 {
-    const TaskEditInfo task(v.toULongLong());
+    TaskEditInfo task;
+    task.setIntervalMinutes(DEFAULT_INTERVAL_MINUTES);
 
-    setEnabled(task.enabled());
-    setRunOnStartup(task.runOnStartup());
-    setDelayStartup(task.delayStartup());
-    setMaxRetries(task.maxRetries());
-    setRetrySeconds(task.retrySeconds());
-    setIntervalMinutes(task.intervalMinutes());
+    switch (type) {
+    case UpdateChecker: {
+        task.setEnabled(true);
+    } break;
+    case ZoneDownloader: {
+        task.setMaxRetries(DOWNLOAD_MAX_RETRIES);
+        task.setRetrySeconds(DOWNLOAD_RETRY_SECONDS);
+    } break;
+    case CountryDownloader: {
+        task.setEnabled(true);
+        task.setMaxRetries(DOWNLOAD_MAX_RETRIES);
+        task.setRetrySeconds(DOWNLOAD_RETRY_SECONDS);
+        task.setIntervalMinutes(COUNTRIES_INTERVAL_MINUTES);
+    } break;
+    default:
+        break;
+    }
+
+    return task;
 }
 
 qint64 TaskInfo::secondsToRun(const QDateTime &now, bool isFirstRun)

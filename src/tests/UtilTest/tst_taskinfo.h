@@ -3,6 +3,9 @@
 #include <googletest.h>
 
 #include <task/taskinfo.h>
+#include <task/taskinfocountrydownloader.h>
+#include <task/taskinfoupdatechecker.h>
+#include <task/taskinfozonedownloader.h>
 #include <task/taskmanager.h>
 #include <task/taskworker.h>
 #include <util/dateutil.h>
@@ -66,6 +69,38 @@ protected:
     TaskManager m_taskManager;
     TestTaskInfo m_task { m_taskManager };
 };
+
+TEST_F(TaskInfoTest, defaults)
+{
+    ASSERT_TRUE(m_taskManager.taskInfoUpdateChecker()->enabled());
+    ASSERT_EQ(m_taskManager.taskInfoUpdateChecker()->maxRetries(), 0);
+
+    ASSERT_FALSE(m_taskManager.taskInfoZoneDownloader()->enabled());
+    ASSERT_EQ(m_taskManager.taskInfoZoneDownloader()->maxRetries(), 3);
+    ASSERT_EQ(m_taskManager.taskInfoZoneDownloader()->retrySeconds(), 600);
+
+    ASSERT_TRUE(m_taskManager.taskInfoCountryDownloader()->enabled());
+    ASSERT_EQ(m_taskManager.taskInfoCountryDownloader()->maxRetries(), 3);
+    ASSERT_EQ(m_taskManager.taskInfoCountryDownloader()->intervalMinutes(), 7 * 24 * 60);
+}
+
+TEST_F(TaskInfoTest, edit)
+{
+    TaskEditInfo task = m_task.editInfo();
+    ASSERT_EQ(task.maxRetries(), m_task.maxRetries());
+    ASSERT_EQ(task.retrySeconds(), m_task.retrySeconds());
+
+    task.setEnabled(true);
+    task.setDelayStartup(true);
+    task.setIntervalMinutes(15);
+
+    m_task.edit(task);
+    ASSERT_EQ(m_task.editInfo().value(), task.value());
+    ASSERT_TRUE(m_task.enabled());
+    ASSERT_FALSE(m_task.runOnStartup());
+    ASSERT_TRUE(m_task.delayStartup());
+    ASSERT_EQ(m_task.intervalMinutes(), 15);
+}
 
 TEST_F(TaskInfoTest, failedRunIsRetried)
 {

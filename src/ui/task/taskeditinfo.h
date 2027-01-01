@@ -28,8 +28,6 @@ public:
 
     quint64 value() const { return m_value; }
 
-    void resetToDefault();
-
 private:
     union {
         struct
