@@ -179,7 +179,8 @@ QVariantList ConfManagerRpc::simConnToVarList(const FilterSimConn &simConn)
     VariantUtil::vectorToList(simConn.subRuleIds(), subRuleIdsList);
 
     return { int(simConn.result), int(simConn.flagsReason), int(simConn.hostNameResult),
-        simConn.hostDependent, simConn.fileChecked, VariantUtil::fromOptional(simConn.fileChanged),
+        simConn.hostDependent, simConn.profileDependent, simConn.fileChecked,
+        VariantUtil::fromOptional(simConn.fileChanged),
         VariantUtil::fromOptional(simConn.fileUnverified),
         VariantUtil::fromOptional(simConn.publisherId), bool(simConn.file.changed),
         bool(simConn.file.unverified), simConn.file.publisher_id, simConn.rejectedAppId,
@@ -202,6 +203,7 @@ FilterSimConn ConfManagerRpc::varListToSimConn(const QVariantList &v)
     simConn.flagsReason = DriverCommon::ConnFlagsReason(v.value(i++).toInt());
     simConn.hostNameResult = FilterSimConn::HostNameResult(v.value(i++).toInt());
     simConn.hostDependent = v.value(i++).toBool();
+    simConn.profileDependent = v.value(i++).toBool();
     simConn.fileChecked = v.value(i++).toBool();
     simConn.fileChanged = VariantUtil::toOptional<bool>(v.value(i++));
     simConn.fileUnverified = VariantUtil::toOptional<bool>(v.value(i++));

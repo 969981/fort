@@ -15,6 +15,7 @@ HEADERS += \
     tst_connfiltercountry.h \
     tst_connfilterflags.h \
     tst_connfilterpath.h \
+    tst_connfilterprofile.h \
     tst_connfilterproxy.h \
     tst_connlistfilter.h \
     tst_connlistmodel.h \

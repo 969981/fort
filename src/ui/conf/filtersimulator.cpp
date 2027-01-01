@@ -27,6 +27,10 @@ using namespace Fort;
 
 namespace {
 
+// The network profiles of Windows
+inline constexpr quint8 profileIdPublic = 1;
+inline constexpr quint8 profileIdDomain = 3;
+
 bool subRuleIdsEqual(const FORT_CONF_META_CONN &conn, const FORT_CONF_META_CONN &other)
 {
     const UINT16 *subRuleIds = conn.sub_rule_ids;
@@ -44,6 +48,14 @@ bool connDecisionChanged(const FORT_CONF_META_CONN &conn, const FORT_CONF_META_C
         return true;
 
     return conn.act.zone_id != other.act.zone_id || conn.act.terminated != other.act.terminated;
+}
+
+bool simDecisionChanged(const FilterSimConn &simConn, const FilterSimConn &other)
+{
+    if (simConn.result != other.result || simConn.flagsReason != other.flagsReason)
+        return true;
+
+    return connDecisionChanged(simConn.conn, other.conn);
 }
 
 // The path's file info as the Service read it: its check takes seconds for a big file; false while
@@ -204,6 +216,35 @@ void simulateConnUnknownHost(const DriverCommon::ConnFilterConf &cf, FilterSimCo
     simConn.hostDependent = FilterSimulator::isConnHostDependent(cf, simConn, app, allHostMatch);
 }
 
+// In the connection's network profile
+void simulateConnProfile(const DriverCommon::ConnFilterConf &cf, FilterSimConn &simConn,
+        const FORT_CONF_APP_FIND_RESULT &app, const HostMatch &allHostMatch)
+{
+    simulateConnRedirect(cf, simConn, app);
+    DriverCommon::confConnBind(cf, &simConn.conn, app.data);
+
+    if (!simConn.hostName.isEmpty()) {
+        simulateConnHostName(cf, simConn, app);
+    } else {
+        simulateConnUnknownHost(cf, simConn, app, allHostMatch);
+    }
+}
+
+// The not simulated connection in the other network profiles
+QVector<FilterSimConn> otherProfileConns(const FilterSimConn &simConn)
+{
+    QVector<FilterSimConn> others;
+
+    for (quint8 profileId = profileIdPublic; profileId <= profileIdDomain; ++profileId) {
+        if (profileId != simConn.conn.profile_id) {
+            others.append(simConn);
+            others.last().conn.profile_id = profileId;
+        }
+    }
+
+    return others;
+}
+
 }
 
 bool FilterSimulator::writeConf()
@@ -310,14 +351,16 @@ void FilterSimulator::simulateConn(const DriverCommon::ConnFilterConf &cf, Filte
 {
     simConn.conn.flow_ip6 = simConn.conn.isIPv6; // the socket's kind isn't known
 
-    simulateConnRedirect(cf, simConn, app);
-    DriverCommon::confConnBind(cf, &simConn.conn, app.data);
+    QVector<FilterSimConn> others = otherProfileConns(simConn);
 
-    if (!simConn.hostName.isEmpty()) {
-        simulateConnHostName(cf, simConn, app);
-    } else {
-        simulateConnUnknownHost(cf, simConn, app, allHostMatch);
-    }
+    simulateConnProfile(cf, simConn, app, allHostMatch);
+
+    // The unknown host names may decide in another profile only
+    simConn.profileDependent = std::any_of(others.begin(), others.end(), [&](FilterSimConn &other) {
+        simulateConnProfile(cf, other, app, allHostMatch);
+
+        return simDecisionChanged(simConn, other) || simConn.hostDependent != other.hostDependent;
+    });
 }
 
 bool FilterSimulator::isConnHostDependent(DriverCommon::ConnFilterConf cf,
@@ -327,19 +370,15 @@ bool FilterSimulator::isConnHostDependent(DriverCommon::ConnFilterConf cf,
     if (allHostMatch.isEmpty())
         return false;
 
-    FORT_CONF_META_CONN conn = simConn.conn;
-    conn.host_zones_mask = allHostMatch.zonesMask;
+    FilterSimConn hostSimConn = simConn;
+    hostSimConn.conn.host_zones_mask = allHostMatch.zonesMask;
 
     cf.hostNameIds = &allHostMatch.nameIds;
 
-    DriverCommon::ConnFlagsReason flagsReason = DriverCommon::ConnFlagsNone;
-    const DriverCommon::ConnFilterResult result =
-            DriverCommon::confConnFilter(cf, &conn, app, &flagsReason);
+    hostSimConn.result =
+            DriverCommon::confConnFilter(cf, &hostSimConn.conn, app, &hostSimConn.flagsReason);
 
-    if (result != simConn.result || flagsReason != simConn.flagsReason)
-        return true;
-
-    return connDecisionChanged(conn, simConn.conn);
+    return simDecisionChanged(simConn, hostSimConn);
 }
 
 quint16 FilterSimulator::connCountry(const FORT_CONF_META_CONN &conn) const

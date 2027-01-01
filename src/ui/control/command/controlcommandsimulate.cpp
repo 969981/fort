@@ -216,6 +216,7 @@ QVariantMap simConnFields(const FilterSimConn &simConn)
         { "proxy", int(conn.proxy_id) },
         { "hostName", hostNameResultNames().value(simConn.hostNameResult) },
         { "hostDependent", simConn.hostDependent },
+        { "profileDependent", simConn.profileDependent },
         { "fileChecked", simConn.fileChecked },
         { "fileUnknown", bool(simConn.conn.file_unknown) },
         { "publisher", int(simConn.file.publisher_id) },
@@ -259,7 +260,8 @@ ControlCommandHelp ControlCommandSimulate::help() const
         .notes = { "<key>: inherit=<program-path>, publisher=<name>|<signer>|none, "
                    "fileChanged=0|1, fileUnverified=0|1, port, host, proto=tcp|udp|icmp|<number>, "
                    "dir=out|in, localIp, localPort, loopback=0|1, dnsForwarder=0|1, "
-                   "profile=public|private|domain" },
+                   "profile=public|private|domain (the network profile of Windows)",
+                "profileDependent: the result changes in another network profile" },
     };
 }
 

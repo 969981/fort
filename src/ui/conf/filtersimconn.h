@@ -47,6 +47,9 @@ struct FilterSimConn
     // filters' and the Hosts Zones' names include, unknown here
     bool hostDependent = false;
 
+    // The result changes in another network profile of Windows
+    bool profileDependent = false;
+
     // The Program's search needed the process's file's check: see file
     bool fileChecked = false;
 

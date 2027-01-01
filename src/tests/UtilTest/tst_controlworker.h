@@ -21,6 +21,7 @@ TEST(ControlWorkerTest, simulateConnArgsRestored)
     simConn.result = DriverCommon::ConnFilterAsk;
     simConn.flagsReason = DriverCommon::ConnFlagsBlockInet;
     simConn.hostNameResult = FilterSimConn::HostNameNoForwarder;
+    simConn.profileDependent = true;
     simConn.fileChecked = true;
     simConn.fileChanged = true;
     simConn.publisherId = 11;
@@ -56,6 +57,8 @@ TEST(ControlWorkerTest, simulateConnArgsRestored)
     ASSERT_EQ(ConfManagerRpc::simConnToVarList(restored), args);
     ASSERT_EQ(restored.flagsReason, simConn.flagsReason);
     ASSERT_EQ(restored.hostNameResult, simConn.hostNameResult);
+    ASSERT_FALSE(restored.hostDependent);
+    ASSERT_TRUE(restored.profileDependent);
     ASSERT_EQ(restored.conn.reason, conn.reason);
     ASSERT_EQ(restored.hostName, simConn.hostName);
 }

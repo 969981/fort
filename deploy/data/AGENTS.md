@@ -167,7 +167,7 @@ A rare match is searched in the whole log, which takes seconds if it has million
 
 An empty `conn list` doesn't prove that nothing was blocked: these steps aren't logged, and the logging may be off (`logAllowedConn` and `logBlockedConn` of `conf get` and of `prog get`). With `logAlertedConn` of `conf get` on, only the connections of the alerted programs (the new ones, not reviewed by the user yet) and the ones marked by `alert` in a rule's text are logged.
 
-`simulate` takes `port` (443), `proto` (tcp), `dir=in|out` (out), `host`, `localIp`, `localPort`, `profile` (public) and others: see `FortCtl help simulate`. `hostDependent` true in its result means that the result depends on the host name: give it by `host=`. `inherit=<program-path>` is for a child process of a program with "Apply to child processes": the `inheritPath` of `conn list`.
+`simulate` takes `port` (443), `proto` (tcp), `dir=in|out` (out), `host`, `localIp`, `localPort`, `profile` (public) and others: see `FortCtl help simulate`. `hostDependent` true in its result means that the result depends on the host name: give it by `host=`. `profileDependent` true means that the result is another one in another network profile of Windows (`public`, `private` or `domain`; not a scenario of Fort), whichever `profile` is given: find the profile of the connection's network by `Get-NetConnectionProfile` of PowerShell and give it by `profile=` (`DomainAuthenticated` is `domain`). `inherit=<program-path>` is for a child process of a program with "Apply to child processes": the `inheritPath` of `conn list`.
 
 ### Allow or block a program
 
