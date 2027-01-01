@@ -59,6 +59,7 @@ QVariantMap connFields(const ConnRow &connRow)
         { "alerted", connRow.alerted },
         { "terminated", connRow.terminated },
         { "inherited", connRow.inherited },
+        { "inheritPath", connRow.inheritAppPath },
         { "injected", connRow.injected },
         { "proxied", connRow.proxied },
         { "proxyRelay", connRow.proxyRelay },

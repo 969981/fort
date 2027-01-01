@@ -161,11 +161,13 @@ Look at `blocked` or `result`, then at `reasonText`, `ruleName` and `zoneName`: 
 - `host=example.com`: of this host name, `*.example.com`: of its subdomains, `.example.com`: of both. A connection has a name only if Windows resolved it for the program: without one, look at `remote`.
 - `after=<id>`: the first ones after this id, to read the new ones or the next part.
 
+`inherited` 1 means that a child process connected by the rules of the program in `inheritPath`, which has "Apply to child processes": change that program, not the one in `path`. `inheritPath` is empty if that path is too long for the log.
+
 A rare match is searched in the whole log, which takes seconds if it has millions of connections: add `since`.
 
 An empty `conn list` doesn't prove that nothing was blocked: these steps aren't logged, and the logging may be off (`logAllowedConn` and `logBlockedConn` of `conf get` and of `prog get`). With `logAlertedConn` of `conf get` on, only the connections of the alerted programs (the new ones, not reviewed by the user yet) and the ones marked by `alert` in a rule's text are logged.
 
-`simulate` takes `port` (443), `proto` (tcp), `dir=in|out` (out), `host`, `localIp`, `localPort`, `profile` (public) and others: see `FortCtl help simulate`. `hostDependent` true in its result means that the result depends on the host name: give it by `host=`. `inherit=<program-path>` is for a child process of a program with "Apply to child processes".
+`simulate` takes `port` (443), `proto` (tcp), `dir=in|out` (out), `host`, `localIp`, `localPort`, `profile` (public) and others: see `FortCtl help simulate`. `hostDependent` true in its result means that the result depends on the host name: give it by `host=`. `inherit=<program-path>` is for a child process of a program with "Apply to child processes": the `inheritPath` of `conn list`.
 
 ### Allow or block a program
 
