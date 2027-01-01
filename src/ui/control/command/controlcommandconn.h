@@ -32,6 +32,11 @@ public:
     // The list's optional <app-path>, empty for all programs, and the index of the keys after it
     static QString listAppPath(const QVariantList &args, int &keysIndex);
 
+    // The model's connection, its id is 0 when not found
+    static ConnRow connRowById(ConnSearchModel &model, qint64 connId);
+
+    static QVariantMap connFields(const ConnRow &connRow);
+
     // The result of the connections' list
     static bool setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows);
 

@@ -60,7 +60,7 @@ The user chooses the command line's mode in Fort's options:
 - Read-only: only the reading commands work.
 - Disabled: none works.
 
-The reading commands are `status` and the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions. `simulate`, `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
+The reading commands are `status` and the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions. `simulate`, `explain`, `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
 
 `--password-stdin` reads the password from the first line of the standard input. It is for the user's own scripts with a password file. It doesn't replace the confirmation in the Confirmed mode.
 
@@ -149,6 +149,7 @@ FortCtl status --json
 
 ```
 FortCtl conn list "C:\Apps\app.exe" blocked=1 since=10m --json
+FortCtl explain 1234 --json
 FortCtl simulate "C:\Apps\app.exe" 203.0.113.7 port=443 proto=tcp --json
 ```
 
@@ -168,6 +169,12 @@ A rare match is searched in the whole log, which takes seconds if it has million
 An empty `conn list` doesn't prove that nothing was blocked: these steps aren't logged, and the logging may be off (`logAllowedConn` and `logBlockedConn` of `conf get` and of `prog get`). With `logAlertedConn` of `conf get` on, only the connections of the alerted programs (the new ones, not reviewed by the user yet) and the ones marked by `alert` in a rule's text are logged.
 
 `simulate` takes `port` (443), `proto` (tcp), `dir=in|out` (out), `host`, `localIp`, `localPort`, `profile` (public) and others: see `FortCtl help simulate`. `hostDependent` true in its result means that the result depends on the host name: give it by `host=`. `profileDependent` true means that the result is another one in another network profile of Windows (`public`, `private` or `domain`; not a scenario of Fort), whichever `profile` is given: find the profile of the connection's network by `Get-NetConnectionProfile` of PowerShell and give it by `profile=` (`DomainAuthenticated` is `domain`). `inherit=<program-path>` is for a child process of a program with "Apply to child processes": the `inheritPath` of `conn list`.
+
+`explain <conn-id>` prints a connection of `conn list` (its `id`; not of `pending list`) with all its fields, and how the current settings decide the same connection: `now` (`allowed`, `blocked`, `ask` or `ignored`), `nowReasonText`, `nowRuleName` and `nowZoneName`. `blocked` true with `now` `allowed` means that the settings were changed after it: nothing more to fix, let the program try again. Don't trust `now` alone in these cases:
+
+- `profileDependent` true: the log has no network profile, so give it by `profile=`, as of `simulate`.
+- `hostDependent` true: the connection has no `host`, and its result depends on it: run `simulate` with `host=`.
+- `fileUnknown` true: the program's file isn't checked yet: repeat the command in some seconds.
 
 ### Allow or block a program
 

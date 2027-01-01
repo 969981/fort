@@ -51,42 +51,6 @@ bool ConnsQuery::isMatched(const ConnRow &connRow) const
     return !hasHost || !hostMatcher.match(connRow.remoteHost).isEmpty();
 }
 
-QVariantMap connFields(const ConnRow &connRow)
-{
-    QVariantMap fields = {
-        { "blocked", connRow.blocked },
-        { "dropped", connRow.dropped },
-        { "alerted", connRow.alerted },
-        { "terminated", connRow.terminated },
-        { "inherited", connRow.inherited },
-        { "inheritPath", connRow.inheritAppPath },
-        { "injected", connRow.injected },
-        { "proxied", connRow.proxied },
-        { "proxyRelay", connRow.proxyRelay },
-        { "proxy", connRow.proxyId },
-        { "dir", DirRange::directionName(connRow.inbound).toLower() },
-        { "loopback", connRow.loopback },
-        { "localNet", connRow.localNet },
-        { "proto", int(connRow.ipProto) },
-        { "local",
-                NetFormatUtil::ipPortToAddressText(
-                        connRow.localIp, connRow.localPort, connRow.isIPv6) },
-        { "remote",
-                NetFormatUtil::ipPortToAddressText(
-                        connRow.remoteIp, connRow.remotePort, connRow.isIPv6) },
-        { "host", connRow.remoteHost },
-        { "country", CountryRange::codeText(connRow.country) },
-        { "pid", connRow.pid },
-        { "path", connRow.appPath },
-        { "time", connRow.connTime.toSecsSinceEpoch() },
-        { "id", connRow.connId },
-    };
-
-    fields.insert(ControlCommandUtil::reasonFields(connRow.reason, connRow.ruleId, connRow.zoneId));
-
-    return fields;
-}
-
 bool parseHost(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &query)
 {
     const QVariant host = fields["host"];
@@ -269,6 +233,55 @@ QString ControlCommandConn::listAppPath(const QVariantList &args, int &keysIndex
     keysIndex = hasAppPath ? 2 : 1;
 
     return hasAppPath ? appPath.trimmed() : QString();
+}
+
+ConnRow ControlCommandConn::connRowById(ConnSearchModel &model, qint64 connId)
+{
+    if (connId <= 0)
+        return {};
+
+    QVector<ConnRow> connRows;
+    model.loadConnRows(connId - 1, connRows, /*count=*/1);
+
+    const ConnRow connRow = connRows.value(0);
+
+    return (connRow.connId == connId) ? connRow : ConnRow();
+}
+
+QVariantMap ControlCommandConn::connFields(const ConnRow &connRow)
+{
+    QVariantMap fields = {
+        { "blocked", connRow.blocked },
+        { "dropped", connRow.dropped },
+        { "alerted", connRow.alerted },
+        { "terminated", connRow.terminated },
+        { "inherited", connRow.inherited },
+        { "inheritPath", connRow.inheritAppPath },
+        { "injected", connRow.injected },
+        { "proxied", connRow.proxied },
+        { "proxyRelay", connRow.proxyRelay },
+        { "proxy", connRow.proxyId },
+        { "dir", DirRange::directionName(connRow.inbound).toLower() },
+        { "loopback", connRow.loopback },
+        { "localNet", connRow.localNet },
+        { "proto", int(connRow.ipProto) },
+        { "local",
+                NetFormatUtil::ipPortToAddressText(
+                        connRow.localIp, connRow.localPort, connRow.isIPv6) },
+        { "remote",
+                NetFormatUtil::ipPortToAddressText(
+                        connRow.remoteIp, connRow.remotePort, connRow.isIPv6) },
+        { "host", connRow.remoteHost },
+        { "country", CountryRange::codeText(connRow.country) },
+        { "pid", connRow.pid },
+        { "path", connRow.appPath },
+        { "time", connRow.connTime.toSecsSinceEpoch() },
+        { "id", connRow.connId },
+    };
+
+    fields.insert(ControlCommandUtil::reasonFields(connRow.reason, connRow.ruleId, connRow.zoneId));
+
+    return fields;
 }
 
 bool ControlCommandConn::setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows)

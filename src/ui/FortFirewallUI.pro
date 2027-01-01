@@ -65,6 +65,7 @@ SOURCES += \
     control/command/controlcommandconf.cpp \
     control/command/controlcommandconn.cpp \
     control/command/controlcommanddns.cpp \
+    control/command/controlcommandexplain.cpp \
     control/command/controlcommandfilter.cpp \
     control/command/controlcommandfiltermode.cpp \
     control/command/controlcommandgraph.cpp \
@@ -622,6 +623,7 @@ HEADERS += \
     control/command/controlcommandconf.h \
     control/command/controlcommandconn.h \
     control/command/controlcommanddns.h \
+    control/command/controlcommandexplain.h \
     control/command/controlcommandfilter.h \
     control/command/controlcommandfiltermode.h \
     control/command/controlcommandgraph.h \

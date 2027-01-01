@@ -32,6 +32,7 @@ enum Command : quint8 {
     CommandPublisher,
     CommandScenario,
     CommandSimulate,
+    CommandExplain,
     CommandConn,
     CommandTraffic,
     CommandHistory,

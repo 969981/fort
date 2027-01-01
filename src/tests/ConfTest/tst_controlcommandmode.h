@@ -223,6 +223,7 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::changingCommand
         { Control::CommandBackup, { "import", "C:/backup" } },
         { Control::CommandDns, { "test" } },
         { Control::CommandSimulate, { "a.exe", "1.1.1.1" } },
+        { Control::CommandExplain, { "1" } },
         { Control::CommandWindow, { "show", "options" } },
         { Control::CommandUi, { "tree" } },
         { Control::CommandReport, { "report.zip" } },

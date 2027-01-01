@@ -12,6 +12,7 @@
 #include "controlcommandconf.h"
 #include "controlcommandconn.h"
 #include "controlcommanddns.h"
+#include "controlcommandexplain.h"
 #include "controlcommandfilter.h"
 #include "controlcommandfiltermode.h"
 #include "controlcommandgraph.h"
@@ -60,6 +61,7 @@ inline constexpr ControlCommandInterface commandInterface;
 inline constexpr ControlCommandPublisher commandPublisher;
 inline constexpr ControlCommandScenario commandScenario;
 inline constexpr ControlCommandSimulate commandSimulate;
+inline constexpr ControlCommandExplain commandExplain;
 inline constexpr ControlCommandConn commandConn;
 inline constexpr ControlCommandTraffic commandTraffic;
 inline constexpr ControlCommandHistory commandHistory;
@@ -92,6 +94,7 @@ inline constexpr const ControlCommandBase *commandList[] = {
     &commandPublisher, // Control::CommandPublisher,
     &commandScenario, // Control::CommandScenario,
     &commandSimulate, // Control::CommandSimulate,
+    &commandExplain, // Control::CommandExplain,
     &commandConn, // Control::CommandConn,
     &commandTraffic, // Control::CommandTraffic,
     &commandHistory, // Control::CommandHistory,

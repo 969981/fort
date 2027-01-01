@@ -65,18 +65,9 @@ bool listPendingConns(ProcessCommandResult &r, const QVariantList &args)
 // The pending connection of the <conn-id> argument, its id is 0 when not found
 ConnRow pendingConnRow(const QVariantList &args)
 {
-    const qint64 connId = args.value(1).toLongLong();
-    if (connId <= 0)
-        return {};
-
     PendingConnSearchModel model;
 
-    QVector<ConnRow> connRows;
-    model.loadConnRows(connId - 1, connRows, /*count=*/1);
-
-    const ConnRow connRow = connRows.value(0);
-
-    return (connRow.connId == connId) ? connRow : ConnRow();
+    return ControlCommandConn::connRowById(model, args.value(1).toLongLong());
 }
 
 bool checkPendingConnFound(ProcessCommandResult &r, const ConnRow &connRow)
