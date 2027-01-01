@@ -5,6 +5,7 @@
 #include <conf/confpublishermanager.h>
 #include <conf/filtersimconn.h>
 #include <fortglobal.h>
+#include <util/apptranslator.h>
 #include <util/bitutil.h>
 #include <util/fileutil.h>
 #include <util/net/dirrange.h>
@@ -226,6 +227,9 @@ QVariantMap simConnFields(const FilterSimConn &simConn)
     };
 
     fields.insert(ControlCommandUtil::reasonFields(conn.reason, conn.rule_id, conn.act.zone_id));
+
+    const AppTranslator::SourceTextScope sourceTextScope;
+    fields.insert("reasonText", simConn.reasonText());
 
     return fields;
 }

@@ -8,6 +8,7 @@
 #include "tst_connfilterappfile.h"
 #include "tst_connfilterbind.h"
 #include "tst_connfiltercountry.h"
+#include "tst_connfilterflags.h"
 #include "tst_connfilterpath.h"
 #include "tst_connfilterproxy.h"
 #include "tst_connlistfilter.h"

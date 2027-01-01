@@ -174,19 +174,14 @@ QString actionText(const FilterSimConn &simConn)
 // E.g. "Rule (Terminating Rule)"
 QString reasonText(const FilterSimConn &simConn)
 {
-    if (simConn.hostNameResult == FilterSimConn::HostNameBlocked) {
-        return FilterSimWindow::tr("Block Zone of the DNS Forwarder");
-    }
-
     const FORT_CONF_META_CONN &conn = simConn.conn;
-
-    const auto reason = FortConnReason(conn.reason);
 
     const QString details = conn.act.terminated
             ? ConnListModel::terminatedText()
-            : ConnListModel::proxyBlockedText(reason, conn.ip_proto, conn.remote_port, conn.isIPv6);
+            : ConnListModel::proxyBlockedText(
+                      FortConnReason(conn.reason), conn.ip_proto, conn.remote_port, conn.isIPv6);
 
-    return StringUtil::textWithDetails(ConnListModel::reasonText(reason), details);
+    return StringUtil::textWithDetails(simConn.reasonText(), details);
 }
 
 // E.g. "Top Rule → Sub-Rule → Filtered Rule"

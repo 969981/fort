@@ -36,7 +36,11 @@ struct FilterSimConn
     RuleSetList subRuleIds() const;
     void setSubRuleIds(const RuleSetList &v);
 
+    // The result's reason: of the conn, else the conf's flag or the Block Zone which decided it
+    QString reasonText() const;
+
     DriverCommon::ConnFilterResult result = DriverCommon::ConnFilterAllowed;
+    DriverCommon::ConnFlagsReason flagsReason = DriverCommon::ConnFlagsNone;
     HostNameResult hostNameResult = HostNameNone;
 
     // The result may change by the remote IP's names, which the driver's addresses of the host()

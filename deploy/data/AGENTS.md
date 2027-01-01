@@ -101,7 +101,7 @@ FortCtl conn list "C:\Apps\app.exe" limit=20 --json
 FortCtl simulate "C:\Apps\app.exe" 203.0.113.7 port=443 proto=tcp --json
 ```
 
-Look at `blocked` or `result`, then at `reasonText`, `ruleName` and `zoneName`: they name the step of "How Fort decides" and its object. `reason` 0 (`Unknown`) means that the settings decided before the programs: see its steps 1-3, 5 and 6.
+Look at `blocked` or `result`, then at `reasonText`, `ruleName` and `zoneName`: they name the step of "How Fort decides" and its object. `reason` 0 of `simulate` means that the settings decided before the programs, at its steps 1-3, 5 and 6, or that a Block Zone lists the `host` ("Block Zone of the DNS Forwarder").
 
 An empty `conn list` doesn't prove that nothing was blocked: these steps aren't logged, and the logging may be off (`logAllowedConn` and `logBlockedConn` of `conf get` and of `prog get`). With `logAlertedConn` of `conf get` on, only the connections of the alerted programs (the new ones, not reviewed by the user yet) and the ones marked by `alert` in a rule's text are logged.
 
@@ -231,12 +231,12 @@ A program has up to 32 Rules. An error in a text is reported with its line and c
 
 Each new connection is checked in this order. The first step that decides wins. In the brackets: the setting of `conf get`, then the connection's `reasonText`.
 
-1. Loopback and broadcast are allowed, unless `filterLocals` is 1. Not logged. The queries to Fort's own DNS forwarder on the loopback are allowed with it too ("Query to the DNS Forwarder"). But `blockTraffic` stops all the loopback here, these queries too, and the broadcast, `blockLanTraffic` the broadcast only: they go on to the next steps.
-2. The filter is off (`filterEnabled` is 0): everything is allowed. Not logged.
-3. All traffic is blocked (`blockTraffic`). Not logged.
+1. Loopback and broadcast are allowed, unless `filterLocals` is 1 ("Loopback isn't filtered", "Broadcast isn't filtered"). Not logged. The queries to Fort's own DNS forwarder on the loopback are allowed with it too ("Query to the DNS Forwarder"). But `blockTraffic` stops all the loopback here, these queries too, and the broadcast, `blockLanTraffic` the broadcast only: they go on to the next steps.
+2. The filter is off (`filterEnabled` is 0; "Filter Disabled"): everything is allowed. Not logged.
+3. All traffic is blocked (`blockTraffic`; "Block All Traffic"). Not logged.
 4. Outbound DNS, ports 53 and 853, past Fort's DNS forwarder is blocked, the local network's servers too (`blockDnsPorts` with `dnsForwarderEnabled`; "Block DNS port", "Block DNS over TLS port").
-5. The local network's addresses: blocked by `blockLanTraffic`, else allowed when `filterLocalNet` is 0, which is the default. Not logged. So by default no program's setting or rule is checked for the local network.
-6. The Internet is blocked (`blockInetTraffic`). Not logged.
+5. The local network's addresses: blocked by `blockLanTraffic` ("Block LAN Traffic"), else allowed when `filterLocalNet` is 0, which is the default ("Local Network isn't filtered"). Not logged. So by default no program's setting or rule is checked for the local network.
+6. The Internet is blocked (`blockInetTraffic`; "Block Internet Traffic"). Not logged.
 7. The global address lists of `addr`: `block-inet` blocks ("Blocked Internet address"), then `allow-inet` allows ("Allowed Internet address"), for every program.
 8. Fort's own DNS forwarder is allowed ("DNS Forwarder").
 9. The program is found by its path. In the Ignore filter mode an unknown program is left to the other firewalls at once: not logged, no rule is checked.

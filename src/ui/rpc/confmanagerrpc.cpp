@@ -178,8 +178,8 @@ QVariantList ConfManagerRpc::simConnToVarList(const FilterSimConn &simConn)
     QVariantList subRuleIdsList;
     VariantUtil::vectorToList(simConn.subRuleIds(), subRuleIdsList);
 
-    return { int(simConn.result), int(simConn.hostNameResult), simConn.hostDependent,
-        simConn.fileChecked, VariantUtil::fromOptional(simConn.fileChanged),
+    return { int(simConn.result), int(simConn.flagsReason), int(simConn.hostNameResult),
+        simConn.hostDependent, simConn.fileChecked, VariantUtil::fromOptional(simConn.fileChanged),
         VariantUtil::fromOptional(simConn.fileUnverified),
         VariantUtil::fromOptional(simConn.publisherId), bool(simConn.file.changed),
         bool(simConn.file.unverified), simConn.file.publisher_id, simConn.rejectedAppId,
@@ -195,48 +195,51 @@ QVariantList ConfManagerRpc::simConnToVarList(const FilterSimConn &simConn)
 
 FilterSimConn ConfManagerRpc::varListToSimConn(const QVariantList &v)
 {
+    int i = 0;
+
     FilterSimConn simConn;
-    simConn.result = DriverCommon::ConnFilterResult(v.value(0).toInt());
-    simConn.hostNameResult = FilterSimConn::HostNameResult(v.value(1).toInt());
-    simConn.hostDependent = v.value(2).toBool();
-    simConn.fileChecked = v.value(3).toBool();
-    simConn.fileChanged = VariantUtil::toOptional<bool>(v.value(4));
-    simConn.fileUnverified = VariantUtil::toOptional<bool>(v.value(5));
-    simConn.publisherId = VariantUtil::toOptional<quint16>(v.value(6));
-    simConn.file.changed = v.value(7).toBool();
-    simConn.file.unverified = v.value(8).toBool();
-    simConn.file.publisher_id = v.value(9).toUInt();
-    simConn.rejectedAppId = v.value(10).toUInt();
+    simConn.result = DriverCommon::ConnFilterResult(v.value(i++).toInt());
+    simConn.flagsReason = DriverCommon::ConnFlagsReason(v.value(i++).toInt());
+    simConn.hostNameResult = FilterSimConn::HostNameResult(v.value(i++).toInt());
+    simConn.hostDependent = v.value(i++).toBool();
+    simConn.fileChecked = v.value(i++).toBool();
+    simConn.fileChanged = VariantUtil::toOptional<bool>(v.value(i++));
+    simConn.fileUnverified = VariantUtil::toOptional<bool>(v.value(i++));
+    simConn.publisherId = VariantUtil::toOptional<quint16>(v.value(i++));
+    simConn.file.changed = v.value(i++).toBool();
+    simConn.file.unverified = v.value(i++).toBool();
+    simConn.file.publisher_id = v.value(i++).toUInt();
+    simConn.rejectedAppId = v.value(i++).toUInt();
 
     FORT_CONF_META_CONN &conn = simConn.conn;
-    conn.inbound = v.value(11).toBool();
-    conn.isIPv6 = v.value(12).toBool();
-    conn.profile_id = v.value(13).toUInt();
-    conn.is_loopback = v.value(14).toBool();
-    conn.is_fort_service = v.value(15).toBool();
-    conn.file_unknown = v.value(16).toBool();
-    conn.proxied = v.value(17).toBool();
-    conn.proxy_id = v.value(18).toUInt();
-    conn.ip_proto = v.value(19).toUInt();
-    conn.local_port = v.value(20).toUInt();
-    conn.remote_port = v.value(21).toUInt();
-    conn.local_ip.v6 = NetUtil::arrayViewToIp6(v.value(22).toByteArray());
-    conn.remote_ip.v6 = NetUtil::arrayViewToIp6(v.value(23).toByteArray());
-    conn.reason = v.value(24).toUInt();
-    conn.rule_id = v.value(25).toUInt();
+    conn.inbound = v.value(i++).toBool();
+    conn.isIPv6 = v.value(i++).toBool();
+    conn.profile_id = v.value(i++).toUInt();
+    conn.is_loopback = v.value(i++).toBool();
+    conn.is_fort_service = v.value(i++).toBool();
+    conn.file_unknown = v.value(i++).toBool();
+    conn.proxied = v.value(i++).toBool();
+    conn.proxy_id = v.value(i++).toUInt();
+    conn.ip_proto = v.value(i++).toUInt();
+    conn.local_port = v.value(i++).toUInt();
+    conn.remote_port = v.value(i++).toUInt();
+    conn.local_ip.v6 = NetUtil::arrayViewToIp6(v.value(i++).toByteArray());
+    conn.remote_ip.v6 = NetUtil::arrayViewToIp6(v.value(i++).toByteArray());
+    conn.reason = v.value(i++).toUInt();
+    conn.rule_id = v.value(i++).toUInt();
 
     RuleSetList subRuleIds;
-    VariantUtil::listToVector(v.value(26).toList(), subRuleIds);
+    VariantUtil::listToVector(v.value(i++).toList(), subRuleIds);
     simConn.setSubRuleIds(subRuleIds);
 
-    conn.act.terminated = v.value(27).toBool();
-    conn.act.zone_id = v.value(28).toUInt();
-    conn.app.data.app_id = v.value(29).toUInt();
-    conn.app.data.flags.found = v.value(30).toBool();
+    conn.act.terminated = v.value(i++).toBool();
+    conn.act.zone_id = v.value(i++).toUInt();
+    conn.app.data.app_id = v.value(i++).toUInt();
+    conn.app.data.flags.found = v.value(i++).toBool();
 
-    simConn.appPath = v.value(31).toString();
-    simConn.inheritAppPath = v.value(32).toString();
-    simConn.hostName = v.value(33).toString();
+    simConn.appPath = v.value(i++).toString();
+    simConn.inheritAppPath = v.value(i++).toString();
+    simConn.hostName = v.value(i++).toString();
 
     return simConn;
 }

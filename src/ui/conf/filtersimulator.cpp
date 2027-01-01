@@ -179,7 +179,7 @@ void simulateConnHostName(DriverCommon::ConnFilterConf cf, FilterSimConn &simCon
 
     cf.hostNameIds = &match.nameIds;
 
-    simConn.result = DriverCommon::confConnFilter(cf, &conn, app);
+    simConn.result = DriverCommon::confConnFilter(cf, &conn, app, &simConn.flagsReason);
 }
 
 // The driver redirects the App's connection to its proxy's relay: it's filtered as proxied.
@@ -199,7 +199,7 @@ void simulateConnRedirect(const DriverCommon::ConnFilterConf &cf, FilterSimConn 
 void simulateConnUnknownHost(const DriverCommon::ConnFilterConf &cf, FilterSimConn &simConn,
         const FORT_CONF_APP_FIND_RESULT &app, const HostMatch &allHostMatch)
 {
-    simConn.result = DriverCommon::confConnFilter(cf, &simConn.conn, app);
+    simConn.result = DriverCommon::confConnFilter(cf, &simConn.conn, app, &simConn.flagsReason);
 
     simConn.hostDependent = FilterSimulator::isConnHostDependent(cf, simConn, app, allHostMatch);
 }
@@ -332,9 +332,14 @@ bool FilterSimulator::isConnHostDependent(DriverCommon::ConnFilterConf cf,
 
     cf.hostNameIds = &allHostMatch.nameIds;
 
-    const DriverCommon::ConnFilterResult result = DriverCommon::confConnFilter(cf, &conn, app);
+    DriverCommon::ConnFlagsReason flagsReason = DriverCommon::ConnFlagsNone;
+    const DriverCommon::ConnFilterResult result =
+            DriverCommon::confConnFilter(cf, &conn, app, &flagsReason);
 
-    return result != simConn.result || connDecisionChanged(conn, simConn.conn);
+    if (result != simConn.result || flagsReason != simConn.flagsReason)
+        return true;
+
+    return connDecisionChanged(conn, simConn.conn);
 }
 
 quint16 FilterSimulator::connCountry(const FORT_CONF_META_CONN &conn) const
