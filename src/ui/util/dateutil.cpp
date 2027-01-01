@@ -25,6 +25,23 @@ bool parseWeekDay(const QString &text, int &day)
     return ok && day >= Qt::Monday && day <= Qt::Sunday;
 }
 
+// 0 for an unknown unit
+qint64 durationUnitSecs(QChar unit)
+{
+    switch (unit.unicode()) {
+    case 's':
+        return 1;
+    case 'm':
+        return 60;
+    case 'h':
+        return 60 * 60;
+    case 'd':
+        return 24 * 60 * 60;
+    default:
+        return 0;
+    }
+}
+
 void addTimePart(QStringList &list, int value, const QString &text)
 {
     if (value > 0) {
@@ -272,4 +289,14 @@ QString DateUtil::formatDuration(qint64 secs)
     }
 
     return list.join(' ');
+}
+
+qint64 DateUtil::parseDuration(const QString &text)
+{
+    const qint64 unitSecs = durationUnitSecs(text.isEmpty() ? QChar() : text.back());
+
+    // Not a number: 0
+    const int count = text.chopped(qMin(1, int(text.size()))).toInt();
+
+    return qMax(count, 0) * unitSecs;
 }

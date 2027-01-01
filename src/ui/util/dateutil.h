@@ -63,6 +63,10 @@ public:
 
     static QString formatMinutes(int minutes);
     static QString formatDuration(qint64 secs);
+
+    // A number of seconds, minutes, hours or days: "30s", "10m", "2h" or "1d",
+    // 0 when the text isn't
+    static qint64 parseDuration(const QString &text);
 };
 
 #endif // DATEUTIL_H

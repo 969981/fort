@@ -109,11 +109,20 @@ FortCtl status --json
 ### Why is a program blocked?
 
 ```
-FortCtl conn list "C:\Apps\app.exe" limit=20 --json
+FortCtl conn list "C:\Apps\app.exe" blocked=1 since=10m --json
 FortCtl simulate "C:\Apps\app.exe" 203.0.113.7 port=443 proto=tcp --json
 ```
 
 Look at `blocked` or `result`, then at `reasonText`, `ruleName` and `zoneName`: they name the step of "How Fort decides" and its object. `reason` 0 of `simulate` means that the settings decided before the programs, at its steps 1-3, 5 and 6, or that a Block Zone lists the `host` ("Block Zone of the DNS Forwarder").
+
+`conn list` prints the last 100 connections (`limit`), the newest at the end. Its filters, of all programs without the path:
+
+- `blocked=1`: the blocked ones only, `blocked=0`: the allowed ones only.
+- `since=10m`: of the last 10 minutes; the units are `s`, `m`, `h` and `d`.
+- `host=example.com`: of this host name, `*.example.com`: of its subdomains, `.example.com`: of both. A connection has a name only if Windows resolved it for the program: without one, look at `remote`.
+- `after=<id>`: the first ones after this id, to read the new ones or the next part.
+
+A rare match is searched in the whole log, which takes seconds if it has millions of connections: add `since`.
 
 An empty `conn list` doesn't prove that nothing was blocked: these steps aren't logged, and the logging may be off (`logAllowedConn` and `logBlockedConn` of `conf get` and of `prog get`). With `logAlertedConn` of `conf get` on, only the connections of the alerted programs (the new ones, not reviewed by the user yet) and the ones marked by `alert` in a rule's text are logged.
 

@@ -32,6 +32,9 @@ public:
     /* The found connections to keep in memory */
     static constexpr int foundConnsMax = 100000;
 
+    /* The connections loaded at once */
+    static constexpr int connsBatchCount = 5000;
+
     explicit ConnSearchModel(QObject *parent = nullptr);
 
     const QString &textFilter() const { return m_textFilter; }
@@ -89,9 +92,6 @@ protected:
 
     /* Reset the model and load the matched rows */
     virtual void startSearch();
-
-    /* The connections loaded at once */
-    static constexpr int connsBatchCount = 5000;
 
     qint64 lastConnId() const { return m_lastConnId; }
 

@@ -22,6 +22,7 @@
 #include <stat/conntrafmanager.h>
 #include <stat/pendingconnmanager.h>
 #include <stat/statconnmanager.h>
+#include <util/dateutil.h>
 
 #include "tst_controlcommandlist.h"
 
@@ -674,6 +675,57 @@ TEST_F(ControlCommandModeTest, listFields)
     ASSERT_EQ(process({ Control::CommandConn, { "list", "fields=id" } }, Control::CmdLineReadOnly)
                       .errorMessage,
             "id=1");
+}
+
+TEST_F(ControlCommandModeTest, listConns)
+{
+    // More than a batch: each 1000th connection is blocked, the last 100 are of the last minutes
+    ASSERT_TRUE(m_statConnManager.sqliteDb()->executeStr(QString(
+            "INSERT INTO app(app_id, path, creat_time) VALUES(1, 'app', 0);"
+            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 12000)"
+            "INSERT INTO conn(app_id, conn_time, process_id, reason, blocked, inherited,"
+            "    inbound, ip_proto, local_port, remote_port, local_ip, remote_ip,"
+            "    remote_host)"
+            "  SELECT 1, %1 - (CASE WHEN i > 11900 THEN 60 ELSE 7200 END), 1, 0,"
+            "    i % 1000 = 0, 0, 0, 6, 1, 1, 1, 1,"
+            "    CASE i WHEN 500 THEN 'a.com' WHEN 11000 THEN 'www.a.com' END FROM n;")
+                    .arg(DateUtil::getUnixTime())));
+
+    const auto listResult = [](const QVariantList &listArgs) {
+        return process({ Control::CommandConn, QVariantList { "list", "fields=id" } + listArgs },
+                Control::CmdLineReadOnly);
+    };
+    const auto listIds = [&](const QVariantList &listArgs) {
+        return listResult(listArgs).errorMessage.remove("id=").split('\n').join(',');
+    };
+
+    ASSERT_EQ(listIds({ "limit=2" }), "11999,12000");
+    ASSERT_EQ(listIds({ "limit=2", "after=5" }), "6,7");
+
+    ASSERT_EQ(listIds({ "blocked=1", "limit=2" }), "11000,12000");
+    ASSERT_EQ(listIds({ "blocked=1" }),
+            "1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,11000,12000");
+    ASSERT_EQ(listIds({ "blocked=1", "after=1000", "limit=2" }), "2000,3000");
+    ASSERT_EQ(listIds({ "blocked=1", "after=11000" }), "12000");
+    ASSERT_EQ(listIds({ "blocked=0", "limit=1" }), "11999");
+
+    ASSERT_EQ(listIds({ "host=a.com" }), "500");
+    ASSERT_EQ(listIds({ "host=*.A.com" }), "11000");
+    ASSERT_EQ(listIds({ "host=.a.com" }), "500,11000");
+    ASSERT_EQ(listIds({ "host=b.com" }), "");
+    ASSERT_EQ(listIds({ "host=.a.com", "blocked=1" }), "11000");
+
+    ASSERT_EQ(listIds({ "since=10m", "limit=1000" }).count(',') + 1, 100);
+    ASSERT_EQ(listIds({ "since=10m", "blocked=1" }), "12000");
+    ASSERT_EQ(listIds({ "since=10m", "after=5", "limit=1" }), "11901");
+    ASSERT_EQ(listIds({ "since=3h", "host=a.com" }), "500");
+
+    for (const char *badArg :
+            { "limit=0", "blocked=x", "host=", "host=a b", "since=", "since=10" }) {
+        const ProcessCommandResult r = listResult({ badArg });
+        ASSERT_FALSE(r.ok) << badArg;
+        ASSERT_EQ(r.errorMessage, QString("Invalid value: ") + badArg);
+    }
 }
 
 TEST_F(ControlCommandClientTest, noPasswordWait)

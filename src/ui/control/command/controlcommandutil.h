@@ -89,6 +89,13 @@ public:
     static bool parseFieldArgs(
             const QVariantList &args, int index, QVariantMap &fields, ProcessCommandResult &r);
 
+    // The list's own field without a value: it isn't filtered by
+    template<class T>
+    static QVariant nullField()
+    {
+        return QVariant(QMetaType::fromType<T>());
+    }
+
     // The argument is "key=value" of the fields' key
     static bool isFieldArg(const QString &arg, const QVariantMap &fields);
 
