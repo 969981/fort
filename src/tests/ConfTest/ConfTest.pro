@@ -19,6 +19,7 @@ HEADERS += \
     tst_confscenariomanager.h \
     tst_confzonemanager.h \
     tst_controlcommandlist.h \
+    tst_controlcommandlistfilter.h \
     tst_controlcommandmode.h \
     tst_controlcommandobject.h \
     tst_dbquery.h \

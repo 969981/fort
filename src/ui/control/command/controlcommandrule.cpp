@@ -4,6 +4,7 @@
 #include <conf/rule.h>
 #include <fortglobal.h>
 #include <util/net/actionrange.h>
+#include <util/textmatcher.h>
 
 #include "controlcommandutil.h"
 #include "controlruletextutil.h"
@@ -253,10 +254,30 @@ bool getRuleFields(ProcessCommandResult &r, const Rule &rule)
     return ControlCommandUtil::setObjectResult(r, ruleObject(rule, r.isJson));
 }
 
-bool listRules(ProcessCommandResult &r)
+bool listRules(ProcessCommandResult &r, const QVariantList &args)
 {
+    // The null one isn't filtered by
+    QVariantMap fields = {
+        { "text", ControlCommandUtil::nullField<QString>() },
+    };
+
+    if (!ControlCommandUtil::parseFieldArgs(args, 1, fields, r))
+        return false;
+
+    TextMatcher textMatcher;
+    if (!ControlCommandUtil::parseTextFilter(r, fields, textMatcher))
+        return false;
+
+    const auto isMatched = [&](const Rule &rule) {
+        return textMatcher.isMatched(rule.ruleName + '\n' + rule.notes);
+    };
+
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confRuleManager()->walkStoredRules(func); },
+            r,
+            [&](const auto &func) {
+                return confRuleManager()->walkStoredRules(
+                        [&](const Rule &rule) { return !isMatched(rule) || func(rule); });
+            },
             [&](const Rule &rule) { return ruleObject(rule, r.isJson); });
 }
 
@@ -332,7 +353,7 @@ bool processCommandRuleAction(
         ProcessCommandResult &r, const QVariantList &args, RuleAction ruleAction, bool report)
 {
     if (ruleAction == RuleActionList) {
-        return listRules(r);
+        return listRules(r, args);
     }
 
     if (ruleAction == RuleActionAdd) {
@@ -357,11 +378,12 @@ ControlCommandHelp ControlCommandRule::help() const
 {
     return {
         .summary = "Manage the Rules: the named texts of filters",
-        .usages = { "rule list", "rule on|off|report|get|del <rule-name>",
+        .usages = { "rule list [text=<text>]", "rule on|off|report|get|del <rule-name>",
                 "rule add <rule-name> <file-path> [<key>=<value>...]",
                 "rule set <rule-name> <key>=<value>...",
                 "rule set-text|get-text <rule-name> <file-path>" },
-        .notes = { "<file-path> of add and set-text: - is the standard input",
+        .notes = { "text: the words in the name or notes, or a regular expression after /",
+                "<file-path> of add and set-text: - is the standard input",
                 "<key>: as printed by rule get, except id; the period by its id or unique name",
                 ControlCommandHelp::listNote },
     };

@@ -86,13 +86,6 @@ QVariantMap connFields(const ConnRow &connRow)
     return fields;
 }
 
-bool invalidFieldResult(ProcessCommandResult &r, const QVariantMap &fields, const QString &key,
-        const QString &hint = {})
-{
-    return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
-            ControlCommandUtil::invalidValueText(key, fields[key].toString()), hint);
-}
-
 bool parseHost(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &query)
 {
     const QVariant host = fields["host"];
@@ -104,7 +97,7 @@ bool parseHost(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &q
     // An empty name is skipped by the list
     HostRange hostRange;
     if (!hostRange.fromList({ hostName }) || hostRange.isEmpty()) {
-        return invalidFieldResult(
+        return ControlCommandUtil::setInvalidFieldResult(
                 r, fields, "host", "Values: a name, or *.name for its subdomains");
     }
 
@@ -122,7 +115,8 @@ bool parseSince(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &
 
     const qint64 secs = DateUtil::parseDuration(since.toString());
     if (secs <= 0) {
-        return invalidFieldResult(r, fields, "since", "Values: 30s, 10m, 2h, 1d");
+        return ControlCommandUtil::setInvalidFieldResult(
+                r, fields, "since", "Values: 30s, 10m, 2h, 1d");
     }
 
     query.timeMin = DateUtil::getUnixTime() - secs;
@@ -134,7 +128,7 @@ bool parseQuery(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &
 {
     query.limit = fields["limit"].toInt();
     if (query.limit <= 0) {
-        return invalidFieldResult(r, fields, "limit");
+        return ControlCommandUtil::setInvalidFieldResult(r, fields, "limit");
     }
 
     query.after = fields["after"].toLongLong();

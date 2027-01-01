@@ -1,6 +1,7 @@
 #include "controlcommandprog.h"
 
 #include <algorithm>
+#include <optional>
 
 #include <appinfo/appinfoutil.h>
 #include <conf/app.h>
@@ -11,6 +12,7 @@
 #include <manager/windowmanager.h>
 #include <util/conf/confutil.h>
 #include <util/fileutil.h>
+#include <util/textmatcher.h>
 #include <util/variantutil.h>
 
 #include "controlcommandutil.h"
@@ -83,6 +85,33 @@ int progActionArgsCount(ProgAction progAction)
 bool isAppPathRequired(ProgAction progAction)
 {
     return progAction != ProgActionAdd && progAction != ProgActionList;
+}
+
+// Which programs to list
+struct AppsQuery
+{
+    bool isMatched(const App &app) const;
+
+    std::optional<bool> alerted;
+    std::optional<App::Action> action;
+    TextMatcher textMatcher;
+};
+
+// The normalized paths of the program, one per line
+QString appPathsText(const App &app)
+{
+    return FileUtil::normalizePath(app.appOriginPath);
+}
+
+bool AppsQuery::isMatched(const App &app) const
+{
+    if (alerted && *alerted != app.alerted)
+        return false;
+
+    if (action && *action != app.action())
+        return false;
+
+    return textMatcher.isMatched(appPathsText(app) + '\n' + app.appName + '\n' + app.notes);
 }
 
 // Of a file, not a mask, several paths, the System or a service
@@ -190,7 +219,7 @@ void fillAppIds(App &app, const QVariantMap &fields)
     app.zones.reject_mask = ControlCommandUtil::idsMask(fields["rejectZones"]);
 }
 
-bool fillAppAction(ProcessCommandResult &r, App &app, const QVariantMap &fields)
+bool parseAppAction(ProcessCommandResult &r, const QVariantMap &fields, App::Action &action)
 {
     // The App's actions only
     const QStringList actionNames = progActionNames().mid(0, int(std::size(appActions)));
@@ -199,7 +228,18 @@ bool fillAppAction(ProcessCommandResult &r, App &app, const QVariantMap &fields)
     if (progAction < 0)
         return false;
 
-    app.setAction(appActionByProg(ProgAction(progAction)));
+    action = appActionByProg(ProgAction(progAction));
+
+    return true;
+}
+
+bool fillAppAction(ProcessCommandResult &r, App &app, const QVariantMap &fields)
+{
+    App::Action action;
+    if (!parseAppAction(r, fields, action))
+        return false;
+
+    app.setAction(action);
 
     return true;
 }
@@ -263,7 +303,7 @@ bool setAppFields(ProcessCommandResult &r, App &app, const QVariantList &args)
 QVariantMap appObject(const App &app, bool isJson)
 {
     QVariantMap fields = appFields(app);
-    fields.insert("path", isJson ? FileUtil::normalizePath(app.appOriginPath) : app.appPath);
+    fields.insert("path", isJson ? appPathsText(app) : app.appPath);
     fields.insert("id", app.appId);
 
     if (isJson) {
@@ -282,10 +322,46 @@ bool getAppFields(ProcessCommandResult &r, const App &app)
     return ControlCommandUtil::setObjectResult(r, appObject(app, r.isJson));
 }
 
-bool listApps(ProcessCommandResult &r)
+bool parseQuery(ProcessCommandResult &r, const QVariantMap &fields, AppsQuery &query)
 {
+    const QVariant alerted = fields["alerted"];
+    if (!alerted.isNull()) {
+        query.alerted = alerted.toBool();
+    }
+
+    if (!fields["action"].isNull()) {
+        App::Action action;
+        if (!parseAppAction(r, fields, action))
+            return false;
+
+        query.action = action;
+    }
+
+    return ControlCommandUtil::parseTextFilter(r, fields, query.textMatcher);
+}
+
+bool listApps(ProcessCommandResult &r, const QVariantList &args)
+{
+    // The null ones aren't filtered by
+    QVariantMap fields = {
+        { "action", ControlCommandUtil::nullField<QString>() },
+        { "alerted", ControlCommandUtil::nullField<bool>() },
+        { "text", ControlCommandUtil::nullField<QString>() },
+    };
+
+    if (!ControlCommandUtil::parseFieldArgs(args, 1, fields, r))
+        return false;
+
+    AppsQuery query;
+    if (!parseQuery(r, fields, query))
+        return false;
+
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confAppManager()->walkApps(func); },
+            r,
+            [&](const auto &func) {
+                return confAppManager()->walkApps(
+                        [&](const App &app) { return !query.isMatched(app) || func(app); });
+            },
             [&](const App &app) { return appObject(app, r.isJson); });
 }
 
@@ -457,7 +533,7 @@ bool processCommandProgAction(
                 windowManager()->showProgramEditForm(appPath), "Cannot show the program's window");
     }
     case ProgActionList: {
-        return listApps(r);
+        return listApps(r, args);
     }
     default: // Allow, Block, Kill or Ask
         return ControlCommandUtil::checkActionResult(r,
@@ -472,11 +548,14 @@ ControlCommandHelp ControlCommandProg::help() const
 {
     return {
         .summary = "Manage the programs: their action, settings, filters and rules",
-        .usages = { "prog list", "prog allow|block|kill|ask|add|del|report|get <app-path>",
+        .usages = { "prog list [alerted=0|1] [action=allow|block|kill|ask] [text=<text>]",
+                "prog allow|block|kill|ask|add|del|report|get <app-path>",
                 "prog set <app-path> <key>=<value>...", "prog add-rule <app-path> <rule-name>",
                 "prog set-filters|get-filters|set-rules|get-rules <app-path> <file-path>" },
-        .notes = { "<key>: as printed by prog get, except id and path; the groups, zones, speed "
-                   "limits and proxy by their ids or unique names",
+        .notes = { "alerted: the new programs, not reviewed by the user yet",
+                "text: the words in the path, name or notes, or a regular expression after /",
+                "<key>: as printed by prog get, except id and path; the groups, zones, speed "
+                "limits and proxy by their ids or unique names",
                 "<file-path> of set-filters and set-rules: - is the standard input",
                 "The file of set-rules has a Rule's name per line", ControlCommandHelp::listNote },
     };

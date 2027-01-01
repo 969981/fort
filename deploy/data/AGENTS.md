@@ -84,6 +84,18 @@ FortCtl prog list fields=id,path,action --json
 FortCtl conn list limit=50 brief=1 --json
 ```
 
+### Find a program or a rule
+
+```
+FortCtl prog list text=firefox fields=id,path,action --json
+FortCtl prog list alerted=1 --json
+FortCtl rule list text="/^app: " --json
+```
+
+- `text=`: all the words, separated by spaces, are in the program's path, name or notes, or in the Rule's name or notes. After `/` it is a regular expression. The case of the letters doesn't matter. A Rule's own text isn't searched: look at `text` of `rule list --json`.
+- `alerted=1`: the new programs, not reviewed by the user yet.
+- `action=allow|block|kill|ask`: the programs of this action.
+
 ### Texts and files
 
 `rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.
@@ -104,7 +116,7 @@ FortCtl status --json
 - `driver` false: nothing is filtered, see `driverError`. `service`: `running`, `disconnected` (the settings can't be changed) or `none` (Fort works without its service).
 - `filter`, `filterMode` and `block` (Block Traffic): see "How Fort decides". `scenario`: the active Scenario, which sets the last two.
 - `cmdLineMode` and `hasPassword`: see "Password and confirmation".
-- `alertedPrograms`: the new programs, not reviewed by the user yet. `pendingConns`: the connections paused by Ask to Connect, list them by `pending list`.
+- `alertedPrograms`: the new programs, not reviewed by the user yet, list them by `prog list alerted=1`. `pendingConns`: the connections paused by Ask to Connect, list them by `pending list`.
 
 ### Why is a program blocked?
 

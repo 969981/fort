@@ -7,6 +7,7 @@
 #include <control/control_types.h>
 
 class Rule;
+class TextMatcher;
 
 class ControlCommandUtil
 {
@@ -105,9 +106,17 @@ public:
     // The error message of the field's invalid value
     static QString invalidValueText(const QString &key, const QString &text);
 
+    // The error result of the field's invalid value
+    static bool setInvalidFieldResult(ProcessCommandResult &r, const QVariantMap &fields,
+            const QString &key, const QString &hint = {});
+
     // The field's value index in the names, -1 when invalid
     static int nameIndex(const QVariantMap &fields, const QString &key, const QStringList &names,
             ProcessCommandResult &r);
+
+    // The list's "text" field, not filtered by when null
+    static bool parseTextFilter(
+            ProcessCommandResult &r, const QVariantMap &fields, TextMatcher &textMatcher);
 
     // The ids of a mask, 1-32, separated by commas
     static bool parseIds(const QString &text, QVariant &ids);

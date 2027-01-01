@@ -1,0 +1,113 @@
+#pragma once
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+
+#include "tst_controlcommandlist.h"
+
+class ControlCommandListFilterTest : public ControlCommandListTest
+{
+protected:
+    // The listed objects' ids, ascending
+    static QString listIds(const ControlCommandBase &command, const QVariantList &listArgs);
+
+    // The error message of the list's invalid argument
+    static QString listError(const ControlCommandBase &command, const QString &listArg);
+};
+
+QString ControlCommandListFilterTest::listIds(
+        const ControlCommandBase &command, const QVariantList &listArgs)
+{
+    QStringList ids;
+    for (const QJsonValue &v : json(command, QVariantList { "list" } + listArgs).array()) {
+        ids.append(QString::number(v["id"].toInt()));
+    }
+    ids.sort();
+
+    return ids.join(',');
+}
+
+QString ControlCommandListFilterTest::listError(
+        const ControlCommandBase &command, const QString &listArg)
+{
+    const ProcessCommandResult r = process(command, { "list", listArg });
+
+    EXPECT_FALSE(r.ok) << listArg.toStdString();
+    EXPECT_EQ(r.errorCode, Control::ErrorInvalidArgument) << listArg.toStdString();
+
+    return r.errorMessage;
+}
+
+TEST_F(ControlCommandListFilterTest, prog)
+{
+    const auto addApp = [&](const QString &path, App::Action action, bool alerted) {
+        App app;
+        app.appOriginPath = path;
+        app.appPath = FileUtil::normalizePath(path);
+        app.appName = FileUtil::fileName(path).left(1) + " name";
+        app.notes = "Note " + path.right(5).left(1);
+        app.alerted = alerted;
+        app.setAction(action);
+        ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+    };
+
+    addApp("C:\\Test\\a1.exe", App::ActionAllow, false);
+    addApp("C:\\Test\\b2.exe", App::ActionBlock, true);
+    addApp("C:\\Other\\c3.exe", App::ActionAsk, true);
+    addApp("C:\\Other\\d4.exe", App::ActionKillProcess, false);
+
+    // A mask's other paths
+    ASSERT_TRUE(process(ControlCommandProg(), { "allow", "C:\\M\\e5.exe\nC:\\M\\f6.exe" }).ok);
+
+    ASSERT_EQ(listIds(ControlCommandProg(), {}), "1,2,3,4,5");
+
+    ASSERT_EQ(listIds(ControlCommandProg(), { "alerted=1" }), "2,3");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "alerted=0" }), "1,4,5");
+    ASSERT_EQ(m_confAppManager.alertedAppIds().size(), 2);
+
+    ASSERT_EQ(listIds(ControlCommandProg(), { "action=allow" }), "1,5");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "action=block" }), "2");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "action=ask" }), "3");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "action=kill" }), "4");
+
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=\\TEST\\" }), "1,2");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=other name" }), "3,4");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=b name" }), "2");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=note 4" }), "4");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=f6.exe" }), "5");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=/^[ad] name$" }), "1,4");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=missing" }), "");
+
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=other", "alerted=1", "action=ask" }), "3");
+    ASSERT_EQ(listIds(ControlCommandProg(), { "text=other", "alerted=1", "action=block" }), "");
+
+    for (const char *badArg :
+            { "alerted=x", "action=", "action=add", "text=", "text=/", "text=/(" }) {
+        ASSERT_EQ(listError(ControlCommandProg(), badArg), QString("Invalid value: ") + badArg);
+    }
+
+    ASSERT_EQ(listError(ControlCommandProg(), "alert=1"), "Invalid field: alert=1");
+}
+
+TEST_F(ControlCommandListFilterTest, rule)
+{
+    for (const QString &name : { "Rule 0", "Rule 1" }) {
+        Rule rule;
+        rule.ruleName = name;
+        rule.notes = "Note " + name.right(1);
+        rule.ruleText = "tcp(443)";
+        ASSERT_TRUE(m_confRuleManager.addOrUpdateRule(rule));
+    }
+
+    ASSERT_EQ(listIds(ControlCommandRule(), {}), "1,2");
+    ASSERT_EQ(listIds(ControlCommandRule(), { "text=rule 0" }), "1");
+    ASSERT_EQ(listIds(ControlCommandRule(), { "text=NOTE 1" }), "2");
+    ASSERT_EQ(listIds(ControlCommandRule(), { "text=/^rule 0$" }), "1");
+
+    // Not by the rule's text, as in the Rules window
+    ASSERT_EQ(listIds(ControlCommandRule(), { "text=443" }), "");
+
+    ASSERT_EQ(listError(ControlCommandRule(), "text=/("), "Invalid value: text=/(");
+    ASSERT_EQ(listError(ControlCommandRule(), "txt=a"), "Invalid field: txt=a");
+}

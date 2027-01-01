@@ -24,6 +24,7 @@
 #include <util/consoleinput.h>
 #include <util/fileutil.h>
 #include <util/json/jsonutil.h>
+#include <util/textmatcher.h>
 #include <util/variantutil.h>
 
 #include "controlobjectutil.h"
@@ -665,18 +666,40 @@ QString ControlCommandUtil::invalidValueText(const QString &key, const QString &
     return "Invalid value: " + key + '=' + text;
 }
 
+bool ControlCommandUtil::setInvalidFieldResult(
+        ProcessCommandResult &r, const QVariantMap &fields, const QString &key, const QString &hint)
+{
+    return setErrorResult(
+            r, Control::ErrorInvalidArgument, invalidValueText(key, fields[key].toString()), hint);
+}
+
 int ControlCommandUtil::nameIndex(const QVariantMap &fields, const QString &key,
         const QStringList &names, ProcessCommandResult &r)
 {
-    const QString text = fields[key].toString();
-    const int index = names.indexOf(text);
+    const int index = names.indexOf(fields[key].toString());
 
     if (index < 0) {
-        setErrorResult(r, Control::ErrorInvalidArgument, invalidValueText(key, text),
-                "Values: " + names.join(", "));
+        setInvalidFieldResult(r, fields, key, "Values: " + names.join(", "));
     }
 
     return index;
+}
+
+bool ControlCommandUtil::parseTextFilter(
+        ProcessCommandResult &r, const QVariantMap &fields, TextMatcher &textMatcher)
+{
+    const QVariant text = fields["text"];
+    if (text.isNull())
+        return true;
+
+    textMatcher.setFilter(text.toString());
+
+    if (textMatcher.isEmpty() || !textMatcher.isValid()) {
+        return setInvalidFieldResult(
+                r, fields, "text", "Values: the words, or a regular expression after /");
+    }
+
+    return true;
 }
 
 bool ControlCommandUtil::parseIds(const QString &text, QVariant &ids)
