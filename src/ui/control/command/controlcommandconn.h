@@ -3,19 +3,17 @@
 
 #include <memory>
 
-#include "controlcommandbase.h"
+#include "controlcommandlist.h"
 
 class AppConnSearchModel;
 class ConnSearchModel;
 struct ConnRow;
 
-class ControlCommandConn : public ControlCommandBase
+class ControlCommandConn : public ControlCommandList
 {
 public:
     ControlCommandHelp help() const override;
-    bool checkArgs(const QVariantList &args, ProcessCommandResult &r) const override;
     bool processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const override;
-    bool isReadOnly(const QVariantList &args) const override;
     int resultWaitMsecs(const QVariantList &args) const override;
 
     // The program's connections' model, of all programs for the empty path

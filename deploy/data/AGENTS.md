@@ -104,6 +104,12 @@ FortCtl rule list text="/^app: " --json
 - `proxyName`, `inLimitName`, `outLimitName`, and by `--json` only `groupNames`, `acceptZoneNames`, `rejectZoneNames`, `ruleNames`: the names of the ids of `proxy`, `inLimit`, `outLimit`, `groups`, `acceptZones`, `rejectZones` and `rules`, in the same order. `proxy` has two ids without a name: 254 is never by a proxy, 255 is the default Proxy.
 - `signStatus` (`none`, `unsigned`, `valid`, `invalid`, `untrusted`, `error`), `signer` and `virusTotal` (the engines which flagged the file, e.g. `3/72`; `?`: no verdict): the file's last check. The file may have changed since then. `none` and an empty `virusTotal` mean that the file wasn't checked, not that it's unsigned or clean. A mask has no file, so it's never checked.
 
+`speed-limit list` prints the Speed Limits, which `inLimit` and `outLimit` of `prog set` take. They are changed in Fort's window only:
+
+- `inbound`: 1 is for `inLimit` (the received traffic), 0 is for `outLimit`.
+- `kbps` is in kilobits per second, `latency` in milliseconds, `packetLoss` in percent, `bufferSize` in bytes.
+- It works while `enabled` is 1, its `period` is active, if `periodEnabled` is 1 (see `period list`), and `speedLimiterEnabled` of `conf get` is 1.
+
 ### Texts and files
 
 `rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.

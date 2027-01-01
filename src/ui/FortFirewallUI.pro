@@ -71,6 +71,7 @@ SOURCES += \
     control/command/controlcommandgroup.cpp \
     control/command/controlcommandhelp.cpp \
     control/command/controlcommandhistory.cpp \
+    control/command/controlcommandlist.cpp \
     control/command/controlcommandmain.cpp \
     control/command/controlcommandmanager.cpp \
     control/command/controlcommandpending.cpp \
@@ -82,6 +83,7 @@ SOURCES += \
     control/command/controlcommandrule.cpp \
     control/command/controlcommandscenario.cpp \
     control/command/controlcommandsimulate.cpp \
+    control/command/controlcommandspeedlimit.cpp \
     control/command/controlcommandstatus.cpp \
     control/command/controlcommandtraffic.cpp \
     control/command/controlcommandui.cpp \
@@ -624,6 +626,7 @@ HEADERS += \
     control/command/controlcommandgroup.h \
     control/command/controlcommandhelp.h \
     control/command/controlcommandhistory.h \
+    control/command/controlcommandlist.h \
     control/command/controlcommandmain.h \
     control/command/controlcommandmanager.h \
     control/command/controlcommandpending.h \
@@ -635,6 +638,7 @@ HEADERS += \
     control/command/controlcommandrule.h \
     control/command/controlcommandscenario.h \
     control/command/controlcommandsimulate.h \
+    control/command/controlcommandspeedlimit.h \
     control/command/controlcommandstatus.h \
     control/command/controlcommandtraffic.h \
     control/command/controlcommandui.h \

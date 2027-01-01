@@ -150,7 +150,7 @@ bool isEmptyValue(const QVariant &value)
         return value.toString().isEmpty();
     }
     default:
-        return value.toLongLong() == 0;
+        return value.toDouble() == 0; // not rounded
     }
 }
 

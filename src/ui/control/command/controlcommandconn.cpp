@@ -250,23 +250,9 @@ ControlCommandHelp ControlCommandConn::help() const
     };
 }
 
-bool ControlCommandConn::checkArgs(const QVariantList &args, ProcessCommandResult &r) const
-{
-    if (args.value(0).toString() != "list") {
-        return setUsageResult(r);
-    }
-
-    return true;
-}
-
 bool ControlCommandConn::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
 {
     return listConns(r, p.args);
-}
-
-bool ControlCommandConn::isReadOnly(const QVariantList & /*args*/) const
-{
-    return true;
 }
 
 int ControlCommandConn::resultWaitMsecs(const QVariantList & /*args*/) const

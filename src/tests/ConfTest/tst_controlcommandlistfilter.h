@@ -5,6 +5,7 @@
 #include <QJsonObject>
 
 #include <control/command/controlcommandpending.h>
+#include <control/command/controlcommandspeedlimit.h>
 
 #include "tst_controlcommandlist.h"
 
@@ -138,6 +139,46 @@ TEST_F(ControlCommandListFilterTest, period)
                     "active=0 enabled=1 id=3 intervals= name=Never notes=" }));
 }
 
+TEST_F(ControlCommandListFilterTest, speedLimit)
+{
+    const ControlCommandSpeedLimit command;
+
+    ASSERT_TRUE(list(command).isEmpty());
+
+    SpeedLimit slow;
+    slow.periodEnabled = false;
+    slow.packetLoss = 40;
+    slow.latency = 200;
+    slow.kbps = 1024;
+    slow.name = "Slow";
+    slow.notes = "N";
+    ASSERT_TRUE(m_confSpeedLimitManager.addOrUpdateSpeedLimit(slow));
+
+    ASSERT_TRUE(process(ControlCommandPeriod(), { "add", "Work", "1-5" }).ok);
+
+    SpeedLimit upload;
+    upload.enabled = false;
+    upload.inbound = false;
+    upload.periodId = 1;
+    upload.kbps = 512;
+    upload.bufferSize = 0;
+    upload.name = "Upload";
+    ASSERT_TRUE(m_confSpeedLimitManager.addOrUpdateSpeedLimit(upload));
+
+    ASSERT_EQ(list(command),
+            QStringList({ "bufferSize=150000 enabled=1 id=1 inbound=1 kbps=1024 latency=200"
+                          " name=Slow notes=N packetLoss=0.4 period=0 periodEnabled=0",
+                    "bufferSize=0 enabled=0 id=2 inbound=0 kbps=512 latency=0"
+                    " name=Upload notes= packetLoss=0 period=1 periodEnabled=1" }));
+
+    // A fraction isn't an empty value
+    ProcessCommandResult r;
+    r.isBrief = true;
+    r.listFields = { "id", "packetLoss" };
+    ASSERT_TRUE(command.processCommand({ .args = { "list" } }, r));
+    ASSERT_EQ(r.errorMessage, "id=1 packetLoss=0.4\nid=2");
+}
+
 TEST_F(ControlCommandListFilterTest, unknownArg)
 {
     const auto checkErrors = [](const ControlCommandBase &command) {
@@ -146,6 +187,7 @@ TEST_F(ControlCommandListFilterTest, unknownArg)
 
     checkErrors(ControlCommandGroup());
     checkErrors(ControlCommandPeriod());
+    checkErrors(ControlCommandSpeedLimit());
     checkErrors(ControlCommandProxy());
     checkErrors(ControlCommandScenario());
     checkErrors(ControlCommandZone());
