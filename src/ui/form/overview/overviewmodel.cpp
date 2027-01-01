@@ -2,9 +2,11 @@
 
 #include <conf/confappmanager.h>
 #include <conf/confmanager.h>
+#include <conf/confproxymanager.h>
 #include <conf/confzonemanager.h>
 #include <conf/firewallconf.h>
 #include <conf/inioptions.h>
+#include <conf/proxy.h>
 #include <conf/zone.h>
 #include <dns/dnsmanager.h>
 #include <driver/drivermanager.h>
@@ -66,13 +68,9 @@ void addDnsItem(QVector<ProblemItem> &items)
 }
 
 // The same error as of the tray's message
-void addProxyItem(QVector<ProblemItem> &items)
+void addProxyRelayItem(QVector<ProblemItem> &items, const ProxyRelayStatus &status)
 {
-    const auto proxyManager = Fort::proxyManager(); // none on Windows 7
-    if (!proxyManager)
-        return;
-
-    QString errorMessage = proxyManager->status().errorMessage;
+    QString errorMessage = status.errorMessage;
     if (errorMessage.isEmpty())
         return;
 
@@ -83,6 +81,34 @@ void addProxyItem(QVector<ProblemItem> &items)
             .type = ProblemItem::TypeProxy,
             .text = OverviewModel::tr("Proxy relay error: %1").arg(errorMessage),
     });
+}
+
+// The hosts are looked up while the Proxies are disabled too
+void addProxyHostItems(QVector<ProblemItem> &items, const ProxyRelayStatus &status)
+{
+    if (status.unresolvedMask == 0 || !conf().proxyEnabled())
+        return;
+
+    confProxyManager()->walkProxies([&](const Proxy &proxy) {
+        if (status.isHostUnresolved(proxy.proxyId)) {
+            items.append({
+                    .type = ProblemItem::TypeProxy,
+                    .text = OverviewModel::tr("The host of the Proxy \"%1\" is not resolved")
+                            .arg(proxy.name),
+            });
+        }
+        return true;
+    });
+}
+
+void addProxyItems(QVector<ProblemItem> &items)
+{
+    const auto proxyManager = Fort::proxyManager(); // none on Windows 7
+    if (!proxyManager)
+        return;
+
+    addProxyRelayItem(items, proxyManager->status());
+    addProxyHostItems(items, proxyManager->status());
 }
 
 QString zoneText(const Zone &zone)
@@ -236,7 +262,7 @@ void OverviewModel::reset()
     addDriverItem(items);
     addFilterItem(items);
     addDnsItem(items);
-    addProxyItem(items);
+    addProxyItems(items);
     addZoneItems(items);
     addCountriesItem(items);
     addQuotaItems(items);
@@ -287,6 +313,13 @@ void OverviewModel::setupProxyManager()
         return;
 
     connect(proxyManager, &ProxyManager::statusChanged, this, &OverviewModel::resetLater);
+
+    // The names of the Proxies with unresolved hosts
+    auto confProxyManager = Fort::confProxyManager();
+
+    connect(confProxyManager, &ConfProxyManager::proxyRemoved, this, &OverviewModel::resetLater);
+    connect(confProxyManager, &ConfProxyManager::proxyUpdated, this, &OverviewModel::resetLater);
+    connect(confProxyManager, &ConfProxyManager::proxyRenamed, this, &OverviewModel::resetLater);
 }
 
 void OverviewModel::setupZoneManager()

@@ -15,6 +15,7 @@
 #include <conf/confzonemanager.h>
 #include <conf/firewallconf.h>
 #include <conf/inioptions.h>
+#include <conf/proxy.h>
 #include <conf/publisher.h>
 #include <conf/zone.h>
 #include <driver/drivercommon.h>
@@ -274,8 +275,47 @@ TEST_F(OverviewModelTest, proxy)
     ASSERT_EQ(types(), QVector { ProblemItem::TypeProxy });
     ASSERT_TRUE(m_model.itemAt(0).text.contains("Error 1; Error 2"));
 
-    // An unresolved host isn't the relay's error
-    m_proxyManager.updateState({ .unresolvedMask = 1 });
+    m_proxyManager.updateState({});
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
+TEST_F(OverviewModelTest, unresolvedProxies)
+{
+    const auto addProxy = [&](const QString &name) {
+        Proxy proxy;
+        proxy.name = name;
+        proxy.host = "proxy.invalid";
+        proxy.port = 1080;
+
+        return m_confProxyManager.addOrUpdateProxy(proxy) ? proxy.proxyId : quint8(0);
+    };
+
+    const quint8 resolvedId = addProxy("Resolved");
+    const quint8 unresolvedId = addProxy("Unresolved");
+    ASSERT_NE(resolvedId, 0);
+    ASSERT_NE(unresolvedId, 0);
+
+    // The hosts are looked up while the Proxies are disabled too
+    m_proxyManager.updateState({ .unresolvedMask = ProxyServer::idBit(unresolvedId) });
+    m_model.reset();
+    ASSERT_EQ(m_model.rowCount(), 0);
+
+    for (const bool enabled : { true, false, true }) {
+        m_confManager.conf().setProxyEnabled(enabled);
+        emit m_confManager.confChanged(/*onlyFlags=*/true, FirewallConf::OptEdited);
+        ASSERT_TRUE(waitReset());
+        ASSERT_EQ(m_model.rowCount(), enabled ? 1 : 0);
+    }
+
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeProxy });
+    ASSERT_TRUE(m_model.itemAt(0).text.contains("\"Unresolved\""));
+
+    ASSERT_TRUE(m_confProxyManager.updateProxyName(unresolvedId, "Renamed"));
+    ASSERT_TRUE(waitReset());
+    ASSERT_TRUE(m_model.itemAt(0).text.contains("\"Renamed\""));
+
+    m_proxyManager.updateState({});
     ASSERT_TRUE(waitReset());
     ASSERT_EQ(m_model.rowCount(), 0);
 }
