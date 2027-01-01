@@ -96,6 +96,13 @@ FortCtl rule list text="/^app: " --json
 - `alerted=1`: the new programs, not reviewed by the user yet.
 - `action=allow|block|kill|ask`: the programs of this action.
 
+`prog get` and `prog list` also print what `prog set` can't change:
+
+- `name`, `alerted`.
+- `publisher` and `publisherName`: the program's publisher, 0 is none. A mask's files have to be signed by it. A program of a full path has it only with the action `ask`: its connections are allowed without asking while the publisher is trusted.
+- `interface` and `interfaceName`: the network interface which the program's Internet connections are bound to, 0 is any.
+- `signStatus` (`none`, `unsigned`, `valid`, `invalid`, `untrusted`, `error`), `signer` and `virusTotal` (the engines which flagged the file, e.g. `3/72`; `?`: no verdict): the file's last check. The file may have changed since then. `none` and an empty `virusTotal` mean that the file wasn't checked, not that it's unsigned or clean. A mask has no file, so it's never checked.
+
 ### Texts and files
 
 `rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.

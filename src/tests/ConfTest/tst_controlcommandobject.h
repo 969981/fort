@@ -1,5 +1,7 @@
 #pragma once
 
+#include <conf/bind.h>
+#include <conf/publisher.h>
 #include <conf/speedlimit.h>
 #include <control/command/controlcommandutil.h>
 #include <util/conf/confutil.h>
@@ -373,4 +375,70 @@ TEST_F(ControlCommandObjectTest, reasonFields)
     ASSERT_EQ(fields["reasonText"].toString(), "Filter Mode");
     ASSERT_TRUE(fields["ruleName"].toString().isEmpty());
     ASSERT_TRUE(fields["zoneName"].toString().isEmpty());
+}
+
+TEST_F(ControlCommandObjectTest, progReadOnlyFields)
+{
+    Q_INIT_RESOURCE(appinfo_migrations);
+
+    const ControlCommandProg command;
+
+    Publisher publisher;
+    publisher.signer = "CN=Test, O=Test Inc, C=US";
+    publisher.name = "Test";
+    publisher.roots = { "0123456789ABCDEF0123456789ABCDEF01234567" };
+    ASSERT_TRUE(m_confPublisherManager.addPublisher(publisher));
+
+    Bind bind;
+    bind.name = "My VPN";
+    bind.adapterGuid = "{1}";
+    ASSERT_TRUE(m_confBindManager.addOrUpdateBind(bind));
+
+    const QString filePath = FileUtil::normalizePath(m_dir.filePath("app.exe"));
+    ASSERT_TRUE(FileUtil::writeFile(filePath, "test"));
+
+    App app;
+    app.appOriginPath = app.appPath = filePath;
+    app.appName = "My App";
+    app.alerted = true;
+    app.trustPublisher = true;
+    app.setAction(App::ActionAsk);
+    app.publisherId = publisher.publisherId;
+    app.bindId = bind.bindId;
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    const auto appObject = [&] { return json(command, { "get", filePath }).object(); };
+
+    QJsonObject object = appObject();
+    ASSERT_EQ(object["name"].toString(), "My App");
+    ASSERT_TRUE(object["alerted"].toBool());
+    ASSERT_EQ(object["publisher"].toInt(), publisher.publisherId);
+    ASSERT_EQ(object["publisherName"].toString(), "Test");
+    ASSERT_EQ(object["interface"].toInt(), bind.bindId);
+    ASSERT_EQ(object["interfaceName"].toString(), "My VPN");
+
+    // The file isn't checked yet
+    ASSERT_EQ(object["signStatus"].toString(), "none");
+    ASSERT_EQ(object["signer"].toString(), "");
+    ASSERT_EQ(object["virusTotal"].toString(), "");
+
+    AppInfo appInfo;
+    m_appInfoManager.loadContentHash(filePath, appInfo);
+    m_appInfoManager.saveVirusTotalReport(filePath, appInfo.contentHash,
+            { .status = VirusTotalReport::StatusFound, .maliciousCount = 3, .totalCount = 72 });
+    ASSERT_TRUE(DbQuery(m_appInfoManager.sqliteDb())
+                    .sql("UPDATE app SET sign_status = ?1, signer = ?2;")
+                    .vars({ int(AppInfo::SignValid), publisher.signer })
+                    .executeOk());
+
+    object = appObject();
+    ASSERT_EQ(object["signStatus"].toString(), "valid");
+    ASSERT_EQ(object["signer"].toString(), publisher.signer);
+    ASSERT_EQ(object["virusTotal"].toString(), "3/72");
+    ASSERT_EQ(json(command, { "list" }).array(), QJsonArray { object });
+
+    for (const char *arg : { "name=A", "alerted=0", "publisher=0", "interface=0", "signer=A" }) {
+        const ProcessCommandResult r = process(command, { "set", filePath, arg });
+        ASSERT_EQ(r.errorMessage, QString("Invalid field: ") + arg);
+    }
 }

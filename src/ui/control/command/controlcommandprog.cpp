@@ -3,9 +3,13 @@
 #include <algorithm>
 #include <optional>
 
+#include <appinfo/appinfo.h>
+#include <appinfo/appinfomanager.h>
 #include <appinfo/appinfoutil.h>
 #include <conf/app.h>
 #include <conf/confappmanager.h>
+#include <conf/confbindmanager.h>
+#include <conf/confpublishermanager.h>
 #include <conf/confrulemanager.h>
 #include <conf/rule.h>
 #include <fortglobal.h>
@@ -299,12 +303,45 @@ bool setAppFields(ProcessCommandResult &r, App &app, const QVariantList &args)
     return updateApp(r, app);
 }
 
+QStringList signStatusNames()
+{
+    // Sync with enum AppInfo::SignStatus
+    return { "none", "unsigned", "valid", "invalid", "untrusted", "error" };
+}
+
+// The file's last check: the file isn't accessed, as an unavailable server's path takes many
+// seconds
+void addAppFileFields(QVariantMap &fields, const App &app)
+{
+    AppInfo appInfo;
+    appInfoManager()->loadInfoFromDb(app.appPath, appInfo);
+
+    fields.insert("signStatus", signStatusNames().value(appInfo.signStatus));
+    fields.insert("signer", appInfo.signer);
+    fields.insert("virusTotal", appInfo.virusTotalReport.resultText());
+}
+
+// Not set by the "set" action
+void addAppReadOnlyFields(QVariantMap &fields, const App &app)
+{
+    fields.insert("id", app.appId);
+    fields.insert("name", app.appName);
+    fields.insert("alerted", app.alerted);
+    fields.insert("publisher", int(app.publisherId));
+    fields.insert("publisherName", confPublisherManager()->publisherTextById(app.publisherId));
+    fields.insert("interface", int(app.bindId));
+    fields.insert("interfaceName", confBindManager()->bindNameById(app.bindId));
+
+    addAppFileFields(fields, app);
+}
+
 // The JSON has also the texts of many lines and the lists
 QVariantMap appObject(const App &app, bool isJson)
 {
     QVariantMap fields = appFields(app);
     fields.insert("path", isJson ? appPathsText(app) : app.appPath);
-    fields.insert("id", app.appId);
+
+    addAppReadOnlyFields(fields, app);
 
     if (isJson) {
         QVariantList ruleIds;
@@ -554,8 +591,10 @@ ControlCommandHelp ControlCommandProg::help() const
                 "prog set-filters|get-filters|set-rules|get-rules <app-path> <file-path>" },
         .notes = { "alerted: the new programs, not reviewed by the user yet",
                 "text: the words in the path, name or notes, or a regular expression after /",
-                "<key>: as printed by prog get, except id and path; the groups, zones, speed "
-                "limits and proxy by their ids or unique names",
+                "<key>: as printed by prog get; the groups, zones, speed limits and proxy by their "
+                "ids or unique names",
+                "Read-only keys: alerted, id, interface, interfaceName, name, path, publisher, "
+                "publisherName, signStatus, signer, virusTotal",
                 "<file-path> of set-filters and set-rules: - is the standard input",
                 "The file of set-rules has a Rule's name per line", ControlCommandHelp::listNote },
     };
