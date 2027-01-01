@@ -158,9 +158,13 @@ bool ControlCommandManager::processCommand(const ProcessCommandArgs &p, ProcessC
     const ControlCommandBase *command = commandByType(p.command);
 
     QVariantList args = p.args;
+    bool ok = true;
 
     // The RPC's arguments are its own
-    r.isJson = (command != &commandRpc) && ControlCommandUtil::takeJsonArg(args);
+    if (command != &commandRpc) {
+        r.isJson = ControlCommandUtil::takeJsonArg(args);
+        ok = ControlCommandUtil::takeListArgs(args, r);
+    }
 
     const ProcessCommandArgs commandArgs = {
         .worker = p.worker,
@@ -169,7 +173,7 @@ bool ControlCommandManager::processCommand(const ProcessCommandArgs &p, ProcessC
         .args = args,
     };
 
-    const bool ok = runCommand(command, commandArgs, r);
+    ok = ok && runCommand(command, commandArgs, r);
 
     ControlCommandUtil::checkActionResult(r, ok, "The command failed");
 

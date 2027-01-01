@@ -478,7 +478,7 @@ ControlCommandHelp ControlCommandProg::help() const
         .notes = { "<key>: as printed by prog get, except id and path; the groups, zones, speed "
                    "limits and proxy by their ids or unique names",
                 "<file-path> of set-filters and set-rules: - is the standard input",
-                "The file of set-rules has a Rule's name per line" },
+                "The file of set-rules has a Rule's name per line", ControlCommandHelp::listNote },
     };
 }
 

@@ -41,6 +41,9 @@ public:
     // Remove the client's argument of appendJsonArg(), if any
     static bool takeJsonArg(QVariantList &args);
 
+    // Remove the list action's arguments of its output, if any: "fields=" and "brief="
+    static bool takeListArgs(QVariantList &args, ProcessCommandResult &r);
+
     // The result's text, or its fields as a JSON object
     static bool setTextResult(
             ProcessCommandResult &r, const QString &text, const QVariantMap &fields);
@@ -56,8 +59,8 @@ public:
     // The add command's result: the added object's id
     static bool setIdResult(ProcessCommandResult &r, qint64 id);
 
-    // The list command's result: a line per object or a JSON array,
-    // else the error of a failed walk
+    // The list command's result: a line per object or a JSON array, by the arguments
+    // of takeListArgs(), else the error of a failed walk or an unknown field
     static bool setListResult(ProcessCommandResult &r, bool ok, const QVariantList &objects);
 
     // The list command's result by the objects' walk and an object's fields

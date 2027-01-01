@@ -96,7 +96,8 @@ ControlCommandHelp ControlCommandConn::help() const
         .usages = { "conn list [<app-path>] [after=<conn-id>] [limit=<count>]" },
         .notes = { "after: list the connections after this id, else the last ones",
                 "The ids start anew after clearing all connections, the later ones are shifted "
-                "down after removing the found ones" },
+                "down after removing the found ones",
+                ControlCommandHelp::listNote },
     };
 }
 

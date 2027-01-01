@@ -72,6 +72,18 @@ The reading commands are `status` and the `report`, `get`, `get-text`, `get-filt
 - `<key>=<value>` sets a field: a Boolean is 0 or 1, a list is separated by commas, an empty list clears it. Quote the whole argument, if the value has spaces: `"notes=My notes"`. An object with a comma in its name is given in a list by its id.
 - With a wrong key or value nothing is changed.
 
+### Shorter lists
+
+Every `list` action takes two more keys:
+
+- `fields=id,path,action` prints only these keys of each object. An unknown one is an error with the known ones in `hint`.
+- `brief=1` skips the keys with a zero, `false` or empty value: a missing key means such a value.
+
+```
+FortCtl prog list fields=id,path,action --json
+FortCtl conn list limit=50 brief=1 --json
+```
+
 ### Texts and files
 
 `rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.

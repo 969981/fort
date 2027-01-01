@@ -186,7 +186,8 @@ ControlCommandHelp ControlCommandGroup::help() const
         .usages = { "group list", "group on|off|report|del <group>",
                 "group add <group-name> [<key>=<value>...]", "group set <group> <key>=<value>..." },
         .notes = { "<group>: its id or unique name",
-                "<key>: as printed by group list, except id; the period by its id or unique name" },
+                "<key>: as printed by group list, except id; the period by its id or unique name",
+                ControlCommandHelp::listNote },
     };
 }
 

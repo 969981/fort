@@ -142,7 +142,7 @@ ControlCommandHelp ControlCommandPending::help() const
         .summary = "List and decide the paused connections of Ask to Connect",
         .usages = { "pending list [<app-path>]", "pending allow|block|continue <conn-id>",
                 "pending allow-proc <conn-id> [<seconds>]" },
-        .notes = { "<seconds>: 0 is till the process's exit" },
+        .notes = { "<seconds>: 0 is till the process's exit", ControlCommandHelp::listNote },
     };
 }
 

@@ -267,7 +267,8 @@ ControlCommandHelp ControlCommandScenario::help() const
                 "<key>: filterMode (learn|ask|block|allow|ignore), block "
                 "(no|inet|lan|inet-lan|all), filterLocals, filterLocalNet, speedLimiterEnabled, "
                 "proxyEnabled, proxy (<proxy>, 0 is off), allPrograms, groups "
-                "(<group>,...), name, notes" },
+                "(<group>,...), name, notes",
+                ControlCommandHelp::listNote },
     };
 }
 

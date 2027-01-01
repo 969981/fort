@@ -376,7 +376,8 @@ ControlCommandHelp ControlCommandProxy::help() const
         .notes = { "<proxy>: its id or unique name",
                 "<key>: type (socks5|http), userName, password, proxyLocals, filterLocalhost, "
                 "proxyIPv6, proxyUdp, proxyDns, acceptZones, rejectZones (<zone>,...), "
-                "notes" },
+                "notes",
+                ControlCommandHelp::listNote },
     };
 }
 

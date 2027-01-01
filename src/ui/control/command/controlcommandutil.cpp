@@ -131,6 +131,58 @@ bool parseFieldArg(const QString &arg, QVariantMap &fields, ProcessCommandResult
     return true;
 }
 
+bool isEmptyValue(const QVariant &value)
+{
+    switch (value.metaType().id()) {
+    case QMetaType::QVariantList: {
+        return value.toList().isEmpty();
+    }
+    case QMetaType::QString: {
+        return value.toString().isEmpty();
+    }
+    default:
+        return value.toLongLong() == 0;
+    }
+}
+
+// Some of the list's objects may be without the field
+bool checkListFields(ProcessCommandResult &r, const QVariantList &objects)
+{
+    // Nothing to check by
+    if (objects.isEmpty())
+        return true;
+
+    for (const QString &key : r.listFields) {
+        const bool isKnown = std::any_of(objects.begin(), objects.end(),
+                [&](const QVariant &object) { return object.toMap().contains(key); });
+
+        if (!isKnown) {
+            return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                    "Unknown field: " + key,
+                    "Fields: " + objects.first().toMap().keys().join(", "));
+        }
+    }
+
+    return true;
+}
+
+// The object's fields by the arguments of takeListArgs()
+QVariantMap listObjectFields(const ProcessCommandResult &r, const QVariantMap &object)
+{
+    QVariantMap fields;
+
+    for (const auto &[key, value] : QtCompat::keyValueRange(object)) {
+        const bool isListed = r.listFields.isEmpty() || r.listFields.contains(key);
+        const bool isSkipped = r.isBrief && isEmptyValue(value);
+
+        if (isListed && !isSkipped) {
+            fields.insert(key, value);
+        }
+    }
+
+    return fields;
+}
+
 bool needsQuotes(const QString &text)
 {
     return std::any_of(text.begin(), text.end(), [](QChar c) { return c.isSpace() || c == '"'; });
@@ -461,6 +513,34 @@ bool ControlCommandUtil::takeJsonArg(QVariantList &args)
     return true;
 }
 
+bool ControlCommandUtil::takeListArgs(QVariantList &args, ProcessCommandResult &r)
+{
+    if (args.value(0).toString() != "list")
+        return true;
+
+    QVariantMap fields = {
+        { "brief", false },
+        { "fields", QString() },
+    };
+
+    QVariantList listArgs;
+    QVariantList otherArgs;
+
+    for (const QVariant &arg : std::as_const(args)) {
+        (isFieldArg(arg.toString(), fields) ? listArgs : otherArgs).append(arg);
+    }
+
+    if (!parseFieldArgs(listArgs, 0, fields, r))
+        return false;
+
+    args = otherArgs;
+
+    r.isBrief = fields["brief"].toBool();
+    r.listFields = fields["fields"].toString().split(',', Qt::SkipEmptyParts);
+
+    return true;
+}
+
 bool ControlCommandUtil::setTextResult(
         ProcessCommandResult &r, const QString &text, const QVariantMap &fields)
 {
@@ -499,15 +579,25 @@ bool ControlCommandUtil::setListResult(
         return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot read the list");
     }
 
-    if (r.isJson) {
-        r.errorMessage = JsonUtil::variantToJsonText(objects);
-        return true;
-    }
+    if (!checkListFields(r, objects))
+        return false;
 
+    QVariantList rows;
     QStringList lines;
 
     for (const QVariant &object : objects) {
-        lines.append(fieldsToText(object.toMap()));
+        const QVariantMap fields = listObjectFields(r, object.toMap());
+
+        if (r.isJson) {
+            rows.append(fields);
+        } else {
+            lines.append(fieldsToText(fields));
+        }
+    }
+
+    if (r.isJson) {
+        r.errorMessage = JsonUtil::variantToJsonText(rows);
+        return true;
     }
 
     r.errorMessage = lines.join('\n');

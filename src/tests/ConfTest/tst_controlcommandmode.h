@@ -58,7 +58,8 @@ protected:
     EnvManager m_envManager;
     RpcManager m_rpcManager;
     StatManager m_statManager { ":memory:" };
-    StatConnManager m_statConnManager { ":memory:" };
+    // The connections are read by its second DB connection
+    StatConnManager m_statConnManager { m_dir.filePath("test.conn") };
     PendingConnManager m_pendingConnManager { ":memory:" };
     ConnTrafManager m_connTrafManager { ":memory:" };
 };
@@ -643,6 +644,36 @@ TEST_F(ControlCommandClientTest, fullUnlocked)
     ASSERT_TRUE(addGroup(Control::CmdLineFull).ok);
     ASSERT_TRUE(receiveResults(1));
     ASSERT_EQ(m_results, QList<Control::Command>({ Control::Rpc_Result_Ok }));
+}
+
+TEST_F(ControlCommandModeTest, listFields)
+{
+    ASSERT_TRUE(process({ Control::CommandGroup, { "add", "Group" } }, Control::CmdLineFull).ok);
+
+    const auto listGroups = [](const QVariantList &listArgs) {
+        return process({ Control::CommandGroup, QVariantList { "list" } + listArgs },
+                Control::CmdLineReadOnly);
+    };
+
+    ASSERT_EQ(listGroups({ "fields=id,name" }).errorMessage, "id=1 name=Group");
+    ASSERT_EQ(listGroups({ "fields=id,notes", "brief=1", "--json" }).errorMessage, "[{\"id\":1}]");
+
+    const ProcessCommandResult r = listGroups({ "fields=bad" });
+    ASSERT_FALSE(r.ok);
+    ASSERT_EQ(r.errorMessage, "Unknown field: bad");
+
+    ASSERT_FALSE(listGroups({ "brief=" }).ok);
+
+    ASSERT_TRUE(m_statConnManager.sqliteDb()->executeStr(
+            "INSERT INTO app(app_id, path, creat_time) VALUES(1, 'app', 0);"
+            "INSERT INTO conn(app_id, conn_time, process_id, reason, blocked, inherited,"
+            "    inbound, ip_proto, local_port, remote_port, local_ip, remote_ip)"
+            "  VALUES(1, 1, 1, 0, 0, 0, 0, 6, 1, 1, 1, 1);"));
+
+    // Not the program's path
+    ASSERT_EQ(process({ Control::CommandConn, { "list", "fields=id" } }, Control::CmdLineReadOnly)
+                      .errorMessage,
+            "id=1");
 }
 
 TEST_F(ControlCommandClientTest, noPasswordWait)

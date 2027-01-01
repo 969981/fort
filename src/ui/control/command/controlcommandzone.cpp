@@ -250,7 +250,8 @@ ControlCommandHelp ControlCommandZone::help() const
                 "zone add <zone-name> <file-path> [<key>=<value>...]", "zone del|get <zone>",
                 "zone get-text <zone> <file-path>" },
         .notes = { "<zone>: its id or unique name", "<file-path> of add: - is the standard input",
-                "<key>: source, enabled, customUrl, url, formData, jsonFilter" },
+                "<key>: source, enabled, customUrl, url, formData, jsonFilter",
+                ControlCommandHelp::listNote },
     };
 }
 
