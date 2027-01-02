@@ -128,5 +128,12 @@ bool TaskbarGraphWindow::nativeEvent(const QByteArray &eventType, void *message,
     if (msg->message == WM_SETFOCUS)
         return true;
 
+    // On the scale's change Qt repaints an embedded window before resizing it
+    // (QWindowsWindow::handleDpiChangedAfterParent()): its size in the device-independent pixels is
+    // the same, so it isn't repainted again, and a layered window gets no WM_PAINT
+    if (msg->message == WM_SIZE) {
+        update();
+    }
+
     return GraphBaseWindow::nativeEvent(eventType, message, result);
 }
