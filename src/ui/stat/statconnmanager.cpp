@@ -32,6 +32,10 @@ inline constexpr int DATABASE_USER_VERSION = 17;
 // The DNS Client's answers' events come later than their connections' log
 inline constexpr qint64 hostWaitMsecs = 5 * 1000;
 
+// Listing the connections without the password takes up to 1/10 of the time
+inline constexpr int listBudgetMsecs = 1000;
+inline constexpr int listRestoreMsecs = 10;
+
 bool migrateFunc(SqliteDb *db, int version, bool isNewDb, void *ctx)
 {
     Q_UNUSED(db);
@@ -57,6 +61,7 @@ StatConnManager::StatConnManager(const QString &filePath, QObject *parent, quint
     m_roSqliteDb((openFlags == 0 || (openFlags & SqliteDb::OpenReadWrite) != 0)
                     ? SqliteDbPtr::create(filePath, SqliteDb::OpenDefaultReadOnly)
                     : m_sqliteDb),
+    m_listBudget(listBudgetMsecs, listRestoreMsecs),
     m_hostWaits(hostWaitMsecs),
     m_connChangedTimer(500)
 {
@@ -161,6 +166,11 @@ void StatConnManager::getConnIdRange(SqliteDb *db, qint64 &connIdMin, qint64 &co
 
     connIdMin = vars.value(0).toLongLong();
     connIdMax = vars.value(1).toLongLong();
+}
+
+qint64 StatConnManager::getConnTimeFrom(SqliteDb *db, qint64 connId)
+{
+    return DbQuery(db).sql(StatSql::sqlSelectConnTimeFrom).vars({ connId }).execute().toLongLong();
 }
 
 void StatConnManager::onLogConnFinished(int count, qint64 newConnId)

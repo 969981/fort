@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>لا تعرف الخدمة كلمة المرور، مثلًا بعد إعادة تشغيلها، وتحدّ من عمليات المحاكاة. أعد المحاولة بعد بضع ثوانٍ.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>لا يمكن محاكاة الاتصال</translation>
     </message>
@@ -2130,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>يجري فحص الملف: أعد المحاكاة للحصول على النتيجة وفق فحصه.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>لا تفحص الخدمة الملف: فهي لا تعرف كلمة المرور، مثلًا بعد إعادة تشغيلها.</translation>
     </message>
     <message>
         <source>Not checked</source>

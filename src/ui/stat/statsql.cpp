@@ -240,6 +240,9 @@ const char *const StatSql::sqlSelectMinMaxConnId = "SELECT MIN(conn_id), MAX(con
 
 const char *const StatSql::sqlSelectMaxConnId = "SELECT MAX(conn_id) FROM conn;";
 
+const char *const StatSql::sqlSelectConnTimeFrom =
+        "SELECT conn_time FROM conn WHERE conn_id >= ?1 ORDER BY conn_id LIMIT 1;";
+
 /* The program's connections, including the inherited ones: the Program Connections' list */
 #define SQL_WITH_APP_IDS                                                                           \
     "WITH a AS ("                                                                                  \

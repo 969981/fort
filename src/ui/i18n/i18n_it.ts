@@ -2057,6 +2057,10 @@ un percorso con spazi o simboli tra virgolette</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Il Servizio non conosce la password, ad es. dopo il suo riavvio, e limita le simulazioni. Riprova tra alcuni secondi.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Impossibile simulare la connessione</translation>
     </message>
@@ -2130,6 +2134,10 @@ un percorso con spazi o simboli tra virgolette</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Il file è in corso di verifica: ripeti la simulazione per ottenere il risultato in base alla verifica.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Il Servizio non verifica il file: non conosce la password, ad es. dopo il suo riavvio.</translation>
     </message>
     <message>
         <source>Not checked</source>

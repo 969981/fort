@@ -12,7 +12,7 @@ StatConnManager *PendingConnSearchModel::connManager() const
 
 QString PendingConnSearchModel::sqlSearchConds() const
 {
-    return ConnSearchModel::sqlSearchConds() + " AND t.conn_time > ?3";
+    return ConnSearchModel::sqlSearchConds() + " AND t.conn_time > ?4";
 }
 
 void PendingConnSearchModel::fillSearchVars(QVariantList &vars) const

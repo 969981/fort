@@ -85,16 +85,28 @@ bool loadPathFileInfo(const QString &appPath, AppInfo &appInfo)
     return appInfo.isFileReadFailed();
 }
 
+// The path's file info of its last check: the file may be changed after it, but isn't opened, as
+// the path may be any one, e.g. of an unavailable server
+bool loadLastFileInfo(const QString &appPath, AppInfo &appInfo)
+{
+    return appInfoManager()->loadInfoFromDb(appPath, appInfo) && appInfo.isSignChecked();
+}
+
 // The path's file as the Service checked it for the path's Program, by its cached info; nullopt
 // while it isn't checked
-std::optional<FORT_APP_FILE> pathFileAnswer(const QString &appPath, quint32 appId, bool inherited)
+std::optional<FORT_APP_FILE> pathFileAnswer(const FilterSimConn &simConn, quint32 appId)
 {
+    const QString &appPath = simConn.appPath;
+
     AppInfo appInfo;
-    if (!loadPathFileInfo(appPath, appInfo))
+    const bool loaded = simConn.limited ? loadLastFileInfo(appPath, appInfo)
+                                        : loadPathFileInfo(appPath, appInfo);
+    if (!loaded)
         return std::nullopt;
 
     auto appFileManager = Fort::appFileManager();
 
+    const bool inherited = !simConn.inheritAppPath.isEmpty();
     const App app = appFileManager->checkedApp(appId, appPath, inherited);
 
     return appInfo.isFileReadFailed()
@@ -330,8 +342,7 @@ void FilterSimulator::fillConnFile(FilterSimConn &simConn, quint32 appId)
     const bool fileRead = (!simConn.fileChanged || !simConn.publisherId)
             && simConn.conn.process_id != FORT_SYSTEM_PROCESS_ID;
     if (fileRead) {
-        const std::optional<FORT_APP_FILE> answer =
-                pathFileAnswer(simConn.appPath, appId, !simConn.inheritAppPath.isEmpty());
+        const std::optional<FORT_APP_FILE> answer = pathFileAnswer(simConn, appId);
         if (!answer) {
             simConn.conn.file_unknown = true;
             return;

@@ -59,7 +59,13 @@ bool listPendingConns(ProcessCommandResult &r, const QVariantList &args)
     QVector<ConnRow> connRows;
     model->loadConnRows(/*connIdFrom=*/0, connRows);
 
-    return ControlCommandConn::setConnsResult(r, connRows);
+    QVariantList objects;
+
+    for (const ConnRow &connRow : std::as_const(connRows)) {
+        objects.append(ControlCommandConn::connFields(connRow));
+    }
+
+    return ControlCommandUtil::setListResult(r, /*ok=*/true, objects);
 }
 
 // The pending connection of the <conn-id> argument, its id is 0 when not found

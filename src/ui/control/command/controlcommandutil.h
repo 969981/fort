@@ -90,6 +90,10 @@ public:
         return checkNoListArgs(args, 1, r) && listObjects(r, walk, fields);
     }
 
+    // The client has the password, or none is needed.
+    // Else the command runs in the mode which allows the reading ones without the password
+    static bool isClientUnlocked(const ControlWorker *w);
+
     // The command is allowed by the command line's mode and the password.
     // The password is checked temporarily: unchecked after the command by its manager
     static bool checkCommandActionPassword(const ProcessCommandArgs &p, ProcessCommandResult &r);

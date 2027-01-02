@@ -232,14 +232,14 @@ QVariantMap simConnFields(const FilterSimConn &simConn)
     return fields;
 }
 
-bool processSimulate(ProcessCommandResult &r, const QVariantList &args)
+bool processSimulate(const ProcessCommandArgs &p, ProcessCommandResult &r)
 {
     FilterSimConn simConn;
 
-    if (!fillSimConn(r, simConn, args))
+    if (!fillSimConn(r, simConn, p.args))
         return false;
 
-    return ControlCommandSimulate::simulateConn(r, simConn)
+    return ControlCommandSimulate::simulateConn(p, r, simConn)
             && ControlCommandUtil::setObjectResult(r, simConnFields(simConn));
 }
 
@@ -270,7 +270,12 @@ bool ControlCommandSimulate::checkArgs(const QVariantList &args, ProcessCommandR
 bool ControlCommandSimulate::processCommand(
         const ProcessCommandArgs &p, ProcessCommandResult &r) const
 {
-    return processSimulate(r, p.args);
+    return processSimulate(p, r);
+}
+
+bool ControlCommandSimulate::isReadOnly(const QVariantList & /*args*/) const
+{
+    return true;
 }
 
 bool ControlCommandSimulate::fillConnProfile(
@@ -286,10 +291,20 @@ bool ControlCommandSimulate::fillConnProfile(
     return true;
 }
 
-bool ControlCommandSimulate::simulateConn(ProcessCommandResult &r, FilterSimConn &simConn)
+bool ControlCommandSimulate::simulateConn(
+        const ProcessCommandArgs &p, ProcessCommandResult &r, FilterSimConn &simConn)
 {
-    return ControlCommandUtil::checkActionResult(
-            r, confManager()->simulateConn(simConn), "Cannot simulate the connection");
+    simConn.limited = !ControlCommandUtil::isClientUnlocked(p.worker);
+
+    const bool ok = confManager()->simulateConn(simConn);
+
+    if (simConn.busy) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorBusy,
+                "Too many connections are simulated without the password",
+                "Repeat the command in some seconds");
+    }
+
+    return ControlCommandUtil::checkActionResult(r, ok, "Cannot simulate the connection");
 }
 
 QString ControlCommandSimulate::resultName(const FilterSimConn &simConn)

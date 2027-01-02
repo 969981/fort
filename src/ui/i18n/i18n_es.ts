@@ -2057,6 +2057,10 @@ una ruta con espacios o símbolos, entre comillas</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>El Servicio no conoce la contraseña, p. ej., tras reiniciarse, y limita las simulaciones. Inténtelo de nuevo en unos segundos.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>No se puede simular la conexión</translation>
     </message>
@@ -2130,6 +2134,10 @@ una ruta con espacios o símbolos, entre comillas</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>El archivo se está comprobando: simule de nuevo para obtener el resultado según su comprobación.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>El Servicio no comprueba el archivo: no conoce la contraseña, p. ej., tras reiniciarse.</translation>
     </message>
     <message>
         <source>Not checked</source>

@@ -256,6 +256,7 @@ enum ErrorCode : qint8 {
     ErrorNotRunning,
     ErrorTimeout,
     ErrorTooLarge,
+    ErrorBusy,
     ErrorCodeCount
 };
 

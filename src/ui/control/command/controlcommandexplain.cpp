@@ -33,13 +33,14 @@ QVariantMap nowFields(const FilterSimConn &simConn)
     };
 }
 
-bool explainConn(ProcessCommandResult &r, const ConnRow &connRow, const QVariantMap &keyFields)
+bool explainConn(const ProcessCommandArgs &p, ProcessCommandResult &r, const ConnRow &connRow,
+        const QVariantMap &keyFields)
 {
     FilterSimConn simConn;
     simConn.setConn(connRow);
 
     if (!ControlCommandSimulate::fillConnProfile(r, simConn, keyFields)
-            || !ControlCommandSimulate::simulateConn(r, simConn))
+            || !ControlCommandSimulate::simulateConn(p, r, simConn))
         return false;
 
     QVariantMap fields = ControlCommandConn::connFields(connRow);
@@ -90,5 +91,10 @@ bool ControlCommandExplain::processCommand(
                 "Connection not found: " + connIdText, "List them: conn list");
     }
 
-    return explainConn(r, connRow, fields);
+    return explainConn(p, r, connRow, fields);
+}
+
+bool ControlCommandExplain::isReadOnly(const QVariantList & /*args*/) const
+{
+    return true;
 }

@@ -1,5 +1,8 @@
 include(../Common/Common.pri)
 
+# Too many tests in one object file
+msvc: QMAKE_CXXFLAGS += -bigobj
+
 HEADERS += \
     testconfwalkers.h \
     testrpcclient.h \
@@ -54,6 +57,7 @@ HEADERS += \
     tst_stringutil.h \
     tst_taskinfo.h \
     tst_taskinfozonedownloader.h \
+    tst_timebudget.h \
     tst_timeperiod.h \
     tst_uitestutil.h \
     tst_virustotalcache.h \

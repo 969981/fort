@@ -43,6 +43,12 @@ struct FilterSimConn
     DriverCommon::ConnFlagsReason flagsReason = DriverCommon::ConnFlagsNone;
     HostNameResult hostNameResult = HostNameNone;
 
+    // The input: asked without the password. The file isn't opened, the Service's time is limited
+    bool limited = false;
+
+    // Not simulated: the time of the limited ones is spent
+    bool busy = false;
+
     // The result may change by the remote IP's names, which the driver's addresses of the host()
     // filters' and the Hosts Zones' names include, unknown here
     bool hostDependent = false;

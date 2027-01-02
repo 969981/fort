@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>サービスは再起動後などでパスワードを認識していないため、シミュレーションを制限しています。数秒後にもう一度お試しください。</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>接続をシミュレートできません</translation>
     </message>
@@ -2130,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>ファイルを確認しています: 確認後の結果を得るには、もう一度シミュレートしてください。</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>サービスはファイルを確認しません: 再起動後などで、パスワードを認識していません。</translation>
     </message>
     <message>
         <source>Not checked</source>

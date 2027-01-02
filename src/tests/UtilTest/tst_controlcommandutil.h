@@ -228,6 +228,7 @@ TEST_F(ControlCommandUtilTest, errorCodeName)
 {
     ASSERT_STREQ(Control::errorCodeName(Control::ErrorFailed), "failed");
     ASSERT_STREQ(Control::errorCodeName(Control::ErrorTooLarge), "too_large");
+    ASSERT_STREQ(Control::errorCodeName(Control::ErrorBusy), "busy");
 
     // Of a newer instance
     ASSERT_STREQ(Control::errorCodeName(Control::ErrorCode(100)), "failed");

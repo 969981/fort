@@ -48,6 +48,7 @@ With `--json` a changing command prints `{"ok":true}`, with the new object's `id
 | `password_required`, `not_confirmed` | The user didn't enter the password or rejected the command. Ask the user, don't repeat it in a loop |
 | `read_only`, `disabled` | The user limited the command line in Fort's options. Tell them, don't look for a way around |
 | `not_running` | Ask the user to start Fort Firewall, or its service |
+| `busy` | Without the password: too many `simulate` and `explain` commands, or a too long `conn list`. Repeat the command in some seconds, less often; to `conn list` add `since` or a smaller `limit` first |
 | `timeout` | The command may have been done: check the state before repeating |
 | `failed` | See `error` |
 
@@ -60,7 +61,7 @@ The user chooses the command line's mode in Fort's options:
 - Read-only: only the reading commands work.
 - Disabled: none works.
 
-The reading commands are `status` and the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions. `simulate`, `explain`, `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
+The reading commands are `status` and the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions, `simulate` and `explain`. `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
 
 `--password-stdin` reads the password from the first line of the standard input. It is for the user's own scripts with a password file. It doesn't replace the confirmation in the Confirmed mode.
 
@@ -164,7 +165,7 @@ Look at `blocked` or `result`, then at `reasonText`, `ruleName` and `zoneName`: 
 
 `inherited` 1 means that a child process connected by the rules of the program in `inheritPath`, which has "Apply to child processes": change that program, not the one in `path`. `inheritPath` is empty if that path is too long for the log.
 
-A rare match is searched in the whole log, which takes seconds if it has millions of connections: add `since`.
+A rare match is searched in the whole log, which takes seconds if it has millions of connections: add `since`. Without the password such a list fails with `busy`, however often it is repeated: it needs `since`, or a smaller `limit` if that is big.
 
 An empty `conn list` doesn't prove that nothing was blocked: these steps aren't logged, and the logging may be off (`logAllowedConn` and `logBlockedConn` of `conf get` and of `prog get`). With `logAlertedConn` of `conf get` on, only the connections of the alerted programs (the new ones, not reviewed by the user yet) and the ones marked by `alert` in a rule's text are logged.
 
@@ -174,7 +175,7 @@ An empty `conn list` doesn't prove that nothing was blocked: these steps aren't 
 
 - `profileDependent` true: the log has no network profile, so give it by `profile=`, as of `simulate`.
 - `hostDependent` true: the connection has no `host`, and its result depends on it: run `simulate` with `host=`.
-- `fileUnknown` true: the program's file isn't checked yet: repeat the command in some seconds.
+- `fileUnknown` true: the program's file isn't checked yet: repeat the command in some seconds. With a password set, in the Confirmed and Read-only modes, a repeat doesn't help: Fort doesn't open the file then, and takes its last check. The file is checked when the program connects.
 
 ### Allow or block a program
 

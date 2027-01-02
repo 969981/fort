@@ -66,7 +66,11 @@ bool processConfManager_simulateConn(
 {
     FilterSimConn simConn = ConfManagerRpc::varListToSimConn(p.args);
 
-    if (!confManager->simulateConn(simConn))
+    // Any user may connect to the service: the client's own flag isn't trusted
+    simConn.limited |= !rpcManager()->checkClientValidated(p.worker);
+
+    // The busy one is a result too: a failed call's args aren't returned
+    if (!confManager->simulateConn(simConn) && !simConn.busy)
         return false;
 
     r.args = ConfManagerRpc::simConnToVarList(simConn);
@@ -151,7 +155,7 @@ bool ConfManagerRpc::simulateConn(FilterSimConn &simConn)
 
     simConn = varListToSimConn(resArgs);
 
-    return true;
+    return !simConn.busy;
 }
 
 void ConfManagerRpc::onConfChanged(const QVariant &confVar)
@@ -179,8 +183,8 @@ QVariantList ConfManagerRpc::simConnToVarList(const FilterSimConn &simConn)
     VariantUtil::vectorToList(simConn.subRuleIds(), subRuleIdsList);
 
     return { int(simConn.result), int(simConn.flagsReason), int(simConn.hostNameResult),
-        simConn.hostDependent, simConn.profileDependent, simConn.fileChecked,
-        VariantUtil::fromOptional(simConn.fileChanged),
+        simConn.limited, simConn.busy, simConn.hostDependent, simConn.profileDependent,
+        simConn.fileChecked, VariantUtil::fromOptional(simConn.fileChanged),
         VariantUtil::fromOptional(simConn.fileUnverified),
         VariantUtil::fromOptional(simConn.publisherId), bool(simConn.file.changed),
         bool(simConn.file.unverified), simConn.file.publisher_id, simConn.rejectedAppId,
@@ -202,6 +206,8 @@ FilterSimConn ConfManagerRpc::varListToSimConn(const QVariantList &v)
     simConn.result = DriverCommon::ConnFilterResult(v.value(i++).toInt());
     simConn.flagsReason = DriverCommon::ConnFlagsReason(v.value(i++).toInt());
     simConn.hostNameResult = FilterSimConn::HostNameResult(v.value(i++).toInt());
+    simConn.limited = v.value(i++).toBool();
+    simConn.busy = v.value(i++).toBool();
     simConn.hostDependent = v.value(i++).toBool();
     simConn.profileDependent = v.value(i++).toBool();
     simConn.fileChecked = v.value(i++).toBool();

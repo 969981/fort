@@ -2057,6 +2057,10 @@ boşluk veya sembol içeren bir yol tırnak içinde</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Hizmet parolayı bilmiyor, örn. yeniden başlatıldıktan sonra, ve simülasyonları sınırlıyor. Birkaç saniye sonra yeniden deneyin.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Bağlantı simüle edilemiyor</translation>
     </message>
@@ -2130,6 +2134,10 @@ boşluk veya sembol içeren bir yol tırnak içinde</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Dosya denetleniyor: denetiminin sonucunu almak için yeniden simüle edin.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Hizmet dosyayı denetlemiyor: parolayı bilmiyor, örn. yeniden başlatıldıktan sonra.</translation>
     </message>
     <message>
         <source>Not checked</source>

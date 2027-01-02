@@ -37,9 +37,6 @@ public:
 
     static QVariantMap connFields(const ConnRow &connRow);
 
-    // The result of the connections' list
-    static bool setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows);
-
 private:
     static void setModelApp(AppConnSearchModel &model, const QString &appPath);
 };

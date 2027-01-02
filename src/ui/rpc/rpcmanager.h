@@ -42,6 +42,8 @@ public:
 
     void invokeOnClients(Control::Command cmd, const QVariantList &args = {});
 
+    bool checkClientValidated(ControlWorker *w) const;
+
     bool processCommandRpc(const ProcessCommandArgs &p, ProcessCommandResult &r);
 
     template<typename F>
@@ -64,7 +66,6 @@ private:
     bool sendToServer(Control::Command cmd, const QVariantList &args);
     bool checkErrorBox(bool ok) const;
 
-    bool checkClientValidated(ControlWorker *w) const;
     void initClientOnServer(ControlWorker *w) const;
 
     bool processManagerRpc(const ProcessCommandArgs &p, ProcessCommandResult &r);

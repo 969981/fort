@@ -2057,6 +2057,10 @@ ein Pfad mit Leerzeichen oder Symbolen in Anführungszeichen</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Der Dienst kennt das Passwort nicht, z. B. nach seinem Neustart, und begrenzt die Simulationen. Versuchen Sie es in einigen Sekunden erneut.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Die Verbindung kann nicht simuliert werden</translation>
     </message>
@@ -2130,6 +2134,10 @@ ein Pfad mit Leerzeichen oder Symbolen in Anführungszeichen</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Die Datei wird geprüft: Simulieren Sie erneut, um das Ergebnis nach ihrer Prüfung zu erhalten.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Der Dienst prüft die Datei nicht: Er kennt das Passwort nicht, z. B. nach seinem Neustart.</translation>
     </message>
     <message>
         <source>Not checked</source>

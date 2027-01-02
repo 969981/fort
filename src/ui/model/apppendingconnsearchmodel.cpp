@@ -136,7 +136,7 @@ void AppPendingConnSearchModel::loadConnRow(ConnRow &connRow, const SqliteStmt &
 
 QString AppPendingConnSearchModel::sqlSearchConds() const
 {
-    return AppConnSearchModel::sqlSearchConds() + " AND t.conn_time > ?5";
+    return AppConnSearchModel::sqlSearchConds() + " AND t.conn_time > ?6";
 }
 
 void AppPendingConnSearchModel::fillSearchVars(QVariantList &vars) const

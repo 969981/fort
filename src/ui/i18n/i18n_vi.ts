@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Dịch vụ không biết mật khẩu, ví dụ: sau khi khởi động lại, và giới hạn việc mô phỏng. Hãy thử lại sau vài giây.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Không thể mô phỏng kết nối</translation>
     </message>
@@ -2130,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Tệp đang được kiểm tra: hãy mô phỏng lại để nhận kết quả theo việc kiểm tra.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Dịch vụ không kiểm tra tệp: Dịch vụ không biết mật khẩu, ví dụ: sau khi khởi động lại.</translation>
     </message>
     <message>
         <source>Not checked</source>

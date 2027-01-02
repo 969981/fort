@@ -288,6 +288,7 @@ const char *errorCodeName(ErrorCode errorCode)
         "not_running",
         "timeout",
         "too_large",
+        "busy",
     };
     static_assert(std::size(names) == ErrorCodeCount);
 
@@ -620,7 +621,7 @@ static const qint8 g_commandValidations[] = {
     true, // Rpc_ConfManager_exportMasterBackup,
     true, // Rpc_ConfManager_importMasterBackup,
     0, // Rpc_ConfManager_checkPassword,
-    true, // Rpc_ConfManager_simulateConn,
+    0, // Rpc_ConfManager_simulateConn,
     0, // Rpc_ConfManager_confChanged,
     0, // Rpc_ConfManager_imported,
 

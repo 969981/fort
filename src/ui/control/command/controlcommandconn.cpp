@@ -1,11 +1,11 @@
 #include "controlcommandconn.h"
 
 #include <algorithm>
-#include <limits>
 
 #include <conf/confappmanager.h>
 #include <fortglobal.h>
 #include <model/appconnsearchmodel.h>
+#include <stat/statconnmanager.h>
 #include <util/conf/connlistfilter.h>
 #include <util/dateutil.h>
 #include <util/net/countryrange.h>
@@ -36,6 +36,7 @@ struct ConnsQuery
     bool isMatched(const ConnRow &connRow) const;
 
     bool hasHost = false;
+    bool limited = false; // in time: without the password
     int limit = connsLimitDefault;
     qint64 after = -1; // conn_id, negative: the last connections
     qint64 timeMin = 0; // Unix time
@@ -107,70 +108,147 @@ bool parseQuery(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &
     return parseHost(r, fields, query) && parseSince(r, fields, query);
 }
 
-// Returns whether there may be more connections
-bool appendConns(
-        QVector<ConnRow> &connRows, const QVector<ConnRow> &batchRows, const ConnsQuery &query)
+// Reads the connections by windows of ids, not of rows: a program's ones may be rare
+class ConnsReader
 {
-    for (const ConnRow &connRow : batchRows) {
-        if (!query.isMatched(connRow))
-            continue;
+public:
+    explicit ConnsReader(ConnSearchModel &model, const ConnsQuery &query) :
+        m_model(model), m_query(query)
+    {
+    }
 
-        connRows.append(connRow);
+    // The connections' fields, ascending by conn_id; returns false when the time budget is spent
+    bool read(QVariantList &objects);
 
-        if (connRows.size() >= query.limit)
+private:
+    bool isBefore() const { return m_query.after < 0; }
+    bool hasMore() const { return m_objects.size() < m_query.limit && m_idTo - m_idFrom > 1; }
+
+    template<class Work>
+    bool run(const Work &work) const;
+
+    void setupIds();
+    void skipOldConns();
+
+    void readWindow();
+    QVector<ConnRow> loadWindow(int count);
+
+    void appendConns(const QVector<ConnRow> &connRows);
+
+private:
+    ConnSearchModel &m_model;
+    const ConnsQuery &m_query;
+
+    // The ids left to read are between them
+    qint64 m_idFrom = 0;
+    qint64 m_idTo = 0;
+
+    QVariantList m_objects; // in the order of reading
+};
+
+bool ConnsReader::read(QVariantList &objects)
+{
+    if (!run([&] { setupIds(); }))
+        return false;
+
+    while (hasMore()) {
+        if (!run([&] { readWindow(); }))
             return false;
     }
+
+    if (isBefore()) {
+        std::reverse(m_objects.begin(), m_objects.end());
+    }
+
+    objects = m_objects;
 
     return true;
 }
 
-// In the order of reading: from the newer to the older ones, when before the id
-QVector<ConnRow> loadConnsBatch(
-        ConnSearchModel &model, qint64 connId, int batchCount, bool isBefore)
+template<class Work>
+bool ConnsReader::run(const Work &work) const
 {
+    if (m_query.limited) {
+        return statConnManager()->listBudget().run(work);
+    }
+
+    work();
+
+    return true;
+}
+
+void ConnsReader::setupIds()
+{
+    qint64 idMin = 0, idMax = 0;
+    StatConnManager::getConnIdRange(m_model.sqliteDb(), idMin, idMax);
+
+    m_idFrom = qMax(idMin - 1, m_query.after);
+    m_idTo = idMax + 1;
+
+    if (m_query.timeMin > 0) {
+        skipOldConns();
+    }
+}
+
+// The windows with an old last connection: its time is read without the other ones
+void ConnsReader::skipOldConns()
+{
+    while (hasMore()) {
+        const qint64 lastId = qMin(m_idFrom + ConnSearchModel::connsBatchCount, m_idTo - 1);
+
+        if (StatConnManager::getConnTimeFrom(m_model.sqliteDb(), lastId) >= m_query.timeMin)
+            break;
+
+        m_idFrom = lastId;
+    }
+}
+
+void ConnsReader::readWindow()
+{
+    constexpr int batchCount = ConnSearchModel::connsBatchCount;
+    const int leftCount = m_query.limit - int(m_objects.size());
+
+    appendConns(loadWindow(m_query.isFiltering() ? batchCount : qMin(leftCount, batchCount)));
+}
+
+// In the order of reading: from the newer to the older ones, when before the id
+QVector<ConnRow> ConnsReader::loadWindow(int count)
+{
+    constexpr int windowSize = ConnSearchModel::connsBatchCount;
+
     QVector<ConnRow> connRows;
 
-    if (isBefore) {
-        model.loadConnRowsBefore(connId, connRows, batchCount);
+    if (isBefore()) {
+        const qint64 idFrom = qMax(m_idTo - 1 - windowSize, m_idFrom);
+
+        m_model.loadConnRowsBefore(m_idTo, connRows, count, idFrom);
         std::reverse(connRows.begin(), connRows.end());
+
+        m_idTo = idFrom + 1;
     } else {
-        model.loadConnRows(connId, connRows, batchCount);
+        const qint64 idTo = qMin(m_idFrom + 1 + windowSize, m_idTo);
+
+        m_model.loadConnRows(m_idFrom, connRows, count, idTo);
+
+        m_idFrom = idTo - 1;
     }
 
     return connRows;
 }
 
-// Ascending by conn_id
-QVector<ConnRow> loadConns(ConnSearchModel &model, const ConnsQuery &query)
+void ConnsReader::appendConns(const QVector<ConnRow> &connRows)
 {
-    const int batchCount = query.isFiltering() ? ConnSearchModel::connsBatchCount : query.limit;
-    const bool isBefore = (query.after < 0);
-    qint64 connId = isBefore ? std::numeric_limits<qint64>::max() : query.after;
+    for (const ConnRow &connRow : connRows) {
+        if (m_objects.size() >= m_query.limit)
+            break;
 
-    QVector<ConnRow> connRows;
-    bool hasMore = true;
-
-    while (hasMore) {
-        const QVector<ConnRow> batchRows = loadConnsBatch(model, connId, batchCount, isBefore);
-
-        hasMore = appendConns(connRows, batchRows, query) && batchRows.size() >= batchCount;
-
-        if (hasMore) {
-            const ConnRow &lastRow = batchRows.constLast();
-
-            connId = lastRow.connId;
-            hasMore = !isBefore || query.isTimeMatched(lastRow); // else the rest are older
+        if (m_query.isMatched(connRow)) {
+            m_objects.append(ControlCommandConn::connFields(connRow));
         }
     }
-
-    if (isBefore) {
-        std::reverse(connRows.begin(), connRows.end());
-    }
-
-    return connRows;
 }
 
-bool listConns(ProcessCommandResult &r, const QVariantList &args)
+bool listConns(const ProcessCommandArgs &p, ProcessCommandResult &r)
 {
     // The null ones aren't filtered by
     QVariantMap fields = {
@@ -182,19 +260,28 @@ bool listConns(ProcessCommandResult &r, const QVariantList &args)
     };
 
     int keysIndex;
-    const QString appPath = ControlCommandConn::listAppPath(args, keysIndex);
+    const QString appPath = ControlCommandConn::listAppPath(p.args, keysIndex);
 
-    if (!ControlCommandUtil::parseFieldArgs(args, keysIndex, fields, r))
+    if (!ControlCommandUtil::parseFieldArgs(p.args, keysIndex, fields, r))
         return false;
 
     ConnsQuery query;
     if (!parseQuery(r, fields, query))
         return false;
 
+    query.limited = !ControlCommandUtil::isClientUnlocked(p.worker);
+
     const auto model =
             ControlCommandConn::createConnModel<ConnSearchModel, AppConnSearchModel>(appPath);
 
-    return ControlCommandConn::setConnsResult(r, loadConns(*model, query));
+    QVariantList objects;
+    if (!ConnsReader(*model, query).read(objects)) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorBusy,
+                "Listing the connections takes too long without the password",
+                "Add since= or a smaller limit=, or repeat the command in some seconds");
+    }
+
+    return ControlCommandUtil::setListResult(r, /*ok=*/true, objects);
 }
 
 }
@@ -217,7 +304,7 @@ ControlCommandHelp ControlCommandConn::help() const
 
 bool ControlCommandConn::processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const
 {
-    return listConns(r, p.args);
+    return listConns(p, r);
 }
 
 int ControlCommandConn::resultWaitMsecs(const QVariantList & /*args*/) const
@@ -282,17 +369,6 @@ QVariantMap ControlCommandConn::connFields(const ConnRow &connRow)
     fields.insert(ControlCommandUtil::reasonFields(connRow.reason, connRow.ruleId, connRow.zoneId));
 
     return fields;
-}
-
-bool ControlCommandConn::setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows)
-{
-    QVariantList objects;
-
-    for (const ConnRow &connRow : connRows) {
-        objects.append(connFields(connRow));
-    }
-
-    return ControlCommandUtil::setListResult(r, /*ok=*/true, objects);
 }
 
 void ControlCommandConn::setModelApp(AppConnSearchModel &model, const QString &appPath)

@@ -5,6 +5,8 @@
 #include <QTimer>
 #include <QVector>
 
+#include <cstdint>
+
 #include <util/conf/connlistfilter.h>
 #include <util/model/sortedindexes.h>
 #include <util/textmatcher.h>
@@ -61,12 +63,13 @@ public:
     /* Without the limit, the found connections reached their maximum */
     bool isFoundConnsMax() const;
 
-    /* The not matched rows too */
-    void loadConnRows(qint64 connIdFrom, QVector<ConnRow> &connRows, int count = connsBatchCount);
+    /* The first ones between the ids, without them; the not matched rows too */
+    void loadConnRows(qint64 connIdFrom, QVector<ConnRow> &connRows, int count = connsBatchCount,
+            qint64 connIdTo = INT64_MAX);
 
-    /* The last ones before the id, ascending by conn_id; the not matched rows too */
-    void loadConnRowsBefore(
-            qint64 connIdTo, QVector<ConnRow> &connRows, int count = connsBatchCount);
+    /* The last ones between the ids, ascending by conn_id; the not matched rows too */
+    void loadConnRowsBefore(qint64 connIdTo, QVector<ConnRow> &connRows,
+            int count = connsBatchCount, qint64 connIdFrom = 0);
 
     /* The matched rows' ids */
     QVector<qint64> connIds() const;
@@ -111,7 +114,7 @@ protected:
     /* The program to search the connections of, nullptr: all */
     virtual const ConnApp *searchApp() const;
 
-    /* The conditions after the conn_id's one */
+    /* The conditions after the conn_id's ones, their variables are from ?4 */
     virtual QString sqlSearchConds() const;
     virtual void fillSearchVars(QVariantList &vars) const;
 
@@ -148,8 +151,7 @@ private:
     bool isConnMatched(const ConnRow &connRow, ConnTextMatcher &textMatcher) const;
 
     QString sqlSearch(bool isBefore) const;
-    void loadConnRowsBySql(
-            const QString &sql, qint64 connId, int count, QVector<ConnRow> &connRows);
+    void loadConnRowsBySql(const QString &sql, QVariantList vars, QVector<ConnRow> &connRows);
 
     /* The program's path is shared by its rows */
     void shareAppPath(ConnRow &connRow);

@@ -2057,6 +2057,10 @@ un chemin avec des espaces ou des symboles entre guillemets</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Le Service ne connaît pas le mot de passe, p. ex. après son redémarrage, et limite les simulations. Réessayez dans quelques secondes.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Impossible de simuler la connexion</translation>
     </message>
@@ -2130,6 +2134,10 @@ un chemin avec des espaces ou des symboles entre guillemets</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Le fichier est en cours de vérification : simulez à nouveau pour obtenir le résultat selon sa vérification.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Le Service ne vérifie pas le fichier : il ne connaît pas le mot de passe, p. ex. après son redémarrage.</translation>
     </message>
     <message>
         <source>Not checked</source>

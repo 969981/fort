@@ -2057,6 +2057,10 @@ o cale cu spații sau simboluri între ghilimele</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Serviciul nu cunoaște parola, de ex. după repornirea lui, și limitează simulările. Încercați din nou peste câteva secunde.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Conexiunea nu poate fi simulată</translation>
     </message>
@@ -2130,6 +2134,10 @@ o cale cu spații sau simboluri între ghilimele</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Fișierul este în curs de verificare: simulați din nou pentru a obține rezultatul după verificarea lui.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Serviciul nu verifică fișierul: nu cunoaște parola, de ex. după repornirea lui.</translation>
     </message>
     <message>
         <source>Not checked</source>

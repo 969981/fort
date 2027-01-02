@@ -2057,6 +2057,10 @@ um caminho com espaços ou símbolos entre aspas</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>O Serviço não conhece a senha, ex.: após ser reiniciado, e limita as simulações. Tente novamente em alguns segundos.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Não é possível simular a conexão</translation>
     </message>
@@ -2130,6 +2134,10 @@ um caminho com espaços ou símbolos entre aspas</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>O arquivo está sendo verificado: simule novamente para obter o resultado conforme a verificação.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>O Serviço não verifica o arquivo: ele não conhece a senha, ex.: após ser reiniciado.</translation>
     </message>
     <message>
         <source>Not checked</source>

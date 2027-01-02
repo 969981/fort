@@ -2057,6 +2057,10 @@ pot s presledki ali simboli v narekovajih</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Storitev ne pozna gesla, npr. po njenem ponovnem zagonu, in omejuje simulacije. Poskusite znova čez nekaj sekund.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Povezave ni mogoče simulirati</translation>
     </message>
@@ -2130,6 +2134,10 @@ pot s presledki ali simboli v narekovajih</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Datoteka se preverja: ponovite simulacijo, da dobite rezultat po njenem preverjanju.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Storitev ne preverja datoteke: ne pozna gesla, npr. po njenem ponovnem zagonu.</translation>
     </message>
     <message>
         <source>Not checked</source>

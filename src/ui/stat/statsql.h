@@ -78,6 +78,7 @@ public:
 
     static const char *const sqlSelectMinMaxConnId;
     static const char *const sqlSelectMaxConnId;
+    static const char *const sqlSelectConnTimeFrom;
     static const char *const sqlDeleteAppConns;
     static const char *const sqlSelectConnIdsAfter;
 

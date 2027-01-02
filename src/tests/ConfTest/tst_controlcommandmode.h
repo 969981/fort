@@ -158,6 +158,8 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands
         { Control::CommandTraffic, { "get", "a.exe" } },
         { Control::CommandPending, { "list" } },
         { Control::CommandDns, { "report" } },
+        { Control::CommandSimulate, { "a.exe", "1.1.1.1" } },
+        { Control::CommandExplain, { "1" } },
     };
 }
 
@@ -222,8 +224,6 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::changingCommand
         { Control::CommandBackup, { "export", "C:/backup" } },
         { Control::CommandBackup, { "import", "C:/backup" } },
         { Control::CommandDns, { "test" } },
-        { Control::CommandSimulate, { "a.exe", "1.1.1.1" } },
-        { Control::CommandExplain, { "1" } },
         { Control::CommandWindow, { "show", "options" } },
         { Control::CommandUi, { "tree" } },
         { Control::CommandReport, { "report.zip" } },
@@ -561,11 +561,11 @@ TEST_F(ControlCommandModeTest, readingRpcs)
     // The tray process isn't validated by the service, when no password is asked
     ASSERT_FALSE(Control::commandRequiresValidation(Control::Rpc_StatManager_flushMasterTraffic));
 
+    // Limited by the time and without opening the file
+    ASSERT_FALSE(Control::commandRequiresValidation(Control::Rpc_ConfManager_simulateConn));
+
     // Rewrites the whole driver conf and reauthorizes the connections
     ASSERT_TRUE(Control::commandRequiresValidation(Control::Rpc_ConfAppManager_updateDriverConf));
-
-    // Builds the conf anew and reads all the zones from the disk
-    ASSERT_TRUE(Control::commandRequiresValidation(Control::Rpc_ConfManager_simulateConn));
 }
 
 TEST_F(ControlCommandModeTest, reportRpcs)

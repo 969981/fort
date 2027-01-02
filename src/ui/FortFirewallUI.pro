@@ -1144,6 +1144,7 @@ HEADERS += \
     util/textareautil.h \
     util/textmatcher.h \
     util/threadstorage.h \
+    util/timebudget.h \
     util/triggertimer.h \
     util/util_types.h \
     util/variantutil.h \

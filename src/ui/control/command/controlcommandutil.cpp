@@ -629,6 +629,12 @@ bool ControlCommandUtil::setListResult(
     return true;
 }
 
+bool ControlCommandUtil::isClientUnlocked(const ControlWorker *w)
+{
+    return settings()->passwordTemporaryChecked() || windowManager()->isPasswordUnlocked()
+            || isClientPasswordSent(w);
+}
+
 bool ControlCommandUtil::checkCommandActionPassword(
         const ProcessCommandArgs &p, ProcessCommandResult &r)
 {

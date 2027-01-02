@@ -230,6 +230,15 @@ QString hostNoteText(const FilterSimConn &simConn)
     return hostNameNoteText(simConn.hostNameResult);
 }
 
+QString unknownFileNoteText(const FilterSimConn &simConn)
+{
+    return simConn.limited
+            ? FilterSimWindow::tr("The Service doesn't check the file: it doesn't know the"
+                                  " password, e.g. after its restart.")
+            : FilterSimWindow::tr("The file is being checked: simulate again to get the result by"
+                                  " its check.");
+}
+
 QString fileNoteText(const FilterSimConn &simConn)
 {
     if (!simConn.fileChecked) {
@@ -240,8 +249,7 @@ QString fileNoteText(const FilterSimConn &simConn)
     }
 
     if (simConn.conn.file_unknown) {
-        return FilterSimWindow::tr("The file is being checked: simulate again to get the result by"
-                                   " its check.");
+        return unknownFileNoteText(simConn);
     }
 
     return {};

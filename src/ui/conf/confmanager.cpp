@@ -39,6 +39,10 @@ namespace {
 
 const QLoggingCategory LC("conf");
 
+// A tenth of the main thread's time at most
+inline constexpr qint64 SIMULATE_BUDGET_MSECS = 1000;
+inline constexpr int SIMULATE_RESTORE_MSECS = 10;
+
 const char *const sqlSelectAddressGroups = "SELECT addr_group_id, include_all, exclude_all,"
                                            "    include_zones, exclude_zones,"
                                            "    include_text, exclude_text"
@@ -193,7 +197,9 @@ void showErrorMessage(const QString &errorMessage)
 }
 
 ConfManager::ConfManager(const QString &filePath, QObject *parent, quint32 openFlags) :
-    QObject(parent), m_sqliteDb(new SqliteDb(filePath, openFlags))
+    QObject(parent),
+    m_sqliteDb(new SqliteDb(filePath, openFlags)),
+    m_simulateBudget(SIMULATE_BUDGET_MSECS, SIMULATE_RESTORE_MSECS)
 {
     setupTimers();
 }
@@ -661,6 +667,19 @@ bool ConfManager::checkPassword(const QString &password)
 }
 
 bool ConfManager::simulateConn(FilterSimConn &simConn)
+{
+    if (!simConn.limited) {
+        return simulateConnNow(simConn);
+    }
+
+    bool ok = false;
+
+    simConn.busy = !m_simulateBudget.run([&] { ok = simulateConnNow(simConn); });
+
+    return ok;
+}
+
+bool ConfManager::simulateConnNow(FilterSimConn &simConn)
 {
     FilterSimulator simulator;
 
