@@ -49,6 +49,9 @@ public:
     // The last answered server isn't a trusted one
     bool isServerRejected() const { return m_isServerRejected; }
 
+    // The last data wasn't sent: it's over the dataMaxSize
+    bool isDataTooLarge() const { return m_isDataTooLarge; }
+
     bool isTryReconnect() const { return m_isTryReconnect; }
     void setIsTryReconnect(bool v) { m_isTryReconnect = v; }
 
@@ -175,6 +178,7 @@ private:
     bool m_isServiceClient : 1 = false;
     bool m_isClientValidated : 1 = false;
     bool m_isServerRejected : 1 = false;
+    bool m_isDataTooLarge : 1 = false;
     bool m_isTryReconnect : 1 = false;
     bool m_isReconnecting : 1 = false;
     bool m_isWaitingResult : 1 = false;

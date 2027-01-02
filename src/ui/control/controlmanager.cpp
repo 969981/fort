@@ -54,6 +54,14 @@ bool postConnectionError(ProcessCommandResult *r, const ControlWorker &w)
                       "Ask the user to start Fort Firewall");
 }
 
+bool postSendError(ProcessCommandResult *r, const ControlWorker &w)
+{
+    return w.isDataTooLarge()
+            ? postCommandError(r, Control::ErrorTooLarge, "Too large command",
+                      "The compressed command takes more than 1 MB")
+            : postCommandError(r, Control::ErrorFailed, "Cannot send the command");
+}
+
 QString outputFilePath()
 {
     const QString outputPath = settings()->outputPath();
@@ -107,7 +115,7 @@ bool runClientCommand(ControlWorker &w, const ClientCommand &c, Control::Command
 
     // Send data
     if (!w.postCommand(c.command, c.args)) {
-        return postCommandError(r, Control::ErrorFailed, "Cannot send the command");
+        return postSendError(r, w);
     }
 
     // Read response

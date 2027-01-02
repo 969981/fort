@@ -133,6 +133,7 @@ FortCtl rule list text="/^app: " --json
 - An empty standard input is an error. To clear a text, give an empty file.
 - Windows PowerShell 5.1 sends a text to a program's input in ASCII: other letters become `?`. Set `$OutputEncoding = [Text.UTF8Encoding]::new($false)` first, or use a file.
 - To read a text, use the `get` action with `--json`: a Rule's text is in `text`, a program's Network Filters are in `filters`. The `get-text`, `get-filters` and `get-rules` actions only write to a file: `-` there makes a file named `-`.
+- A text of more than 1 MB after its compression, e.g. 600 thousand addresses, fails with `too_large`. Give a big list to a Zone by its path instead, with an empty text file: `zone add <zone> <empty-file> source=file customUrl=1 url=<list-path>`.
 - `zone add` only saves the Zone: load its addresses by `zone update`, which updates all the Zones and returns before it's done. Check `lastSuccess` and `addressCount` of `zone get <zone> --json`.
 
 ## Common tasks

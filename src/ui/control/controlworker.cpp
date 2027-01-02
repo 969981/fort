@@ -260,7 +260,9 @@ bool ControlWorker::sendCommandData(const QByteArray &commandData)
 {
     Q_ASSERT(!commandData.isEmpty());
 
-    if (commandData.size() > qsizetype(sizeof(RequestHeader) + dataMaxSize)) {
+    m_isDataTooLarge = commandData.size() > qsizetype(sizeof(RequestHeader) + dataMaxSize);
+
+    if (isDataTooLarge()) {
         qCWarning(LC) << "Too large data to send:" << id() << commandData.size();
         return false;
     }
