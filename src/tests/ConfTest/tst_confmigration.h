@@ -3,6 +3,7 @@
 #include <QTemporaryDir>
 
 #include <googletest.h>
+#include <inifilesettings.h>
 
 #include <sqlite/dbquery.h>
 #include <sqlite/sqlitedb.h>
@@ -10,12 +11,14 @@
 #include <conf/confappbackup.h>
 #include <conf/confmigration.h>
 #include <util/fileutil.h>
+#include <util/ioc/ioccontainer.h>
 
 class ConfMigrationTest : public Test
 {
 protected:
     void createOldDb(const QString &filePath);
     void createDbWithoutScenarios(const QString &filePath);
+    void createDbWithDupApps(const QString &filePath);
 
     static bool openDb(SqliteDb &db);
     static QString blockInetApps(SqliteDb &db);
@@ -50,6 +53,19 @@ void ConfMigrationTest::createDbWithoutScenarios(const QString &filePath)
     ASSERT_TRUE(db.execute("DROP TABLE scenario;"
                            "INSERT INTO app_group(group_id, enabled, name) VALUES(1, 1, 'Old');"));
     ASSERT_TRUE(db.execute("PRAGMA user_version = 81;"));
+}
+
+// The DB of the version 20: the Programs' paths weren't normalized
+void ConfMigrationTest::createDbWithDupApps(const QString &filePath)
+{
+    SqliteDb db(filePath);
+    ASSERT_TRUE(db.open());
+    ASSERT_TRUE(db.execute(FileUtil::readFileData(":/conf/migrations/1.sql")));
+    ASSERT_TRUE(db.execute("INSERT INTO app(app_id, path, name, blocked, creat_time)"
+                           "  VALUES(1, 'C:\\A.exe', 'a', 0, 0), (2, 'C:\\a.EXE', 'a', 0, 0),"
+                           "    (3, 'C:\\B.exe', 'b', 0, 0);"
+                           "INSERT INTO app_alert(app_id) VALUES(1), (2), (3);"));
+    ASSERT_TRUE(db.execute("PRAGMA user_version = 20;"));
 }
 
 bool ConfMigrationTest::openDb(SqliteDb &db)
@@ -111,6 +127,34 @@ TEST_F(ConfMigrationTest, blockInetImported)
     }
 
     ASSERT_EQ(blockInetApps(db), QString("a.exe:010,b.exe:101,c.exe:010"));
+}
+
+TEST_F(ConfMigrationTest, dupAppsRemoved)
+{
+    IocContainer ioc;
+    ioc.pinToThread();
+
+    IniFileSettings settings(m_tempDir.filePath("test.ini"));
+    ioc.set<FortSettings>(settings);
+
+    const QString filePath = m_tempDir.filePath("conf.db");
+    ASSERT_NO_FATAL_FAILURE(createDbWithDupApps(filePath));
+
+    SqliteDb db(filePath);
+    ASSERT_TRUE(openDb(db));
+
+    // Any one of the duplicates stays
+    ASSERT_EQ(DbQuery(&db)
+                      .sql("SELECT group_concat(path ORDER BY path) FROM app;")
+                      .execute()
+                      .toString(),
+            QString(R"(C:\a.exe,C:\b.exe)"));
+    ASSERT_EQ(DbQuery(&db)
+                      .sql("SELECT count(*) FROM app_alert JOIN app USING(app_id);")
+                      .execute()
+                      .toInt(),
+            2);
+    ASSERT_EQ(DbQuery(&db).sql("SELECT count(*) FROM app_alert;").execute().toInt(), 2);
 }
 
 TEST_F(ConfMigrationTest, scenariosMigrated)

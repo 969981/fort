@@ -90,7 +90,7 @@ void deleteDupApps(SqliteDb *db, const AppIdsArray &dupAppIds)
     if (dupAppIds.isEmpty())
         return;
 
-    const char *const sqlDeleteApp = "DELETE FROM app WHERE path = ?1;";
+    const char *const sqlDeleteApp = "DELETE FROM app WHERE app_id = ?1;";
 
     for (qint64 appId : dupAppIds) {
         qCDebug(LC) << "Migrate: Remove dup app-id:" << appId;
