@@ -207,7 +207,7 @@ FortCtl prog allow "C:\Apps\app.exe" --json
 FortCtl prog block "C:\Apps\app.exe" --json
 ```
 
-It adds the program, if it isn't in the list, else changes its action only: its rules, filters and zones stay. `prog ask` pauses its connections till the user's decision. `prog kill` also doesn't let the program run, even with the filter off, and usually terminates its running processes. `prog add` only opens a window for the user.
+It adds the program, if it isn't in the list, else changes its action only: its rules, filters and zones stay. `prog ask` pauses its connections till the user's decision. `prog kill` also doesn't let the program run, even with the filter off, and usually terminates its running processes. The user chose Kill to forbid the program: when it is the cause, say so and ask before changing it. A request to fix or check the program is not a consent. `prog add` only opens a window for the user.
 
 ### Allow a program to connect to one address only
 
