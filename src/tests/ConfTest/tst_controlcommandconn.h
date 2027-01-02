@@ -889,11 +889,13 @@ TEST_F(ControlCommandFixTest, hints)
     rule.ruleType = Rule::GlobalAfterAppsRule;
     addRule(rule);
     checkHint("The global Rule \"After\" is of all programs");
+    ASSERT_EQ(simulate(app.appOriginPath, testAddress)["ruleName"], "After");
 
     rule.ruleName = "Before";
     rule.ruleType = Rule::GlobalBeforeAppsRule;
     addRule(rule);
     checkHint("The global Rule \"Before\" is checked before");
+    ASSERT_EQ(simulate(app.appOriginPath, testAddress)["ruleName"], "Before");
 
     Group group;
     group.groupName = "Games";

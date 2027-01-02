@@ -39,36 +39,90 @@ private:
     QList<quint16> m_trustedPublisherIds;
 };
 
-class TestRuleList : public ConfRulesWalker
+class TestRulesWalker : public ConfRulesWalker
 {
 public:
-    explicit TestRuleList(
-            const QList<Rule> &rules, quint16 globPreRuleId = 0, quint16 globPostRuleId = 0) :
-        m_globPreRuleId(globPreRuleId), m_globPostRuleId(globPostRuleId), m_rules(rules)
+    explicit TestRulesWalker(const QList<Rule> &rules, quint16 maxRuleId) :
+        m_maxRuleId(maxRuleId), m_rules(rules)
     {
+    }
+
+    void addRuleSet(quint16 ruleId, const QList<quint16> &subRuleIds)
+    {
+        const RuleSetInfo ruleSetInfo = {
+            .index = quint32(m_ruleSetIds.size()),
+            .count = quint8(subRuleIds.size()),
+        };
+
+        m_ruleSetMap.insert(ruleId, ruleSetInfo);
+        m_ruleSetIds.append(subRuleIds);
     }
 
     bool walkRules(WalkRulesArgs &wra, const std::function<walkRulesCallback> &func) const override
     {
-        for (const Rule &rule : m_rules) {
-            wra.maxRuleId = qMax(wra.maxRuleId, rule.ruleId);
-        }
+        wra.maxRuleId = m_maxRuleId;
+        wra.ruleSetMap = m_ruleSetMap;
+        wra.ruleSetIds = m_ruleSetIds;
 
-        wra.globPreRuleId = m_globPreRuleId;
-        wra.globPostRuleId = m_globPostRuleId;
-
-        for (const Rule &rule : m_rules) {
+        for (const auto &rule : m_rules) {
             if (!func(rule))
                 return false;
         }
+
         return true;
+    }
+
+protected:
+    quint16 m_maxRuleId = 0;
+    QList<Rule> m_rules;
+
+    ruleset_map_t m_ruleSetMap;
+    ruleid_arr_t m_ruleSetIds;
+};
+
+class TestRuleList : public TestRulesWalker
+{
+public:
+    explicit TestRuleList(const QList<Rule> &rules, quint16 preRuleId = 0, quint16 postRuleId = 0) :
+        TestRulesWalker(rules, maxRuleIdOf(rules))
+    {
+        addGlobalRule(m_globPreRuleId, preRuleId);
+        addGlobalRule(m_globPostRuleId, postRuleId);
+    }
+
+    bool walkRules(WalkRulesArgs &wra, const std::function<walkRulesCallback> &func) const override
+    {
+        wra.globPreRuleId = m_globPreRuleId;
+        wra.globPostRuleId = m_globPostRuleId;
+
+        return TestRulesWalker::walkRules(wra, func);
+    }
+
+private:
+    static quint16 maxRuleIdOf(const QList<Rule> &rules)
+    {
+        quint16 maxRuleId = 0;
+        for (const Rule &rule : rules) {
+            maxRuleId = qMax(maxRuleId, rule.ruleId);
+        }
+        return maxRuleId;
+    }
+
+    // The synthetic rule with the Global Rule in its set, as of ConfRuleManager::walkRules()
+    void addGlobalRule(quint16 &globRuleId, quint16 ruleId)
+    {
+        if (ruleId == 0)
+            return;
+
+        globRuleId = ++m_maxRuleId;
+
+        m_rules.append({ .ruleId = globRuleId });
+        addRuleSet(globRuleId, { ruleId });
     }
 
 private:
     quint16 m_globPreRuleId = 0;
     quint16 m_globPostRuleId = 0;
-
-    QList<Rule> m_rules;
 };
 
 class TestGroupList : public ConfGroupsWalker

@@ -739,7 +739,7 @@ TEST_F(ConnFilterTest, askToConnect)
     m_apps << alertedApp;
     writeConf();
 
-    writeRules(TestRuleList({ { .ruleId = 1, .ruleText = "1.1.1.1" } }, /*globPreRuleId=*/1));
+    writeRules(TestRuleList({ { .ruleId = 1, .ruleText = "1.1.1.1" } }, /*preRuleId=*/1));
 
     setFilterMode(FirewallConf::ModeAskToConnect);
 
@@ -905,7 +905,7 @@ TEST_F(ConnFilterTest, askDecisions)
     writeRules(TestRuleList(
             { { .blocked = true, .ask = true, .ruleId = 1, .ruleText = "3.3.3.3" },
                     { .blocked = true, .ask = true, .ruleId = 2, .ruleText = "4.4.4.4" } },
-            /*globPreRuleId=*/0, /*globPostRuleId=*/2));
+            /*preRuleId=*/0, /*postRuleId=*/2));
 
     writeGroups({ { .groupId = 1, .ruleId = 1 } }, /*activeMask=*/0b01u);
 
@@ -1155,47 +1155,6 @@ TEST_F(ConnFilterTest, rulePeriods)
     ASSERT_FALSE(connAllowed("C:\\App\\rule.exe", conn));
     ASSERT_EQ(conn.reason, FORT_CONN_REASON_RULE);
     ASSERT_EQ(conn.rule_id, 1);
-}
-
-TEST_F(ConnFilterTest, globalRules)
-{
-    App blockedApp = wildcardApp("C:\\App\\blocked.exe");
-    blockedApp.blocked = true;
-
-    m_apps << blockedApp;
-    writeConf();
-
-    writeRules(TestRuleList(
-            {
-                    { .ruleId = 1, .ruleText = "1.1.1.1" },
-                    { .blocked = true, .ruleId = 2, .ruleText = "2.2.2.2" },
-            },
-            /*globPreRuleId=*/1, /*globPostRuleId=*/2));
-
-    // Pre Apps: allow the blocked App
-    FORT_CONF_META_CONN conn = connFilterConn("1.1.1.1");
-    ASSERT_TRUE(connAllowed("C:\\App\\blocked.exe", conn));
-    ASSERT_EQ(conn.reason, FORT_CONN_REASON_RULE_GLOB_PRE);
-    ASSERT_EQ(conn.rule_id, 1);
-
-    // Post Apps: block the allowed App
-    conn = connFilterConn("2.2.2.2");
-    ASSERT_FALSE(connAllowed("C:\\App\\allowed.exe", conn));
-    ASSERT_EQ(conn.reason, FORT_CONN_REASON_RULE_GLOB_POST);
-    ASSERT_EQ(conn.rule_id, 2);
-
-    // Post Apps: not checked for the unknown App, blocked by the Filter Mode
-    conn = connFilterConn("2.2.2.2");
-    ASSERT_FALSE(connAllowed("C:\\App\\unknown.exe", conn));
-    ASSERT_EQ(conn.reason, FORT_CONN_REASON_FILTER_MODE);
-    ASSERT_EQ(conn.rule_id, 0);
-
-    // Post Apps: checked for the unknown App, allowed by the Filter Mode
-    setFilterMode(FirewallConf::ModeAllowAll);
-
-    conn = connFilterConn("2.2.2.2");
-    ASSERT_FALSE(connAllowed("C:\\App\\unknown.exe", conn));
-    ASSERT_EQ(conn.reason, FORT_CONN_REASON_RULE_GLOB_POST);
 }
 
 TEST_F(ConnFilterTest, appFilters)

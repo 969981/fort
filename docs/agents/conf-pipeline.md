@@ -12,6 +12,6 @@ Programs belong to `Group`s (`conf/group.h`, max 32: enabled, exclusive, an opti
 
 ## Global rules
 
-The Global Before/After Apps rules are sent to the driver as two synthetic rules (`ConfRuleManager::walkRules()`) with the ids after the max rule id (up to `FORT_CONF_RULE_ID_MAX`): don't reuse the deleted rules' free ids for them.
+The Global Before/After Apps rules are sent to the driver as two synthetic rules (`ConfRuleManager::walkRules()`) with the ids after the max rule id (up to `FORT_CONF_RULE_ID_MAX`): don't reuse the deleted rules' free ids for them. These ids aren't stored in the DB and the next added rule takes them, so the driver doesn't report them: `conn->rule_id` is the filtered Global rule itself (`fort_conf_rules_glob_conn_filtered()` starts at the depth -1).
 
 The IP Addresses, the Network Filters and Rules, the Time Periods and the Hosts Zones: `conf-model.md`; the DNS forwarder: `dns.md`.

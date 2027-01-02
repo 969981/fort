@@ -166,7 +166,7 @@ const char *reasonHint(const ReasonHint (&hints)[N], int reason)
     return (it != std::end(hints)) ? it->text : "";
 }
 
-// The deepest sub-rule decided by its text. The top one of the global Rules has no name
+// The deepest sub-rule decided by its text
 QString decidingRuleName(const FilterSimConn &simConn)
 {
     const RuleSetList subRuleIds = simConn.subRuleIds();
