@@ -62,6 +62,9 @@ protected:
     {
         return ClientFileNone;
     }
+
+    // Client: The <file-path> argument's index: after the action and its object
+    virtual int clientFileArgIndex(const QVariantList & /*args*/) const { return 2; }
 };
 
 #endif // CONTROLCOMMANDBASE_H

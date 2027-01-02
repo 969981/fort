@@ -163,11 +163,11 @@ public:
     static void convertClientAppPathArg(QVariantList &args, int index);
 
     // Client: Replace the <file-path> argument with its file's text, "-" is the standard input
-    static bool readClientFileArg(QVariantList &args, ProcessCommandResult &r);
+    static bool readClientFileArg(QVariant &fileArg, ProcessCommandResult &r);
 
     // Client: Write the result's text, or its data in Base64, to the <file-path> argument's file
     static bool writeClientFileArg(
-            const QVariantList &args, ProcessCommandResult &r, bool isBase64Data);
+            const QVariant &fileArg, ProcessCommandResult &r, bool isBase64Data);
 
     // The connection's reason, Rule and Zone with their names
     static QVariantMap reasonFields(int reason, quint16 ruleId, quint8 zoneId);

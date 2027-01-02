@@ -9,7 +9,7 @@ Sections of this file by the command line: `FortCtl help agent` prints all of it
 - The firewall protects the user's computer. Change only what the user asked for, and say what you have changed.
 - Never turn the filter off, switch the filter mode, import a backup, clear the history or delete objects as a way around a problem: ask the user first.
 - Start with `status`: see "The firewall's state". Then read what you are going to change: `conf get`, `prog get`, `prog get-rules`.
-- Check a change by `simulate`, before and after it. It changes nothing.
+- Check a change by `simulate`, before and after it, and a rule's text by `rule test`. They change nothing.
 - To undo a change later, save the old values: the output of `prog get --json` and `rule get --json`, or all the settings by `backup export <folder>`. The backup has the proxies' passwords in plain text: keep it out of shared folders and repositories.
 - Fort may ask the user for a password or a confirmation in its own window: see "Password and confirmation". Don't ask for the password in the chat.
 
@@ -61,7 +61,7 @@ The user chooses the command line's mode in Fort's options:
 - Read-only: only the reading commands work.
 - Disabled: none works.
 
-The reading commands are `status` and the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions, `simulate` and `explain`. `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
+The reading commands are `status` and the `report`, `get`, `get-text`, `get-filters`, `get-rules`, `get-zones` and `list` actions, `rule test`, `simulate` and `explain`. `dns test`, `report <file>`, `backup export` and `conf update-driver` are not among them.
 
 `--password-stdin` reads the password from the first line of the standard input. It is for the user's own scripts with a password file. It doesn't replace the confirmation in the Confirmed mode.
 
@@ -126,8 +126,10 @@ FortCtl rule list text="/^app: " --json
 
 ### Texts and files
 
-`rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.
+`rule test`, `rule add`, `rule set-text`, `prog set-filters`, `prog set-rules`, `addr set-text` and `zone add` read a text from a UTF-8 file. `-` instead of the file is the standard input. With `--password-stdin` its first line is the password, the text follows.
 
+- A Rule's text on one line needs no file: `rule add` takes `text=<text>` instead of the file, `rule set` takes it as one of its keys and saves all of them together. Quote the whole argument, its brackets and `|` are special in a shell: `"text=203.0.113.7:tcp(443)|udp(53)"`. Give a text with quotes inside, e.g. of `path`, by a file.
+- `rule test <file>` checks a Rule's text and saves nothing. An error has its line and column, and `hint` has an example or the filters' names.
 - An empty standard input is an error. To clear a text, give an empty file.
 - Windows PowerShell 5.1 sends a text to a program's input in ASCII: other letters become `?`. Set `$OutputEncoding = [Text.UTF8Encoding]::new($false)` first, or use a file.
 - To read a text, use the `get` action with `--json`: a Rule's text is in `text`, a program's Network Filters are in `filters`. The `get-text`, `get-filters` and `get-rules` actions only write to a file: `-` there makes a file named `-`.
@@ -188,17 +190,11 @@ It adds the program, if it isn't in the list, else changes its action only: its 
 
 ### Allow a program to connect to one address only
 
-Save the rule's text to a file, e.g. `rule.txt`:
-
-```text
-203.0.113.7:tcp(443)
-```
-
-Then, in this order, so that the program isn't open in between:
+In this order, so that the program isn't open in between:
 
 ```
 FortCtl prog get "C:\Apps\app.exe" --json
-FortCtl rule add "App: server only" rule.txt terminate=1 terminateAction=block --json
+FortCtl rule add "App: server only" "text=203.0.113.7:tcp(443)" terminate=1 terminateAction=block --json
 FortCtl prog block "C:\Apps\app.exe" --json
 FortCtl prog add-rule "C:\Apps\app.exe" "App: server only" --json
 FortCtl prog allow "C:\Apps\app.exe" --json
@@ -215,7 +211,7 @@ The first `simulate` has to give `allowed`, the second one `blocked`, both with 
 ### Block an address for all programs
 
 ```
-FortCtl rule add "Block: example" rule.txt type=global-before action=block --json
+FortCtl rule add "Block: example" "text=203.0.113.0/24" type=global-before action=block --json
 ```
 
 It is checked before the programs' settings. Use `type=global-after` to let the programs' own rules win. The global rules go by their names, in alphabetical order.

@@ -33,9 +33,6 @@ using namespace Fort;
 
 namespace {
 
-// The <file-path> argument's index, after the action and its object
-inline constexpr int clientFileArgIndex = 2;
-
 // The <file-path> argument of a text read from the standard input
 inline constexpr const char *stdinFileArg = "-";
 
@@ -46,11 +43,6 @@ inline constexpr int shownLineMaxSize = 1000;
 inline constexpr const char *jsonArg = "--json";
 
 inline constexpr const char *otherDialogText = "Another password dialog is open";
-
-QString clientFileArgPath(const QVariantList &args)
-{
-    return ControlCommandUtil::clientFilePath(args.value(clientFileArgIndex).toString());
-}
 
 bool readClientFile(const QString &filePath, QString &text, ProcessCommandResult &r)
 {
@@ -819,24 +811,25 @@ void ControlCommandUtil::convertClientAppPathArg(QVariantList &args, int index)
     }
 }
 
-bool ControlCommandUtil::readClientFileArg(QVariantList &args, ProcessCommandResult &r)
+bool ControlCommandUtil::readClientFileArg(QVariant &fileArg, ProcessCommandResult &r)
 {
-    const bool isStdin = (args.value(clientFileArgIndex).toString() == stdinFileArg);
+    const QString path = fileArg.toString();
+    const bool isStdin = (path == stdinFileArg);
 
     QString text;
-    if (!(isStdin ? readClientStdin(text, r) : readClientFile(clientFileArgPath(args), text, r)))
+    if (!(isStdin ? readClientStdin(text, r) : readClientFile(clientFilePath(path), text, r)))
         return false;
 
     // The texts' lines are split by '\n'
-    args[clientFileArgIndex] = text.replace("\r\n", "\n");
+    fileArg = text.replace("\r\n", "\n");
 
     return true;
 }
 
 bool ControlCommandUtil::writeClientFileArg(
-        const QVariantList &args, ProcessCommandResult &r, bool isBase64Data)
+        const QVariant &fileArg, ProcessCommandResult &r, bool isBase64Data)
 {
-    if (!writeClientFile(clientFileArgPath(args), r.errorMessage, isBase64Data)) {
+    if (!writeClientFile(clientFilePath(fileArg.toString()), r.errorMessage, isBase64Data)) {
         return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot write the file");
     }
 

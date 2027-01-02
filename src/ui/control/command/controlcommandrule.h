@@ -13,6 +13,7 @@ public:
 
 protected:
     ClientFileArg clientFileArg(const QVariantList &args) const override;
+    int clientFileArgIndex(const QVariantList &args) const override;
 };
 
 #endif // CONTROLCOMMANDRULE_H

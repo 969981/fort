@@ -873,9 +873,9 @@ TEST_F(ControlCommandListTest, clientFileNotFound)
     const QString filePath = QDir(m_dir.path()).absoluteFilePath("missing.txt");
 
     ProcessCommandResult r;
-    QVariantList args = { "set-filters", "C:\\a.exe", filePath };
+    QVariant fileArg = filePath;
 
-    ASSERT_FALSE(ControlCommandUtil::readClientFileArg(args, r));
+    ASSERT_FALSE(ControlCommandUtil::readClientFileArg(fileArg, r));
     ASSERT_EQ(r.errorCode, Control::ErrorNotFound);
     ASSERT_EQ(r.errorMessage, "File not found: " + filePath);
 }

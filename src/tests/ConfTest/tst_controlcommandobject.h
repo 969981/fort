@@ -381,6 +381,93 @@ TEST_F(ControlCommandObjectTest, progAddRule)
     ASSERT_EQ(addRule("Last").errorCode, Control::ErrorTooLarge);
 }
 
+TEST_F(ControlCommandObjectTest, ruleTest)
+{
+    const ControlCommandRule command;
+
+    ASSERT_TRUE(process(command, { "test", "1.1.1.1:tcp(443)\nudp(53)" }).ok);
+    ASSERT_TRUE(process(command, { "test", "" }).ok); // an empty file
+
+    const ProcessCommandResult r = process(command, { "test", "tcp(80)\nprto(tcp)" });
+    ASSERT_FALSE(r.ok);
+    ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument);
+    ASSERT_TRUE(r.errorMessage.startsWith("Line 2, column 1: ")) << r.errorMessage.toStdString();
+    ASSERT_FALSE(r.hint.isEmpty());
+
+    ASSERT_TRUE(process(command, { "test" }).errorMessage.startsWith("Usage: "));
+
+    ASSERT_TRUE(list(command).isEmpty());
+}
+
+TEST_F(ControlCommandObjectTest, ruleTextArg)
+{
+    const ControlCommandRule command;
+
+    const auto ruleObject = [&] { return json(command, { "get", "A" }).object(); };
+
+    // The bad text or field saves nothing
+    for (const QVariantList &args : { QVariantList { "add", "A", "text=prto(tcp)" },
+                 { "add", "A", "text=tcp(80)", "terminate=x" },
+                 { "add", "A", "tcp(80)", "text=tcp(443)" } }) {
+        ASSERT_EQ(process(command, args).errorCode, Control::ErrorInvalidArgument);
+        ASSERT_TRUE(list(command).isEmpty());
+    }
+
+    ASSERT_TRUE(process(command,
+            { "add", "A", "text=1.1.1.1:tcp(443)|udp(53)", "terminate=1", "terminateAction=block" })
+                    .ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "1.1.1.1:tcp(443)|udp(53)");
+    ASSERT_TRUE(ruleObject()["terminate"].toBool());
+
+    // The text and the fields are changed together
+    ASSERT_TRUE(process(command, { "set", "A", "text=tcp(80)", "action=block" }).ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "tcp(80)");
+    ASSERT_EQ(ruleObject()["action"].toString(), "block");
+
+    for (const QVariantList &args : { QVariantList { "set", "A", "text=prto(tcp)", "action=allow" },
+                 { "set", "A", "text=udp(53)", "action=x" } }) {
+        ASSERT_EQ(process(command, args).errorCode, Control::ErrorInvalidArgument);
+        ASSERT_EQ(ruleObject()["text"].toString(), "tcp(80)");
+        ASSERT_EQ(ruleObject()["action"].toString(), "block");
+    }
+
+    // The other fields don't change the text, the empty one clears it
+    ASSERT_TRUE(process(command, { "set", "A", "notes=N" }).ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "tcp(80)");
+    ASSERT_TRUE(process(command, { "set", "A", "text=" }).ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "");
+}
+
+TEST_F(ControlCommandObjectTest, ruleClientFile)
+{
+    class RuleCommand : public ControlCommandRule
+    {
+    public:
+        using ControlCommandRule::prepareClientArgs;
+    };
+
+    const QString filePath = m_dir.filePath("rule.txt");
+    ASSERT_TRUE(FileUtil::writeFileData(filePath, "tcp(80)\r\nudp(53)"));
+
+    const auto clientArgs = [](QVariantList args) {
+        ProcessCommandResult r;
+        EXPECT_TRUE(RuleCommand().prepareClientArgs(args, r)) << r.errorMessage.toStdString();
+        return args;
+    };
+
+    const QString text = "tcp(80)\nudp(53)";
+    ASSERT_EQ(clientArgs({ "test", filePath }), QVariantList({ "test", text }));
+    ASSERT_EQ(clientArgs({ "add", "A", filePath, "terminate=1" }),
+            QVariantList({ "add", "A", text, "terminate=1" }));
+    ASSERT_EQ(clientArgs({ "set-text", "A", filePath }), QVariantList({ "set-text", "A", text }));
+
+    // Not a file, or without it
+    for (const QVariantList &args : { QVariantList { "add", "A", "text=tcp(80)" },
+                 { "set", "A", "text=tcp(80)" }, { "add", "A" }, { "test" } }) {
+        ASSERT_EQ(clientArgs(args), args);
+    }
+}
+
 TEST_F(ControlCommandObjectTest, reasonFields)
 {
     m_zoneListModel.setUp();
