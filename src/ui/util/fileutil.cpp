@@ -230,10 +230,27 @@ inline QString convertPathToKernelPath(const QString &path)
     return toNativeSeparators(kernelPath);
 }
 
+// The driver lowers only the ASCII letters of a service's name
+inline QString serviceNameToLower(QString serviceName)
+{
+    for (QChar &c : serviceName) {
+        if (c >= 'A' && c <= 'Z') {
+            c = c.toLower();
+        }
+    }
+
+    return serviceName;
+}
+
 // Lower the path's letters as the driver does: QString::toLower() lowers more of them, e.g. the
 // Turkish dotted capital I, and NTFS doesn't find the file by such a path
 QString pathToLower(QString path)
 {
+    QString serviceName;
+    if (isSvcHostService(path, serviceName)) {
+        return svcHostServicePath(serviceNameToLower(serviceName));
+    }
+
     constexpr qsizetype maxPartSize = UNICODE_STRING_MAX_CHARS;
 
     PWSTR data = (PWSTR) path.data();

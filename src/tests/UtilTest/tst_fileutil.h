@@ -123,6 +123,16 @@ TEST_F(FileUtilTest, normalizePath)
             QString::fromUtf16(u"C:\\\u0130ndir\\a.exe"));
 }
 
+TEST_F(FileUtilTest, normalizeServicePath)
+{
+    ASSERT_EQ(FileUtil::normalizePath(R"(\SvcHost\DnsCache)"), R"(\svchost\dnscache)");
+
+    // Only the ASCII letters of a service's name are lowered
+    const QString serviceName = QString::fromUtf16(u"\u0416\u00C4\u0130-");
+    ASSERT_EQ(FileUtil::normalizePath(FileUtil::svcHostServicePath(serviceName + "A")),
+            FileUtil::svcHostServicePath(serviceName + "a"));
+}
+
 // The normalized path still finds the file
 TEST_F(FileUtilTest, normalizePathFile)
 {
