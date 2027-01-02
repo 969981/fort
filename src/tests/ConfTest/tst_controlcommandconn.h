@@ -161,11 +161,23 @@ TEST_F(ControlCommandConnTest, listWindows)
     ASSERT_EQ(firstIds.first(), "1");
     ASSERT_EQ(firstIds.last(), "5001");
 
-    ASSERT_EQ(connIds({ "limit=20000" }).split(',').size(), 12000);
+    ASSERT_EQ(connIds({ "limit=10000" }).split(',').size(), 10000);
 
     ASSERT_EQ(connIds({ "after=11999" }), "12000");
     ASSERT_EQ(connIds({ "after=12000" }), "");
     ASSERT_EQ(connIds({ "after=9223372036854775807" }), "");
+}
+
+TEST_F(ControlCommandConnTest, listLimit)
+{
+    for (const char *arg : { "limit=0", "limit=-1", "limit=10001", "limit=1000000" }) {
+        const ProcessCommandResult r =
+                process({ Control::CommandConn, { "list", arg } }, Control::CmdLineFull);
+        ASSERT_FALSE(r.ok) << arg;
+        ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument) << arg;
+        ASSERT_EQ(r.errorMessage, QString("Invalid value: ") + arg);
+        ASSERT_TRUE(r.hint.contains("after="));
+    }
 }
 
 TEST_F(ControlCommandConnTest, listProgramSince)

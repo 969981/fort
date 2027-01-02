@@ -22,9 +22,10 @@ The command line's mode is `IniOptions::cmdLineMode()` (`Control::CmdLineMode`: 
 - `ConfManager::simulateConn()` spends `TimeBudget` (`util/timebudget.h`): 1 s, restored by 100 ms in a second, one for all the clients. The spent one gives `FilterSimConn::busy` and `ErrorBusy`. The RPC of a busy one succeeds: `callOnServer()` drops the args of a failed one, and `doOnServer()` shows an error box.
 - The program's file isn't opened nor looked up, as its path may be of an unavailable server: its last check in `appinfo.db` is taken, even an outdated one (`loadLastFileInfo()` in `filtersimulator.cpp`), else it's `fileUnknown`, which a repeated command doesn't change.
 
-`conn list` without the password is limited likewise (`ConnsQuery::limited`), as a rare match or a big `limit=` reads the whole log in the main thread of the instance which runs the command:
+`conn list` without the password is limited likewise (`ConnsQuery::limited`), as a rare match reads the whole log in the main thread of the instance which runs the command:
 
 - `StatConnManager::listBudget()` is its own `TimeBudget` of the same size, spent by each step of `ConnsReader` (`controlcommandconn.cpp`) with the making of the connections' fields; only the printing is out of it. The spent one gives `ErrorBusy` without the found part. So a search longer than 1 s never ends without the password, however often it's repeated, unless it has `since=`: a `host=` one in a log of about 300 thousand connections and more (the log keeps 10 thousand by default).
+- With the password too `limit=` is at most 10000 (`connsLimitMax`), a bigger one is an error: a listed connection takes about 14 KB of the instance's memory till the result is sent (its fields' `QVariantMap`s), and a result over `ControlWorker::dataMaxSize` is lost anyway. The next ones are listed by `after=`.
 - It reads by windows of `connsBatchCount` ids, not rows: the program's condition is in the `SELECT`, so for a program with rare connections one query of that many rows would pass through the whole log. The end is by the ids' range, as a window may be empty.
 - `since=` skips the old windows by the time of their last connection, read alone (`getConnTimeFrom()`), before the reading in both directions: all of them in one step of the budget. So it's fast with a program and with `after=0` too.
 

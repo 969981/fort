@@ -159,7 +159,7 @@ FortCtl simulate "C:\Apps\app.exe" 203.0.113.7 port=443 proto=tcp --json
 
 Look at `blocked` or `result`, then at `reasonText`, `ruleName` and `zoneName`: they name the step of "How Fort decides" and its object. `reason` 0 of `simulate` means that the settings decided before the programs, at its steps 1-3, 5 and 6, or that a Block Zone lists the `host` ("Block Zone of the DNS Forwarder").
 
-`conn list` prints the last 100 connections (`limit`), the newest at the end. Its filters, of all programs without the path:
+`conn list` prints the last 100 connections (`limit`, up to 10000), the newest at the end. Its filters, of all programs without the path:
 
 - `blocked=1`: the blocked ones only, `blocked=0`: the allowed ones only.
 - `since=10m`: of the last 10 minutes; the units are `s`, `m`, `h` and `d`.

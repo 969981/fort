@@ -22,6 +22,9 @@ namespace {
 
 inline constexpr int connsLimitDefault = 100;
 
+// A listed connection takes about 14 KB of the memory till the result is sent
+inline constexpr int connsLimitMax = 10000;
+
 // A rare match is searched in the whole log: up to 3 seconds per million connections
 inline constexpr int listResultWaitMsecs = 10 * 1000;
 
@@ -93,8 +96,9 @@ bool parseSince(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &
 bool parseQuery(ProcessCommandResult &r, const QVariantMap &fields, ConnsQuery &query)
 {
     query.limit = fields["limit"].toInt();
-    if (query.limit <= 0) {
-        return ControlCommandUtil::setInvalidFieldResult(r, fields, "limit");
+    if (query.limit <= 0 || query.limit > connsLimitMax) {
+        return ControlCommandUtil::setInvalidFieldResult(r, fields, "limit",
+                QString("Values: 1-%1, list the next ones by after=<conn-id>").arg(connsLimitMax));
     }
 
     query.after = fields["after"].toLongLong();
@@ -296,6 +300,7 @@ ControlCommandHelp ControlCommandConn::help() const
                    ".example.com for both",
                 "since: of the last 30s, 10m, 2h or 1d",
                 "after: list the connections after this id, else the last ones",
+                QString("limit: up to %1, %2 by default").arg(connsLimitMax).arg(connsLimitDefault),
                 "The ids start anew after clearing all connections, the later ones are shifted "
                 "down after removing the found ones",
                 ControlCommandHelp::listNote },
