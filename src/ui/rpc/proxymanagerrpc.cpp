@@ -115,5 +115,5 @@ void ProxyManagerRpc::setupClientSignals(RpcManager *rpcManager)
 
     // The connected service sends its status
     connect(rpcManager->client(), &ControlWorker::disconnected, proxyManager,
-            [=] { proxyManager->updateState({}); });
+            &ProxyManagerRpc::resetState);
 }

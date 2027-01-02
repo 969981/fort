@@ -50,6 +50,7 @@ HEADERS += \
     tst_netutil.h \
     tst_osutil.h \
     tst_processinfo.h \
+    tst_proxymanagerrpc.h \
     tst_regvaluebackup.h \
     tst_ruletextparser.h \
     tst_serviceinfomanager.h \

@@ -1,6 +1,7 @@
 #include "tst_proxybench.h"
 #include "tst_proxycheck.h"
 #include "tst_proxyhandshake.h"
+#include "tst_proxymanager.h"
 #include "tst_proxyrelay.h"
 #include "tst_proxyrelaystatus.h"
 

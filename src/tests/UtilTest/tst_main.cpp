@@ -42,6 +42,7 @@
 #include "tst_netutil.h"
 #include "tst_osutil.h"
 #include "tst_processinfo.h"
+#include "tst_proxymanagerrpc.h"
 #include "tst_regvaluebackup.h"
 #include "tst_ruletextparser.h"
 #include "tst_serviceinfomanager.h"

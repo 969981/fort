@@ -18,6 +18,7 @@ public:
     void tearDown() override { }
 
     void updateState(const ProxyRelayStatus &status) { setStatus(status); }
+    void resetState() { resetStatus(); }
 
     static QVariantList updateState_args();
 

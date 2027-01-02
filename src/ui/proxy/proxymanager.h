@@ -46,9 +46,9 @@ struct ProxyRelayStatus
     ProxyRelayProxyState proxyState(quint8 proxyId) const;
 
     // Not repeated by the restarts
-    bool hasNewError(const ProxyRelayStatus &old) const
+    bool hasNewError(const QString &lastErrorMessage) const
     {
-        return !errorMessage.isEmpty() && errorMessage != old.errorMessage;
+        return !errorMessage.isEmpty() && errorMessage != lastErrorMessage;
     }
 
     State state() const;
@@ -122,8 +122,12 @@ signals:
 
 protected:
     void setStatus(const ProxyRelayStatus &status);
+    // The unknown status: its next error isn't new, when it's the last one
+    void resetStatus();
 
 private:
+    void changeStatus(const ProxyRelayStatus &status);
+
     // Of the running relay's listeners
     FORT_CONF_RELAY_PORTS relayListenPorts() const;
 
@@ -131,6 +135,7 @@ private:
 
     bool listenAndStartRelay(QString &errorMessage);
     bool listenRelay(bool isIPv6, bool isUdp, QString &errorMessage);
+    void closeRelay();
     void onRelayFailed();
     void onProxyStatesChanged();
     void updateProxyStates();
@@ -172,6 +177,8 @@ private:
     QTimer m_relayRestartTimer; // of the failed relay or listeners
 
     QTimer m_proxyStatesTimer; // limits the status' updates by the proxies' states
+
+    QString m_lastErrorMessage; // of the last set status, kept by its reset
 
     ProxyRelayStatus m_status;
 
