@@ -140,7 +140,7 @@ static void NTAPI fort_packet_inject_complete(
 
     switch (pkt->flags & FORT_PACKET_TYPE_MASK) {
     case FORT_PACKET_TYPE_FLOW: {
-        fort_shaper_packet_free(&fort_device()->shaper, (PFORT_FLOW_PACKET) pkt);
+        fort_shaper_packet_injected(&fort_device()->shaper, (PFORT_FLOW_PACKET) pkt);
     } break;
     case FORT_PACKET_TYPE_PENDING: {
         fort_pending_packet_free((PFORT_PENDING_PACKET) pkt);

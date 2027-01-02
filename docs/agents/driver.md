@@ -1,4 +1,4 @@
-# Kernel driver: event log, traffic accounting, WFP provider, flows' log
+# Kernel driver: event log, traffic accounting, WFP provider, shaper, flows' log
 
 ## Event log
 
@@ -14,6 +14,14 @@
 - `fort_prov_reregister()` deletes and registers the objects in the caller's one transaction, so there is no moment without the filters. Windows Insider builds (29639, 29680, 29728) fail to add a callout deleted in the same transaction (`STATUS_INVALID_PARAMETER`, #768): only on this error it aborts the transaction and commits the deletions before registering the objects again (`fort_prov_reregister_split()`), with a moment without the filters and a `FORT_PROV_ADD_ERROR` event of the first callout each time. It re-registers on the driver's load and on the boot filter's, stealth mode's or filter locals' change (kept in the provider's data, applied on the load before the first conf).
 - With the boot filter the driver's unload leaves the whole provider (`fort_device_unload()`): the persistent objects and also the callouts and filters living till BFE's stop. The next driver deletes them by its own list of keys (`fort_prov_unregister()`), so one older than the redirect and closure callouts (before 3.22.0) can't delete the provider in use by them and fails to load till a reboot (`FWP_E_ALREADY_EXISTS`). The deletions of 3.20.4–3.21.x are already committed by then: nothing is filtered; the drivers with the single transaction again roll them back, but the failed load's unload deletes the filters (the device's flags aren't set yet); 3.20.3 and older delete and register in one transaction, rolled back on the error: the old filters stay. A new callout has the same effect on a downgrade.
 - BFE seems to make the sublayers' weights unique (a requested 0 became 10: 0…8 are built-in, a third-party one took 9). `FWPM_SUBLAYER_INSPECTION` takes only `FWP_ACTION_CALLOUT_INSPECTION` filters without `FWPM_FILTER_FLAG_PERMIT_IF_CALLOUT_UNREGISTERED` (else `STATUS_FWP_INVALID_FLAGS`).
+
+## The shaper and the datagrams bigger than the MTU
+
+- The shaper (`fortpkt_shaper.c`) absorbs a packet and re-injects it later, so its sender gets a success. A datagram above the MTU with the fragmentation forbidden (DF) fails only by its injection's completion (`STATUS_INVALID_BUFFER_SIZE`), and nothing at the outbound transport layer tells it beforehand: neither the path MTU nor DF. So the flow learns: `fort_shaper_packet_injected()` keeps the flow's least rejected size (`FORT_FLOW.rejected_size`; by the flow's ID, as the flow may be deleted already), and a next datagram of this or a bigger size goes past the queue to get the stack's error.
+- It goes by a budget of its own (`FORT_PACKET_QUEUE.passed_tick`): 1/4 of the limit's bandwidth, spent up to 1 second ahead; above it the datagram is queued. So the queued packets don't wait for the rejected datagrams, and the ones, which the stack sends after all (DF is turned off on the same socket, the path's MTU has grown), exceed the Speed Limit by this part at most, going ahead of the queued packets, without the limit's latency and packet loss. The stack classifies a rejected datagram twice, and both spend the budget: with the second one queued, the error would be lost (below ~64 kbps the budget may be too small for both).
+- Still lost with a success for the sender: the flow's first rejected datagram, the ones smaller than the known size, and the ones above the budget.
+- Windows 7 returns the error to the sender at once, even for the absorbed datagram, but its copy still takes the bandwidth in the queue till the injection's rejection. So the learning stays there too, only to keep the rejected datagrams from delaying the queued packets.
+- A UDP send offload's (USO) datagram comes split already: a list of several `NET_BUFFER`s, each with its own UDP header (the `UdpSegmentationOffloadInfo` slot is 0), so only a single `NET_BUFFER` is learned and checked. Not checked with a network card's hardware USO.
 
 ## The flows' log
 

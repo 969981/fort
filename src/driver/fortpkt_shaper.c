@@ -14,6 +14,9 @@
 
 #define FORT_QUEUE_ELAPSED_SECONDS_MAX 3600 /* to repay the big packet's debt */
 
+/* The part of the bandwidth to exceed it by the datagrams past the queue */
+#define FORT_QUEUE_PASSED_BANDWIDTH_DIV 4
+
 #define FORT_SHAPER_THREAD_DELAY (-2 * 1000 * 10) /* sleep 2000us (2ms) */
 
 /* The held inbound packets' clones keep the NIC's receive buffers, so limit their count */
@@ -64,7 +67,7 @@ inline static void fort_shaper_packet_del(PFORT_FLOW_PACKET pkt)
     fort_mem_free(pkt, FORT_PACKET_POOL_TAG);
 }
 
-FORT_API void fort_shaper_packet_free(PFORT_SHAPER shaper, PFORT_FLOW_PACKET pkt)
+static void fort_shaper_packet_free(PFORT_SHAPER shaper, PFORT_FLOW_PACKET pkt)
 {
     if ((pkt->io.flags & FORT_PACKET_INBOUND) != 0) {
         InterlockedDecrement16(&shaper->in_packet_count);
@@ -73,6 +76,17 @@ FORT_API void fort_shaper_packet_free(PFORT_SHAPER shaper, PFORT_FLOW_PACKET pkt
     fort_packet_free(&pkt->io);
 
     fort_shaper_packet_del(pkt);
+}
+
+FORT_API void fort_shaper_packet_injected(PFORT_SHAPER shaper, PFORT_FLOW_PACKET pkt)
+{
+    /* The packet's flow may be deleted already, so it's found by its ID */
+    if ((pkt->io.flags & FORT_PACKET_DATAGRAM) != 0
+            && pkt->io.netBufList->Status == STATUS_INVALID_BUFFER_SIZE) {
+        fort_flow_size_rejected(&fort_device()->stat, pkt->flow_id, (UINT16) pkt->data_length);
+    }
+
+    fort_shaper_packet_free(shaper, pkt);
 }
 
 static void fort_shaper_packet_drop(PFORT_SHAPER shaper, PFORT_FLOW_PACKET pkt)
@@ -158,7 +172,7 @@ static void fort_shaper_packet_list_cut_packet(PFORT_PACKET_LIST pkt_list, PFORT
 }
 
 static PFORT_FLOW_PACKET fort_shaper_packet_list_get_flow_packets(PFORT_PACKET_LIST pkt_list,
-        PFORT_FLOW flow, PFORT_FLOW_PACKET pkt_chain, UINT64 *data_length)
+        UINT64 flow_id, PFORT_FLOW_PACKET pkt_chain, UINT64 *data_length)
 {
     PFORT_FLOW_PACKET pkt_prev = NULL;
     PFORT_FLOW_PACKET pkt = pkt_list->packet_head;
@@ -166,7 +180,7 @@ static PFORT_FLOW_PACKET fort_shaper_packet_list_get_flow_packets(PFORT_PACKET_L
     while (pkt != NULL) {
         PFORT_FLOW_PACKET pkt_next = pkt->next;
 
-        if (pkt->flow == flow) {
+        if (pkt->flow_id == flow_id) {
             fort_shaper_packet_list_cut_packet(pkt_list, pkt, pkt_prev, pkt_next);
 
             *data_length += pkt->data_length;
@@ -325,7 +339,7 @@ static PFORT_FLOW_PACKET fort_shaper_queue_get_packets(
 }
 
 static PFORT_FLOW_PACKET fort_shaper_queue_get_flow_packets(
-        PFORT_PACKET_QUEUE queue, PFORT_FLOW flow, PFORT_FLOW_PACKET pkt)
+        PFORT_PACKET_QUEUE queue, UINT64 flow_id, PFORT_FLOW_PACKET pkt)
 {
     UINT64 bandwidth_length = 0;
     UINT64 latency_length = 0;
@@ -334,9 +348,9 @@ static PFORT_FLOW_PACKET fort_shaper_queue_get_flow_packets(
     KeAcquireInStackQueuedSpinLock(&queue->lock, &lock_queue);
 
     pkt = fort_shaper_packet_list_get_flow_packets(
-            &queue->bandwidth_list, flow, pkt, &bandwidth_length);
+            &queue->bandwidth_list, flow_id, pkt, &bandwidth_length);
     pkt = fort_shaper_packet_list_get_flow_packets(
-            &queue->latency_list, flow, pkt, &latency_length);
+            &queue->latency_list, flow_id, pkt, &latency_length);
 
     /* The queued bytes are counted for the bandwidth list only */
     queue->queued_bytes -= bandwidth_length;
@@ -856,21 +870,89 @@ static BOOL fort_shaper_packet_queue_check_packet(
     return (drop_counter == NULL);
 }
 
-inline static NTSTATUS fort_shaper_packet_queue(
-        PFORT_SHAPER shaper, PCFORT_CALLOUT_ARG ca, PFORT_FLOW flow)
+/* Returns 0, when it isn't an outbound datagram, whose size may be rejected by the stack.
+ * The USO's datagram comes split into the segments' buffers */
+inline static UCHAR fort_shaper_datagram_flag(PCFORT_CALLOUT_ARG ca, PFORT_FLOW flow)
+{
+    if (ca->inbound || (fort_flow_flags(flow) & FORT_FLOW_TCP) != 0)
+        return 0;
+
+    const BOOL is_single = NET_BUFFER_NEXT_NB(NET_BUFFER_LIST_FIRST_NB(ca->netBufList)) == NULL;
+
+    return (is_single && ca->dataSize <= MAXUINT16) ? FORT_PACKET_DATAGRAM : 0;
+}
+
+/* Spends the budget up to 1 second ahead */
+inline static BOOL fort_shaper_queue_spend_passed(
+        PFORT_SHAPER shaper, PFORT_PACKET_QUEUE queue, UINT32 data_length)
+{
+    const INT64 now = KeQueryPerformanceCounter(NULL).QuadPart;
+    const INT64 qpcFrequency = shaper->qpcFrequency.QuadPart;
+
+    INT64 passed_tick = queue->passed_tick.QuadPart;
+    if (passed_tick < now) {
+        passed_tick = now;
+    }
+
+    if (passed_tick - now > qpcFrequency)
+        return FALSE;
+
+    const INT64 bandwidth = (INT64) (queue->limit.bps / FORT_QUEUE_PASSED_BANDWIDTH_DIV) + 1;
+
+    queue->passed_tick.QuadPart = passed_tick + data_length * qpcFrequency / bandwidth;
+
+    return TRUE;
+}
+
+/* The datagram of a rejected size goes past the queue by its own budget, so the queued packets
+ * don't wait for it. The budget limits the datagrams, which the stack doesn't reject after all.
+ * The rejected datagram is classified by the stack twice, and both must pass. */
+static BOOL fort_shaper_packet_queue_pass(
+        PFORT_SHAPER shaper, PFORT_PACKET_QUEUE queue, PCFORT_FLOW flow, UINT32 data_length)
+{
+    if (!fort_flow_size_is_rejected(flow, data_length))
+        return FALSE;
+
+    BOOL passed;
+
+    KLOCK_QUEUE_HANDLE lock_queue;
+    KeAcquireInStackQueuedSpinLock(&queue->lock, &lock_queue);
+    {
+        passed = fort_shaper_queue_spend_passed(shaper, queue, data_length);
+    }
+    KeReleaseInStackQueuedSpinLock(&lock_queue);
+
+    return passed;
+}
+
+inline static PFORT_PACKET_QUEUE fort_shaper_flow_queue(
+        PFORT_SHAPER shaper, PFORT_FLOW flow, BOOL inbound, UINT32 *queue_bit)
 {
     const FORT_SPEED_LIMIT_IDS speed_limits = flow->speed_limits;
-    const UCHAR limit_id = ca->inbound ? speed_limits.in_limit_id : speed_limits.out_limit_id;
+    const UCHAR limit_id = inbound ? speed_limits.in_limit_id : speed_limits.out_limit_id;
 
     const UINT32 enabled_bits = fort_shaper_io_bits(&shaper->enabled_bits);
 
-    const UINT32 queue_bit = fort_shaper_limit_bit(limit_id);
-    if ((enabled_bits & queue_bit) == 0)
-        return STATUS_NO_SUCH_GROUP;
+    *queue_bit = fort_shaper_limit_bit(limit_id);
+    if ((enabled_bits & *queue_bit) == 0)
+        return NULL;
 
-    PFORT_PACKET_QUEUE queue = shaper->queues[limit_id - 1];
+    return shaper->queues[limit_id - 1];
+}
+
+inline static NTSTATUS fort_shaper_packet_queue(
+        PFORT_SHAPER shaper, PCFORT_CALLOUT_ARG ca, PFORT_FLOW flow)
+{
+    UINT32 queue_bit;
+    PFORT_PACKET_QUEUE queue = fort_shaper_flow_queue(shaper, flow, ca->inbound, &queue_bit);
     if (queue == NULL)
         return STATUS_NO_SUCH_GROUP;
+
+    const UCHAR datagram_flag = fort_shaper_datagram_flag(ca, flow);
+
+    /* Let the stack return its error to the sender */
+    if (datagram_flag != 0 && fort_shaper_packet_queue_pass(shaper, queue, flow, ca->dataSize))
+        return STATUS_INVALID_BUFFER_SIZE;
 
     /* Check the Queue for new Packet */
     if (!fort_shaper_packet_queue_check_packet(shaper, queue, ca))
@@ -883,7 +965,7 @@ inline static NTSTATUS fort_shaper_packet_queue(
 
     RtlZeroMemory(pkt, sizeof(FORT_FLOW_PACKET));
 
-    const NTSTATUS status = fort_packet_fill(ca, &pkt->io, FORT_PACKET_TYPE_FLOW);
+    const NTSTATUS status = fort_packet_fill(ca, &pkt->io, FORT_PACKET_TYPE_FLOW | datagram_flag);
 
     /* The filled inbound packet is counted until its free */
     if ((pkt->io.flags & FORT_PACKET_INBOUND) != 0) {
@@ -895,7 +977,7 @@ inline static NTSTATUS fort_shaper_packet_queue(
         return status;
     }
 
-    pkt->flow = flow;
+    pkt->flow_id = flow->flow_id;
     pkt->data_length = ca->dataSize;
 
     /* Add the Packet to Queue */
@@ -981,7 +1063,7 @@ FORT_API void fort_shaper_drop_flow_packets(PFORT_SHAPER shaper, UINT64 flowCont
         if (queue == NULL)
             continue;
 
-        pkt_chain = fort_shaper_queue_get_flow_packets(queue, flow, pkt_chain);
+        pkt_chain = fort_shaper_queue_get_flow_packets(queue, flow->flow_id, pkt_chain);
     }
 
     /* Drop the packets */

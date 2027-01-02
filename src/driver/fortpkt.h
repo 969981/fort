@@ -31,6 +31,7 @@ typedef const FORT_PACKET_OUT *PCFORT_PACKET_OUT;
 
 #define FORT_PACKET_INBOUND         0x01
 #define FORT_PACKET_IP6             0x02
+#define FORT_PACKET_DATAGRAM        0x04 /* the stack may reject its size */
 #define FORT_PACKET_IPSEC_PROTECTED 0x08
 #define FORT_PACKET_TYPE_FLOW       0x10
 #define FORT_PACKET_TYPE_PENDING    0x20
