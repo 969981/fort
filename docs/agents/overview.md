@@ -25,7 +25,7 @@ The state and the problems are two cards (`createCard()` in `overviewwindow.cpp`
 | `TypeAlerts`, one row with the count | there are programs which the tray alerts of (`alertedAppIds(/*onlyAsked=*/true)`) | Alert Program |
 
 - A Zone never run isn't a problem. A Block Zone which isn't loaded may give two rows, the DNS Forwarder's and the Zone's.
-- The quotas are checked by the traffic of `StatManager`'s DB: a client gets neither `quota/dayAlerted` nor `dayChanged`. The service writes the traffic once per 10 seconds, so `m_quotaTimer` checks it later, after `QuotaManager::alert` and while there is traffic (`trafficAdded`), and resets the model on a change only. Without "Collect Traffic Statistics" the traffic isn't written, so there is no row, though the quota's alert is shown.
+- The quotas are checked by the traffic of `StatManager`'s DB: a client gets neither `quota/dayAlerted` nor `dayChanged`. The service writes the traffic once per 10 seconds, so `m_quotaTimer` calls `reset()` later, after `QuotaManager::alert` and while there is traffic (`trafficAdded`). Without "Collect Traffic Statistics" the traffic isn't written, so there is no row, though the quota's alert is shown.
 - The programs with paused connections but without an alert aren't shown.
 - A long text (the DNS's one) is elided in the list and shown whole in its tool tip.
 - Without problems the list is replaced by the "No problems" page of the `QStackedWidget`, which keeps the focus in the window.
