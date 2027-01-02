@@ -72,7 +72,8 @@ struct FilterSimConn
 
     // The input: direction, IP version, profile, loopback, the Service's, protocol, addresses and
     // ports.
-    // The results: reason, rule_id, sub_rule_ids, act.zone_id (of the Block Zone too) and app.data.
+    // The results: is_local_net, reason, rule_id, sub_rule_ids, act.zone_id (of the Block Zone too)
+    // and app.data.
     FORT_CONF_META_CONN conn {};
 
     QString appPath; // the process's path, matched by the path() filters

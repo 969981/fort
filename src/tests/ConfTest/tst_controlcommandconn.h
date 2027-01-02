@@ -1,8 +1,12 @@
 #pragma once
 
+#include <QProcess>
+
 #include <appinfo/appinfo.h>
 #include <conf/filtersimconn.h>
+#include <dns/dnsmanager.h>
 #include <rpc/confmanagerrpc.h>
+#include <util/stringutil.h>
 
 #include "tst_controlcommandmode.h"
 
@@ -19,6 +23,28 @@ protected:
     static QString connIds(const QVariantList &listArgs);
 
     static QJsonDocument jsonResult(const Command &command);
+};
+
+// The commands of "fix" are run as they are printed
+class ControlCommandFixTest : public ControlCommandConnTest
+{
+protected:
+    static constexpr char testAddress[] = "203.0.113.7";
+    static constexpr char otherAddress[] = "198.51.100.1";
+
+    void SetUp() override;
+
+    static QJsonObject simulate(
+            const QString &appPath, const QString &address, const QVariantList &args = {});
+
+    // The scopes' names of the fix
+    static QStringList fixScopes(const QJsonObject &fields);
+    static QStringList fixCommands(const QJsonObject &fields, const QString &scope);
+
+    static void runCommands(const QStringList &commands);
+
+    void saveApp(App &app);
+    quint16 addRule(Rule rule);
 };
 
 void ControlCommandConnTest::SetUp()
@@ -241,11 +267,50 @@ TEST_F(ControlCommandConnTest, explain)
     fields = explain({ "1" });
     ASSERT_EQ(fields["now"], "allowed");
     ASSERT_EQ(fields["profileDependent"], true);
+    ASSERT_TRUE(fields["hint"].toString().contains("profile="));
+
+    fields = explain({ "1", "profile=public" });
+    ASSERT_EQ(fields["now"], "allowed");
+    ASSERT_EQ(fields["profileDependent"], true);
+    ASSERT_TRUE(fields["hint"].toString().startsWith("Nothing to fix"));
 
     fields = explain({ "1", "profile=private" });
     ASSERT_EQ(fields["now"], "blocked");
     ASSERT_EQ(fields["nowRuleName"], "Private");
     ASSERT_EQ(fields["profileDependent"], true);
+}
+
+// The names are known to the driver by the DNS Forwarder's answers
+TEST_F(ControlCommandConnTest, explainHostDependent)
+{
+    class TestDnsManager : public DnsManager
+    {
+    public:
+        TestDnsManager() { setStatus({ .status = DnsForwarderStatus::StatusStarted }); }
+    };
+
+    TestDnsManager dnsManager;
+    m_ioc.set<DnsManager>(dnsManager);
+
+    m_confManager.conf().setupDefaultAddressGroups();
+
+    Rule rule;
+    rule.ruleName = "Host";
+    rule.blocked = true;
+    rule.ruleText = "host(example.com)";
+    ASSERT_TRUE(m_confRuleManager.addOrUpdateRule(rule));
+
+    App app;
+    app.appOriginPath = app.appPath = "C:\\test\\app1.exe";
+    app.setAction(App::ActionAllow);
+    app.ruleSet = { rule.ruleId };
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    const QJsonObject fields = jsonResult({ Control::CommandExplain, { "1" } }).object();
+    ASSERT_EQ(fields["now"], "allowed");
+    ASSERT_EQ(fields["profileDependent"], false);
+    ASSERT_EQ(fields["hostDependent"], true);
+    ASSERT_TRUE(fields["hint"].toString().contains("host="));
 }
 
 TEST_F(ControlCommandConnTest, explainErrors)
@@ -397,4 +462,413 @@ TEST_F(ControlCommandConnTest, simulateBusy)
     for (const Command &command : commands) {
         ASSERT_TRUE(process(command, Control::CmdLineReadOnly, w).ok) << command.toString();
     }
+}
+
+void ControlCommandFixTest::SetUp()
+{
+    ControlCommandConnTest::SetUp();
+
+    m_confManager.conf().setupDefaultAddressGroups();
+    m_confManager.conf().setFilterMode(FirewallConf::ModeBlockAll);
+}
+
+QJsonObject ControlCommandFixTest::simulate(
+        const QString &appPath, const QString &address, const QVariantList &args)
+{
+    return jsonResult({ Control::CommandSimulate, QVariantList { appPath, address } + args })
+            .object();
+}
+
+QStringList ControlCommandFixTest::fixScopes(const QJsonObject &fields)
+{
+    QStringList scopes;
+    for (const QJsonValue &option : fields["fix"].toArray()) {
+        scopes << option["scope"].toString();
+    }
+
+    return scopes;
+}
+
+QStringList ControlCommandFixTest::fixCommands(const QJsonObject &fields, const QString &scope)
+{
+    const QJsonValue option = fields["fix"].toArray().at(fixScopes(fields).indexOf(scope));
+
+    return option["commands"].toVariant().toStringList();
+}
+
+void ControlCommandFixTest::runCommands(const QStringList &commands)
+{
+    ASSERT_FALSE(commands.isEmpty());
+
+    for (const QString &commandLine : commands) {
+        QStringList args = QProcess::splitCommand(commandLine);
+        ASSERT_EQ(args.takeFirst(), "FortCtl");
+
+        const Control::Command command = Control::commandByName(args.takeFirst());
+        const ProcessCommandResult r =
+                process({ command, QVariant(args).toList() }, Control::CmdLineFull);
+        ASSERT_TRUE(r.ok) << commandLine.toStdString() << r.errorMessage.toStdString();
+    }
+}
+
+void ControlCommandFixTest::saveApp(App &app)
+{
+    app.appPath = FileUtil::normalizePath(StringUtil::firstLine(app.appOriginPath));
+    app.checkFileChanges = false;
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+}
+
+quint16 ControlCommandFixTest::addRule(Rule rule)
+{
+    EXPECT_TRUE(m_confRuleManager.addOrUpdateRule(rule));
+
+    return rule.ruleId;
+}
+
+TEST_F(ControlCommandFixTest, commands)
+{
+    const QJsonObject fields = simulate("C:\\Test\\App.exe", testAddress);
+
+    ASSERT_EQ(fields["result"], "blocked");
+    ASSERT_EQ(fields["hint"], "");
+    ASSERT_EQ(fixScopes(fields), QStringList({ "address", "program" }));
+    ASSERT_EQ(fixCommands(fields, "address"),
+            QStringList({ R"(FortCtl rule add "App.exe: 203.0.113.7" )"
+                          R"-("text=203.0.113.7:tcp(443)" terminate=1 terminateAction=block)-",
+                    R"(FortCtl prog block "C:\Test\App.exe")",
+                    R"(FortCtl prog add-rule "C:\Test\App.exe" "App.exe: 203.0.113.7")",
+                    R"(FortCtl prog allow "C:\Test\App.exe")" }));
+    ASSERT_EQ(fixCommands(fields, "program"),
+            QStringList({ R"(FortCtl prog allow "C:\Test\App.exe")" }));
+
+    // The commands are of the JSON only
+    const ProcessCommandResult r =
+            process({ Control::CommandSimulate, { "C:\\test\\app.exe", testAddress } },
+                    Control::CmdLineFull);
+    ASSERT_TRUE(r.errorMessage.contains("hint="));
+    ASSERT_FALSE(r.errorMessage.contains("fix="));
+}
+
+TEST_F(ControlCommandFixTest, address)
+{
+    struct TestConn
+    {
+        QString text; // the rule's one after the address
+        QString address;
+        QString otherAddress;
+        QVariantList args;
+    };
+
+    const TestConn conns[] = {
+        { "tcp(443)", testAddress, otherAddress, {} },
+        { "udp(53)", testAddress, otherAddress, { "proto=udp", "port=53" } },
+        { "proto(tcp)", testAddress, otherAddress, { "port=0" } },
+        { "proto(icmp)", testAddress, otherAddress, { "proto=icmp" } },
+        { "proto(gre)", testAddress, otherAddress, { "proto=47" } },
+        { "proto(200)", testAddress, otherAddress, { "proto=200" } },
+        { "proto(tcp):local_port(3389):dir(in)", testAddress, otherAddress,
+                { "dir=in", "localPort=3389", "port=50000" } },
+        { "proto(udp):dir(in)", testAddress, otherAddress, { "dir=in", "proto=udp" } },
+        { "tcp(443)", "2606:4700::1111", "2606:4700::1001", {} },
+        { "proto(icmpv6)", "2606:4700::1111", "2606:4700::1001", { "proto=icmpv6" } },
+        { "proto(tcp):local_port(3389):dir(in)", "2606:4700::1111", "2606:4700::1001",
+                { "dir=in", "localPort=3389" } },
+    };
+
+    int index = 0;
+    for (const TestConn &conn : conns) {
+        // A listed program with its action only, then a new one
+        for (const bool isListed : { true, false }) {
+            SCOPED_TRACE(
+                    QString("%1 %2 %3").arg(conn.address, conn.text).arg(isListed).toStdString());
+
+            const QString appPath = QString("C:\\Test Apps\\app%1.exe").arg(++index);
+
+            if (isListed) {
+                App app;
+                app.appOriginPath = appPath;
+                app.setAction(App::ActionBlock);
+                saveApp(app);
+            }
+
+            const QJsonObject fields = simulate(appPath, conn.address, conn.args);
+            ASSERT_EQ(fields["result"], "blocked");
+
+            const QStringList commands = fixCommands(fields, "address");
+            ASSERT_EQ(commands.size(), isListed ? 3 : 4);
+            ASSERT_TRUE(commands[0].contains(':' + conn.text + '"')) << commands[0].toStdString();
+
+            runCommands(commands);
+
+            const QJsonObject fixed = simulate(appPath, conn.address, conn.args);
+            ASSERT_EQ(fixed["result"], "allowed");
+            ASSERT_EQ(fixed["hint"], "");
+            ASSERT_TRUE(fixed["fix"].toArray().isEmpty());
+
+            // The rule is to be completed for the next address
+            const QJsonObject other = simulate(appPath, conn.otherAddress, conn.args);
+            ASSERT_EQ(other["result"], "blocked");
+            ASSERT_TRUE(other["fix"].toArray().isEmpty());
+            ASSERT_TRUE(other["hint"].toString().contains("Add this connection to the text"));
+            ASSERT_TRUE(other["hint"].toString().contains(other["ruleName"].toString()));
+        }
+    }
+}
+
+TEST_F(ControlCommandFixTest, ruleNameUsed)
+{
+    int index = 0;
+    for (const char *suffix : { "", " (2)", " (3)" }) {
+        // The same file name of another folder
+        const QString path = QString("C:\\test%1\\a.exe").arg(++index);
+        const QStringList commands = fixCommands(simulate(path, testAddress), "address");
+
+        ASSERT_TRUE(commands[0].contains(QString("\"a.exe: 203.0.113.7%1\"").arg(suffix)))
+                << commands[0].toStdString();
+        runCommands(commands);
+        ASSERT_EQ(simulate(path, testAddress)["result"], "allowed");
+        ASSERT_EQ(simulate(path, otherAddress)["result"], "blocked");
+    }
+}
+
+TEST_F(ControlCommandFixTest, programFlags)
+{
+    App app;
+    app.appOriginPath = "C:\\test\\a.exe";
+    app.blockInbound = app.blockOutbound = app.blockInet = app.blockLan = true;
+
+    for (const App::Action action : { App::ActionAllow, App::ActionBlock }) {
+        app.setAction(action);
+        saveApp(app);
+
+        const QJsonObject fields = simulate(app.appOriginPath, testAddress);
+        ASSERT_EQ(fixScopes(fields), QStringList({ "program" }));
+
+        const QStringList commands = fixCommands(fields, "program");
+        ASSERT_EQ(commands[0], R"(FortCtl prog set "C:\test\a.exe" blockOutbound=0 blockInet=0)");
+        ASSERT_EQ(commands.size(), app.blocked ? 2 : 1);
+        ASSERT_EQ(fields["hint"].toString().contains("blockOutbound"), app.blocked);
+
+        runCommands(commands);
+        ASSERT_EQ(simulate(app.appOriginPath, testAddress)["result"], "allowed");
+    }
+
+    // The local network
+    m_confManager.conf().setFilterLocalNet(true);
+    saveApp(app);
+
+    const QStringList commands =
+            fixCommands(simulate(app.appOriginPath, "192.168.1.1", { "dir=in" }), "program");
+    ASSERT_EQ(commands[0], R"(FortCtl prog set "C:\test\a.exe" blockInbound=0 blockLan=0)");
+
+    // The loopback isn't blocked by blockLan
+    m_confManager.conf().setFilterLocals(true);
+
+    const QJsonObject fields = simulate(app.appOriginPath, "127.0.0.1");
+    ASSERT_EQ(fields["result"], "blocked");
+    ASSERT_EQ(fixCommands(fields, "program")[0],
+            R"(FortCtl prog set "C:\test\a.exe" blockOutbound=0)");
+    runCommands(fixCommands(fields, "program"));
+    ASSERT_EQ(simulate(app.appOriginPath, "127.0.0.1")["result"], "allowed");
+}
+
+TEST_F(ControlCommandFixTest, mask)
+{
+    Rule rule;
+    rule.ruleName = "Mask's";
+    rule.ruleText = "udp(53)";
+
+    App app;
+    app.isWildcard = true;
+    app.ruleSet = { addRule(rule) };
+
+    struct TestMask
+    {
+        QString paths;
+        QString appPath;
+    };
+
+    const TestMask masks[] = {
+        { "C:\\mask\\*.exe", "C:\\mask\\a.exe" },
+        { "C:\\several\\a.exe\nC:\\several\\b.exe", "C:\\several\\b.exe" },
+    };
+
+    for (const TestMask &mask : masks) {
+        app.appId = 0;
+        app.appOriginPath = mask.paths;
+        app.setAction(App::ActionBlock);
+        saveApp(app);
+
+        const QJsonObject fields = simulate(mask.appPath, testAddress);
+        ASSERT_EQ(fields["result"], "blocked");
+        ASSERT_EQ(fixScopes(fields), QStringList({ "address", "program" }));
+        ASSERT_TRUE(fields["hint"].toString().contains("add its own path"));
+
+        runCommands(fixCommands(fields, "address"));
+
+        // The mask isn't changed
+        ASSERT_EQ(simulate(mask.appPath, testAddress)["result"], "allowed");
+        ASSERT_EQ(simulate(mask.appPath, otherAddress)["result"], "blocked");
+        ASSERT_TRUE(m_confAppManager.appById(app.appId).blocked);
+        ASSERT_EQ(m_confAppManager.appById(app.appId).ruleSet, app.ruleSet);
+    }
+
+    // The mask's flags
+    app.appId = 0;
+    app.appOriginPath = "C:\\flags\\*.exe";
+    app.setAction(App::ActionAllow);
+    app.blockInet = true;
+    saveApp(app);
+
+    const QJsonObject fields = simulate("C:\\flags\\a.exe", testAddress);
+    ASSERT_EQ(fixScopes(fields), QStringList({ "program" }));
+    runCommands(fixCommands(fields, "program"));
+    ASSERT_EQ(simulate("C:\\flags\\a.exe", testAddress)["result"], "allowed");
+    ASSERT_EQ(simulate("C:\\flags\\b.exe", testAddress)["result"], "blocked");
+}
+
+TEST_F(ControlCommandFixTest, inherited)
+{
+    const QVariantList args = { "inherit=C:\\test\\app1.exe" };
+
+    // Not in the list: its path doesn't apply to the child processes
+    QJsonObject fields = simulate("C:\\test\\child.exe", testAddress, args);
+    ASSERT_TRUE(fields["fix"].toArray().isEmpty());
+    ASSERT_TRUE(fields["hint"].toString().contains("\"C:\\test\\app1.exe\""));
+
+    App app;
+    app.appOriginPath = "C:\\test\\app1.exe";
+    app.applyChild = true;
+    app.setAction(App::ActionBlock);
+    saveApp(app);
+
+    fields = simulate("C:\\test\\child.exe", testAddress, args);
+    ASSERT_EQ(fixScopes(fields), QStringList({ "address", "program" }));
+    ASSERT_EQ(fixCommands(fields, "program"),
+            QStringList({ R"(FortCtl prog allow "C:\test\app1.exe")" }));
+
+    // Of the logged connection too
+    const QJsonObject explained = jsonResult({ Control::CommandExplain, { "2" } }).object();
+    ASSERT_EQ(fixCommands(explained, "program"), fixCommands(fields, "program"));
+
+    runCommands(fixCommands(fields, "address"));
+    ASSERT_EQ(simulate("C:\\test\\child.exe", testAddress, args)["result"], "allowed");
+    ASSERT_EQ(simulate("C:\\test\\child.exe", otherAddress, args)["result"], "blocked");
+}
+
+TEST_F(ControlCommandFixTest, specialPath)
+{
+    const QString paths[] = {
+        "C:\\$app\\a.exe",
+        "C:\\a`b.exe",
+        "C:\\%TEMP%\\a.exe",
+        QString("C:\\") + QChar(0x201C) + "a.exe",
+        QString("C:\\") + QChar(0x201D) + "a.exe",
+        QString("C:\\") + QChar(0x201E) + "a.exe",
+        "C:\\*.exe",
+    };
+
+    for (const QString &path : paths) {
+        const QJsonObject fields = simulate(path, testAddress);
+        ASSERT_EQ(fields["result"], "blocked");
+        ASSERT_TRUE(fields["fix"].toArray().isEmpty()) << path.toStdString();
+        ASSERT_TRUE(fields["hint"].toString().startsWith("No commands")) << path.toStdString();
+    }
+
+    // Kept by the double quotes
+    const QString path = QString::fromUtf8("C:\\Test's (x86) & [1] {\xD0\x90}\\a, b; #1.exe");
+
+    runCommands(fixCommands(simulate(path, testAddress), "address"));
+    ASSERT_EQ(simulate(path, testAddress)["result"], "allowed");
+    ASSERT_EQ(simulate(path, otherAddress)["result"], "blocked");
+}
+
+TEST_F(ControlCommandFixTest, hints)
+{
+    App app;
+    app.appOriginPath = "C:\\test\\a.exe";
+
+    const auto checkHint = [&](const QString &text) {
+        saveApp(app);
+
+        const QJsonObject fields = simulate(app.appOriginPath, testAddress);
+        ASSERT_NE(fields["result"], "allowed") << text.toStdString();
+        ASSERT_TRUE(fields["fix"].toArray().isEmpty());
+        ASSERT_TRUE(fields["hint"].toString().contains(text))
+                << text.toStdString() << ": " << fields["hint"].toString().toStdString();
+    };
+
+    app.setAction(App::ActionKillProcess);
+    checkHint("action=kill");
+
+    app.setAction(App::ActionAsk);
+    checkHint("pending list");
+
+    app.setAction(App::ActionAllow);
+    app.filtersText = "203.0.113.7:act(block)";
+    checkHint("prog set-filters");
+    app.filtersText.clear();
+
+    // The own Rule's name is kept as is
+    Rule rule;
+    rule.ruleName = "Own %1";
+    rule.ruleText = "203.0.113.0/24";
+    rule.blocked = true;
+    app.ruleSet = { addRule(rule) };
+    checkHint("The Rule \"Own %1\" blocks what its text describes");
+
+    // The sub-rule blocks
+    Rule topRule;
+    topRule.ruleName = "Top";
+    topRule.ruleSet = app.ruleSet;
+    topRule.ruleSetEdited = true;
+    app.ruleSet = { addRule(topRule) };
+    checkHint("The Rule \"Own %1\" blocks what its text describes");
+
+    // The own Rules are kept by "prog allow"
+    app.setAction(App::ActionBlock);
+    saveApp(app);
+    const QJsonObject fields = simulate(app.appOriginPath, testAddress);
+    ASSERT_EQ(fixScopes(fields), QStringList({ "program" }));
+    ASSERT_TRUE(fields["hint"].toString().startsWith("No commands for this address only"));
+
+    app.setAction(App::ActionAllow);
+    app.ruleSet.clear();
+
+    rule.ruleName = "After";
+    rule.ruleType = Rule::GlobalAfterAppsRule;
+    addRule(rule);
+    checkHint("The global Rule \"After\" is of all programs");
+
+    rule.ruleName = "Before";
+    rule.ruleType = Rule::GlobalBeforeAppsRule;
+    addRule(rule);
+    checkHint("The global Rule \"Before\" is checked before");
+
+    Group group;
+    group.groupName = "Games";
+    group.enabled = false;
+    ASSERT_TRUE(m_confGroupManager.addOrUpdateGroup(group));
+    m_confManager.conf().setGroupBlocked(true);
+    ASSERT_TRUE(m_confRuleManager.deleteRule(m_confRuleManager.getRulesByName("Before")[0].ruleId));
+    app.groups = Group::groupBit(group.groupId);
+    checkHint("The program's Groups are off: \"Games\"");
+
+    m_confManager.conf().setBlockInetTraffic(true);
+    checkHint("blockInetTraffic");
+
+    m_confManager.conf().setBlockTraffic(true);
+    checkHint("blockTraffic");
+}
+
+TEST_F(ControlCommandFixTest, explainAllowedNow)
+{
+    const auto explain = [] { return jsonResult({ Control::CommandExplain, { "1" } }).object(); };
+
+    runCommands(fixCommands(explain(), "address"));
+
+    const QJsonObject fields = explain();
+    ASSERT_EQ(fields["now"], "allowed");
+    ASSERT_TRUE(fields["fix"].toArray().isEmpty());
+    ASSERT_TRUE(fields["hint"].toString().startsWith("Nothing to fix"));
 }

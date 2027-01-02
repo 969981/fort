@@ -189,8 +189,8 @@ QVariantList ConfManagerRpc::simConnToVarList(const FilterSimConn &simConn)
         VariantUtil::fromOptional(simConn.publisherId), bool(simConn.file.changed),
         bool(simConn.file.unverified), simConn.file.publisher_id, simConn.rejectedAppId,
         bool(conn.inbound), bool(conn.isIPv6), int(conn.profile_id), bool(conn.is_loopback),
-        bool(conn.is_fort_service), bool(conn.file_unknown), bool(conn.proxied), conn.proxy_id,
-        conn.ip_proto, conn.local_port, conn.remote_port,
+        bool(conn.is_local_net), bool(conn.is_fort_service), bool(conn.file_unknown),
+        bool(conn.proxied), conn.proxy_id, conn.ip_proto, conn.local_port, conn.remote_port,
         NetUtil::ip6ToArrayView(conn.local_ip.v6).toByteArray(),
         NetUtil::ip6ToArrayView(conn.remote_ip.v6).toByteArray(), conn.reason, conn.rule_id,
         subRuleIdsList, bool(conn.act.terminated), conn.act.zone_id, conn.app.data.app_id,
@@ -224,6 +224,7 @@ FilterSimConn ConfManagerRpc::varListToSimConn(const QVariantList &v)
     conn.isIPv6 = v.value(i++).toBool();
     conn.profile_id = v.value(i++).toUInt();
     conn.is_loopback = v.value(i++).toBool();
+    conn.is_local_net = v.value(i++).toBool();
     conn.is_fort_service = v.value(i++).toBool();
     conn.file_unknown = v.value(i++).toBool();
     conn.proxied = v.value(i++).toBool();

@@ -38,6 +38,7 @@ TEST(ControlWorkerTest, simulateConnArgsRestored)
     conn.isIPv6 = true;
     conn.profile_id = 2;
     conn.is_loopback = true;
+    conn.is_local_net = true;
     conn.file_unknown = true;
     conn.proxy_id = 16;
     conn.ip_proto = 17;
@@ -62,6 +63,7 @@ TEST(ControlWorkerTest, simulateConnArgsRestored)
     ASSERT_FALSE(restored.busy);
     ASSERT_FALSE(restored.hostDependent);
     ASSERT_TRUE(restored.profileDependent);
+    ASSERT_TRUE(restored.conn.is_local_net);
     ASSERT_EQ(restored.conn.reason, conn.reason);
     ASSERT_EQ(restored.hostName, simConn.hostName);
 }

@@ -14,6 +14,7 @@
 #include <util/variantutil.h>
 
 #include "controlcommandutil.h"
+#include "controlfixutil.h"
 
 using namespace Fort;
 
@@ -199,7 +200,7 @@ bool fillSimConn(ProcessCommandResult &r, FilterSimConn &simConn, const QVariant
             && fillConnFields(r, simConn.conn, fields);
 }
 
-QVariantMap simConnFields(const FilterSimConn &simConn)
+QVariantMap simConnFields(const FilterSimConn &simConn, bool isJson)
 {
     const FORT_CONF_META_CONN &conn = simConn.conn;
     const FORT_APP_DATA &appData = conn.app.data;
@@ -225,6 +226,7 @@ QVariantMap simConnFields(const FilterSimConn &simConn)
     };
 
     fields.insert(ControlCommandUtil::reasonFields(conn.reason, conn.rule_id, conn.act.zone_id));
+    fields.insert(ControlFixUtil::fixFields(simConn, isJson));
 
     const AppTranslator::SourceTextScope sourceTextScope;
     fields.insert("reasonText", simConn.reasonText());
@@ -240,7 +242,7 @@ bool processSimulate(const ProcessCommandArgs &p, ProcessCommandResult &r)
         return false;
 
     return ControlCommandSimulate::simulateConn(p, r, simConn)
-            && ControlCommandUtil::setObjectResult(r, simConnFields(simConn));
+            && ControlCommandUtil::setObjectResult(r, simConnFields(simConn, r.isJson));
 }
 
 }
@@ -254,7 +256,8 @@ ControlCommandHelp ControlCommandSimulate::help() const
                    "fileChanged=0|1, fileUnverified=0|1, port, host, proto=tcp|udp|icmp|<number>, "
                    "dir=out|in, localIp, localPort, loopback=0|1, dnsForwarder=0|1, "
                    "profile=public|private|domain (the network profile of Windows)",
-                "profileDependent: the result changes in another network profile" },
+                "profileDependent: the result changes in another network profile",
+                ControlFixUtil::helpNote },
     };
 }
 

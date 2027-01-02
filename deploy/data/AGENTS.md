@@ -179,6 +179,26 @@ An empty `conn list` doesn't prove that nothing was blocked: these steps aren't 
 - `hostDependent` true: the connection has no `host`, and its result depends on it: run `simulate` with `host=`.
 - `fileUnknown` true: the program's file isn't checked yet: repeat the command in some seconds. With a password set, in the Confirmed and Read-only modes, a repeat doesn't help: Fort doesn't open the file then, and takes its last check. The file is checked when the program connects.
 
+Of a blocked connection, both commands also print what to do:
+
+- `hint`: what the commands of `fix` don't do, or what has to be changed or decided by the user, when there are none. Empty: nothing to add.
+- `fix`, by `--json` only: the ways to allow this connection, the narrowest first. Each one has a `scope` and its `commands`:
+  - `address`: the program connects to this address, protocol and port only, by a new Rule.
+  - `program`: the program's action or its blocking settings are changed, for all addresses.
+
+```json
+"fix": [
+  { "scope": "address", "commands": [
+    "FortCtl rule add \"app.exe: 203.0.113.7\" \"text=203.0.113.7:tcp(443)\" terminate=1 terminateAction=block",
+    "FortCtl prog block \"C:\\Apps\\app.exe\"",
+    "FortCtl prog add-rule \"C:\\Apps\\app.exe\" \"app.exe: 203.0.113.7\"",
+    "FortCtl prog allow \"C:\\Apps\\app.exe\"" ] },
+  { "scope": "program", "commands": [ "FortCtl prog allow \"C:\\Apps\\app.exe\"" ] }
+]
+```
+
+Run them only when the user wants this connection allowed. Choose one scope, `address` unless the program needs more, and run all its commands in their order; stop at a failed one. Then run `simulate` again: a next step of "How Fort decides" may still block the connection, with its own `hint` and `fix`. An empty `fix` of a blocked connection is not a failure: don't make up commands around it, follow `hint`.
+
 ### Allow or block a program
 
 ```
@@ -190,7 +210,7 @@ It adds the program, if it isn't in the list, else changes its action only: its 
 
 ### Allow a program to connect to one address only
 
-In this order, so that the program isn't open in between:
+The `address` commands of `simulate`'s `fix` do it for a program without its own settings. By hand, in this order, so that the program isn't open in between:
 
 ```
 FortCtl prog get "C:\Apps\app.exe" --json

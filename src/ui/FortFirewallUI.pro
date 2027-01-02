@@ -93,6 +93,7 @@ SOURCES += \
     control/command/controlcommandutil.cpp \
     control/command/controlcommandwindow.cpp \
     control/command/controlcommandzone.cpp \
+    control/command/controlfixutil.cpp \
     control/command/controlhelputil.cpp \
     control/command/controlobjectutil.cpp \
     control/command/controlruletextutil.cpp \
@@ -651,6 +652,7 @@ HEADERS += \
     control/command/controlcommandutil.h \
     control/command/controlcommandwindow.h \
     control/command/controlcommandzone.h \
+    control/command/controlfixutil.h \
     control/command/controlhelputil.h \
     control/command/controlobjectutil.h \
     control/command/controlruletextutil.h \
