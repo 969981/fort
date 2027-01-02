@@ -211,8 +211,6 @@ enum Command : quint8 {
     Rpc_TaskManager_abortTask,
     Rpc_TaskManager_runZonesTask,
     Rpc_TaskManager_updateState,
-    Rpc_TaskManager_taskStarted,
-    Rpc_TaskManager_taskFinished,
     Rpc_TaskManager_appVersionUpdated,
     Rpc_TaskManager_appVersionDownloaded,
     Rpc_TaskManager_zonesDownloaded,

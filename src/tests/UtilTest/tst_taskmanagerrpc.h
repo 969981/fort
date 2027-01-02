@@ -14,11 +14,6 @@ class TaskManagerRpcTest : public RpcClientTest
 protected:
     void SetUp() override;
 
-    void sendTask(Control::Command cmd, TaskInfo::TaskType taskType)
-    {
-        send(cmd, /*requestId=*/0, { qint8(taskType) });
-    }
-
     void sendRunning(const QList<TaskInfo::TaskType> &taskTypes);
 
     bool countriesRunning() const { return m_taskManager.taskInfoCountryDownloader()->running(); }
@@ -38,7 +33,7 @@ void TaskManagerRpcTest::SetUp()
     m_confManager.setUp();
 }
 
-// The service's answer to the connected client
+// The service sends it to the connected client and on each task's start and finish
 void TaskManagerRpcTest::sendRunning(const QList<TaskInfo::TaskType> &taskTypes)
 {
     quint32 runningMask = 0;
@@ -51,7 +46,7 @@ void TaskManagerRpcTest::sendRunning(const QList<TaskInfo::TaskType> &taskTypes)
 
 TEST_F(TaskManagerRpcTest, disconnected)
 {
-    sendTask(Control::Rpc_TaskManager_taskStarted, TaskInfo::CountryDownloader);
+    sendRunning({ TaskInfo::CountryDownloader });
     ASSERT_TRUE(m_started.wait());
     ASSERT_TRUE(countriesRunning());
 
@@ -82,7 +77,7 @@ TEST_F(TaskManagerRpcTest, connected)
     ASSERT_EQ(m_started.size(), 2);
     ASSERT_EQ(m_finished.size(), 1);
 
-    sendTask(Control::Rpc_TaskManager_taskFinished, TaskInfo::ZoneDownloader);
+    sendRunning({});
     ASSERT_TRUE(m_finished.wait());
     ASSERT_FALSE(zonesRunning());
 }

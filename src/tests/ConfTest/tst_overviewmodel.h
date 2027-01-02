@@ -185,7 +185,8 @@ void OverviewModelTest::setCountriesRun(
 
     ASSERT_TRUE(m_taskManager.saveSettings());
 
-    m_taskManager.onTaskFinished(TaskInfo::CountryDownloader);
+    m_taskManager.updateState(/*runningMask=*/1u << TaskInfo::CountryDownloader);
+    m_taskManager.updateState(/*runningMask=*/0);
 }
 
 void OverviewModelTest::setTraffic(const char *table, qint32 trafTime, qint64 inBytes)

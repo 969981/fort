@@ -72,22 +72,6 @@ inline bool processTaskManager_updateState(TaskManager *taskManager, const Proce
     return true;
 }
 
-inline bool processTaskManager_taskStarted(TaskManager *taskManager, const ProcessCommandArgs &p)
-{
-    if (auto tm = qobject_cast<TaskManagerRpc *>(taskManager)) {
-        tm->onTaskStarted(p.args.value(0).toInt());
-    }
-    return true;
-}
-
-inline bool processTaskManager_taskFinished(TaskManager *taskManager, const ProcessCommandArgs &p)
-{
-    if (auto tm = qobject_cast<TaskManagerRpc *>(taskManager)) {
-        tm->onTaskFinished(p.args.value(0).toInt());
-    }
-    return true;
-}
-
 inline bool processTaskManagerRpcResult(TaskManager *taskManager, const ProcessCommandArgs &p)
 {
     switch (p.command) {
@@ -102,12 +86,6 @@ inline bool processTaskManagerRpcResult(TaskManager *taskManager, const ProcessC
     }
     case Control::Rpc_TaskManager_updateState: {
         return processTaskManager_updateState(taskManager, p);
-    }
-    case Control::Rpc_TaskManager_taskStarted: {
-        return processTaskManager_taskStarted(taskManager, p);
-    }
-    case Control::Rpc_TaskManager_taskFinished: {
-        return processTaskManager_taskFinished(taskManager, p);
     }
     default:
         return false;
@@ -125,41 +103,21 @@ TaskManagerRpc::TaskManagerRpc(QObject *parent) : TaskManager(parent) { }
 
 void TaskManagerRpc::updateState(quint32 runningMask)
 {
-    for (const TaskInfo *taskInfo : taskInfoList()) {
+    for (TaskInfo *taskInfo : taskInfoList()) {
         const bool running = (runningMask & taskBit(taskInfo)) != 0;
         if (taskInfo->running() == running)
             continue;
 
+        taskInfo->setRunning(running);
+
         if (running) {
-            onTaskStarted(taskInfo->type());
+            emit taskStarted(taskInfo->type());
         } else {
-            onTaskFinished(taskInfo->type());
+            loadSettings();
+
+            emit taskFinished(taskInfo->type());
         }
     }
-}
-
-void TaskManagerRpc::onTaskStarted(qint8 taskType)
-{
-    auto taskInfo = taskInfoByType(taskType);
-    if (Q_UNLIKELY(!taskInfo))
-        return;
-
-    taskInfo->setRunning(true);
-
-    emit taskStarted(taskType);
-}
-
-void TaskManagerRpc::onTaskFinished(qint8 taskType)
-{
-    auto taskInfo = taskInfoByType(taskType);
-    if (Q_UNLIKELY(!taskInfo))
-        return;
-
-    taskInfo->setRunning(false);
-
-    loadSettings();
-
-    emit taskFinished(taskType);
 }
 
 void TaskManagerRpc::runTask(qint8 taskType)
@@ -214,12 +172,12 @@ void TaskManagerRpc::setupServerSignals(RpcManager *rpcManager)
 {
     auto taskManager = Fort::taskManager();
 
-    connect(taskManager, &TaskManager::taskStarted, rpcManager, [=](qint8 taskType) {
-        rpcManager->invokeOnClients(Control::Rpc_TaskManager_taskStarted, { taskType });
-    });
-    connect(taskManager, &TaskManager::taskFinished, rpcManager, [=](qint8 taskType) {
-        rpcManager->invokeOnClients(Control::Rpc_TaskManager_taskFinished, { taskType });
-    });
+    const auto updateClientStates = [=] {
+        rpcManager->invokeOnClients(Control::Rpc_TaskManager_updateState, updateState_args());
+    };
+
+    connect(taskManager, &TaskManager::taskStarted, rpcManager, updateClientStates);
+    connect(taskManager, &TaskManager::taskFinished, rpcManager, updateClientStates);
 
     connect(taskManager, &TaskManager::appVersionUpdated, rpcManager,
             [=] { rpcManager->invokeOnClients(Control::Rpc_TaskManager_appVersionUpdated); });

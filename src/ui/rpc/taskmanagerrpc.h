@@ -15,9 +15,6 @@ public:
 
     void updateState(quint32 runningMask);
 
-    void onTaskStarted(qint8 taskType);
-    void onTaskFinished(qint8 taskType);
-
     static QVariantList updateState_args();
 
     static bool processInitClient(ControlWorker *w);
