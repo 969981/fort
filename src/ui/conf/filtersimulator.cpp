@@ -62,24 +62,28 @@ bool simDecisionChanged(const FilterSimConn &simConn, const FilterSimConn &other
 // it isn't checked, e.g. looked up by the UI without the signature
 bool loadPathFileInfo(const QString &appPath, AppInfo &appInfo)
 {
-    if (appInfoManager()->loadFreshInfoFromDb(appPath, appInfo)) {
+    // As the Service checks a connected process's file: a path typed in another case of its letters
+    // doesn't add a record
+    const QString normPath = FileUtil::normalizePath(appPath);
+
+    if (appInfoManager()->loadFreshInfoFromDb(normPath, appInfo)) {
         if (!appInfo.isSignOutdated())
             return true;
 
-        appInfoManager()->lookupAppInfoUrgent(appPath);
+        appInfoManager()->lookupAppInfoUrgent(normPath);
 
         // A failed signature's check is outdated at once: answered by it
         return appInfo.signStatus == AppInfo::SignError;
     }
 
     // The Service can't read a file it doesn't see: a missing one or of a user's network drive
-    if (!AppInfoUtil::fileExists(appPath)) {
+    if (!AppInfoUtil::fileExists(normPath)) {
         appInfo = {};
         appInfo.signStatus = AppInfo::SignError;
         return true;
     }
 
-    appInfoManager()->lookupAppInfoUrgent(appPath);
+    appInfoManager()->lookupAppInfoUrgent(normPath);
 
     // The info of a file which can't be read isn't fresh
     return appInfo.isFileReadFailed();

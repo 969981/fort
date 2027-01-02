@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QProcess>
+#include <QSignalSpy>
 
 #include <appinfo/appinfo.h>
 #include <conf/filtersimconn.h>
@@ -23,6 +24,9 @@ protected:
     static QString connIds(const QVariantList &listArgs);
 
     static QJsonDocument jsonResult(const Command &command);
+
+    // The program's file is checked by its publisher
+    void addPublisherApp(const QString &normPath);
 };
 
 // The commands of "fix" are run as they are printed
@@ -93,6 +97,22 @@ QJsonDocument ControlCommandConnTest::jsonResult(const Command &command)
     EXPECT_TRUE(r.ok) << r.errorMessage.toStdString();
 
     return QJsonDocument::fromJson(r.errorMessage.toUtf8());
+}
+
+void ControlCommandConnTest::addPublisherApp(const QString &normPath)
+{
+    Publisher publisher;
+    publisher.signer = "CN=Test, O=Test Inc, C=US";
+    publisher.name = "Test";
+    publisher.roots = { "0123456789ABCDEF0123456789ABCDEF01234567" };
+    ASSERT_TRUE(m_confPublisherManager.addPublisher(publisher));
+
+    App app;
+    app.appOriginPath = app.appPath = normPath;
+    app.setAction(App::ActionAsk);
+    app.trustPublisher = true;
+    app.publisherId = publisher.publisherId;
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
 }
 
 TEST_F(ControlCommandConnTest, listInheritPath)
@@ -336,21 +356,9 @@ TEST_F(ControlCommandConnTest, simulateLimitedFile)
     Q_INIT_RESOURCE(appinfo_migrations);
     m_appInfoManager.setUp();
 
-    Publisher publisher;
-    publisher.signer = "CN=Test, O=Test Inc, C=US";
-    publisher.name = "Test";
-    publisher.roots = { "0123456789ABCDEF0123456789ABCDEF01234567" };
-    ASSERT_TRUE(m_confPublisherManager.addPublisher(publisher));
-
     // The missing file
     const QString filePath = FileUtil::normalizePath(m_dir.filePath("app.exe"));
-
-    App app;
-    app.appOriginPath = app.appPath = filePath;
-    app.setAction(App::ActionAsk);
-    app.trustPublisher = true;
-    app.publisherId = publisher.publisherId;
-    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+    ASSERT_NO_FATAL_FAILURE(addPublisherApp(filePath));
 
     m_confManager.conf().setupDefaultAddressGroups();
 
@@ -399,6 +407,48 @@ TEST_F(ControlCommandConnTest, simulateLimitedFile)
     // The unlocked Fort checks the file itself
     m_settings.setPasswordChecked(true);
     ASSERT_EQ(simulate(Control::CmdLineReadOnly)["fileUnverified"], true);
+}
+
+// The path typed in another case of its letters is of the same file's record
+TEST_F(ControlCommandConnTest, simulateFilePathCase)
+{
+    Q_INIT_RESOURCE(appinfo_migrations);
+    m_appInfoManager.setUp();
+
+    const QString filePath = m_dir.filePath("File.exe");
+    ASSERT_TRUE(FileUtil::writeFile(filePath, "A"));
+
+    const QString normPath = FileUtil::normalizePath(filePath);
+    ASSERT_NO_FATAL_FAILURE(addPublisherApp(normPath));
+
+    m_confManager.conf().setupDefaultAddressGroups();
+
+    const auto isFileUnknown = [&](const QString &path) {
+        const QJsonObject fields =
+                jsonResult({ Control::CommandSimulate, { path, "1.1.1.1" } }).object();
+        EXPECT_EQ(fields["fileChecked"], true);
+
+        return fields["fileUnknown"].toBool();
+    };
+
+    QSignalSpy lookupSpy(&m_appInfoManager, &AppInfoManager::lookupInfoUrgentFinished);
+
+    // Checked once for all the cases
+    ASSERT_TRUE(isFileUnknown(filePath));
+    ASSERT_TRUE(lookupSpy.wait());
+
+    for (const QString &path : { filePath, filePath.toUpper(), normPath }) {
+        ASSERT_FALSE(isFileUnknown(path)) << path.toStdString();
+    }
+
+    ASSERT_EQ(lookupSpy.size(), 1);
+    ASSERT_EQ(lookupSpy.at(0).at(0).toString(), normPath);
+
+    ASSERT_EQ(DbQuery(m_appInfoManager.sqliteDb())
+                      .sql("SELECT group_concat(path) FROM app;")
+                      .execute()
+                      .toString(),
+            normPath);
 }
 
 TEST_F(ControlCommandConnTest, simulateBusy)
