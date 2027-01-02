@@ -21,6 +21,7 @@ struct MyIpInfo
     QString errorText;
 
     // The unknown country has its own flag
+    quint16 flagCountry() const;
     QString flagIconPath() const;
 
     // The location and the address by lines, or the error

@@ -3,6 +3,7 @@
 The countries' flags are drawn from outlines at any size, there are no images: `FlagUtil` (`src/ui/util/flagutil.h`) reads `src/assets/flags/flags.bin` (the resource `:/flags/flags.bin`, kept unpacked in the memory since the first flag) and draws a flag into a `QImage`; `FlagIconEngine` (a `QIconEngine`) gives it to the icons of any size, DPI and mode by `QPixmapCache`.
 
 - A flag's icon path is `:/flags/<code>.png` (`FlagUtil::iconPath()`), empty without the country's flag. There is no such file: it's `IconCache`'s key, and the name of the user's own image (`./flags/de.png`, used while the `./icons` folder exists: `adjustFilePath()`; the wiki's `Custom-icons.md`). So take a flag by `IconCache` only, not by `QIcon(path)`.
+- The own images are for the icons only: the graph's flag (`GraphFlagItem`) is always drawn from the outlines, by `FlagIconEngine` without `IconCache`.
 - The unknown country (`FORT_COUNTRY_UNKNOWN`) is the `ZZ` flag.
 - A flag is 4:3 (`FlagUtil::flagSize()`), so an icon of 16x16 is a pixmap of 16x12, centered by `QIcon::paint()`. The edge's pixel is darkened: else a white flag has no edge on a white background.
 

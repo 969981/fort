@@ -22,6 +22,7 @@ struct GraphDefaults
     bool yAxisLabels = true;
     bool showSpeed = false;
     bool showFlag = false;
+    bool showFlagText = false;
     bool animation = false;
     bool axisTicks = false;
     bool gridLines = true;
@@ -42,6 +43,7 @@ struct GraphDefaults
     int hoverOpacity = 95;
     int borderWidth = 0;
     int taskbarWidth = 200;
+    int flagHeight = 0;
     int maxSeconds = 500;
     int fixedSpeed = 0;
     int trafUnit = 0;
@@ -128,6 +130,14 @@ public:
     // The flag of the public IP address's country
     bool showFlag() const { return valueBool("showFlag", defaults().showFlag); }
     void setShowFlag(bool on) { setValue("showFlag", on); }
+
+    // The country, the city and the address under the flag
+    bool showFlagText() const { return valueBool("showFlagText", defaults().showFlagText); }
+    void setShowFlagText(bool on) { setValue("showFlagText", on); }
+
+    // px, 0: by the speed text's height
+    int flagHeight() const { return valueInt("flagHeight", defaults().flagHeight); }
+    void setFlagHeight(int v) { setValue("flagHeight", v); }
 
     bool animation() const { return valueBool("animation", defaults().animation); }
     void setAnimation(bool on) { setValue("animation", on); }

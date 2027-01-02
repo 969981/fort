@@ -79,6 +79,8 @@ void GraphOptionsArea::resetToDefaults(const GraphDefaults &d)
 
     m_cbGraphShowSpeed->setChecked(d.showSpeed);
     m_cbGraphShowFlag->setChecked(d.showFlag);
+    m_graphFlagHeight->spinBox()->setValue(d.flagHeight);
+    m_cbGraphShowFlagText->setChecked(d.showFlagText);
     resetGraphFont(m_graphSpeedLabelFont, GraphFontSpeedLabel);
     ControlUtil::activateComboBox(m_comboSpeedPosition, d.speedPosition);
     m_cbGraphSpeedInside->setChecked(d.speedInside);
@@ -149,11 +151,7 @@ void GraphOptionsArea::retranslateUi()
     m_graphTickLabelFont->retranslateUi();
 
     m_cbGraphShowSpeed->setText(tr("Show speed"));
-    m_cbGraphShowFlag->setText(tr("Show my country's flag"));
-    m_cbGraphShowFlag->setToolTip(
-            tr("Request the public IP address's country from ip-api.com by unencrypted HTTP,\n"
-               "while the graph is shown, by the \"My IP check interval\" of the Options.\n\n"
-               "The address and its city are shown in the graph's popup."));
+    retranslateFlagControls();
     m_labelSpeedLabelFont->setText(tr("Speed label font:"));
     m_graphSpeedLabelFont->retranslateUi();
     m_labelSpeedPosition->setText(tr("Position:"));
@@ -181,6 +179,18 @@ void GraphOptionsArea::retranslateFixedSpeedCombo()
     names.replace(1, tr("Auto-scale"));
 
     m_graphFixedSpeed->setNames(names);
+}
+
+void GraphOptionsArea::retranslateFlagControls()
+{
+    m_cbGraphShowFlag->setText(tr("Show my country's flag"));
+    m_cbGraphShowFlag->setToolTip(
+            tr("Request the public IP address's country from ip-api.com by unencrypted HTTP,\n"
+               "while the graph is shown, by the \"My IP check interval\" of the Options.\n\n"
+               "The address and its city are shown in the graph's popup."));
+    m_graphFlagHeight->label()->setText(tr("Flag height:"));
+    m_graphFlagHeight->spinBox()->setSpecialValueText(tr("Auto"));
+    m_cbGraphShowFlagText->setText(tr("Show country and address under the flag"));
 }
 
 void GraphOptionsArea::retranslateGraphAxisLines()
@@ -661,8 +671,7 @@ void GraphOptionsArea::setupSpeedBox()
     m_cbGraphShowSpeed = createIniGraphCheckBox(&IniGraph::showSpeed, &IniGraph::setShowSpeed);
     m_cbGraphShowSpeed->setObjectName("cbGraphShowSpeed");
 
-    m_cbGraphShowFlag = createIniGraphCheckBox(&IniGraph::showFlag, &IniGraph::setShowFlag);
-    m_cbGraphShowFlag->setObjectName("cbGraphShowFlag");
+    setupFlagControls();
 
     m_labelSpeedLabelFont = ControlUtil::createLabel();
 
@@ -689,7 +698,8 @@ void GraphOptionsArea::setupSpeedBox()
     // Precision
     auto speedPrecisionLayout = setupSpeedPrecisionLayout();
 
-    auto layout = ControlUtil::createVLayoutByWidgets({ m_cbGraphShowSpeed, m_cbGraphShowFlag });
+    auto layout = ControlUtil::createVLayoutByWidgets(
+            { m_cbGraphShowSpeed, m_cbGraphShowFlag, m_graphFlagHeight, m_cbGraphShowFlagText });
     layout->addLayout(ControlUtil::createRowLayout(
             m_labelSpeedLabelFont, m_graphSpeedLabelFont, /*stretch1=*/0));
     layout->addLayout(speedPositionLayout);
@@ -701,6 +711,20 @@ void GraphOptionsArea::setupSpeedBox()
 
     m_gbSpeed = new QGroupBox();
     m_gbSpeed->setLayout(layout);
+}
+
+void GraphOptionsArea::setupFlagControls()
+{
+    m_cbGraphShowFlag = createIniGraphCheckBox(&IniGraph::showFlag, &IniGraph::setShowFlag);
+    m_cbGraphShowFlag->setObjectName("cbGraphShowFlag");
+
+    m_graphFlagHeight = ControlUtil::createSpin({ iniGraph().flagHeight(), 0, 200 }, " px",
+            iniGraphSetter(&IniGraph::flagHeight, &IniGraph::setFlagHeight));
+    m_graphFlagHeight->setObjectName("graphFlagHeight");
+
+    m_cbGraphShowFlagText =
+            createIniGraphCheckBox(&IniGraph::showFlagText, &IniGraph::setShowFlagText);
+    m_cbGraphShowFlagText->setObjectName("cbGraphShowFlagText");
 }
 
 QLayout *GraphOptionsArea::setupSpeedPositionLayout()

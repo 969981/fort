@@ -219,6 +219,7 @@ SOURCES += \
     form/graph/graphbaseplot.cpp \
     form/graph/graphcacheditem.cpp \
     form/graph/grapheditdialog.cpp \
+    form/graph/graphflagitem.cpp \
     form/graph/graphlineitem.cpp \
     form/graph/graphoptionsarea.cpp \
     form/graph/graphperiodplot.cpp \
@@ -783,6 +784,7 @@ HEADERS += \
     form/graph/graphbaseplot.h \
     form/graph/graphcacheditem.h \
     form/graph/grapheditdialog.h \
+    form/graph/graphflagitem.h \
     form/graph/graphlineitem.h \
     form/graph/graphoptionsarea.h \
     form/graph/graphperiodplot.h \

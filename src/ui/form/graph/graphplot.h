@@ -9,6 +9,7 @@
 
 class GraphLineItem;
 class GraphSpeedItem;
+struct GraphFlag;
 
 struct GraphLinePoints
 {
@@ -72,11 +73,7 @@ public:
     void setSpeedText(const QString &inText, const QString &outText);
 
     // Before the text speed, or alone without it
-    bool flagVisible() const { return m_flagVisible; }
-    void setFlagVisible(bool v);
-
-    // No flag for an empty path
-    void setFlagIconPath(const QString &iconPath);
+    void setFlag(const GraphFlag &v);
 
     GraphPoint pointAt(qint64 unixTime) const;
 
@@ -168,7 +165,6 @@ private:
     bool m_mouseHasMoved : 1 = false;
     bool m_animated : 1 = false;
     bool m_barsEmpty : 1 = true;
-    bool m_flagVisible : 1 = false;
     bool m_speedInside : 1 = true;
 
     GraphType m_graphType = GraphTypeColumn;

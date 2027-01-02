@@ -6,6 +6,7 @@
 #include <QtMath>
 
 #include "graphbarsitem.h"
+#include "graphflagitem.h"
 #include "graphlineitem.h"
 #include "graphspeeditem.h"
 
@@ -158,24 +159,12 @@ void GraphPlot::setSpeedText(const QString &inText, const QString &outText)
     }
 }
 
-void GraphPlot::setFlagVisible(bool v)
+void GraphPlot::setFlag(const GraphFlag &v)
 {
-    if (m_flagVisible == v)
+    if (m_speedBox->flag() == v)
         return;
 
-    m_flagVisible = v;
-
-    if (!v) {
-        setFlagIconPath({});
-    }
-}
-
-void GraphPlot::setFlagIconPath(const QString &iconPath)
-{
-    if (m_speedBox->flagIconPath() == iconPath)
-        return;
-
-    m_speedBox->setFlagIconPath(iconPath);
+    m_speedBox->setFlag(v);
 
     setAxesChanged(); // the speed column may be changed
 }
@@ -700,7 +689,7 @@ QMargins GraphPlot::speedMargins() const
         return {};
 
     const int width = qCeil(m_speedBox->rowsWidth()) + GraphAxes::axisPadding * 2;
-    const int height = qCeil(m_speedBox->lineHeight()) + GraphAxes::axisPadding * 2;
+    const int height = qCeil(m_speedBox->boxHeight(/*rows=*/false)) + GraphAxes::axisPadding * 2;
 
     switch (m_speedPosition) {
     case GraphSideBottom:

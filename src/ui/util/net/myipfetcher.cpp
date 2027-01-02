@@ -59,9 +59,14 @@ MyIpInfo parseReply(const QByteArray &data)
 
 }
 
+quint16 MyIpInfo::flagCountry() const
+{
+    return (country != 0) ? country : FORT_COUNTRY_UNKNOWN;
+}
+
 QString MyIpInfo::flagIconPath() const
 {
-    return FlagUtil::iconPath(country != 0 ? country : FORT_COUNTRY_UNKNOWN);
+    return FlagUtil::iconPath(flagCountry());
 }
 
 QString MyIpInfo::text() const
