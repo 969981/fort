@@ -24,6 +24,7 @@
 #include <util/conf/filterlinetext.h>
 #include <util/dateutil.h>
 #include <util/fileutil.h>
+#include <util/flagutil.h>
 #include <util/guiutil.h>
 #include <util/iconcache.h>
 #include <util/iconutil.h>
@@ -1020,7 +1021,7 @@ QString ConnListModel::countryIconPath(const Conn &conn)
     if (!areaIconPath.isEmpty())
         return areaIconPath;
 
-    return CountryRange::countryIconPath(conn.country);
+    return FlagUtil::iconPath(conn.country);
 }
 
 QString ConnListModel::countryText(const Conn &conn)

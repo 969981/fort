@@ -15,7 +15,10 @@ protected:
     void TearDown();
 };
 
-void ConnListModelTest::SetUp() { }
+void ConnListModelTest::SetUp()
+{
+    Q_INIT_RESOURCE(fort_flags);
+}
 
 void ConnListModelTest::TearDown() { }
 
@@ -41,7 +44,7 @@ TEST_F(ConnListModelTest, knownCountryIcon)
     conn.loopback = true;
     conn.localNet = true;
 
-    ASSERT_EQ(ConnListModel::countryIconPath(conn), CountryRange::countryIconPath(conn.country));
+    ASSERT_EQ(ConnListModel::countryIconPath(conn), ":/flags/us.png");
 }
 
 TEST_F(ConnListModelTest, noCountryIcon)
