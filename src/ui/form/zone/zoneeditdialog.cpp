@@ -475,7 +475,7 @@ void ZoneEditDialog::fillZone(Zone &zone, const ZoneSourceWrapper &zoneSource) c
     zone.sourceCode = zoneSource.code();
     zone.enabled = m_cbEnabled->isChecked();
     zone.customUrl = m_cbCustomUrl->isChecked();
-    zone.url = m_editUrl->text();
+    zone.url = zoneSource.isTextInline() ? QString() : m_editUrl->text();
     zone.formData = m_editFormData->text();
     zone.jsonFilter =
             zoneListModel()->isJsonSource(zoneSource.code()) ? m_editJsonFilter->text() : QString();
