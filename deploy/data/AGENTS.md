@@ -8,7 +8,7 @@ Sections of this file by the command line: `FortCtl help agent` prints all of it
 
 - The firewall protects the user's computer. Change only what the user asked for, and say what you have changed.
 - Never turn the filter off, switch the filter mode, import a backup, clear the history or delete objects as a way around a problem: ask the user first.
-- Start with `status`: see "The firewall's state". Then read what you are going to change: `conf get`, `prog get`, `prog get-rules`.
+- Start with `status`: see "The firewall's state". Then read what you are going to change: `conf get`, `prog get --json` (the program's Rules are in its `ruleNames`), `rule get`.
 - Check a change by `simulate`, before and after it, and a rule's text by `rule test`. They change nothing.
 - To undo a change later, save the old values: the output of `prog get --json` and `rule get --json`, or all the settings by `backup export <folder>`. The backup has the proxies' passwords in plain text: keep it out of shared folders and repositories.
 - Fort may ask the user for a password or a confirmation in its own window: see "Password and confirmation". Don't ask for the password in the chat.
