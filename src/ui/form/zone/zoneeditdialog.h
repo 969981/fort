@@ -64,6 +64,7 @@ private:
     bool save();
     bool saveZone(Zone &zone);
 
+    bool isCustomUrl(const ZoneSourceWrapper &zoneSource) const;
     bool validateFields(const ZoneSourceWrapper &zoneSource) const;
     void fillZone(Zone &zone, const ZoneSourceWrapper &zoneSource) const;
 
