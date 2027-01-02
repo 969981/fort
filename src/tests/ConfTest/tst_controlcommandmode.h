@@ -8,6 +8,7 @@
 
 #include <fort_version.h>
 
+#include <appinfo/appfilemanager.h>
 #include <conf/inioptions.h>
 #include <control/command/controlcommandgraph.h>
 #include <control/command/controlcommandmain.h>
@@ -21,6 +22,7 @@
 #include <stat/conntrafmanager.h>
 #include <stat/pendingconnmanager.h>
 #include <stat/statconnmanager.h>
+#include <util/dateutil.h>
 
 #include "tst_controlcommandlist.h"
 
@@ -53,10 +55,12 @@ protected:
     bool writeIni(const QByteArray &protectText);
 
 protected:
+    AppFileManager m_appFileManager; // of the pending connections' manager
     EnvManager m_envManager;
     RpcManager m_rpcManager;
     StatManager m_statManager { ":memory:" };
-    StatConnManager m_statConnManager { ":memory:" };
+    // The connections are read by its second DB connection
+    StatConnManager m_statConnManager { m_dir.filePath("test.conn") };
     PendingConnManager m_pendingConnManager { ":memory:" };
     ConnTrafManager m_connTrafManager { ":memory:" };
 };
@@ -104,6 +108,7 @@ void ControlCommandModeTest::SetUp()
 {
     ControlCommandListTest::SetUp();
 
+    m_ioc.set<AppFileManager>(m_appFileManager);
     m_ioc.set<EnvManager>(m_envManager);
     m_ioc.set<RpcManager>(m_rpcManager);
     m_ioc.set<StatManager>(m_statManager);
@@ -119,6 +124,7 @@ void ControlCommandModeTest::SetUp()
 QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands()
 {
     return {
+        { Control::CommandStatus, {} },
         { Control::CommandFilter, { "report" } },
         { Control::CommandFilterMode, { "report" } },
         { Control::CommandBlock, { "report" } },
@@ -128,6 +134,7 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands
         { Control::CommandProg, { "list" } },
         { Control::CommandProg, { "report", "a.exe" } },
         { Control::CommandRule, { "get", "Rule" } },
+        { Control::CommandRule, { "test", "tcp(80)" } },
         { Control::CommandRule, { "get-text", "Rule", "a.txt" } },
         { Control::CommandRule, { "list" } },
         { Control::CommandRule, { "report", "Rule" } },
@@ -138,9 +145,13 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands
         { Control::CommandZone, { "list" } },
         { Control::CommandAddr, { "get-text", "local-net", "a.txt" } },
         { Control::CommandAddr, { "get-zones", "local-net" } },
+        { Control::CommandPeriod, { "list" } },
+        { Control::CommandSpeedLimit, { "list" } },
         { Control::CommandProxy, { "get", "1" } },
         { Control::CommandProxy, { "list" } },
         { Control::CommandProxy, { "report" } },
+        { Control::CommandInterface, { "list" } },
+        { Control::CommandPublisher, { "list" } },
         { Control::CommandScenario, { "list" } },
         { Control::CommandScenario, { "report" } },
         { Control::CommandConf, { "get" } },
@@ -148,6 +159,8 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::readingCommands
         { Control::CommandTraffic, { "get", "a.exe" } },
         { Control::CommandPending, { "list" } },
         { Control::CommandDns, { "report" } },
+        { Control::CommandSimulate, { "a.exe", "1.1.1.1" } },
+        { Control::CommandExplain, { "1" } },
     };
 }
 
@@ -181,6 +194,7 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::changingCommand
         { Control::CommandRule, { "del", "Rule" } },
         { Control::CommandRule, { "add", "Rule", "tcp(80)" } },
         { Control::CommandRule, { "set", "Rule", "enabled=1" } },
+        { Control::CommandRule, { "set", "Rule", "text=tcp(80)" } },
         { Control::CommandRule, { "set-text", "Rule", "tcp(80)" } },
         { Control::CommandGroup, { "on", "1" } },
         { Control::CommandGroup, { "off", "1" } },
@@ -212,7 +226,6 @@ QVector<ControlCommandModeTest::Command> ControlCommandModeTest::changingCommand
         { Control::CommandBackup, { "export", "C:/backup" } },
         { Control::CommandBackup, { "import", "C:/backup" } },
         { Control::CommandDns, { "test" } },
-        { Control::CommandSimulate, { "a.exe", "1.1.1.1" } },
         { Control::CommandWindow, { "show", "options" } },
         { Control::CommandUi, { "tree" } },
         { Control::CommandReport, { "report.zip" } },
@@ -332,6 +345,66 @@ int ControlCommandClientTest::groupsCount() const
     return int(list(ControlCommandGroup()).size());
 }
 
+TEST_F(ControlCommandModeTest, status)
+{
+    const auto status = [](Control::CmdLineMode cmdLineMode) {
+        const ProcessCommandResult r =
+                process({ Control::CommandStatus, { "--json" } }, cmdLineMode);
+        EXPECT_TRUE(r.ok) << r.errorMessage.toStdString();
+
+        return r.errorMessage;
+    };
+    const auto text = [](const QJsonObject &fields) {
+        return QString::fromUtf8(QJsonDocument(fields).toJson(QJsonDocument::Compact));
+    };
+
+    ASSERT_TRUE(
+            ControlCommandListTest::process(ControlCommandScenario(), { "set", "1", "name=Home" })
+                    .ok);
+
+    QJsonObject fields = {
+        { "version", APP_VERSION_STR },
+        { "filter", true },
+        { "filterMode", "block" },
+        { "block", "no" },
+        { "driver", false },
+        { "driverError", "The driver isn't installed" },
+        { "service", "none" },
+        { "scenario", "Home" },
+        { "cmdLineMode", "full" },
+        { "hasPassword", false },
+        { "alertedPrograms", 0 },
+        { "pendingConns", 0 },
+    };
+    ASSERT_EQ(status(Control::CmdLineFull), text(fields));
+
+    FirewallConf &conf = m_confManager.conf();
+    conf.setFilterEnabled(false);
+    conf.setFilterMode(FirewallConf::ModeAskToConnect);
+    conf.setBlockTrafficIndex(FirewallConf::BlockTrafficInetLan);
+
+    App app;
+    app.appOriginPath = app.appPath = "C:\\test\\app1.exe";
+    app.alerted = true;
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    m_settings.setPassword("password");
+
+    fields["filter"] = false;
+    fields["filterMode"] = "ask";
+    fields["block"] = "inet-lan";
+    fields["cmdLineMode"] = "read-only";
+    fields["hasPassword"] = true;
+    fields["alertedPrograms"] = 1;
+    ASSERT_EQ(status(Control::CmdLineReadOnly), text(fields));
+
+    fields["cmdLineMode"] = "confirmed";
+    ASSERT_EQ(status(Control::CmdLineConfirmed), text(fields));
+
+    ASSERT_EQ(process({ Control::CommandStatus, { "x" } }, Control::CmdLineReadOnly).errorMessage,
+            "Usage: status");
+}
+
 TEST_F(ControlCommandModeTest, readingCommands)
 {
     for (const Command &command : readingCommands()) {
@@ -342,7 +415,11 @@ TEST_F(ControlCommandModeTest, readingCommands)
             const ProcessCommandResult r = process(command, cmdLineMode);
             ASSERT_EQ(r.ok, fullResult.ok) << command.toString();
             ASSERT_EQ(r.commandResult, fullResult.commandResult) << command.toString();
-            ASSERT_EQ(r.errorMessage, fullResult.errorMessage) << command.toString();
+
+            // The status has the mode itself
+            if (command.command != Control::CommandStatus) {
+                ASSERT_EQ(r.errorMessage, fullResult.errorMessage) << command.toString();
+            }
         }
 
         ASSERT_EQ(process(command, Control::CmdLineDisabled).errorMessage, "Command line disabled")
@@ -486,11 +563,11 @@ TEST_F(ControlCommandModeTest, readingRpcs)
     // The tray process isn't validated by the service, when no password is asked
     ASSERT_FALSE(Control::commandRequiresValidation(Control::Rpc_StatManager_flushMasterTraffic));
 
+    // Limited by the time and without opening the file
+    ASSERT_FALSE(Control::commandRequiresValidation(Control::Rpc_ConfManager_simulateConn));
+
     // Rewrites the whole driver conf and reauthorizes the connections
     ASSERT_TRUE(Control::commandRequiresValidation(Control::Rpc_ConfAppManager_updateDriverConf));
-
-    // Builds the conf anew and reads all the zones from the disk
-    ASSERT_TRUE(Control::commandRequiresValidation(Control::Rpc_ConfManager_simulateConn));
 }
 
 TEST_F(ControlCommandModeTest, reportRpcs)
@@ -575,6 +652,92 @@ TEST_F(ControlCommandClientTest, fullUnlocked)
     ASSERT_TRUE(addGroup(Control::CmdLineFull).ok);
     ASSERT_TRUE(receiveResults(1));
     ASSERT_EQ(m_results, QList<Control::Command>({ Control::Rpc_Result_Ok }));
+}
+
+TEST_F(ControlCommandModeTest, listFields)
+{
+    ASSERT_TRUE(process({ Control::CommandGroup, { "add", "Group" } }, Control::CmdLineFull).ok);
+
+    const auto listGroups = [](const QVariantList &listArgs) {
+        return process({ Control::CommandGroup, QVariantList { "list" } + listArgs },
+                Control::CmdLineReadOnly);
+    };
+
+    ASSERT_EQ(listGroups({ "fields=id,name" }).errorMessage, "id=1 name=Group");
+    ASSERT_EQ(listGroups({ "fields=id,notes", "brief=1", "--json" }).errorMessage, "[{\"id\":1}]");
+
+    const ProcessCommandResult r = listGroups({ "fields=bad" });
+    ASSERT_FALSE(r.ok);
+    ASSERT_EQ(r.errorMessage, "Unknown field: bad");
+
+    ASSERT_FALSE(listGroups({ "brief=" }).ok);
+
+    ASSERT_TRUE(m_statConnManager.sqliteDb()->executeStr(
+            "INSERT INTO app(app_id, path, creat_time) VALUES(1, 'app', 0);"
+            "INSERT INTO conn(app_id, conn_time, process_id, reason, blocked, inherited,"
+            "    inbound, ip_proto, local_port, remote_port, local_ip, remote_ip)"
+            "  VALUES(1, 1, 1, 0, 0, 0, 0, 6, 1, 1, 1, 1);"));
+
+    // Not the program's path
+    ASSERT_EQ(process({ Control::CommandConn, { "list", "fields=id" } }, Control::CmdLineReadOnly)
+                      .errorMessage,
+            "id=1");
+}
+
+TEST_F(ControlCommandModeTest, listConns)
+{
+    // More than a batch: each 1000th connection is blocked, the last 100 are of the last minutes
+    ASSERT_TRUE(m_statConnManager.sqliteDb()->executeStr(QString(
+            "INSERT INTO app(app_id, path, creat_time) VALUES(1, 'app', 0);"
+            "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 12000)"
+            "INSERT INTO conn(app_id, conn_time, process_id, reason, blocked, inherited,"
+            "    inbound, ip_proto, local_port, remote_port, local_ip, remote_ip,"
+            "    remote_host)"
+            "  SELECT 1, %1 - (CASE WHEN i > 11900 THEN 60 ELSE 7200 END), 1, 0,"
+            "    i % 1000 = 0, 0, 0, 6, 1, 1, 1, 1,"
+            "    CASE i WHEN 500 THEN 'a.com' WHEN 11000 THEN 'www.a.com' END FROM n;")
+                    .arg(DateUtil::getUnixTime())));
+
+    const auto listResult = [](const QVariantList &listArgs) {
+        return process({ Control::CommandConn, QVariantList { "list", "fields=id" } + listArgs },
+                Control::CmdLineReadOnly);
+    };
+    const auto listIds = [&](const QVariantList &listArgs) {
+        return listResult(listArgs).errorMessage.remove("id=").split('\n').join(',');
+    };
+
+    ASSERT_EQ(listIds({ "limit=2" }), "11999,12000");
+    ASSERT_EQ(listIds({ "limit=2", "after=5" }), "6,7");
+
+    ASSERT_EQ(listIds({ "blocked=1", "limit=2" }), "11000,12000");
+    ASSERT_EQ(listIds({ "blocked=1" }),
+            "1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,11000,12000");
+    ASSERT_EQ(listIds({ "blocked=1", "after=1000", "limit=2" }), "2000,3000");
+    ASSERT_EQ(listIds({ "blocked=1", "after=11000" }), "12000");
+    ASSERT_EQ(listIds({ "blocked=0", "limit=1" }), "11999");
+
+    ASSERT_EQ(listIds({ "host=a.com" }), "500");
+    ASSERT_EQ(listIds({ "host=*.A.com" }), "11000");
+    ASSERT_EQ(listIds({ "host=.a.com" }), "500,11000");
+    ASSERT_EQ(listIds({ "host=b.com" }), "");
+    ASSERT_EQ(listIds({ "host=.a.com", "blocked=1" }), "11000");
+
+    ASSERT_EQ(listIds({ "since=10m", "limit=1000" }).count(',') + 1, 100);
+    ASSERT_EQ(listIds({ "since=10m", "blocked=1" }), "12000");
+    ASSERT_EQ(listIds({ "since=10m", "after=5", "limit=1" }), "11901");
+    ASSERT_EQ(listIds({ "since=3h", "host=a.com" }), "500");
+
+    for (const char *badArg :
+            { "limit=0", "blocked=x", "host=", "host=a b", "since=", "since=10" }) {
+        const ProcessCommandResult r = listResult({ badArg });
+        ASSERT_FALSE(r.ok) << badArg;
+        ASSERT_EQ(r.errorMessage, QString("Invalid value: ") + badArg);
+    }
+
+    // Not the program's path
+    ASSERT_EQ(listResult({ "limt=5" }).errorMessage, "Invalid field: limt=5");
+
+    ASSERT_EQ(listIds({ "C:\\a=b.exe" }), "");
 }
 
 TEST_F(ControlCommandClientTest, noPasswordWait)

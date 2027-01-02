@@ -4,12 +4,16 @@
 #include <QObject>
 #include <QTimer>
 
+#include <functional>
+
 #include <util/classhelpers.h>
 #include <util/ioc/iocservice.h>
 
 #include "confmanagerbase.h"
 #include "confnamescache.h"
 #include "timeperiod.h"
+
+using walkTimePeriodsCallback = bool(const TimePeriod &period);
 
 class ConfTimePeriodManager : public ConfManagerBase, public IocService
 {
@@ -29,6 +33,8 @@ public:
     virtual bool updateTimePeriodEnabled(quint8 periodId, bool enabled);
 
     bool loadTimePeriodIntervals(TimePeriodIntervals &intervals, quint8 periodId) const;
+
+    bool walkTimePeriods(const std::function<walkTimePeriodsCallback> &func) const;
 
     // The Time Periods' activity is tracked since the first call
     bool isTimePeriodActive(bool periodEnabled, quint8 periodId);

@@ -65,28 +65,35 @@ SOURCES += \
     control/command/controlcommandconf.cpp \
     control/command/controlcommandconn.cpp \
     control/command/controlcommanddns.cpp \
+    control/command/controlcommandexplain.cpp \
     control/command/controlcommandfilter.cpp \
     control/command/controlcommandfiltermode.cpp \
     control/command/controlcommandgraph.cpp \
     control/command/controlcommandgroup.cpp \
     control/command/controlcommandhelp.cpp \
     control/command/controlcommandhistory.cpp \
+    control/command/controlcommandinterface.cpp \
+    control/command/controlcommandlist.cpp \
     control/command/controlcommandmain.cpp \
     control/command/controlcommandmanager.cpp \
     control/command/controlcommandpending.cpp \
     control/command/controlcommandperiod.cpp \
     control/command/controlcommandprog.cpp \
     control/command/controlcommandproxy.cpp \
+    control/command/controlcommandpublisher.cpp \
     control/command/controlcommandreport.cpp \
     control/command/controlcommandrpc.cpp \
     control/command/controlcommandrule.cpp \
     control/command/controlcommandscenario.cpp \
     control/command/controlcommandsimulate.cpp \
+    control/command/controlcommandspeedlimit.cpp \
+    control/command/controlcommandstatus.cpp \
     control/command/controlcommandtraffic.cpp \
     control/command/controlcommandui.cpp \
     control/command/controlcommandutil.cpp \
     control/command/controlcommandwindow.cpp \
     control/command/controlcommandzone.cpp \
+    control/command/controlfixutil.cpp \
     control/command/controlhelputil.cpp \
     control/command/controlobjectutil.cpp \
     control/command/controlruletextutil.cpp \
@@ -212,6 +219,7 @@ SOURCES += \
     form/graph/graphbaseplot.cpp \
     form/graph/graphcacheditem.cpp \
     form/graph/grapheditdialog.cpp \
+    form/graph/graphflagitem.cpp \
     form/graph/graphlineitem.cpp \
     form/graph/graphoptionsarea.cpp \
     form/graph/graphperiodplot.cpp \
@@ -477,6 +485,8 @@ SOURCES += \
     util/dirinfo.cpp \
     util/filesecurityutil.cpp \
     util/fileutil.cpp \
+    util/flagiconengine.cpp \
+    util/flagutil.cpp \
     util/formatutil.cpp \
     util/gziputil.cpp \
     util/guiutil.cpp \
@@ -617,28 +627,35 @@ HEADERS += \
     control/command/controlcommandconf.h \
     control/command/controlcommandconn.h \
     control/command/controlcommanddns.h \
+    control/command/controlcommandexplain.h \
     control/command/controlcommandfilter.h \
     control/command/controlcommandfiltermode.h \
     control/command/controlcommandgraph.h \
     control/command/controlcommandgroup.h \
     control/command/controlcommandhelp.h \
     control/command/controlcommandhistory.h \
+    control/command/controlcommandinterface.h \
+    control/command/controlcommandlist.h \
     control/command/controlcommandmain.h \
     control/command/controlcommandmanager.h \
     control/command/controlcommandpending.h \
     control/command/controlcommandperiod.h \
     control/command/controlcommandprog.h \
     control/command/controlcommandproxy.h \
+    control/command/controlcommandpublisher.h \
     control/command/controlcommandreport.h \
     control/command/controlcommandrpc.h \
     control/command/controlcommandrule.h \
     control/command/controlcommandscenario.h \
     control/command/controlcommandsimulate.h \
+    control/command/controlcommandspeedlimit.h \
+    control/command/controlcommandstatus.h \
     control/command/controlcommandtraffic.h \
     control/command/controlcommandui.h \
     control/command/controlcommandutil.h \
     control/command/controlcommandwindow.h \
     control/command/controlcommandzone.h \
+    control/command/controlfixutil.h \
     control/command/controlhelputil.h \
     control/command/controlobjectutil.h \
     control/command/controlruletextutil.h \
@@ -767,6 +784,7 @@ HEADERS += \
     form/graph/graphbaseplot.h \
     form/graph/graphcacheditem.h \
     form/graph/grapheditdialog.h \
+    form/graph/graphflagitem.h \
     form/graph/graphlineitem.h \
     form/graph/graphoptionsarea.h \
     form/graph/graphperiodplot.h \
@@ -1062,6 +1080,8 @@ HEADERS += \
     util/expiringhash.h \
     util/filesecurityutil.h \
     util/fileutil.h \
+    util/flagiconengine.h \
+    util/flagutil.h \
     util/formatutil.h \
     util/gziputil.h \
     util/guiutil.h \
@@ -1132,6 +1152,7 @@ HEADERS += \
     util/textareautil.h \
     util/textmatcher.h \
     util/threadstorage.h \
+    util/timebudget.h \
     util/triggertimer.h \
     util/util_types.h \
     util/variantutil.h \

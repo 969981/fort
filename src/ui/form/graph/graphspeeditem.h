@@ -6,8 +6,10 @@
 #include <utility>
 
 class QGraphicsPathItem;
-class QGraphicsPixmapItem;
 class QGraphicsSimpleTextItem;
+
+class GraphFlagItem;
+struct GraphFlag;
 
 // The text speed: the in and out texts after their arrows, in a line or in two rows,
 // the out one first if swapped; the country's flag before them
@@ -19,9 +21,8 @@ public:
     bool textVisible() const { return m_textVisible; }
     void setTextVisible(bool v);
 
-    // Empty: no flag
-    const QString &flagIconPath() const { return m_flagIconPath; }
-    void setFlagIconPath(const QString &v);
+    const GraphFlag &flag() const;
+    void setFlag(const GraphFlag &v);
 
     // Returns true if the widest text shown is widened
     bool setText(const QString &inText, const QString &outText);
@@ -41,8 +42,8 @@ public:
     // the graph moves only when the shown text is widened
     qreal rowsWidth() const;
 
-    // Of the text or the flag
-    qreal lineHeight() const;
+    // Of the texts or the flag with its text
+    qreal boxHeight(bool rows) const;
 
     // Lays out the texts and sets the box's rectangle by their size
     QSizeF layout(bool rows);
@@ -59,19 +60,23 @@ private:
 
     // By the font: the empty text has no height
     qreal textHeight() const;
+    qreal textsHeight(bool rows) const;
+
+    // By the widest text, without the flag
+    qreal textRowsWidth() const;
 
     // The texts' left side
     qreal textLeft() const;
 
     void updateVisible();
-    void updateFlag();
     void updateBackground();
 
     void setupArrows(const QFont &font);
 
-    QSizeF layoutTexts(bool rows);
-    QSizeF layoutLine();
-    QSizeF layoutRows();
+    // Return the texts' width
+    qreal layoutTexts(bool rows);
+    qreal layoutLine();
+    qreal layoutRows();
 
 private:
     bool m_textVisible = true;
@@ -81,15 +86,14 @@ private:
     qreal m_spacing = 0; // between the in and out texts
     qreal m_textWidth = 0; // of the widest text shown since the font's change
 
-    QGraphicsPixmapItem *m_flag = nullptr;
+    GraphFlagItem *m_flag = nullptr;
+    QGraphicsRectItem *m_texts = nullptr; // the arrows' and texts' parent
     QGraphicsPathItem *m_inArrow = nullptr;
     QGraphicsSimpleTextItem *m_inText = nullptr;
     QGraphicsPathItem *m_outArrow = nullptr;
     QGraphicsSimpleTextItem *m_outText = nullptr;
 
     QColor m_bgColor;
-
-    QString m_flagIconPath;
 };
 
 #endif // GRAPHSPEEDITEM_H

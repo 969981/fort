@@ -24,6 +24,9 @@ protected:
     // Wait till the worker reads the data
     bool sendToWorker(QLocalSocket *serverSocket, const QByteArray &data);
 
+    // Over the worker's dataMaxSize
+    static QString notCompressibleText();
+
 protected:
     QLocalServer m_server;
 
@@ -69,6 +72,18 @@ bool ControlWorkerRequestTest::sendToWorker(QLocalSocket *serverSocket, const QB
     serverSocket->flush();
 
     return readSpy.wait();
+}
+
+QString ControlWorkerRequestTest::notCompressibleText()
+{
+    QString text;
+
+    auto *random = QRandomGenerator::global();
+    for (quint32 i = 0; i < ControlWorker::dataMaxSize; ++i) {
+        text.append(QChar(ushort(random->bounded(0x4E00, 0x9FFF))));
+    }
+
+    return text;
 }
 
 TEST_F(ControlWorkerRequestTest, shortLastPart)
@@ -153,12 +168,7 @@ TEST_F(ControlWorkerRequestTest, tooLargeResult)
 
     ProcessCommandResult r;
     r.ok = true;
-
-    // Not compressible
-    auto *random = QRandomGenerator::global();
-    for (quint32 i = 0; i < ControlWorker::dataMaxSize; ++i) {
-        r.errorMessage.append(QChar(ushort(random->bounded(0x4E00, 0x9FFF))));
-    }
+    r.errorMessage = notCompressibleText();
 
     QSignalSpy readSpy(&m_socket, &QLocalSocket::readyRead);
     ControlCommandManager::sendResult(&serverWorker, /*requestId=*/1, r);
@@ -167,6 +177,17 @@ TEST_F(ControlWorkerRequestTest, tooLargeResult)
     ASSERT_EQ(m_command, Control::Rpc_Result_Error);
     ASSERT_EQ(m_args.value(1).toString(), "Too large result");
     ASSERT_TRUE(m_worker.isConnected());
+}
+
+TEST_F(ControlWorkerRequestTest, tooLargeCommand)
+{
+    ASSERT_NE(connectWorker(), nullptr);
+
+    ASSERT_FALSE(m_worker.postCommand(Control::CommandZone, { "add", notCompressibleText() }));
+    ASSERT_TRUE(m_worker.isDataTooLarge());
+
+    ASSERT_TRUE(m_worker.postCommand(Control::CommandZone, { "list" }));
+    ASSERT_FALSE(m_worker.isDataTooLarge());
 }
 
 TEST_F(ControlWorkerRequestTest, noPasswordWait)

@@ -24,6 +24,7 @@
 #include <util/conf/filterlinetext.h>
 #include <util/dateutil.h>
 #include <util/fileutil.h>
+#include <util/flagutil.h>
 #include <util/guiutil.h>
 #include <util/iconcache.h>
 #include <util/iconutil.h>
@@ -641,8 +642,10 @@ QString ConnListModel::sqlBase() const
            "    ia.conf_app_id,"
            "    ia.path"
             + sqlExtraColumns()
+            // The "CROSS" keeps the tables' order: by the limited ANALYZE's statistics of a big log
+            // SQLite reads it by the programs, sorting all its rows for each batch
             + "  FROM conn t"
-              "    JOIN app a ON a.app_id = t.app_id"
+              "    CROSS JOIN app a ON a.app_id = t.app_id"
               "    LEFT JOIN app ia ON ia.app_id = t.inherit_app_id";
 }
 
@@ -1018,7 +1021,7 @@ QString ConnListModel::countryIconPath(const Conn &conn)
     if (!areaIconPath.isEmpty())
         return areaIconPath;
 
-    return CountryRange::countryIconPath(conn.country);
+    return FlagUtil::iconPath(conn.country);
 }
 
 QString ConnListModel::countryText(const Conn &conn)

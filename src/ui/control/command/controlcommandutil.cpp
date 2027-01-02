@@ -24,6 +24,7 @@
 #include <util/consoleinput.h>
 #include <util/fileutil.h>
 #include <util/json/jsonutil.h>
+#include <util/textmatcher.h>
 #include <util/variantutil.h>
 
 #include "controlobjectutil.h"
@@ -31,9 +32,6 @@
 using namespace Fort;
 
 namespace {
-
-// The <file-path> argument's index, after the action and its object
-inline constexpr int clientFileArgIndex = 2;
 
 // The <file-path> argument of a text read from the standard input
 inline constexpr const char *stdinFileArg = "-";
@@ -45,11 +43,6 @@ inline constexpr int shownLineMaxSize = 1000;
 inline constexpr const char *jsonArg = "--json";
 
 inline constexpr const char *otherDialogText = "Another password dialog is open";
-
-QString clientFileArgPath(const QVariantList &args)
-{
-    return ControlCommandUtil::clientFilePath(args.value(clientFileArgIndex).toString());
-}
 
 bool readClientFile(const QString &filePath, QString &text, ProcessCommandResult &r)
 {
@@ -107,6 +100,11 @@ QString argKey(const QString &arg)
     return (sepIndex > 0) ? arg.left(sepIndex) : QString();
 }
 
+bool isPathChar(QChar c)
+{
+    return c == '\\' || c == '/' || c == ':';
+}
+
 bool parseFieldArg(const QString &arg, QVariantMap &fields, ProcessCommandResult &r)
 {
     const QString key = argKey(arg);
@@ -129,6 +127,70 @@ bool parseFieldArg(const QString &arg, QVariantMap &fields, ProcessCommandResult
     }
 
     return true;
+}
+
+bool isEmptyValue(const QVariant &value)
+{
+    switch (value.metaType().id()) {
+    case QMetaType::QVariantList: {
+        return value.toList().isEmpty();
+    }
+    case QMetaType::QStringList: {
+        return value.toStringList().isEmpty();
+    }
+    case QMetaType::QString: {
+        return value.toString().isEmpty();
+    }
+    default:
+        return value.toDouble() == 0; // not rounded
+    }
+}
+
+// Some of the list's objects may be without the field
+bool checkListFields(ProcessCommandResult &r, const QVariantList &objects)
+{
+    // Nothing to check by
+    if (objects.isEmpty())
+        return true;
+
+    for (const QString &key : r.listFields) {
+        const bool isKnown = std::any_of(objects.begin(), objects.end(),
+                [&](const QVariant &object) { return object.toMap().contains(key); });
+
+        if (!isKnown) {
+            return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                    "Unknown field: " + key,
+                    "Fields: " + objects.first().toMap().keys().join(", "));
+        }
+    }
+
+    return true;
+}
+
+// The fields of takeListArgs()
+QVariantMap listArgFields()
+{
+    return {
+        { "brief", false },
+        { "fields", QString() },
+    };
+}
+
+// The object's fields by the arguments of takeListArgs()
+QVariantMap listObjectFields(const ProcessCommandResult &r, const QVariantMap &object)
+{
+    QVariantMap fields;
+
+    for (const auto &[key, value] : QtCompat::keyValueRange(object)) {
+        const bool isListed = r.listFields.isEmpty() || r.listFields.contains(key);
+        const bool isSkipped = r.isBrief && isEmptyValue(value);
+
+        if (isListed && !isSkipped) {
+            fields.insert(key, value);
+        }
+    }
+
+    return fields;
 }
 
 bool needsQuotes(const QString &text)
@@ -461,6 +523,40 @@ bool ControlCommandUtil::takeJsonArg(QVariantList &args)
     return true;
 }
 
+bool ControlCommandUtil::takeListArgs(QVariantList &args, ProcessCommandResult &r)
+{
+    if (args.value(0).toString() != "list")
+        return true;
+
+    QVariantMap fields = listArgFields();
+
+    QVariantList listArgs;
+    QVariantList otherArgs;
+
+    for (const QVariant &arg : std::as_const(args)) {
+        (isFieldArg(arg.toString(), fields) ? listArgs : otherArgs).append(arg);
+    }
+
+    if (!parseFieldArgs(listArgs, 0, fields, r))
+        return false;
+
+    args = otherArgs;
+
+    r.isBrief = fields["brief"].toBool();
+    r.listFields = fields["fields"].toString().split(',', Qt::SkipEmptyParts);
+
+    return true;
+}
+
+bool ControlCommandUtil::checkNoListArgs(
+        const QVariantList &args, int index, ProcessCommandResult &r)
+{
+    // The common ones are already taken: they are for the error's hint
+    QVariantMap fields = listArgFields();
+
+    return parseFieldArgs(args, index, fields, r);
+}
+
 bool ControlCommandUtil::setTextResult(
         ProcessCommandResult &r, const QString &text, const QVariantMap &fields)
 {
@@ -499,20 +595,36 @@ bool ControlCommandUtil::setListResult(
         return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot read the list");
     }
 
-    if (r.isJson) {
-        r.errorMessage = JsonUtil::variantToJsonText(objects);
-        return true;
-    }
+    if (!checkListFields(r, objects))
+        return false;
 
+    QVariantList rows;
     QStringList lines;
 
     for (const QVariant &object : objects) {
-        lines.append(fieldsToText(object.toMap()));
+        const QVariantMap fields = listObjectFields(r, object.toMap());
+
+        if (r.isJson) {
+            rows.append(fields);
+        } else {
+            lines.append(fieldsToText(fields));
+        }
+    }
+
+    if (r.isJson) {
+        r.errorMessage = JsonUtil::variantToJsonText(rows);
+        return true;
     }
 
     r.errorMessage = lines.join('\n');
 
     return true;
+}
+
+bool ControlCommandUtil::isClientUnlocked(const ControlWorker *w)
+{
+    return settings()->passwordTemporaryChecked() || windowManager()->isPasswordUnlocked()
+            || isClientPasswordSent(w);
 }
 
 bool ControlCommandUtil::checkCommandActionPassword(
@@ -557,23 +669,53 @@ bool ControlCommandUtil::isFieldArg(const QString &arg, const QVariantMap &field
     return !key.isEmpty() && fields.contains(key);
 }
 
+bool ControlCommandUtil::isKeyArg(const QString &arg)
+{
+    const QString key = argKey(arg);
+
+    return !key.isEmpty()
+            && std::none_of(key.begin(), key.end(), [](QChar c) { return isPathChar(c); });
+}
+
 QString ControlCommandUtil::invalidValueText(const QString &key, const QString &text)
 {
     return "Invalid value: " + key + '=' + text;
 }
 
+bool ControlCommandUtil::setInvalidFieldResult(
+        ProcessCommandResult &r, const QVariantMap &fields, const QString &key, const QString &hint)
+{
+    return setErrorResult(
+            r, Control::ErrorInvalidArgument, invalidValueText(key, fields[key].toString()), hint);
+}
+
 int ControlCommandUtil::nameIndex(const QVariantMap &fields, const QString &key,
         const QStringList &names, ProcessCommandResult &r)
 {
-    const QString text = fields[key].toString();
-    const int index = names.indexOf(text);
+    const int index = names.indexOf(fields[key].toString());
 
     if (index < 0) {
-        setErrorResult(r, Control::ErrorInvalidArgument, invalidValueText(key, text),
-                "Values: " + names.join(", "));
+        setInvalidFieldResult(r, fields, key, "Values: " + names.join(", "));
     }
 
     return index;
+}
+
+bool ControlCommandUtil::parseTextFilter(
+        ProcessCommandResult &r, const QVariantMap &fields, TextMatcher &textMatcher)
+{
+    const QVariant text = fields["text"];
+    if (text.isNull())
+        return true;
+
+    textMatcher.setFilter(text.toString());
+
+    if (textMatcher.isEmpty() || !textMatcher.isValid()) {
+        return setInvalidFieldResult(
+                r, fields, "text", "Values: the words, or a regular expression after /");
+    }
+
+    return true;
 }
 
 bool ControlCommandUtil::parseIds(const QString &text, QVariant &ids)
@@ -669,24 +811,25 @@ void ControlCommandUtil::convertClientAppPathArg(QVariantList &args, int index)
     }
 }
 
-bool ControlCommandUtil::readClientFileArg(QVariantList &args, ProcessCommandResult &r)
+bool ControlCommandUtil::readClientFileArg(QVariant &fileArg, ProcessCommandResult &r)
 {
-    const bool isStdin = (args.value(clientFileArgIndex).toString() == stdinFileArg);
+    const QString path = fileArg.toString();
+    const bool isStdin = (path == stdinFileArg);
 
     QString text;
-    if (!(isStdin ? readClientStdin(text, r) : readClientFile(clientFileArgPath(args), text, r)))
+    if (!(isStdin ? readClientStdin(text, r) : readClientFile(clientFilePath(path), text, r)))
         return false;
 
     // The texts' lines are split by '\n'
-    args[clientFileArgIndex] = text.replace("\r\n", "\n");
+    fileArg = text.replace("\r\n", "\n");
 
     return true;
 }
 
 bool ControlCommandUtil::writeClientFileArg(
-        const QVariantList &args, ProcessCommandResult &r, bool isBase64Data)
+        const QVariant &fileArg, ProcessCommandResult &r, bool isBase64Data)
 {
-    if (!writeClientFile(clientFileArgPath(args), r.errorMessage, isBase64Data)) {
+    if (!writeClientFile(clientFilePath(fileArg.toString()), r.errorMessage, isBase64Data)) {
         return ControlCommandUtil::setErrorResult(r, Control::ErrorFailed, "Cannot write the file");
     }
 

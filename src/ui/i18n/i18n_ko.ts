@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>서비스가 다시 시작된 후 등의 이유로 암호를 알지 못하여 시뮬레이션을 제한합니다. 몇 초 후에 다시 시도하세요.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>연결을 시뮬레이션할 수 없습니다</translation>
     </message>
@@ -2074,6 +2078,34 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>무시됨: 다른 방화벽이 결정합니다</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>루프백은 필터링되지 않음</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>브로드캐스트는 필터링되지 않음</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>필터링 비활성화됨</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>모든 트래픽 차단</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LAN 트래픽 차단</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>로컬 네트워크는 필터링되지 않음</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>인터넷 트래픽 차단</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>파일을 확인하는 중입니다: 확인 후의 결과를 얻으려면 다시 시뮬레이션하세요.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>서비스가 파일을 확인하지 않습니다: 다시 시작된 후 등의 이유로 암호를 알지 못합니다.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
     <message>
         <source>Auto-scale</source>
         <translation>자동 비율</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>국기 높이:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>국기 아래에 국가와 주소 표시</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ and on another computer the key has to be entered again.</source>
         <translation>필터링이 비활성화되었습니다</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>프록시 릴레이 오류: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>프록시 &quot;%1&quot;의 호스트를 확인할 수 없습니다</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>영역 &quot;%1&quot;이(가) 한 번도 업데이트되지 않았습니다</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>영역 &quot;%1&quot;이(가) %2 이후로 업데이트되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>국가 데이터베이스가 한 번도 다운로드되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>국가 데이터베이스가 %1 이후로 업데이트되지 않았습니다</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6831,6 +6891,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 년</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>&apos;트래픽 통계 집계&apos;가 켜져 있을 때만 개요에 할당량 초과가 표시됩니다</translation>
     </message>
     <message>
         <source>Disabled</source>

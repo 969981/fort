@@ -505,6 +505,51 @@ static void test_stat_flow_find(void)
     printf("test_stat_flow_find: OK\n");
 }
 
+static void test_stat_flow_size_rejected(void)
+{
+    FORT_STAT stat = { 0 };
+    fort_stat_open(&stat);
+    fort_stat_log_update(&stat, TRUE);
+
+    FORT_CONF_META_CONN conn = { .process_id = 11, .flow_id = 1 };
+    test_stat_flow_associate_conn(&stat, &conn);
+
+    PFORT_FLOW flow = tommy_arrayof_ref(&stat.flows, 0);
+    assert(!fort_flow_size_is_rejected(flow, 0));
+    assert(!fort_flow_size_is_rejected(flow, 1481));
+
+    /* The rejected size and the bigger ones */
+    fort_flow_size_rejected(&stat, conn.flow_id, 1481);
+    assert(!fort_flow_size_is_rejected(flow, 1480));
+    assert(fort_flow_size_is_rejected(flow, 1481));
+    assert(fort_flow_size_is_rejected(flow, MAXUINT16));
+
+    /* The least size is kept */
+    fort_flow_size_rejected(&stat, conn.flow_id, 1300);
+    fort_flow_size_rejected(&stat, conn.flow_id, 2008);
+    assert(!fort_flow_size_is_rejected(flow, 1299));
+    assert(fort_flow_size_is_rejected(flow, 1300));
+
+    /* The reauthorization keeps it, an unknown flow's size is skipped */
+    conn.is_reauth = TRUE;
+    test_stat_flow_associate_conn(&stat, &conn);
+    fort_flow_size_rejected(&stat, /*flow_id=*/2, 100);
+    assert(flow->rejected_size == 1300);
+
+    /* The reused slot's flow has none, the deleted flow's late rejection is skipped */
+    FORT_FLOW_STAT flow_stat;
+    assert(fort_flow_delete(&stat, (UINT64) flow, &flow_stat));
+    conn.flow_id = 2;
+    test_stat_flow_associate_conn(&stat, &conn);
+    assert(flow->flow_id == conn.flow_id);
+    fort_flow_size_rejected(&stat, /*flow_id=*/1, 1481);
+    assert(flow->rejected_size == 0);
+
+    fort_stat_close(&stat);
+
+    printf("test_stat_flow_size_rejected: OK\n");
+}
+
 static void tst_stat_main(void)
 {
     test_stat_proc_named();
@@ -515,4 +560,5 @@ static void tst_stat_main(void)
     test_stat_flow_traf_deleted();
     test_stat_flows_traf_flush();
     test_stat_flow_find();
+    test_stat_flow_size_rejected();
 }

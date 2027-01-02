@@ -19,6 +19,18 @@ enum ConnFilterResult : qint8 {
     ConnFilterIgnored, // Ignore: the other WFP filters decide
 };
 
+// Decided by the conf's flags before the App: such a connection has no reason of the driver
+enum ConnFlagsReason : qint8 {
+    ConnFlagsNone = 0, // see the conn's reason
+    ConnFlagsLoopback, // allowed
+    ConnFlagsBroadcast, // allowed
+    ConnFlagsFilterDisabled, // allowed
+    ConnFlagsBlockTraffic,
+    ConnFlagsBlockLan,
+    ConnFlagsLocalNet, // allowed
+    ConnFlagsBlockInet,
+};
+
 struct ConnFilterConf
 {
     const void *drvConfIo = nullptr; // required
@@ -214,8 +226,8 @@ bool proxyZonesNameSkipped(const FORT_CONF_PROXIES &proxies, quint8 proxyId, qui
 
 // The conn's input: direction, IP version, profile, loopback, protocol, addresses and ports; the
 // remote IP's Hosts Zones
-ConnFilterResult confConnFilter(
-        const ConnFilterConf &cf, PFORT_CONF_META_CONN conn, const FORT_CONF_APP_FIND_RESULT &app);
+ConnFilterResult confConnFilter(const ConnFilterConf &cf, PFORT_CONF_META_CONN conn,
+        const FORT_CONF_APP_FIND_RESULT &app, ConnFlagsReason *flagsReason = nullptr);
 
 // The App is asked as an unknown one by the "Ask to Connect" Filter Mode
 bool confAppAsked(const FORT_CONF_FLAGS &confFlags, const FORT_APP_DATA &appData);

@@ -2057,6 +2057,10 @@ pot s presledki ali simboli v narekovajih</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Storitev ne pozna gesla, npr. po njenem ponovnem zagonu, in omejuje simulacije. Poskusite znova čez nekaj sekund.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Povezave ni mogoče simulirati</translation>
     </message>
@@ -2074,6 +2078,34 @@ pot s presledki ali simboli v narekovajih</translation>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Prezrto: odločajo drugi požarni zidovi</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Povratna zanka ni filtrirana</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Oddajanje ni filtrirano</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filter je onemogočen</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Blokiraj ves promet</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blokiraj LAN promet</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Lokalno omrežje ni filtrirano</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Blokiraj internetni promet</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ pot s presledki ali simboli v narekovajih</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Datoteka se preverja: ponovite simulacijo, da dobite rezultat po njenem preverjanju.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Storitev ne preverja datoteke: ne pozna gesla, npr. po njenem ponovnem zagonu.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ Naslov in njegovo mesto sta prikazana v pojavnem oknu grafa.</translation>
     <message>
         <source>Auto-scale</source>
         <translation>Samodejno merilo</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Višina zastave:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Prikaži državo in naslov pod zastavo</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ na drugem računalniku pa je treba ključ vnesti znova.</translation>
         <translation>Filter je onemogočen</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Napaka releja proxyja: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Gostitelj proxyja &quot;%1&quot; ni razrešen</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Področje &quot;%1&quot; še ni bilo posodobljeno</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Področje &quot;%1&quot; ni bilo posodobljeno od %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Zbirka podatkov držav še ni bila prenesena</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Zbirka podatkov držav ni bila posodobljena od %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6832,6 +6892,10 @@ Izguba paketov: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 let</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Pregled prikaže preseženo kvoto samo, ko je vklopljeno &apos;Zberi statistiko prometa&apos;</translation>
     </message>
     <message>
         <source>Disabled</source>

@@ -168,7 +168,9 @@ void ProxyManager::tearDown()
 
     m_hostsLookupTimer.stop();
 
-    stopRelay();
+    // The status stays: by one without the error the clients would show the same error again after
+    // the service's restart
+    closeRelay();
 
     m_proxyStatesTimer.stop();
 }
@@ -200,10 +202,7 @@ void ProxyManager::startRelay()
 
 void ProxyManager::stopRelay()
 {
-    m_relayRestartTimer.stop();
-    m_relayRestartSecs = 0;
-
-    m_relay->stop();
+    closeRelay();
 
     // The UDP refusals are learned again by the next start
     m_relay->clearProxiesErrors();
@@ -213,18 +212,31 @@ void ProxyManager::stopRelay()
 
 void ProxyManager::setStatus(const ProxyRelayStatus &status)
 {
-    if (m_status == status)
-        return;
+    const bool isNewError = status.hasNewError(m_lastErrorMessage);
 
-    const bool isNewError = status.hasNewError(m_status);
+    // A status without an error forgets it, also the one equal to the reset status
+    m_lastErrorMessage = status.errorMessage;
 
-    m_status = status;
-
-    emit statusChanged();
+    changeStatus(status);
 
     if (isNewError) {
         emit relayErrorOccurred();
     }
+}
+
+void ProxyManager::resetStatus()
+{
+    changeStatus({});
+}
+
+void ProxyManager::changeStatus(const ProxyRelayStatus &status)
+{
+    if (m_status == status)
+        return;
+
+    m_status = status;
+
+    emit statusChanged();
 }
 
 void ProxyManager::setupRelay()
@@ -275,6 +287,14 @@ bool ProxyManager::listenRelay(bool isIPv6, bool isUdp, QString &errorMessage)
                     .arg(isIPv6 ? "IPv6" : "IPv4", isUdp ? "UDP" : "TCP", m_relay->errorString()));
 
     return false;
+}
+
+void ProxyManager::closeRelay()
+{
+    m_relayRestartTimer.stop();
+    m_relayRestartSecs = 0;
+
+    m_relay->stop();
 }
 
 void ProxyManager::onRelayFailed()
@@ -352,7 +372,7 @@ void ProxyManager::updateStatus(const QString &errorMessage)
     };
 
     // The restarts repeat the same errors
-    if (status.hasNewError(m_status)) {
+    if (status.hasNewError(m_lastErrorMessage)) {
         qCWarning(LC).noquote() << errorMessage;
     }
 

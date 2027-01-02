@@ -371,6 +371,7 @@ static PFORT_FLOW fort_flow_new(PFORT_STAT stat, UINT64 flow_id, const tommy_key
 
     flow->flow_id = flow_id;
     flow->old_speed_limits = (FORT_SPEED_LIMIT_IDS) { 0 };
+    flow->rejected_size = 0;
     flow->traf.v = 0;
 
     return flow;
@@ -947,6 +948,28 @@ FORT_API BOOL fort_flow_classify(PFORT_STAT stat, UINT64 flowContext, UINT32 dat
     KeReleaseInStackQueuedSpinLock(&lock_queue);
 
     return res;
+}
+
+FORT_API void fort_flow_size_rejected(PFORT_STAT stat, UINT64 flow_id, UINT16 data_len)
+{
+    const tommy_key_t flow_hash = fort_flow_hash(flow_id);
+
+    KLOCK_QUEUE_HANDLE lock_queue;
+    KeAcquireInStackQueuedSpinLock(&stat->lock, &lock_queue);
+    {
+        PFORT_FLOW flow = fort_flow_get(stat, flow_id, flow_hash);
+        if (flow != NULL && !fort_flow_size_is_rejected(flow, data_len)) {
+            flow->rejected_size = data_len;
+        }
+    }
+    KeReleaseInStackQueuedSpinLock(&lock_queue);
+}
+
+FORT_API BOOL fort_flow_size_is_rejected(PCFORT_FLOW flow, UINT32 data_len)
+{
+    const UINT16 rejected_size = flow->rejected_size;
+
+    return rejected_size != 0 && data_len >= rejected_size;
 }
 
 #if defined(FORT_STAT_FLOW_FIND)

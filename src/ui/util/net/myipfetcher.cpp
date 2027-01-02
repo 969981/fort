@@ -7,6 +7,7 @@
 #include <fortglobal.h>
 #include <manager/nativeeventfilter.h>
 #include <user/iniuser.h>
+#include <util/flagutil.h>
 #include <util/json/jsonutil.h>
 
 #include "countryrange.h"
@@ -58,9 +59,14 @@ MyIpInfo parseReply(const QByteArray &data)
 
 }
 
+quint16 MyIpInfo::flagCountry() const
+{
+    return (country != 0) ? country : FORT_COUNTRY_UNKNOWN;
+}
+
 QString MyIpInfo::flagIconPath() const
 {
-    return CountryRange::countryIconPath(country != 0 ? country : FORT_COUNTRY_UNKNOWN);
+    return FlagUtil::iconPath(flagCountry());
 }
 
 QString MyIpInfo::text() const

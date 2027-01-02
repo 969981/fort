@@ -5,13 +5,25 @@
 #include <util/dateutil.h>
 
 #include "taskcountrydownloader.h"
-#include "taskeditinfo.h"
 #include "taskmanager.h"
 #include "taskupdatechecker.h"
 #include "taskzonedownloader.h"
 
+namespace {
+
+inline constexpr int DEFAULT_INTERVAL_MINUTES = 24 * 60;
+inline constexpr int COUNTRIES_INTERVAL_MINUTES = 7 * 24 * 60;
+
+// The retries of a failed download
+inline constexpr int DOWNLOAD_MAX_RETRIES = 3;
+inline constexpr int DOWNLOAD_RETRY_SECONDS = 10 * 60;
+
+}
+
 TaskInfo::TaskInfo(TaskType type, TaskManager &taskManager) :
-    QObject(&taskManager), m_type(type) { }
+    QObject(&taskManager), m_type(type), m_editInfo(defaultEditInfo(type))
+{
+}
 
 TaskInfo::~TaskInfo()
 {
@@ -45,16 +57,30 @@ QString TaskInfo::title(TaskType type)
     }
 }
 
-void TaskInfo::editFromVariant(const QVariant &v)
+TaskEditInfo TaskInfo::defaultEditInfo(TaskType type)
 {
-    const TaskEditInfo task(v.toULongLong());
+    TaskEditInfo task;
+    task.setIntervalMinutes(DEFAULT_INTERVAL_MINUTES);
 
-    setEnabled(task.enabled());
-    setRunOnStartup(task.runOnStartup());
-    setDelayStartup(task.delayStartup());
-    setMaxRetries(task.maxRetries());
-    setRetrySeconds(task.retrySeconds());
-    setIntervalMinutes(task.intervalMinutes());
+    switch (type) {
+    case UpdateChecker: {
+        task.setEnabled(true);
+    } break;
+    case ZoneDownloader: {
+        task.setMaxRetries(DOWNLOAD_MAX_RETRIES);
+        task.setRetrySeconds(DOWNLOAD_RETRY_SECONDS);
+    } break;
+    case CountryDownloader: {
+        task.setEnabled(true);
+        task.setMaxRetries(DOWNLOAD_MAX_RETRIES);
+        task.setRetrySeconds(DOWNLOAD_RETRY_SECONDS);
+        task.setIntervalMinutes(COUNTRIES_INTERVAL_MINUTES);
+    } break;
+    default:
+        break;
+    }
+
+    return task;
 }
 
 qint64 TaskInfo::secondsToRun(const QDateTime &now, bool isFirstRun)
@@ -67,17 +93,15 @@ qint64 TaskInfo::secondsToRun(const QDateTime &now, bool isFirstRun)
         return 0;
     }
 
-    QDateTime plannedRun;
+    return now.secsTo(isIntervalRunNext() ? intervalRun() : m_plannedRun);
+}
 
-    if (!m_plannedRun.isNull()) {
-        plannedRun = m_plannedRun;
-    } else {
-        const qint64 delaySecs = (m_failedCount > 0) ? retrySeconds() : (intervalMinutes() * 60);
+bool TaskInfo::isIntervalRunNext() const
+{
+    if (!hasPlannedRun())
+        return true;
 
-        plannedRun = lastRun().addSecs(delaySecs);
-    }
-
-    return now.secsTo(plannedRun);
+    return hasFailedRun() && (lastRun().isNull() || intervalRun() < m_plannedRun);
 }
 
 QString TaskInfo::typeToString(TaskInfo::TaskType type)
@@ -104,6 +128,20 @@ void TaskInfo::run()
 
     setupTaskWorker();
     runTaskWorker();
+}
+
+void TaskInfo::runPlanned()
+{
+    if (hasFailedRun() && !isIntervalRunNext()) {
+        runRetry();
+        return;
+    }
+
+    // Its failure gets all the retries
+    m_failedCount = 0;
+    m_plannedRun = {};
+
+    run();
 }
 
 void TaskInfo::setupTaskWorker()
@@ -147,17 +185,25 @@ void TaskInfo::handleFinished(bool success)
 
     setLastRun(DateUtil::now());
 
-    m_plannedRun = {}; // clear planned run
-
     if (success) {
         setLastSuccess(lastRun());
-
-        m_failedCount = 0;
-    } else if (aborted() || ++m_failedCount > maxRetries()) {
-        m_failedCount = 0; // an aborted run isn't retried
     }
 
+    planRetry(success);
+
     finishRun(success);
+}
+
+void TaskInfo::planRetry(bool success)
+{
+    // An aborted run isn't retried
+    const bool isRetried = !success && !aborted();
+
+    if (!isRetried || ++m_failedCount > maxRetries()) {
+        m_failedCount = 0;
+    }
+
+    m_plannedRun = hasFailedRun() ? DateUtil::now().addSecs(retrySeconds()) : QDateTime();
 }
 
 void TaskInfo::finishRun(bool success)

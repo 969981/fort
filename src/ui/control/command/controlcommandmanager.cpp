@@ -12,21 +12,26 @@
 #include "controlcommandconf.h"
 #include "controlcommandconn.h"
 #include "controlcommanddns.h"
+#include "controlcommandexplain.h"
 #include "controlcommandfilter.h"
 #include "controlcommandfiltermode.h"
 #include "controlcommandgraph.h"
 #include "controlcommandgroup.h"
 #include "controlcommandhistory.h"
+#include "controlcommandinterface.h"
 #include "controlcommandmain.h"
 #include "controlcommandpending.h"
 #include "controlcommandperiod.h"
 #include "controlcommandprog.h"
 #include "controlcommandproxy.h"
+#include "controlcommandpublisher.h"
 #include "controlcommandreport.h"
 #include "controlcommandrpc.h"
 #include "controlcommandrule.h"
 #include "controlcommandscenario.h"
 #include "controlcommandsimulate.h"
+#include "controlcommandspeedlimit.h"
+#include "controlcommandstatus.h"
 #include "controlcommandtraffic.h"
 #include "controlcommandui.h"
 #include "controlcommandutil.h"
@@ -36,6 +41,7 @@
 namespace {
 
 inline constexpr ControlCommandMain commandMain;
+inline constexpr ControlCommandStatus commandStatus;
 inline constexpr ControlCommandGraph commandGraph;
 inline constexpr ControlCommandFilter commandFilter;
 inline constexpr ControlCommandFilterMode commandFilterMode;
@@ -49,9 +55,13 @@ inline constexpr ControlCommandRule commandRule;
 inline constexpr ControlCommandAddr commandAddr;
 inline constexpr ControlCommandDns commandDns;
 inline constexpr ControlCommandPeriod commandPeriod;
+inline constexpr ControlCommandSpeedLimit commandSpeedLimit;
 inline constexpr ControlCommandProxy commandProxy;
+inline constexpr ControlCommandInterface commandInterface;
+inline constexpr ControlCommandPublisher commandPublisher;
 inline constexpr ControlCommandScenario commandScenario;
 inline constexpr ControlCommandSimulate commandSimulate;
+inline constexpr ControlCommandExplain commandExplain;
 inline constexpr ControlCommandConn commandConn;
 inline constexpr ControlCommandTraffic commandTraffic;
 inline constexpr ControlCommandHistory commandHistory;
@@ -64,6 +74,7 @@ inline constexpr ControlCommandRpc commandRpc;
 
 inline constexpr const ControlCommandBase *commandList[] = {
     &commandMain, // Control::CommandMain,
+    &commandStatus, // Control::CommandStatus,
     &commandGraph, // Control::CommandGraph,
     &commandFilter, // Control::CommandFilter,
     &commandFilterMode, // Control::CommandFilterMode,
@@ -77,9 +88,13 @@ inline constexpr const ControlCommandBase *commandList[] = {
     &commandAddr, // Control::CommandAddr,
     &commandDns, // Control::CommandDns,
     &commandPeriod, // Control::CommandPeriod,
+    &commandSpeedLimit, // Control::CommandSpeedLimit,
     &commandProxy, // Control::CommandProxy,
+    &commandInterface, // Control::CommandInterface,
+    &commandPublisher, // Control::CommandPublisher,
     &commandScenario, // Control::CommandScenario,
     &commandSimulate, // Control::CommandSimulate,
+    &commandExplain, // Control::CommandExplain,
     &commandConn, // Control::CommandConn,
     &commandTraffic, // Control::CommandTraffic,
     &commandHistory, // Control::CommandHistory,
@@ -137,8 +152,8 @@ bool ControlCommandManager::processCommandClient(
 {
     const ControlCommandBase *controlCommand = commandByType(command);
 
-    // Each command has an action or another argument
-    if (args.isEmpty()) {
+    // Shows the usage without the running instance
+    if (args.isEmpty() && controlCommand->needsArgs()) {
         return controlCommand->setUsageResult(r);
     }
 
@@ -155,9 +170,13 @@ bool ControlCommandManager::processCommand(const ProcessCommandArgs &p, ProcessC
     const ControlCommandBase *command = commandByType(p.command);
 
     QVariantList args = p.args;
+    bool ok = true;
 
     // The RPC's arguments are its own
-    r.isJson = (command != &commandRpc) && ControlCommandUtil::takeJsonArg(args);
+    if (command != &commandRpc) {
+        r.isJson = ControlCommandUtil::takeJsonArg(args);
+        ok = ControlCommandUtil::takeListArgs(args, r);
+    }
 
     const ProcessCommandArgs commandArgs = {
         .worker = p.worker,
@@ -166,7 +185,7 @@ bool ControlCommandManager::processCommand(const ProcessCommandArgs &p, ProcessC
         .args = args,
     };
 
-    const bool ok = runCommand(command, commandArgs, r);
+    ok = ok && runCommand(command, commandArgs, r);
 
     ControlCommandUtil::checkActionResult(r, ok, "The command failed");
 

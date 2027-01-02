@@ -1755,47 +1755,6 @@ TEST_F(ConfUtilTest, ruleZones)
 
 namespace {
 
-class TestRulesWalker : public ConfRulesWalker
-{
-public:
-    explicit TestRulesWalker(const QList<Rule> &rules, quint16 maxRuleId) :
-        m_maxRuleId(maxRuleId), m_rules(rules)
-    {
-    }
-
-    void addRuleSet(quint16 ruleId, const QList<quint16> &subRuleIds)
-    {
-        const RuleSetInfo ruleSetInfo = {
-            .index = quint32(m_ruleSetIds.size()),
-            .count = quint8(subRuleIds.size()),
-        };
-
-        m_ruleSetMap.insert(ruleId, ruleSetInfo);
-        m_ruleSetIds.append(subRuleIds);
-    }
-
-    bool walkRules(WalkRulesArgs &wra, const std::function<walkRulesCallback> &func) const override
-    {
-        wra.maxRuleId = m_maxRuleId;
-        wra.ruleSetMap = m_ruleSetMap;
-        wra.ruleSetIds = m_ruleSetIds;
-
-        for (const auto &rule : m_rules) {
-            if (!func(rule))
-                return false;
-        }
-
-        return true;
-    }
-
-private:
-    quint16 m_maxRuleId = 0;
-    QList<Rule> m_rules;
-
-    ruleset_map_t m_ruleSetMap;
-    ruleid_arr_t m_ruleSetIds;
-};
-
 QByteArray writeTestRules(const TestRulesWalker &testRules, HostRefs *hostRefs = nullptr)
 {
     ConfBuffer confBuf;

@@ -86,6 +86,34 @@ bool fillZoneSource(ProcessCommandResult &r, Zone &zone, const QString &sourceCo
     return true;
 }
 
+// An inline source has no URL, so Edit Zone doesn't keep it; any other one needs its own URL or the
+// custom one: with an empty URL the Zone takes its inline text
+bool fillZoneUrl(ProcessCommandResult &r, Zone &zone, const QVariantMap &fields)
+{
+    zone.customUrl = fields["customUrl"].toBool();
+    zone.url = fields["url"].toString();
+
+    const bool hasUrl = zone.customUrl || !zone.url.isEmpty();
+    const ZoneSourceWrapper zoneSource(zoneListModel()->zoneSourceByCode(zone.sourceCode));
+    const bool isTextInline = zoneSource.isTextInline();
+
+    if (hasUrl && isTextInline) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                "The source has no URL: " + zone.sourceCode,
+                "Set the source of a file or a URL to use customUrl and url");
+    }
+
+    const QString usedUrl = zone.customUrl ? zone.url : zoneSource.url();
+
+    if (!isTextInline && usedUrl.isEmpty()) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorInvalidArgument,
+                "The source needs a custom URL: " + zone.sourceCode,
+                "Set customUrl=1 and url=<the file's path or the URL>");
+    }
+
+    return true;
+}
+
 bool fillZoneJsonFilter(ProcessCommandResult &r, Zone &zone, const QString &jsonFilter)
 {
     if (!JsonFilter().parse(jsonFilter)) {
@@ -105,12 +133,10 @@ bool fillZoneFields(ProcessCommandResult &r, Zone &zone, const QVariantList &arg
     if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r))
         return false;
 
-    if (!fillZoneSource(r, zone, fields["source"].toString()))
+    if (!fillZoneSource(r, zone, fields["source"].toString()) || !fillZoneUrl(r, zone, fields))
         return false;
 
     zone.enabled = fields["enabled"].toBool();
-    zone.customUrl = fields["customUrl"].toBool();
-    zone.url = fields["url"].toString();
     zone.formData = fields["formData"].toString();
 
     return fillZoneJsonFilter(r, zone, fields["jsonFilter"].toString());
@@ -197,10 +223,10 @@ bool getZoneText(ProcessCommandResult &r, const QVariantList &args)
     return true;
 }
 
-bool listZones(ProcessCommandResult &r)
+bool listZones(ProcessCommandResult &r, const QVariantList &args)
 {
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confZoneManager()->walkZones(func); },
+            r, args, [](const auto &func) { return confZoneManager()->walkZones(func); },
             [&](const Zone &zone) { return zoneObject(zone, r.isJson); });
 }
 
@@ -233,7 +259,7 @@ bool processCommandZoneAction(
         return getZoneText(r, args);
     }
     case ZoneActionList: {
-        return listZones(r);
+        return listZones(r, args);
     }
     default: // Del
         return deleteZone(r, args);
@@ -250,7 +276,10 @@ ControlCommandHelp ControlCommandZone::help() const
                 "zone add <zone-name> <file-path> [<key>=<value>...]", "zone del|get <zone>",
                 "zone get-text <zone> <file-path>" },
         .notes = { "<zone>: its id or unique name", "<file-path> of add: - is the standard input",
-                "<key>: source, enabled, customUrl, url, formData, jsonFilter" },
+                "<key>: source, enabled, customUrl, url, formData, jsonFilter",
+                "customUrl, url: not for the inline sources: text (the default one), host_text",
+                "customUrl=1 needs url, both are needed for the sources of a local file",
+                ControlCommandHelp::listNote },
     };
 }
 

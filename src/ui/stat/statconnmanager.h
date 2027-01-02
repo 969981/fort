@@ -11,6 +11,7 @@
 #include <util/expiringhash.h>
 #include <util/ioc/iocservice.h>
 #include <util/net/processipkey.h>
+#include <util/timebudget.h>
 #include <util/triggertimer.h>
 #include <util/worker/workermanager.h>
 
@@ -53,6 +54,12 @@ public:
     qint64 lastConnId() const;
 
     static void getConnIdRange(SqliteDb *db, qint64 &rowIdMin, qint64 &rowIdMax);
+
+    /* The Unix time of the connection with the id, else of the next one, 0 - none */
+    static qint64 getConnTimeFrom(SqliteDb *db, qint64 connId);
+
+    /* Of listing the connections without the password */
+    TimeBudget &listBudget() { return m_listBudget; }
 
 signals:
     void connChanged();
@@ -114,6 +121,8 @@ private:
 
     SqliteDbPtr m_sqliteDb;
     SqliteDbPtr m_roSqliteDb;
+
+    TimeBudget m_listBudget;
 
     // The connections logged without a name: after the id
     ExpiringHash<ProcessIpKey, qint64> m_hostWaits;

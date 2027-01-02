@@ -435,6 +435,16 @@ bool ZoneEditDialog::saveZone(Zone &zone)
     return true;
 }
 
+bool ZoneEditDialog::isCustomUrl(const ZoneSourceWrapper &zoneSource) const
+{
+    // The source without its own URL needs a custom one
+    if (zoneSource.url().isEmpty()) {
+        return !zoneSource.isTextInline();
+    }
+
+    return m_cbCustomUrl->isChecked();
+}
+
 bool ZoneEditDialog::validateFields(const ZoneSourceWrapper &zoneSource) const
 {
     // Name
@@ -444,7 +454,8 @@ bool ZoneEditDialog::validateFields(const ZoneSourceWrapper &zoneSource) const
     }
 
     // Custom URL
-    if (m_cbCustomUrl->isChecked() && m_editUrl->text().isEmpty()) {
+    if (isCustomUrl(zoneSource) && m_editUrl->text().isEmpty()) {
+        m_cbCustomUrl->setChecked(true);
         m_editUrl->setText(zoneSource.url());
         m_editUrl->selectAll();
         m_editUrl->setFocus();
@@ -467,15 +478,11 @@ bool ZoneEditDialog::validateFields(const ZoneSourceWrapper &zoneSource) const
 
 void ZoneEditDialog::fillZone(Zone &zone, const ZoneSourceWrapper &zoneSource) const
 {
-    if (zoneSource.url().isEmpty()) {
-        m_cbCustomUrl->setChecked(!zoneSource.isTextInline());
-    }
-
     zone.zoneName = m_editName->text();
     zone.sourceCode = zoneSource.code();
     zone.enabled = m_cbEnabled->isChecked();
-    zone.customUrl = m_cbCustomUrl->isChecked();
-    zone.url = m_editUrl->text();
+    zone.customUrl = isCustomUrl(zoneSource);
+    zone.url = zoneSource.isTextInline() ? QString() : m_editUrl->text();
     zone.formData = m_editFormData->text();
     zone.jsonFilter =
             zoneListModel()->isJsonSource(zoneSource.code()) ? m_editJsonFilter->text() : QString();

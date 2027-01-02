@@ -2057,6 +2057,10 @@ ein Pfad mit Leerzeichen oder Symbolen in Anführungszeichen</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Der Dienst kennt das Passwort nicht, z. B. nach seinem Neustart, und begrenzt die Simulationen. Versuchen Sie es in einigen Sekunden erneut.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Die Verbindung kann nicht simuliert werden</translation>
     </message>
@@ -2074,6 +2078,34 @@ ein Pfad mit Leerzeichen oder Symbolen in Anführungszeichen</translation>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Ignoriert: andere Firewalls entscheiden</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback wird nicht gefiltert</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast wird nicht gefiltert</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filter deaktiviert</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Gesamten Datenverkehr blockieren</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LAN-Verkehr blockieren</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Lokales Netzwerk wird nicht gefiltert</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Internetdatenverkehr blockieren</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ ein Pfad mit Leerzeichen oder Symbolen in Anführungszeichen</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Die Datei wird geprüft: Simulieren Sie erneut, um das Ergebnis nach ihrer Prüfung zu erhalten.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Der Dienst prüft die Datei nicht: Er kennt das Passwort nicht, z. B. nach seinem Neustart.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ Die Adresse und ihre Stadt werden im Popup des Diagramms angezeigt.</translation
     <message>
         <source>Auto-scale</source>
         <translation>Auto-Skalierung</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Flaggenhöhe:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Land und Adresse unter der Flagge anzeigen</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ und auf einem anderen Computer muss der Schlüssel erneut eingegeben werden.</tr
         <translation>Der Filter ist deaktiviert</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Fehler des Proxy-Relays: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Der Host des Proxys &quot;%1&quot; ist nicht aufgelöst</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Die Zone &quot;%1&quot; wurde noch nie aktualisiert</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Die Zone &quot;%1&quot; wurde seit %2 nicht aktualisiert</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Die Länderdatenbank wurde noch nie heruntergeladen</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Die Länderdatenbank wurde seit %1 nicht aktualisiert</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6834,6 +6894,10 @@ Paketverlust: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 Jahre</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Die Übersicht zeigt das überschrittene Kontingent nur, wenn &apos;Datenverkehrstatistik sammeln&apos; eingeschaltet ist</translation>
     </message>
     <message>
         <source>Disabled</source>

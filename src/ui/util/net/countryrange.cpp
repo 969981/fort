@@ -14,7 +14,6 @@
 #include <common/fortcountry.h>
 
 #include <util/conf/confdata.h>
-#include <util/fileutil.h>
 
 namespace {
 
@@ -150,16 +149,6 @@ QString CountryRange::countryName(quint16 code)
     }
 
     return countryNameByCode(code);
-}
-
-QString CountryRange::countryIconPath(quint16 code)
-{
-    if (code == 0)
-        return {};
-
-    const QString iconPath = ":/flags/" + codeText(code).toLower() + ".png";
-
-    return FileUtil::fileExists(iconPath) ? iconPath : QString();
 }
 
 TextRange::ParseError CountryRange::parseText(const QString &text)

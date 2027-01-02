@@ -54,17 +54,15 @@ TEST(ProxyRelayStatusTest, proxyState)
 
 TEST(ProxyRelayStatusTest, hasNewError)
 {
-    ProxyRelayStatus oldStatus;
     ProxyRelayStatus status;
-    ASSERT_FALSE(status.hasNewError(oldStatus));
+    ASSERT_FALSE(status.hasNewError({}));
 
     status.errorMessage = "IPv6 UDP relay error";
-    ASSERT_TRUE(status.hasNewError(oldStatus));
+    ASSERT_TRUE(status.hasNewError({}));
 
     // Repeated by a restart
-    oldStatus = status;
-    ASSERT_FALSE(status.hasNewError(oldStatus));
+    ASSERT_FALSE(status.hasNewError("IPv6 UDP relay error"));
 
     status.errorMessage = "Relay error";
-    ASSERT_TRUE(status.hasNewError(oldStatus));
+    ASSERT_TRUE(status.hasNewError("IPv6 UDP relay error"));
 }

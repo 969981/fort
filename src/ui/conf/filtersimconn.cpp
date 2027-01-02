@@ -1,15 +1,38 @@
 #include "filtersimconn.h"
 
+#include <QCoreApplication>
 #include <QUrl>
 
 #include <algorithm>
 
 #include <common/fortdef.h>
 
+#include <model/connlistmodel.h>
 #include <util/conf/conn.h>
 #include <util/fileutil.h>
 #include <util/net/netformatutil.h>
 #include <util/net/netutil.h>
+
+namespace {
+
+QString flagsReasonText(DriverCommon::ConnFlagsReason flagsReason)
+{
+    // Sync with enum DriverCommon::ConnFlagsReason
+    static const char *const texts[] = {
+        "",
+        QT_TRANSLATE_NOOP("FilterSimWindow", "Loopback isn't filtered"),
+        QT_TRANSLATE_NOOP("FilterSimWindow", "Broadcast isn't filtered"),
+        QT_TRANSLATE_NOOP("FilterSimWindow", "Filter Disabled"),
+        QT_TRANSLATE_NOOP("FilterSimWindow", "Block All Traffic"),
+        QT_TRANSLATE_NOOP("FilterSimWindow", "Block LAN Traffic"),
+        QT_TRANSLATE_NOOP("FilterSimWindow", "Local Network isn't filtered"),
+        QT_TRANSLATE_NOOP("FilterSimWindow", "Block Internet Traffic"),
+    };
+
+    return QCoreApplication::translate("FilterSimWindow", texts[flagsReason]);
+}
+
+}
 
 void FilterSimConn::setConn(const Conn &v)
 {
@@ -79,4 +102,17 @@ void FilterSimConn::setSubRuleIds(const RuleSetList &v)
 
     std::copy_n(v.constData(), count, conn.sub_rule_ids);
     conn.sub_rule_ids_count = UCHAR(count);
+}
+
+QString FilterSimConn::reasonText() const
+{
+    if (hostNameResult == HostNameBlocked) {
+        return QCoreApplication::translate("FilterSimWindow", "Block Zone of the DNS Forwarder");
+    }
+
+    if (flagsReason != DriverCommon::ConnFlagsNone) {
+        return flagsReasonText(flagsReason);
+    }
+
+    return ConnListModel::reasonText(FortConnReason(conn.reason));
 }

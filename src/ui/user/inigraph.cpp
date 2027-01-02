@@ -91,6 +91,7 @@ void IniGraph::setDefaults(const GraphDefaults &d)
     setYAxisLabels(d.yAxisLabels);
     setShowSpeed(d.showSpeed);
     setShowFlag(d.showFlag);
+    setShowFlagText(d.showFlagText);
     setAnimation(d.animation);
     setAxisTicks(d.axisTicks);
     setGridLines(d.gridLines);
@@ -111,6 +112,7 @@ void IniGraph::setDefaults(const GraphDefaults &d)
     setHoverOpacity(d.hoverOpacity);
     setBorderWidth(d.borderWidth);
     setTaskbarWidth(d.taskbarWidth);
+    setFlagHeight(d.flagHeight);
     setMaxSeconds(d.maxSeconds);
     setFixedSpeed(d.fixedSpeed);
     setTrafUnit(d.trafUnit);

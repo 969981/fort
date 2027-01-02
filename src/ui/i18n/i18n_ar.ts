@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>لا تعرف الخدمة كلمة المرور، مثلًا بعد إعادة تشغيلها، وتحدّ من عمليات المحاكاة. أعد المحاولة بعد بضع ثوانٍ.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>لا يمكن محاكاة الاتصال</translation>
     </message>
@@ -2074,6 +2078,34 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>متجاهَل: تقرر جدران حماية أخرى</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>الحلقة المرتدة لا تخضع للتصفية</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>البث لا يخضع للتصفية</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>المرشّح معطّل</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>حظر كافة حركة المرور</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>حظر حركة مرور LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>الشبكة المحلية لا تخضع للتصفية</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>حظر حركة المرور على الإنترنت</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>يجري فحص الملف: أعد المحاكاة للحصول على النتيجة وفق فحصه.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>لا تفحص الخدمة الملف: فهي لا تعرف كلمة المرور، مثلًا بعد إعادة تشغيلها.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
     <message>
         <source>Auto-scale</source>
         <translation>حجم تلقائي</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>ارتفاع العلم:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>عرض الدولة والعنوان أسفل العلم</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ and on another computer the key has to be entered again.</source>
         <translation>المرشّح معطل</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>خطأ في مُرحِّل الوكيل: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>لم يتم تحليل مضيف الوكيل &quot;%1&quot;</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>لم يتم تحديث المنطقة &quot;%1&quot; أبدًا</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>لم يتم تحديث المنطقة &quot;%1&quot; منذ %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>لم يتم تنزيل قاعدة بيانات البلدان أبدًا</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>لم يتم تحديث قاعدة بيانات البلدان منذ %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6831,6 +6891,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 سنوات</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>تعرض النظرة العامة الحصة المُتجاوَزة فقط عند تفعيل &apos;تسجيل إحصائيات حركة البيانات&apos;</translation>
     </message>
     <message>
         <source>Disabled</source>

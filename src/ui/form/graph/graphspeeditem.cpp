@@ -4,14 +4,12 @@
 #include <QPainter>
 #include <QPen>
 
-#include <util/iconcache.h>
+#include "graphflagitem.h"
 
 namespace {
 
 inline constexpr int speedBgAlpha = 130;
 inline constexpr int speedArrowSpacing = 2;
-inline constexpr int flagExtentMin = 16; // the icon's size
-inline constexpr int flagExtentMax = 32;
 inline constexpr char speedSampleText[] = "8888 MiB/s"; // the widest speed text by default
 inline constexpr double speedArrowTop = 0.18; // of the text's height
 inline constexpr double speedArrowWidth = 0.55; // of the text's height
@@ -55,11 +53,9 @@ qreal layoutSpeedItem(QGraphicsItem *item, qreal x)
     return x + item->boundingRect().right();
 }
 
-void layoutSpeedRow(QGraphicsItem *arrow, QGraphicsItem *text, const QPointF &pos, qreal width)
+void layoutSpeedRow(QGraphicsItem *arrow, QGraphicsItem *text, qreal y, qreal width)
 {
-    const qreal y = pos.y();
-
-    arrow->setPos(pos);
+    arrow->setPos(0, y);
     text->setPos(width - text->boundingRect().right(), y);
 }
 
@@ -87,35 +83,35 @@ public:
 
 GraphSpeedItem::GraphSpeedItem(QGraphicsItem *parent) :
     QGraphicsRectItem(parent),
-    m_flag(new QGraphicsPixmapItem(this)),
-    m_inArrow(new SmoothPathItem(this)),
-    m_inText(new QGraphicsSimpleTextItem(this)),
-    m_outArrow(new SmoothPathItem(this)),
-    m_outText(new QGraphicsSimpleTextItem(this))
+    m_flag(new GraphFlagItem(this)),
+    m_texts(new QGraphicsRectItem(this)),
+    m_inArrow(new SmoothPathItem(m_texts)),
+    m_inText(new QGraphicsSimpleTextItem(m_texts)),
+    m_outArrow(new SmoothPathItem(m_texts)),
+    m_outText(new QGraphicsSimpleTextItem(m_texts))
 {
     setPen(Qt::NoPen);
-
-    m_flag->setTransformationMode(Qt::SmoothTransformation);
+    m_texts->setPen(Qt::NoPen);
 }
 
 void GraphSpeedItem::setTextVisible(bool v)
 {
     m_textVisible = v;
 
-    const std::initializer_list<QGraphicsItem *> items = { m_inArrow, m_inText, m_outArrow,
-        m_outText };
-    for (auto item : items) {
-        item->setVisible(v);
-    }
+    m_texts->setVisible(v);
 
     updateVisible();
 }
 
-void GraphSpeedItem::setFlagIconPath(const QString &v)
+const GraphFlag &GraphSpeedItem::flag() const
 {
-    m_flagIconPath = v;
+    return m_flag->flag();
+}
 
-    updateFlag();
+void GraphSpeedItem::setFlag(const GraphFlag &v)
+{
+    m_flag->setFlag(v);
+
     updateVisible();
 }
 
@@ -147,6 +143,8 @@ void GraphSpeedItem::setColors(const QColor &bgColor, const QColor &inColor, con
     m_inText->setBrush(textColor);
     m_outArrow->setBrush(outColor);
     m_outText->setBrush(textColor);
+
+    m_flag->setTextColor(textColor);
 }
 
 void GraphSpeedItem::setBackgroundVisible(bool v)
@@ -163,37 +161,29 @@ void GraphSpeedItem::setTextFont(const QFont &font)
 {
     m_inText->setFont(font);
     m_outText->setFont(font);
+    m_flag->setTextFont(font);
 
     m_spacing = QFontMetricsF(font).horizontalAdvance(QLatin1String("  "));
     m_textWidth = 0;
 
     setupArrows(font);
-    updateFlag();
 }
 
 qreal GraphSpeedItem::rowsWidth() const
 {
-    if (!m_textVisible) {
-        return textLeft();
-    }
-
-    const QFontMetricsF metrics(m_inText->font());
-
-    const qreal sampleWidth = metrics.horizontalAdvance(QLatin1String(speedSampleText));
-
-    return textLeft() + m_inArrow->boundingRect().right() + speedArrowSpacing
-            + qMax(sampleWidth, m_textWidth);
+    return textLeft() + (m_textVisible ? textRowsWidth() : 0);
 }
 
-qreal GraphSpeedItem::lineHeight() const
+qreal GraphSpeedItem::boxHeight(bool rows) const
 {
-    return qMax(textHeight(), m_flag->boundingRect().height());
+    return qMax(textsHeight(rows), m_flag->boundingRect().height());
 }
 
 QSizeF GraphSpeedItem::layout(bool rows)
 {
-    const QSizeF size = layoutTexts(rows);
+    const QSizeF size(textLeft() + layoutTexts(rows), boxHeight(rows));
 
+    m_texts->setPos(textLeft(), qRound((size.height() - textsHeight(rows)) / 2));
     m_flag->setPos(0, qRound((size.height() - m_flag->boundingRect().height()) / 2));
 
     setRect(QRectF(QPointF(), size));
@@ -218,6 +208,20 @@ qreal GraphSpeedItem::textHeight() const
     return QFontMetricsF(m_inText->font()).height();
 }
 
+qreal GraphSpeedItem::textsHeight(bool rows) const
+{
+    return (rows && m_textVisible) ? textHeight() * 2 : textHeight();
+}
+
+qreal GraphSpeedItem::textRowsWidth() const
+{
+    const QFontMetricsF metrics(m_inText->font());
+
+    const qreal sampleWidth = metrics.horizontalAdvance(QLatin1String(speedSampleText));
+
+    return m_inArrow->boundingRect().right() + speedArrowSpacing + qMax(sampleWidth, m_textWidth);
+}
+
 qreal GraphSpeedItem::textLeft() const
 {
     const qreal flagWidth = m_flag->boundingRect().width();
@@ -227,14 +231,7 @@ qreal GraphSpeedItem::textLeft() const
 
 void GraphSpeedItem::updateVisible()
 {
-    setVisible(m_textVisible || !m_flagIconPath.isEmpty());
-}
-
-void GraphSpeedItem::updateFlag()
-{
-    const int extent = qBound(flagExtentMin, qRound(textHeight()), flagExtentMax);
-
-    m_flag->setPixmap(IconCache::pixmap(m_flagIconPath, extent));
+    setVisible(m_textVisible || flag().country != 0);
 }
 
 void GraphSpeedItem::updateBackground()
@@ -253,39 +250,36 @@ void GraphSpeedItem::setupArrows(const QFont &font)
     m_outArrow->setPath(arrowPath(rect, /*down=*/false));
 }
 
-QSizeF GraphSpeedItem::layoutTexts(bool rows)
+qreal GraphSpeedItem::layoutTexts(bool rows)
 {
     // The flag alone
-    if (!m_textVisible) {
-        return { textLeft(), lineHeight() };
-    }
+    if (!m_textVisible)
+        return 0;
 
     return rows ? layoutRows() : layoutLine();
 }
 
-QSizeF GraphSpeedItem::layoutLine()
+qreal GraphSpeedItem::layoutLine()
 {
     const auto [first, second] = orderedParts();
 
-    qreal width = layoutSpeedItem(first.arrow, textLeft()) + speedArrowSpacing;
+    qreal width = layoutSpeedItem(first.arrow, 0) + speedArrowSpacing;
     width = layoutSpeedItem(first.text, width) + m_spacing;
     width = layoutSpeedItem(second.arrow, width) + speedArrowSpacing;
     width = layoutSpeedItem(second.text, width);
 
-    return { width, lineHeight() };
+    return width;
 }
 
-QSizeF GraphSpeedItem::layoutRows()
+qreal GraphSpeedItem::layoutRows()
 {
     // The in and out rows: the arrows at the left, the texts at the right
     const auto [first, second] = orderedParts();
 
-    const qreal left = textLeft();
-    const qreal width = rowsWidth();
-    const qreal height = textHeight();
+    const qreal width = textRowsWidth();
 
-    layoutSpeedRow(first.arrow, first.text, { left, 0 }, width);
-    layoutSpeedRow(second.arrow, second.text, { left, height }, width);
+    layoutSpeedRow(first.arrow, first.text, 0, width);
+    layoutSpeedRow(second.arrow, second.text, textHeight(), width);
 
-    return { width, height * 2 };
+    return width;
 }

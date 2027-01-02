@@ -287,6 +287,7 @@ TEST_F(ControlCommandListTest, json)
     ASSERT_EQ(appObject["id"].toInt(), app.appId);
     ASSERT_EQ(appObject["filters"].toString(), app.filtersText);
     ASSERT_EQ(appObject["rules"].toArray(), QJsonArray { int(rule.ruleId) });
+    ASSERT_EQ(appObject["ruleNames"].toArray(), QJsonArray { rule.ruleName });
     ASSERT_TRUE(appObject["parked"].isBool());
     ASSERT_TRUE(appObject["inLimit"].isDouble());
     ASSERT_TRUE(appObject["proxy"].isDouble());
@@ -631,6 +632,56 @@ TEST_F(ControlCommandListTest, zone)
     ASSERT_FALSE(process(ControlCommandZone(), { "get" }).ok);
 }
 
+// An inline source has no URL, the others need one: their own or the custom
+TEST_F(ControlCommandListTest, zoneUrl)
+{
+    m_zoneListModel.setUp();
+
+    const auto add = [](const QVariantList &fields) {
+        return process(ControlCommandZone(), QVariantList { "add", "A", "10.0.0.1" } + fields);
+    };
+
+    const QString url = "url=http://localhost/a.txt";
+
+    const QString noUrlError = "The source has no URL: ";
+    const QString needsUrlError = "The source needs a custom URL: ";
+
+    const struct
+    {
+        QVariantList fields;
+        QString error;
+    } tests[] = {
+        { { "customUrl=1" }, noUrlError + "text" },
+        { { url }, noUrlError + "text" },
+        { { "source=text", "customUrl=1", url }, noUrlError + "text" },
+        { { url, "customUrl=1", "source=host_text" }, noUrlError + "host_text" },
+        { { "source=file" }, needsUrlError + "file" },
+        { { "source=file", "customUrl=1" }, needsUrlError + "file" },
+        { { "source=host_file", "customUrl=0", url }, needsUrlError + "host_file" },
+        { { "source=winspyblock", "customUrl=1" }, needsUrlError + "winspyblock" },
+    };
+    for (const auto &test : tests) {
+        const ProcessCommandResult r = add(test.fields);
+        const auto text = QVariant(test.fields).toStringList().join(' ').toStdString();
+
+        ASSERT_FALSE(r.ok) << text;
+        ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument) << text;
+        ASSERT_EQ(r.errorMessage, test.error) << text;
+        ASSERT_FALSE(r.hint.isEmpty()) << text;
+    }
+    ASSERT_TRUE(list(ControlCommandZone()).isEmpty());
+
+    // The fields as printed by "zone get"
+    ASSERT_TRUE(add({ "source=text", "customUrl=0", "url=" }).ok);
+
+    for (const char *source : { "source=file", "source=winspyblock" }) {
+        ASSERT_TRUE(add({ source, "customUrl=1", url }).ok) << source;
+    }
+
+    // The source's own URL
+    ASSERT_TRUE(add({ "source=winspyblock" }).ok);
+}
+
 TEST_F(ControlCommandListTest, zoneText)
 {
     // The cache's folder is relative to the current one
@@ -872,9 +923,9 @@ TEST_F(ControlCommandListTest, clientFileNotFound)
     const QString filePath = QDir(m_dir.path()).absoluteFilePath("missing.txt");
 
     ProcessCommandResult r;
-    QVariantList args = { "set-filters", "C:\\a.exe", filePath };
+    QVariant fileArg = filePath;
 
-    ASSERT_FALSE(ControlCommandUtil::readClientFileArg(args, r));
+    ASSERT_FALSE(ControlCommandUtil::readClientFileArg(fileArg, r));
     ASSERT_EQ(r.errorCode, Control::ErrorNotFound);
     ASSERT_EQ(r.errorMessage, "File not found: " + filePath);
 }

@@ -140,6 +140,10 @@ void RpcManager::setupClient()
 
     DnsManagerRpc::setupClientSignals(this);
 
+    ProxyManagerRpc::setupClientSignals(this);
+
+    TaskManagerRpc::setupClientSignals(this);
+
     client()->setIsTryReconnect(true);
     client()->reconnectToServer();
 }
@@ -260,6 +264,7 @@ void RpcManager::initClientOnServer(ControlWorker *w) const
     DriverManagerRpc::processInitClient(w);
     PendingConnManagerRpc::processInitClient(w);
     ProxyManagerRpc::processInitClient(w);
+    TaskManagerRpc::processInitClient(w);
 }
 
 bool RpcManager::processCommandRpc(const ProcessCommandArgs &p, ProcessCommandResult &r)

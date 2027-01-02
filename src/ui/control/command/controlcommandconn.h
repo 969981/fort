@@ -3,19 +3,18 @@
 
 #include <memory>
 
-#include "controlcommandbase.h"
+#include "controlcommandlist.h"
 
 class AppConnSearchModel;
 class ConnSearchModel;
 struct ConnRow;
 
-class ControlCommandConn : public ControlCommandBase
+class ControlCommandConn : public ControlCommandList
 {
 public:
     ControlCommandHelp help() const override;
-    bool checkArgs(const QVariantList &args, ProcessCommandResult &r) const override;
     bool processCommand(const ProcessCommandArgs &p, ProcessCommandResult &r) const override;
-    bool isReadOnly(const QVariantList &args) const override;
+    int resultWaitMsecs(const QVariantList &args) const override;
 
     // The program's connections' model, of all programs for the empty path
     template<class Model, class AppModel>
@@ -30,8 +29,13 @@ public:
         return model;
     }
 
-    // The result of the connections' list
-    static bool setConnsResult(ProcessCommandResult &r, const QVector<ConnRow> &connRows);
+    // The list's optional <app-path>, empty for all programs, and the index of the keys after it
+    static QString listAppPath(const QVariantList &args, int &keysIndex);
+
+    // The model's connection, its id is 0 when not found
+    static ConnRow connRowById(ConnSearchModel &model, qint64 connId);
+
+    static QVariantMap connFields(const ConnRow &connRow);
 
 private:
     static void setModelApp(AppConnSearchModel &model, const QString &appPath);

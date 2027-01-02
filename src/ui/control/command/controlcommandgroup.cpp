@@ -127,10 +127,11 @@ QVariantMap groupObject(const Group &group)
     return fields;
 }
 
-bool listGroups(ProcessCommandResult &r)
+bool listGroups(ProcessCommandResult &r, const QVariantList &args)
 {
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confGroupManager()->walkGroups(func); }, groupObject);
+            r, args, [](const auto &func) { return confGroupManager()->walkGroups(func); },
+            groupObject);
 }
 
 bool loadGroupByArg(ProcessCommandResult &r, Group &group, const QVariantList &args)
@@ -144,7 +145,7 @@ bool processCommandGroupAction(
         ProcessCommandResult &r, const QVariantList &args, GroupAction groupAction, bool report)
 {
     if (groupAction == GroupActionList) {
-        return listGroups(r);
+        return listGroups(r, args);
     }
 
     if (groupAction == GroupActionAdd) {
@@ -186,7 +187,8 @@ ControlCommandHelp ControlCommandGroup::help() const
         .usages = { "group list", "group on|off|report|del <group>",
                 "group add <group-name> [<key>=<value>...]", "group set <group> <key>=<value>..." },
         .notes = { "<group>: its id or unique name",
-                "<key>: as printed by group list, except id; the period by its id or unique name" },
+                "<key>: as printed by group list, except id; the period by its id or unique name",
+                ControlCommandHelp::listNote },
     };
 }
 

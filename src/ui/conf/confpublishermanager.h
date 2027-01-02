@@ -5,6 +5,8 @@
 #include <QObject>
 #include <QVector>
 
+#include <functional>
+
 #include <util/classhelpers.h>
 #include <util/conf/confappswalker.h>
 #include <util/ioc/iocservice.h>
@@ -13,6 +15,8 @@
 #include "publisher.h"
 
 struct AppFileSnapshot;
+
+using walkTrustedPublisherRowsCallback = bool(const Publisher &publisher, bool enabled);
 
 class ConfPublisherManager : public ConfManagerBase, public IocService
 {
@@ -69,7 +73,11 @@ public:
     // The Programs with a publisher, whose masks list the path
     QVector<qint64> publisherMaskAppIds(const QString &path) const;
 
+    // The enabled ones only, for the driver
     bool walkTrustedPublishers(const std::function<walkTrustedPublishersCallback> &func) const;
+    // The disabled ones too
+    bool walkTrustedPublisherRows(
+            const std::function<walkTrustedPublisherRowsCallback> &func) const;
 
     // Deletes the publishers, to which no Program or trust refers
     void deleteUnusedPublishers();

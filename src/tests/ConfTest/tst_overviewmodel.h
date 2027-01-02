@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDataStream>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
@@ -13,14 +14,24 @@
 #include <conf/confpublishermanager.h>
 #include <conf/confzonemanager.h>
 #include <conf/firewallconf.h>
+#include <conf/inioptions.h>
+#include <conf/proxy.h>
 #include <conf/publisher.h>
 #include <conf/zone.h>
 #include <driver/drivercommon.h>
 #include <form/overview/overviewmodel.h>
+#include <fortglobal.h>
 #include <rpc/dnsmanagerrpc.h>
 #include <rpc/drivermanagerrpc.h>
+#include <rpc/proxymanagerrpc.h>
+#include <rpc/quotamanagerrpc.h>
+#include <rpc/taskmanagerrpc.h>
+#include <sqlite/dbquery.h>
+#include <stat/statmanager.h>
+#include <task/taskinfocountrydownloader.h>
 #include <util/dateutil.h>
 #include <util/ioc/ioccontainer.h>
+#include <util/triggertimer.h>
 
 class OverviewDriverManager : public DriverManagerRpc
 {
@@ -51,6 +62,14 @@ protected:
     int addZone(const QString &name, bool enabled = true);
     void setZoneRun(int zoneId, const QDateTime &lastRun, const QDateTime &lastSuccess);
 
+    // As saved by the service
+    void setCountriesRun(CountryDbError::ErrorCode errorCode, const QDateTime &lastSuccess);
+
+    // As written to the DB by the service
+    void setTraffic(const char *table, qint32 trafTime, qint64 inBytes);
+    void setTrafficDay(qint64 inBytes);
+    void setTrafficMonth(qint64 inBytes);
+
 protected:
     QTemporaryDir m_tempDir;
     IniFileSettings m_settings { m_tempDir.filePath("test.ini") };
@@ -64,6 +83,10 @@ protected:
     ConfZoneManager m_confZoneManager;
     DnsManagerRpc m_dnsManager;
     OverviewDriverManager m_driverManager;
+    ProxyManagerRpc m_proxyManager;
+    QuotaManagerRpc m_quotaManager;
+    StatManager m_statManager { ":memory:" };
+    TaskManagerRpc m_taskManager;
 
     OverviewModel m_model;
     QSignalSpy m_resetSpy { &m_model, &OverviewModel::modelReset };
@@ -81,9 +104,15 @@ void OverviewModelTest::SetUp()
     m_ioc.set<ConfZoneManager>(m_confZoneManager);
     m_ioc.set<DnsManager>(m_dnsManager);
     m_ioc.set<DriverManager>(m_driverManager);
+    m_ioc.set<ProxyManager>(m_proxyManager);
+    m_ioc.set<QuotaManager>(m_quotaManager);
+    m_ioc.set<StatManager>(m_statManager);
+    m_ioc.set<TaskManager>(m_taskManager);
 
     m_confManager.setUp();
     m_confManager.conf().setFilterEnabled(true);
+
+    m_statManager.setUp();
 
     setDriverOpened();
 
@@ -143,6 +172,46 @@ void OverviewModelTest::setZoneRun(
     ASSERT_TRUE(m_confZoneManager.updateZoneResult(zone));
 }
 
+void OverviewModelTest::setCountriesRun(
+        CountryDbError::ErrorCode errorCode, const QDateTime &lastSuccess)
+{
+    QByteArray data;
+    QDataStream stream(&data, QDataStream::WriteOnly);
+    stream << quint16(1) << qint8(errorCode) << qint8(0) << int(0) << int(0);
+
+    TaskInfo *taskInfo = m_taskManager.taskInfoCountryDownloader();
+    taskInfo->setData(data);
+    taskInfo->setLastSuccess(lastSuccess);
+
+    ASSERT_TRUE(m_taskManager.saveSettings());
+
+    m_taskManager.updateState(/*runningMask=*/1u << TaskInfo::CountryDownloader);
+    m_taskManager.updateState(/*runningMask=*/0);
+}
+
+void OverviewModelTest::setTraffic(const char *table, qint32 trafTime, qint64 inBytes)
+{
+    const QString sql = QString("INSERT OR REPLACE INTO %1(traf_time, in_bytes, out_bytes)"
+                                "  VALUES(?1, ?2, 0);")
+                                .arg(table);
+
+    ASSERT_TRUE(DbQuery(m_statManager.sqliteDb())
+                    .sql(sql.toLatin1().constData())
+                    .vars({ trafTime, inBytes })
+                    .executeOk());
+}
+
+void OverviewModelTest::setTrafficDay(qint64 inBytes)
+{
+    setTraffic("traffic_day", DateUtil::getUnixDay(DateUtil::getUnixTime()), inBytes);
+}
+
+void OverviewModelTest::setTrafficMonth(qint64 inBytes)
+{
+    setTraffic("traffic_month",
+            DateUtil::getUnixMonth(DateUtil::getUnixTime(), Fort::ini().monthStart()), inBytes);
+}
+
 TEST_F(OverviewModelTest, driver)
 {
     m_driverManager.updateState(/*errorCode=*/0, /*isDeviceOpened=*/false);
@@ -200,6 +269,58 @@ TEST_F(OverviewModelTest, dns)
     ASSERT_EQ(m_model.rowCount(), 0);
 }
 
+TEST_F(OverviewModelTest, proxy)
+{
+    m_proxyManager.updateState({ .errorMessage = "Error 1\nError 2" });
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeProxy });
+    ASSERT_TRUE(m_model.itemAt(0).text.contains("Error 1; Error 2"));
+
+    m_proxyManager.updateState({});
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
+TEST_F(OverviewModelTest, unresolvedProxies)
+{
+    const auto addProxy = [&](const QString &name) {
+        Proxy proxy;
+        proxy.name = name;
+        proxy.host = "proxy.invalid";
+        proxy.port = 1080;
+
+        return m_confProxyManager.addOrUpdateProxy(proxy) ? proxy.proxyId : quint8(0);
+    };
+
+    const quint8 resolvedId = addProxy("Resolved");
+    const quint8 unresolvedId = addProxy("Unresolved");
+    ASSERT_NE(resolvedId, 0);
+    ASSERT_NE(unresolvedId, 0);
+
+    // The hosts are looked up while the Proxies are disabled too
+    m_proxyManager.updateState({ .unresolvedMask = ProxyServer::idBit(unresolvedId) });
+    m_model.reset();
+    ASSERT_EQ(m_model.rowCount(), 0);
+
+    for (const bool enabled : { true, false, true }) {
+        m_confManager.conf().setProxyEnabled(enabled);
+        emit m_confManager.confChanged(/*onlyFlags=*/true, FirewallConf::OptEdited);
+        ASSERT_TRUE(waitReset());
+        ASSERT_EQ(m_model.rowCount(), enabled ? 1 : 0);
+    }
+
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeProxy });
+    ASSERT_TRUE(m_model.itemAt(0).text.contains("\"Unresolved\""));
+
+    ASSERT_TRUE(m_confProxyManager.updateProxyName(unresolvedId, "Renamed"));
+    ASSERT_TRUE(waitReset());
+    ASSERT_TRUE(m_model.itemAt(0).text.contains("\"Renamed\""));
+
+    m_proxyManager.updateState({});
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
 TEST_F(OverviewModelTest, zones)
 {
     const QDateTime now = DateUtil::now();
@@ -229,6 +350,100 @@ TEST_F(OverviewModelTest, zones)
     ASSERT_EQ(types(), QVector { ProblemItem::TypeZone });
 
     ASSERT_TRUE(m_confZoneManager.updateZoneEnabled(neverId, false));
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
+TEST_F(OverviewModelTest, countries)
+{
+    const QDateTime old = DateUtil::now().addDays(-1);
+
+    setCountriesRun(CountryDbError::ErrorDownload, /*lastSuccess=*/ {});
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeCountries });
+
+    const QString neverText = m_model.itemAt(0).text;
+
+    setCountriesRun(CountryDbError::ErrorDownload, old);
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeCountries });
+    ASSERT_NE(m_model.itemAt(0).text, neverText);
+    ASSERT_TRUE(m_model.itemAt(0).text.contains(DateUtil::localeDateTime(old)));
+
+    TaskInfo *taskInfo = m_taskManager.taskInfoCountryDownloader();
+
+    for (const bool enabled : { false, true }) {
+        taskInfo->setEnabled(enabled);
+        emit m_confManager.confChanged(/*onlyFlags=*/true, FirewallConf::TaskEdited);
+        ASSERT_TRUE(waitReset());
+        ASSERT_EQ(m_model.rowCount(), enabled ? 1 : 0);
+    }
+
+    setCountriesRun(CountryDbError::ErrorOk, DateUtil::now());
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
+TEST_F(OverviewModelTest, quotas)
+{
+    constexpr qint64 mb = 1024 * 1024;
+
+    const auto setQuotas = [&](int dayMb, int monthMb) {
+        Fort::ini().setQuotaDayMb(dayMb);
+        Fort::ini().setQuotaMonthMb(monthMb);
+        emit m_confManager.confChanged(/*onlyFlags=*/true, FirewallConf::IniEdited);
+    };
+
+    // Without the quotas
+    setTrafficDay(5 * mb);
+    setTrafficMonth(5 * mb);
+    m_model.reset();
+    ASSERT_EQ(m_model.rowCount(), 0);
+
+    setQuotas(/*dayMb=*/5, /*monthMb=*/4);
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeQuota });
+    ASSERT_EQ(m_model.itemAt(0).text, QuotaManager::alertTypeText(QuotaManager::AlertMonth));
+
+    setTrafficDay(5 * mb + 1);
+    emit m_quotaManager.alert(QuotaManager::AlertDay);
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector({ ProblemItem::TypeQuota, ProblemItem::TypeQuota }));
+    ASSERT_EQ(m_model.itemAt(0).text, QuotaManager::alertTypeText(QuotaManager::AlertDay));
+
+    setQuotas(/*dayMb=*/0, /*monthMb=*/0);
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+
+    setQuotas(/*dayMb=*/1, /*monthMb=*/0);
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 1);
+
+    setTrafficDay(0);
+    emit m_statManager.trafficCleared();
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(m_model.rowCount(), 0);
+}
+
+// The service writes the traffic to the DB after its signals
+TEST_F(OverviewModelTest, quotaByLaterWrittenTraffic)
+{
+    for (TriggerTimer *timer : m_model.findChildren<TriggerTimer *>()) {
+        timer->setInterval(300);
+    }
+
+    Fort::ini().setQuotaDayMb(1);
+
+    emit m_quotaManager.alert(QuotaManager::AlertDay);
+    ASSERT_FALSE(m_resetSpy.wait(200));
+
+    setTrafficDay(2 * 1024 * 1024);
+    ASSERT_TRUE(waitReset());
+    ASSERT_EQ(types(), QVector { ProblemItem::TypeQuota });
+
+    // A new day's traffic
+    setTrafficDay(0);
+    emit m_statManager.trafficAdded(/*unixTime=*/0, /*inBytes=*/1, /*outBytes=*/1);
     ASSERT_TRUE(waitReset());
     ASSERT_EQ(m_model.rowCount(), 0);
 }

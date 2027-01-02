@@ -45,6 +45,13 @@ QString weekDaysRangeText(const QLocale &locale, int firstDay, int lastDay)
     return firstDayName + sep + lastDayName;
 }
 
+QString weekDaysRangeCode(int firstDay, int lastDay)
+{
+    const QString firstDayCode = QString::number(firstDay);
+
+    return (firstDay == lastDay) ? firstDayCode : (firstDayCode + '-' + QString::number(lastDay));
+}
+
 }
 
 bool TimePeriodInterval::hasWeekDay(int dayOfWeek) const
@@ -79,6 +86,24 @@ QString TimePeriodInterval::weekDaysText() const
 {
     const QLocale locale;
 
+    return weekDaysRanges([&](int firstDay, int lastDay) {
+        return weekDaysRangeText(locale, firstDay, lastDay);
+    }).join(", ");
+}
+
+QString TimePeriodInterval::label() const
+{
+    return weekDaysText() + QLatin1Char(' ') + DateUtil::formatPeriod(timeFrom, timeTo);
+}
+
+QString TimePeriodInterval::code() const
+{
+    return weekDaysRanges(weekDaysRangeCode).join(',') + '/' + timeFrom + '-' + timeTo;
+}
+
+QStringList TimePeriodInterval::weekDaysRanges(
+        const std::function<QString(int firstDay, int lastDay)> &rangeText) const
+{
     QStringList list;
 
     for (int day = Qt::Monday; day <= Qt::Sunday; ++day) {
@@ -88,15 +113,10 @@ QString TimePeriodInterval::weekDaysText() const
         const int firstDay = day;
         day = lastWeekDayOfRange(firstDay);
 
-        list << weekDaysRangeText(locale, firstDay, day);
+        list << rangeText(firstDay, day);
     }
 
-    return list.join(", ");
-}
-
-QString TimePeriodInterval::label() const
-{
-    return weekDaysText() + QLatin1Char(' ') + DateUtil::formatPeriod(timeFrom, timeTo);
+    return list;
 }
 
 int TimePeriodInterval::lastWeekDayOfRange(int day) const
@@ -126,6 +146,11 @@ bool TimePeriod::isActive(const QDateTime &dateTime) const
 QString TimePeriod::intervalsText() const
 {
     return intervalsText(intervals);
+}
+
+QString TimePeriod::intervalsCode() const
+{
+    return intervalsCode(intervals);
 }
 
 bool TimePeriod::isActive(const TimePeriodIntervals &intervals, const QDateTime &dateTime)
@@ -180,4 +205,17 @@ bool TimePeriod::parseIntervals(const QString &text, TimePeriodIntervals &interv
     }
 
     return !intervals.isEmpty();
+}
+
+QString TimePeriod::intervalsCode(const TimePeriodIntervals &intervals)
+{
+    QStringList list;
+
+    for (const TimePeriodInterval &interval : intervals) {
+        if (interval.weekDays != 0) {
+            list << interval.code();
+        }
+    }
+
+    return list.join(',');
 }

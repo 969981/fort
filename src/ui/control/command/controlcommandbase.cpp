@@ -38,7 +38,7 @@ bool ControlCommandBase::prepareClientArgs(QVariantList &args, ProcessCommandRes
     if (clientFileArg(args) != ClientFileRead)
         return true;
 
-    return ControlCommandUtil::readClientFileArg(args, r);
+    return ControlCommandUtil::readClientFileArg(args[clientFileArgIndex(args)], r);
 }
 
 bool ControlCommandBase::processClientResult(
@@ -49,7 +49,7 @@ bool ControlCommandBase::processClientResult(
         return true;
 
     return ControlCommandUtil::writeClientFileArg(
-            args, r, /*isBase64Data=*/(fileArg == ClientFileWriteData));
+            args[clientFileArgIndex(args)], r, /*isBase64Data=*/(fileArg == ClientFileWriteData));
 }
 
 int ControlCommandBase::resultWaitMsecs(const QVariantList & /*args*/) const

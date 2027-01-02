@@ -46,31 +46,34 @@ QStringList decisionNames()
 
 bool listPendingConns(ProcessCommandResult &r, const QVariantList &args)
 {
+    int keysIndex;
+    const QString appPath = ControlCommandConn::listAppPath(args, keysIndex);
+
+    if (!ControlCommandUtil::checkNoListArgs(args, keysIndex, r))
+        return false;
+
     const auto model =
             ControlCommandConn::createConnModel<PendingConnSearchModel, AppPendingConnSearchModel>(
-                    args.value(1).toString().trimmed());
+                    appPath);
 
     QVector<ConnRow> connRows;
     model->loadConnRows(/*connIdFrom=*/0, connRows);
 
-    return ControlCommandConn::setConnsResult(r, connRows);
+    QVariantList objects;
+
+    for (const ConnRow &connRow : std::as_const(connRows)) {
+        objects.append(ControlCommandConn::connFields(connRow));
+    }
+
+    return ControlCommandUtil::setListResult(r, /*ok=*/true, objects);
 }
 
 // The pending connection of the <conn-id> argument, its id is 0 when not found
 ConnRow pendingConnRow(const QVariantList &args)
 {
-    const qint64 connId = args.value(1).toLongLong();
-    if (connId <= 0)
-        return {};
-
     PendingConnSearchModel model;
 
-    QVector<ConnRow> connRows;
-    model.loadConnRows(connId - 1, connRows, /*count=*/1);
-
-    const ConnRow connRow = connRows.value(0);
-
-    return (connRow.connId == connId) ? connRow : ConnRow();
+    return ControlCommandConn::connRowById(model, args.value(1).toLongLong());
 }
 
 bool checkPendingConnFound(ProcessCommandResult &r, const ConnRow &connRow)
@@ -142,7 +145,7 @@ ControlCommandHelp ControlCommandPending::help() const
         .summary = "List and decide the paused connections of Ask to Connect",
         .usages = { "pending list [<app-path>]", "pending allow|block|continue <conn-id>",
                 "pending allow-proc <conn-id> [<seconds>]" },
-        .notes = { "<seconds>: 0 is till the process's exit" },
+        .notes = { "<seconds>: 0 is till the process's exit", ControlCommandHelp::listNote },
     };
 }
 

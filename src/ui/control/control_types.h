@@ -12,6 +12,7 @@ enum Command : quint8 {
     CommandNone = 0,
 
     CommandMain,
+    CommandStatus,
     CommandGraph,
     CommandFilter,
     CommandFilterMode,
@@ -25,9 +26,13 @@ enum Command : quint8 {
     CommandAddr,
     CommandDns,
     CommandPeriod,
+    CommandSpeedLimit,
     CommandProxy,
+    CommandInterface,
+    CommandPublisher,
     CommandScenario,
     CommandSimulate,
+    CommandExplain,
     CommandConn,
     CommandTraffic,
     CommandHistory,
@@ -205,8 +210,7 @@ enum Command : quint8 {
     Rpc_TaskManager_runTask,
     Rpc_TaskManager_abortTask,
     Rpc_TaskManager_runZonesTask,
-    Rpc_TaskManager_taskStarted,
-    Rpc_TaskManager_taskFinished,
+    Rpc_TaskManager_updateState,
     Rpc_TaskManager_appVersionUpdated,
     Rpc_TaskManager_appVersionDownloaded,
     Rpc_TaskManager_zonesDownloaded,
@@ -251,6 +255,7 @@ enum ErrorCode : qint8 {
     ErrorNotRunning,
     ErrorTimeout,
     ErrorTooLarge,
+    ErrorBusy,
     ErrorCodeCount
 };
 
@@ -301,6 +306,7 @@ struct ProcessCommandResult
     bool isResultDeferred : 1 = false; // the command sends its result later itself
     bool isReadOnly : 1 = false; // the command only reads
     bool isJson : 1 = false;
+    bool isBrief : 1 = false; // the list's objects are without the zero and empty fields
 
     Control::CmdLineMode cmdLineMode = Control::CmdLineFull;
     Control::CommandResult commandResult = Control::CommandResultNone;
@@ -309,6 +315,7 @@ struct ProcessCommandResult
     QString errorMessage;
     QString hint; // what to do about the error
     QStringList warnings; // of the successful command without an output
+    QStringList listFields; // the list's objects are of these fields only, else of all ones
 };
 
 using processCommand_func = bool (*)(const ProcessCommandArgs &p, ProcessCommandResult &r);

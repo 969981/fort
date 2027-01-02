@@ -2057,6 +2057,10 @@ um caminho com espaços ou símbolos entre aspas</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>O Serviço não conhece a senha, ex.: após ser reiniciado, e limita as simulações. Tente novamente em alguns segundos.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Não é possível simular a conexão</translation>
     </message>
@@ -2074,6 +2078,34 @@ um caminho com espaços ou símbolos entre aspas</translation>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Ignorada: outros firewalls decidem</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>O loopback não é filtrado</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>A transmissão não é filtrada</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtro Desativado</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Bloquear todo o tráfego</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Bloquear tráfego da rede local (LAN)</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>A rede local não é filtrada</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Bloquear Tráfego de Internet</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ um caminho com espaços ou símbolos entre aspas</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>O arquivo está sendo verificado: simule novamente para obter o resultado conforme a verificação.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>O Serviço não verifica o arquivo: ele não conhece a senha, ex.: após ser reiniciado.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ O endereço e sua cidade são mostrados no pop-up do gráfico.</translation>
     <message>
         <source>Auto-scale</source>
         <translation>Ajuste automático</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Altura da bandeira:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Mostrar o país e o endereço sob a bandeira</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ e em outro computador a chave precisa ser inserida novamente.</translation>
         <translation>O filtro está desativado</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Erro do retransmissor de proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>O host do Proxy &quot;%1&quot; não foi resolvido</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>A Zona &quot;%1&quot; nunca foi atualizada</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>A Zona &quot;%1&quot; não é atualizada desde %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>O banco de dados de países nunca foi baixado</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>O banco de dados de países não é atualizado desde %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6832,6 +6892,10 @@ Perda de pacotes: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 anos</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>A Visão Geral mostra a cota excedida somente quando &apos;Coletar Estatísticas de Tráfego&apos; está ativado</translation>
     </message>
     <message>
         <source>Disabled</source>

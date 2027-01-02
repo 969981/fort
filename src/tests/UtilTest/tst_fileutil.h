@@ -90,6 +90,65 @@ TEST_F(FileUtilTest, systemPath)
     ASSERT_EQ(FileUtil::pathToKernelPath("System", /*lower=*/true), FileUtil::systemApp());
 }
 
+TEST_F(FileUtilTest, pathToLower)
+{
+    ASSERT_EQ(FileUtil::pathToLower({}), QString());
+    ASSERT_EQ(FileUtil::pathToLower(R"(C:\Dir\A.EXE)"), R"(c:\dir\a.exe)");
+    ASSERT_EQ(FileUtil::pathToLower(QString::fromUtf16(u"\u0416\u00C4.EXE")),
+            QString::fromUtf16(u"\u0436\u00E4.exe"));
+
+    // The letters kept by Windows, but lowered by Qt: dotted I, Georgian, Cherokee, sharp S, Kelvin
+    const QString keptLetters = QString::fromUtf16(u"\u0130\u1C90\u13A0\u1E9E\u212A\U00010400");
+    ASSERT_NE(keptLetters.toLower(), keptLetters);
+    ASSERT_EQ(FileUtil::pathToLower(keptLetters), keptLetters);
+
+    // The source isn't changed
+    const QString path("A.EXE");
+    ASSERT_EQ(FileUtil::pathToLower(path), "a.exe");
+    ASSERT_EQ(path, "A.EXE");
+
+    // Longer than a UNICODE_STRING
+    const QString longPath(70000, 'A');
+    ASSERT_EQ(FileUtil::pathToLower(longPath), QString(70000, 'a'));
+}
+
+TEST_F(FileUtilTest, normalizePath)
+{
+    ASSERT_EQ(FileUtil::normalizePath(" \t"), QString());
+    ASSERT_EQ(FileUtil::normalizePath("SYSTEM"), FileUtil::systemApp());
+    ASSERT_EQ(FileUtil::normalizePath(" c:/Dir/A.EXE "), R"(C:\dir\a.exe)");
+    ASSERT_EQ(FileUtil::normalizePath("[c-d]:/Dir/*.EXE"), R"([C-D]:\dir\*.exe)");
+
+    ASSERT_EQ(FileUtil::normalizePath(QString::fromUtf16(u"c:/\u0130ndir/A.EXE")),
+            QString::fromUtf16(u"C:\\\u0130ndir\\a.exe"));
+}
+
+TEST_F(FileUtilTest, normalizeServicePath)
+{
+    ASSERT_EQ(FileUtil::normalizePath(R"(\SvcHost\DnsCache)"), R"(\svchost\dnscache)");
+
+    // Only the ASCII letters of a service's name are lowered
+    const QString serviceName = QString::fromUtf16(u"\u0416\u00C4\u0130-");
+    ASSERT_EQ(FileUtil::normalizePath(FileUtil::svcHostServicePath(serviceName + "A")),
+            FileUtil::svcHostServicePath(serviceName + "a"));
+}
+
+// The normalized path still finds the file
+TEST_F(FileUtilTest, normalizePathFile)
+{
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+
+    for (const QString &name : { QString::fromUtf16(u"\u0130ndir.EXE"),
+                 QString::fromUtf16(u"\u0416.EXE"), QString::fromUtf16(u"\u1E9E.EXE") }) {
+        const QString filePath = tempDir.filePath(name);
+        ASSERT_TRUE(FileUtil::writeFile(filePath, "A"));
+
+        ASSERT_TRUE(FileUtil::fileExists(FileUtil::normalizePath(filePath)))
+                << qUtf8Printable(name);
+    }
+}
+
 TEST_F(FileUtilTest, svcHostExe)
 {
     const QString systemRoot = qEnvironmentVariable("SystemRoot");

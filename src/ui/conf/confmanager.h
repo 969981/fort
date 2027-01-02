@@ -13,6 +13,7 @@
 #include <util/conf/hostrefs.h>
 #include <util/ioc/iocservice.h>
 #include <util/service/serviceinfo.h>
+#include <util/timebudget.h>
 
 class ConfBuffer;
 class IniUser;
@@ -85,6 +86,7 @@ public:
 
     virtual bool checkPassword(const QString &password);
 
+    // Returns false for the busy one too
     virtual bool simulateConn(FilterSimConn &simConn);
 
     ConfDriverState driverConfState() const;
@@ -133,6 +135,8 @@ private:
 
     void updateOwnProcessServices(ServiceInfoManager *serviceInfoManager);
 
+    bool simulateConnNow(FilterSimConn &simConn);
+
     bool loadFromDb(FirewallConf &conf, bool &isNew);
     bool saveToDb(const FirewallConf &conf);
 
@@ -154,6 +158,8 @@ private:
     FirewallConf m_conf;
 
     HostRefs m_hostRefs;
+
+    TimeBudget m_simulateBudget; // of the limited ones
 
     QTimer m_filterOffTimer;
     QTimer m_autoLearnTimer;

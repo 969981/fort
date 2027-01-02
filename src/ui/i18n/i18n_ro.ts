@@ -2057,6 +2057,10 @@ o cale cu spații sau simboluri între ghilimele</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Serviciul nu cunoaște parola, de ex. după repornirea lui, și limitează simulările. Încercați din nou peste câteva secunde.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Conexiunea nu poate fi simulată</translation>
     </message>
@@ -2074,6 +2078,34 @@ o cale cu spații sau simboluri între ghilimele</translation>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Ignorată: decid alte firewall-uri</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback nu este filtrat</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Difuzarea nu este filtrată</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtru dezactivat</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Blochează tot traficul</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blochează traficul LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Rețeaua locală nu este filtrată</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Blochează traficul de internet</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ o cale cu spații sau simboluri între ghilimele</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Fișierul este în curs de verificare: simulați din nou pentru a obține rezultatul după verificarea lui.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Serviciul nu verifică fișierul: nu cunoaște parola, de ex. după repornirea lui.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ Adresa și orașul ei sunt afișate în fereastra pop-up a graficului.</translat
     <message>
         <source>Auto-scale</source>
         <translation>Scalare automată</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Înălțimea steagului:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Afișează țara și adresa sub steag</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ iar pe alt computer cheia trebuie introdusă din nou.</translation>
         <translation>Filtrul este dezactivat</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Eroare a releului proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Gazda proxy-ului „%1” nu este rezolvată</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Zona „%1” nu a fost actualizată niciodată</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Zona „%1” nu a fost actualizată din %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Baza de date a țărilor nu a fost descărcată niciodată</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Baza de date a țărilor nu a fost actualizată din %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6832,6 +6892,10 @@ Pierdere de pachete: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 ani</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Prezentarea generală arată cota depășită doar când „Colectează statisticile de trafic” este activat</translation>
     </message>
     <message>
         <source>Disabled</source>

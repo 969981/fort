@@ -2057,6 +2057,10 @@ un chemin avec des espaces ou des symboles entre guillemets</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Le Service ne connaît pas le mot de passe, p. ex. après son redémarrage, et limite les simulations. Réessayez dans quelques secondes.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Impossible de simuler la connexion</translation>
     </message>
@@ -2074,6 +2078,34 @@ un chemin avec des espaces ou des symboles entre guillemets</translation>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Ignoré : d&apos;autres pare-feu décident</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>La boucle de retour n&apos;est pas filtrée</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>La diffusion n&apos;est pas filtrée</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtre désactivé</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Bloquer tout le trafic</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Bloquer le trafic LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Le réseau local n&apos;est pas filtré</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Bloquer le trafic Internet</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ un chemin avec des espaces ou des symboles entre guillemets</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Le fichier est en cours de vérification : simulez à nouveau pour obtenir le résultat selon sa vérification.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Le Service ne vérifie pas le fichier : il ne connaît pas le mot de passe, p. ex. après son redémarrage.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ L&apos;adresse et sa ville sont affichées dans la fenêtre contextuelle du grap
     <message>
         <source>Auto-scale</source>
         <translation>Échelle auto</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Hauteur du drapeau :</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Afficher le pays et l&apos;adresse sous le drapeau</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ et sur un autre ordinateur la clé doit être saisie à nouveau.</translation>
         <translation>Le filtre est désactivé</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Erreur du relais proxy&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>L&apos;hôte du proxy &quot;%1&quot; n&apos;est pas résolu</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>La zone &quot;%1&quot; n&apos;a jamais été mise à jour</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>La zone &quot;%1&quot; n&apos;a pas été mise à jour depuis %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>La base de données des pays n&apos;a jamais été téléchargée</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>La base de données des pays n&apos;a pas été mise à jour depuis %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6832,6 +6892,10 @@ Perte de paquets : %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 années</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>La Vue d&apos;ensemble affiche le quota dépassé seulement quand &apos;Collecter des statistiques du trafic&apos; est activé</translation>
     </message>
     <message>
         <source>Disabled</source>

@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Служба не знает пароля, например, после её перезапуска, и ограничивает симуляции. Повторите через несколько секунд.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Не удалось смоделировать соединение</translation>
     </message>
@@ -2074,6 +2078,34 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Пропущено: решают другие брандмауэры</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback не фильтруется</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast не фильтруется</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Фильтр выключен</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Блокировать весь трафик</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Блокировать LAN-трафик</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Локальная сеть не фильтруется</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Блокировать интернет-трафик</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Файл проверяется: повторите симуляцию, чтобы получить результат по его проверке.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Служба не проверяет файл: она не знает пароля, например, после её перезапуска.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
     <message>
         <source>Auto-scale</source>
         <translation>Автомасштабирование</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Высота флага:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Показать страну и адрес под флагом</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ and on another computer the key has to be entered again.</source>
         <translation>Фильтр отключён</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Ошибка ретранслятора прокси: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Хост Прокси &quot;%1&quot; не разрешён</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Зона &quot;%1&quot; ни разу не обновлялась</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Зона &quot;%1&quot; не обновлялась с %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>База стран ни разу не загружалась</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>База стран не обновлялась с %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6832,6 +6892,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 лет</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Обзор показывает исчерпанную квоту, только когда включено &apos;Собирать статистику трафика&apos;</translation>
     </message>
     <message>
         <source>Disabled</source>

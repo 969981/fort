@@ -6,6 +6,8 @@
 #include <QLoggingCategory>
 
 #include "fileutil.h"
+#include "flagiconengine.h"
+#include "flagutil.h"
 
 namespace {
 
@@ -43,6 +45,15 @@ QString adjustFilePath(const QString &filePath)
     }
 
     return filePath;
+}
+
+QIcon *createIcon(const QString &filePath)
+{
+    const QString iconPath = adjustFilePath(filePath);
+
+    const quint16 flagCode = FlagUtil::iconPathCode(iconPath);
+
+    return (flagCode != 0) ? new QIcon(new FlagIconEngine(flagCode)) : new QIcon(iconPath);
 }
 
 }
@@ -85,7 +96,7 @@ QIcon *IconCache::iconObject(const QString &filePath)
     QIcon *iconObj = findObject(filePath);
 
     if (!iconObj) {
-        iconObj = new QIcon(adjustFilePath(filePath));
+        iconObj = createIcon(filePath);
 
         if (!insertObject(filePath, iconObj)) {
             iconObj = nullptr;

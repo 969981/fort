@@ -144,7 +144,7 @@ bool TaskManager::saveVariant(const QVariant &v)
     const int taskCount = taskInfoList().size();
     for (int i = 0; i < taskCount; ++i) {
         TaskInfo *task = taskInfoAt(i);
-        task->editFromVariant(list.value(i));
+        task->edit(TaskEditInfo(list.value(i).toULongLong()));
     }
 
     return saveSettings();
@@ -228,10 +228,10 @@ bool TaskManager::runExpiredTask(
     if (secsToRun <= 1) {
         secsToRun = TIMER_DEFAULT_SECONDS;
 
-        if (taskInfo->hasFailedRun() && !force) {
-            taskInfo->runRetry();
-        } else {
+        if (force) {
             taskInfo->run();
+        } else {
+            taskInfo->runPlanned();
         }
     }
 

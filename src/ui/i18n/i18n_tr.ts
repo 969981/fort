@@ -2057,6 +2057,10 @@ boşluk veya sembol içeren bir yol tırnak içinde</translation>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Hizmet parolayı bilmiyor, örn. yeniden başlatıldıktan sonra, ve simülasyonları sınırlıyor. Birkaç saniye sonra yeniden deneyin.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Bağlantı simüle edilemiyor</translation>
     </message>
@@ -2074,6 +2078,34 @@ boşluk veya sembol içeren bir yol tırnak içinde</translation>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Yok sayıldı: diğer güvenlik duvarları karar verir</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Geri Döngü filtrelenmez</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast filtrelenmez</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtreleme Devre Dışı</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Tüm Trafiği Engelle</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LAN Trafiğini Engelle</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Yerel Ağ filtrelenmez</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>İnternet Trafiğini Engelle</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ boşluk veya sembol içeren bir yol tırnak içinde</translation>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Dosya denetleniyor: denetiminin sonucunu almak için yeniden simüle edin.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Hizmet dosyayı denetlemiyor: parolayı bilmiyor, örn. yeniden başlatıldıktan sonra.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ Adres ve şehri tablonun açılır penceresinde gösterilir.</translation>
     <message>
         <source>Auto-scale</source>
         <translation>Otomatik Ölçeklendirme </translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Bayrak yüksekliği:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Ülkeyi ve adresi bayrağın altında göster</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ başka bir bilgisayarda ise anahtarın yeniden girilmesi gerekir.</translation>
         <translation>Filtreleme devre dışı</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Proxy aktarıcı hatası: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>&quot;%1&quot; Proxy&apos;sinin sunucusu çözümlenemedi</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>&quot;%1&quot; Bölgesi hiç güncellenmedi</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>&quot;%1&quot; Bölgesi %2 tarihinden beri güncellenmedi</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Ülkeler veritabanı hiç indirilmedi</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Ülkeler veritabanı %1 tarihinden beri güncellenmedi</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6830,6 +6890,10 @@ Paket kaybı: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 Yıl</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Genel Bakış, aşılan kotayı yalnızca &apos;Trafik İstatistiklerini Topla&apos; açıkken gösterir</translation>
     </message>
     <message>
         <source>Disabled</source>

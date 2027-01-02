@@ -15,7 +15,9 @@
 #include <fortglobal.h>
 #include <rpc/appinfomanagerrpc.h>
 #include <rpc/dnsmanagerrpc.h>
+#include <rpc/proxymanagerrpc.h>
 #include <rpc/rpcmanager.h>
+#include <rpc/taskmanagerrpc.h>
 #include <util/ioc/ioccontainer.h>
 
 namespace {
@@ -63,6 +65,10 @@ protected:
 
     // The client can't reconnect
     void stopServer();
+    void restartServer();
+
+private:
+    void acceptClient();
 
 protected:
     QTemporaryDir m_tempDir;
@@ -79,6 +85,8 @@ protected:
     RpcControlManager m_controlManager { m_serverName };
     DnsManagerRpc m_dnsManager;
     DriverManager m_driverManager { nullptr, /*useDevice=*/false };
+    ProxyManagerRpc m_proxyManager;
+    TaskManagerRpc m_taskManager;
     RpcManager m_rpcManager;
     AppInfoManagerRpc m_appInfoManager { ":memory:", /*noCache=*/true };
 };
@@ -92,6 +100,8 @@ void RpcClientTest::SetUp()
     m_ioc.set<ControlManager>(m_controlManager);
     m_ioc.set<DnsManager>(m_dnsManager);
     m_ioc.set<DriverManager>(m_driverManager);
+    m_ioc.set<ProxyManager>(m_proxyManager);
+    m_ioc.set<TaskManager>(m_taskManager);
     m_ioc.set<RpcManager>(m_rpcManager);
     m_ioc.set<AppInfoManager>(m_appInfoManager);
 
@@ -100,11 +110,7 @@ void RpcClientTest::SetUp()
     Fort::dependency<RpcManager>(); // sets it up
     m_appInfoManager.setUp();
 
-    ASSERT_TRUE(m_rpcManager.client()->isConnected());
-    ASSERT_TRUE(QTest::qWaitFor([&] { return m_server.hasPendingConnections(); }));
-
-    m_socket = m_server.nextPendingConnection();
-    ASSERT_FALSE(m_server.hasPendingConnections());
+    ASSERT_NO_FATAL_FAILURE(acceptClient());
 }
 
 void RpcClientTest::TearDown()
@@ -122,4 +128,21 @@ void RpcClientTest::stopServer()
 {
     m_server.close();
     m_socket->abort();
+}
+
+void RpcClientTest::restartServer()
+{
+    ASSERT_TRUE(m_server.listen(m_serverName));
+    ASSERT_TRUE(m_rpcManager.client()->reconnectToServer());
+
+    ASSERT_NO_FATAL_FAILURE(acceptClient());
+}
+
+void RpcClientTest::acceptClient()
+{
+    ASSERT_TRUE(m_rpcManager.client()->isConnected());
+    ASSERT_TRUE(QTest::qWaitFor([&] { return m_server.hasPendingConnections(); }));
+
+    m_socket = m_server.nextPendingConnection();
+    ASSERT_FALSE(m_server.hasPendingConnections());
 }

@@ -8,6 +8,7 @@
 #include <fortglobal.h>
 #include <util/conf/confutil.h>
 #include <util/dateutil.h>
+#include <util/net/netformatutil.h>
 
 #include "confmanager.h"
 
@@ -146,6 +147,26 @@ const FORT_CONF_BINDS &ConfBindManager::driverBinds()
     checkDriverBindsLoaded();
 
     return m_driverBinds;
+}
+
+QString ConfBindManager::driverIp4Text(quint8 bindId)
+{
+    if (fort_conf_bind_id_mask(bindId) == 0)
+        return {}; // out of range
+
+    const quint32 ip4 = driverBinds().ip4[bindId - 1];
+
+    return (ip4 != 0) ? NetFormatUtil::ip4ToText(ip4) : QString();
+}
+
+QString ConfBindManager::driverIp6Text(quint8 bindId)
+{
+    if (fort_conf_bind_id_mask(bindId) == 0)
+        return {}; // out of range
+
+    const ip6_addr_t &ip6 = driverBinds().ip6[bindId - 1];
+
+    return (ip6.lo64 != 0 || ip6.hi64 != 0) ? NetFormatUtil::ip6ToText(ip6) : QString();
 }
 
 NetAdapter ConfBindManager::adapterByGuid(const QString &guid)

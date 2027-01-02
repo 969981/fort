@@ -51,6 +51,7 @@ private:
             void (IniGraph::*setIniValue)(int));
 
     void retranslateFixedSpeedCombo();
+    void retranslateFlagControls();
     void retranslateGraphAxisLines();
     void retranslateGraphColors();
     void retranslateGraphTypeCombo();
@@ -90,6 +91,7 @@ private:
     void resetGraphFont(FontSelector *c, GraphFontType type);
     void setGraphFont(GraphFontType type, const QFont &v);
     void setupSpeedBox();
+    void setupFlagControls();
     QLayout *setupSpeedPositionLayout();
     QLayout *setupTrafUnitsLayout();
     QLayout *setupSpeedFixedUnitLayout();
@@ -149,6 +151,8 @@ private:
 
     QCheckBox *m_cbGraphShowSpeed = nullptr;
     QCheckBox *m_cbGraphShowFlag = nullptr;
+    LabelSpin *m_graphFlagHeight = nullptr;
+    QCheckBox *m_cbGraphShowFlagText = nullptr;
     QLabel *m_labelSpeedLabelFont = nullptr;
     FontSelector *m_graphSpeedLabelFont = nullptr;
     QLabel *m_labelSpeedPosition = nullptr;

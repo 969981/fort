@@ -18,6 +18,8 @@
 #include <util/net/myipfetcher.h>
 #include <util/osutil.h>
 
+#include "graphflagitem.h"
+
 using namespace Fort;
 
 namespace {
@@ -154,7 +156,6 @@ void GraphView::updateSpeedLayout(const IniGraph &ini)
     m_plot->setSpeedPosition(GraphTypes::speedPositionByIndex(ini.speedPosition()));
     m_plot->setSpeedInside(ini.speedInside());
     m_plot->setSpeedSwapped(ini.speedSwapped());
-    m_plot->setFlagVisible(ini.showFlag());
 }
 
 void GraphView::setupTimer()
@@ -220,14 +221,26 @@ void GraphView::updateSpeed(qint64 unixTime)
 
 void GraphView::updateFlag()
 {
-    if (!m_plot->flagVisible())
+    const IniGraph &ini = iniGraph();
+
+    if (!ini.showFlag()) {
+        m_plot->setFlag({});
         return;
+    }
 
     const auto fetcher = myIpFetcher();
 
     fetcher->fetchIfExpired();
 
-    m_plot->setFlagIconPath(fetcher->info().flagIconPath());
+    const MyIpInfo &info = fetcher->info();
+
+    const bool hasFlag = !info.flagIconPath().isEmpty();
+
+    m_plot->setFlag({
+            .country = hasFlag ? info.flagCountry() : quint16(0),
+            .height = ini.flagHeight(),
+            .text = ini.showFlagText() ? info.text() : QString(),
+    });
 }
 
 GraphPlot::ColorArray GraphView::getColors(const IniGraph &ini)

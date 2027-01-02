@@ -3,6 +3,7 @@
 #include <conf/conftimeperiodmanager.h>
 #include <conf/timeperiod.h>
 #include <fortglobal.h>
+#include <util/dateutil.h>
 
 #include "controlcommandutil.h"
 #include "controlobjectutil.h"
@@ -15,12 +16,13 @@ enum PeriodAction : qint8 {
     PeriodActionInvalid = -1,
     PeriodActionAdd = 0,
     PeriodActionDel,
+    PeriodActionList,
 };
 
 QStringList periodActionNames()
 {
     // Sync with enum PeriodAction
-    return { "add", "del" };
+    return { "add", "del", "list" };
 }
 
 PeriodAction periodActionByText(const QString &commandText)
@@ -30,8 +32,14 @@ PeriodAction periodActionByText(const QString &commandText)
 
 int periodActionArgsCount(PeriodAction periodAction)
 {
-    // The add action has the <intervals> argument
-    return (periodAction == PeriodActionAdd) ? 3 : 2;
+    switch (periodAction) {
+    case PeriodActionAdd:
+        return 3; // with the <intervals> argument
+    case PeriodActionList:
+        return 1;
+    default:
+        return 2;
+    }
 }
 
 bool addTimePeriod(ProcessCommandResult &r, const QVariantList &args)
@@ -77,17 +85,40 @@ bool deleteTimePeriod(ProcessCommandResult &r, const QVariantList &args)
             confTimePeriodManager()->deleteTimePeriod(periodId), "Cannot delete the Time Period");
 }
 
+QVariantMap periodObject(const TimePeriod &period)
+{
+    return {
+        { "enabled", period.enabled },
+        { "active", period.isActive(DateUtil::now()) },
+        { "id", QVariant::fromValue(period.periodId) },
+        { "name", period.name },
+        { "notes", period.notes },
+        { "intervals", period.intervalsCode() },
+    };
+}
+
+bool listTimePeriods(ProcessCommandResult &r, const QVariantList &args)
+{
+    return ControlCommandUtil::listObjects(
+            r, args,
+            [](const auto &func) { return confTimePeriodManager()->walkTimePeriods(func); },
+            periodObject);
+}
+
 }
 
 ControlCommandHelp ControlCommandPeriod::help() const
 {
     return {
         .summary = "Manage the Time Periods",
-        .usages = { "period add <period-name> <intervals> [<key>=<value>...]",
+        .usages = { "period list", "period add <period-name> <intervals> [<key>=<value>...]",
                 "period del <period>" },
         .notes = { "<period>: its id or unique name",
                 "<intervals>: <days>/<hh:mm>-<hh:mm>,... e.g. 1-5/09:00-18:00,6,7/10:00-12:00",
-                "<key>: enabled, notes" },
+                "<key>: enabled, notes",
+                "list: active=1 when the objects of the period are applied now;"
+                " a disabled period doesn't limit them, so it's always active",
+                ControlCommandHelp::listNote },
     };
 }
 
@@ -102,11 +133,22 @@ bool ControlCommandPeriod::checkArgs(const QVariantList &args, ProcessCommandRes
     return true;
 }
 
+bool ControlCommandPeriod::isReadOnly(const QVariantList &args) const
+{
+    return periodActionByText(args.value(0).toString()) == PeriodActionList;
+}
+
 bool ControlCommandPeriod::processCommand(
         const ProcessCommandArgs &p, ProcessCommandResult &r) const
 {
     const PeriodAction periodAction = periodActionByText(p.args.value(0).toString());
 
-    return (periodAction == PeriodActionAdd) ? addTimePeriod(r, p.args)
-                                             : deleteTimePeriod(r, p.args);
+    switch (periodAction) {
+    case PeriodActionAdd:
+        return addTimePeriod(r, p.args);
+    case PeriodActionList:
+        return listTimePeriods(r, p.args);
+    default: // Del
+        return deleteTimePeriod(r, p.args);
+    }
 }

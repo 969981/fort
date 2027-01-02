@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>サービスは再起動後などでパスワードを認識していないため、シミュレーションを制限しています。数秒後にもう一度お試しください。</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>接続をシミュレートできません</translation>
     </message>
@@ -2074,6 +2078,34 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>無視 : 他のファイアウォールが決定します</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>ループバックはフィルタリングされません</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>ブロードキャストはフィルタリングされません</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>フィルター無効</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>すべてのトラフィックをブロック</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LANトラフィックをブロックする</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>ローカルネットワークはフィルタリングされません</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>インターネットトラフィックをブロック</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>ファイルを確認しています: 確認後の結果を得るには、もう一度シミュレートしてください。</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>サービスはファイルを確認しません: 再起動後などで、パスワードを認識していません。</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
     <message>
         <source>Auto-scale</source>
         <translation>自動スケール</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>国旗の高さ :</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>国旗の下に国とアドレスを表示</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ and on another computer the key has to be entered again.</source>
         <translation>フィルターが無効です</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>プロキシリレーのエラー: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>プロキシ「%1」のホストが解決されていません</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>ゾーン「%1」は一度も更新されていません</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>ゾーン「%1」は %2 から更新されていません</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>国のデータベースは一度もダウンロードされていません</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>国のデータベースは %1 から更新されていません</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6832,6 +6892,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 年</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>概要には、「トラフィック統計を収集する」が有効な場合のみ割り当ての超過が表示されます</translation>
     </message>
     <message>
         <source>Disabled</source>

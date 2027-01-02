@@ -7,6 +7,7 @@
 #include <control/control_types.h>
 
 class Rule;
+class TextMatcher;
 
 class ControlCommandUtil
 {
@@ -41,6 +42,12 @@ public:
     // Remove the client's argument of appendJsonArg(), if any
     static bool takeJsonArg(QVariantList &args);
 
+    // Remove the list action's arguments of its output, if any: "fields=" and "brief="
+    static bool takeListArgs(QVariantList &args, ProcessCommandResult &r);
+
+    // The list action has no own arguments from the index
+    static bool checkNoListArgs(const QVariantList &args, int index, ProcessCommandResult &r);
+
     // The result's text, or its fields as a JSON object
     static bool setTextResult(
             ProcessCommandResult &r, const QString &text, const QVariantMap &fields);
@@ -56,23 +63,36 @@ public:
     // The add command's result: the added object's id
     static bool setIdResult(ProcessCommandResult &r, qint64 id);
 
-    // The list command's result: a line per object or a JSON array,
-    // else the error of a failed walk
+    // The list command's result: a line per object or a JSON array, by the arguments
+    // of takeListArgs(), else the error of a failed walk or an unknown field
     static bool setListResult(ProcessCommandResult &r, bool ok, const QVariantList &objects);
 
-    // The list command's result by the objects' walk and an object's fields
+    // The list command's result by the objects' walk and an object's fields:
+    // the walk's arguments are the fields' ones
     template<class WalkFunc, class FieldsFunc>
     static bool listObjects(ProcessCommandResult &r, const WalkFunc &walk, const FieldsFunc &fields)
     {
         QVariantList objects;
 
-        const bool ok = walk([&](const auto &object) {
-            objects.append(fields(object));
+        const bool ok = walk([&](const auto &...object) {
+            objects.append(fields(object...));
             return true;
         });
 
         return setListResult(r, ok, objects);
     }
+
+    // The same of a list action without its own arguments
+    template<class WalkFunc, class FieldsFunc>
+    static bool listObjects(ProcessCommandResult &r, const QVariantList &args, const WalkFunc &walk,
+            const FieldsFunc &fields)
+    {
+        return checkNoListArgs(args, 1, r) && listObjects(r, walk, fields);
+    }
+
+    // The client has the password, or none is needed.
+    // Else the command runs in the mode which allows the reading ones without the password
+    static bool isClientUnlocked(const ControlWorker *w);
 
     // The command is allowed by the command line's mode and the password.
     // The password is checked temporarily: unchecked after the command by its manager
@@ -86,15 +106,33 @@ public:
     static bool parseFieldArgs(
             const QVariantList &args, int index, QVariantMap &fields, ProcessCommandResult &r);
 
+    // The list's own field without a value: it isn't filtered by
+    template<class T>
+    static QVariant nullField()
+    {
+        return QVariant(QMetaType::fromType<T>());
+    }
+
     // The argument is "key=value" of the fields' key
     static bool isFieldArg(const QString &arg, const QVariantMap &fields);
+
+    // The argument is "key=value" of any key, not a full path
+    static bool isKeyArg(const QString &arg);
 
     // The error message of the field's invalid value
     static QString invalidValueText(const QString &key, const QString &text);
 
+    // The error result of the field's invalid value
+    static bool setInvalidFieldResult(ProcessCommandResult &r, const QVariantMap &fields,
+            const QString &key, const QString &hint = {});
+
     // The field's value index in the names, -1 when invalid
     static int nameIndex(const QVariantMap &fields, const QString &key, const QStringList &names,
             ProcessCommandResult &r);
+
+    // The list's "text" field, not filtered by when null
+    static bool parseTextFilter(
+            ProcessCommandResult &r, const QVariantMap &fields, TextMatcher &textMatcher);
 
     // The ids of a mask, 1-32, separated by commas
     static bool parseIds(const QString &text, QVariant &ids);
@@ -125,11 +163,11 @@ public:
     static void convertClientAppPathArg(QVariantList &args, int index);
 
     // Client: Replace the <file-path> argument with its file's text, "-" is the standard input
-    static bool readClientFileArg(QVariantList &args, ProcessCommandResult &r);
+    static bool readClientFileArg(QVariant &fileArg, ProcessCommandResult &r);
 
     // Client: Write the result's text, or its data in Base64, to the <file-path> argument's file
     static bool writeClientFileArg(
-            const QVariantList &args, ProcessCommandResult &r, bool isBase64Data);
+            const QVariant &fileArg, ProcessCommandResult &r, bool isBase64Data);
 
     // The connection's reason, Rule and Zone with their names
     static QVariantMap reasonFields(int reason, quint16 ruleId, quint8 zoneId);

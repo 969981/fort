@@ -18,6 +18,7 @@ public:
     void tearDown() override { }
 
     void updateState(const ProxyRelayStatus &status) { setStatus(status); }
+    void resetState() { resetStatus(); }
 
     static QVariantList updateState_args();
 
@@ -26,6 +27,7 @@ public:
     static bool processServerCommand(const ProcessCommandArgs &p, ProcessCommandResult &r);
 
     static void setupServerSignals(RpcManager *rpcManager);
+    static void setupClientSignals(RpcManager *rpcManager);
 };
 
 #endif // PROXYMANAGERRPC_H

@@ -270,11 +270,26 @@ void TaskInfoZoneDownloader::finishZones()
 // A run of some Zones doesn't delay the next run of all, unless it's the task's retry
 void TaskInfoZoneDownloader::finishRunZones(bool allZones)
 {
-    if (allZones || m_retryRun) {
+    const bool isZonesRun = m_retryRun ? m_zonesRetry : !allZones;
+
+    if (!isZonesRun) {
+        m_zonesRetry = false;
         TaskInfo::handleFinished(m_success);
-    } else {
-        finishRun(m_success);
+        return;
     }
+
+    if (m_retryRun || needsZonesRetry()) {
+        planRetry(m_success);
+        m_zonesRetry = hasFailedRun();
+    }
+
+    finishRun(m_success);
+}
+
+// The already planned run is of the failed Zones too
+bool TaskInfoZoneDownloader::needsZonesRetry() const
+{
+    return !m_success && enabled() && !hasPlannedRun();
 }
 
 // Also the Zones requested by the run's finish

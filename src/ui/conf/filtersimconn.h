@@ -36,12 +36,25 @@ struct FilterSimConn
     RuleSetList subRuleIds() const;
     void setSubRuleIds(const RuleSetList &v);
 
+    // The result's reason: of the conn, else the conf's flag or the Block Zone which decided it
+    QString reasonText() const;
+
     DriverCommon::ConnFilterResult result = DriverCommon::ConnFilterAllowed;
+    DriverCommon::ConnFlagsReason flagsReason = DriverCommon::ConnFlagsNone;
     HostNameResult hostNameResult = HostNameNone;
+
+    // The input: asked without the password. The file isn't opened, the Service's time is limited
+    bool limited = false;
+
+    // Not simulated: the time of the limited ones is spent
+    bool busy = false;
 
     // The result may change by the remote IP's names, which the driver's addresses of the host()
     // filters' and the Hosts Zones' names include, unknown here
     bool hostDependent = false;
+
+    // The result changes in another network profile of Windows
+    bool profileDependent = false;
 
     // The Program's search needed the process's file's check: see file
     bool fileChecked = false;
@@ -59,7 +72,8 @@ struct FilterSimConn
 
     // The input: direction, IP version, profile, loopback, the Service's, protocol, addresses and
     // ports.
-    // The results: reason, rule_id, sub_rule_ids, act.zone_id (of the Block Zone too) and app.data.
+    // The results: is_local_net, reason, rule_id, sub_rule_ids, act.zone_id (of the Block Zone too)
+    // and app.data.
     FORT_CONF_META_CONN conn {};
 
     QString appPath; // the process's path, matched by the path() filters

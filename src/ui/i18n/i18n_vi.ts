@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>Dịch vụ không biết mật khẩu, ví dụ: sau khi khởi động lại, và giới hạn việc mô phỏng. Hãy thử lại sau vài giây.</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>Không thể mô phỏng kết nối</translation>
     </message>
@@ -2074,6 +2078,34 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>Đã bỏ qua: tường lửa khác quyết định</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback không được lọc</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast không được lọc</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Đã tắt bộ lọc</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Chặn tất cả lưu lượng</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Chặn lưu lượng LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Mạng nội bộ không được lọc</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Chặn lưu lượng Internet</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>Tệp đang được kiểm tra: hãy mô phỏng lại để nhận kết quả theo việc kiểm tra.</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>Dịch vụ không kiểm tra tệp: Dịch vụ không biết mật khẩu, ví dụ: sau khi khởi động lại.</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ khi biểu đồ đang hiển thị, theo &quot;Khoảng thời gian kiểm tra 
     <message>
         <source>Auto-scale</source>
         <translation>Tỉ lệ tự động</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>Chiều cao cờ:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Hiển thị quốc gia và địa chỉ dưới lá cờ</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ và trên máy tính khác phải nhập lại khóa.</translation>
         <translation>Bộ lọc đã tắt</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Lỗi bộ trung chuyển proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Không phân giải được tên máy của proxy &quot;%1&quot;</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Vùng &quot;%1&quot; chưa từng được cập nhật</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Vùng &quot;%1&quot; chưa được cập nhật kể từ %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Cơ sở dữ liệu quốc gia chưa từng được tải xuống</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Cơ sở dữ liệu quốc gia chưa được cập nhật kể từ %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6832,6 +6892,10 @@ Mất gói tin: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 năm</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Tổng quan chỉ hiển thị hạn mức đã vượt quá khi &apos;Thu thập thống kê lưu lượng&apos; được bật</translation>
     </message>
     <message>
         <source>Disabled</source>

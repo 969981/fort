@@ -106,6 +106,7 @@ private:
     int nextZoneIndex(int zoneIndex) const;
     void finishZones();
     void finishRunZones(bool allZones);
+    bool needsZonesRetry() const;
     void runPendingZones(bool aborted);
     void setupTaskWorkerByZone(TaskZoneDownloader *worker, const Zone &zone) const;
 
@@ -135,7 +136,8 @@ private:
     static constexpr quint32 allZonesMask = ~quint32(0);
 
     bool m_success = false; // of all the run's enabled Zones
-    bool m_retryRun = false; // of the failed Zones: it's the task's run too
+    bool m_retryRun = false; // of the failed Zones: it's the task's run too, unless m_zonesRetry
+    bool m_zonesRetry = false; // the planned retry is of a run of some Zones
     int m_zoneIndex = 0;
 
     quint32 m_runZonesMask = allZonesMask;

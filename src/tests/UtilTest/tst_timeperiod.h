@@ -152,6 +152,25 @@ TEST_F(TimePeriodTest, parseIntervals)
     ASSERT_EQ(intervals[1].timeTo, "00:00");
 }
 
+TEST_F(TimePeriodTest, intervalsCode)
+{
+    const auto parsedCode = [](const QString &text) {
+        TimePeriodIntervals intervals;
+        EXPECT_TRUE(TimePeriod::parseIntervals(text, intervals)) << text.toStdString();
+
+        return TimePeriod::intervalsCode(intervals);
+    };
+
+    for (const QString &text : { "1-5/09:00-18:00,6-7/10:00-12:00", "7/22:00-06:30",
+                 "1,3-4,6/00:00-00:00", "1-7/00:00-00:00" }) {
+        ASSERT_EQ(parsedCode(text), text);
+    }
+
+    ASSERT_EQ(parsedCode("2,1,7"), "1-2,7/00:00-00:00");
+
+    ASSERT_EQ(TimePeriod::intervalsCode({}), "");
+}
+
 TEST_F(TimePeriodTest, parseIntervalsBad)
 {
     const QStringList badTexts = { "", ",1", "1,", "0", "8", "x", "5-1", "1-2-3", "1/09:00",

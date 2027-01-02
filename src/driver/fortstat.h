@@ -117,6 +117,8 @@ typedef struct fort_flow
     FORT_SPEED_LIMIT_IDS speed_limits;
     FORT_SPEED_LIMIT_IDS old_speed_limits; /* the previous queues may have the flow's packets */
 
+    UINT16 volatile rejected_size; /* the least datagram's size rejected by the stack or 0 */
+
     FORT_FLOW_REMOTE origin;
 
     FORT_TRAF traf; /* since the last flush, regardless of the process's stat */
@@ -287,6 +289,12 @@ FORT_API BOOL fort_flow_delete(PFORT_STAT stat, UINT64 flowContext, PFORT_FLOW_S
 
 FORT_API BOOL fort_flow_classify(
         PFORT_STAT stat, UINT64 flowContext, UINT32 data_len, BOOL inbound);
+
+/* The flow's datagram is rejected by the stack as bigger than the MTU */
+FORT_API void fort_flow_size_rejected(PFORT_STAT stat, UINT64 flow_id, UINT16 data_len);
+
+/* The stack has rejected the flow's datagram of this or a lesser size */
+FORT_API BOOL fort_flow_size_is_rejected(PCFORT_FLOW flow, UINT32 data_len);
 
 #if defined(FORT_STAT_FLOW_FIND)
 /* Returns the flow's context, 0 for an unknown flow. The flow may be deleted and its slot reused

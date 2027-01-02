@@ -2057,6 +2057,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation>服务不知道密码（例如在其重启之后），因此限制模拟。请在几秒后重试。</translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation>无法模拟该连接</translation>
     </message>
@@ -2074,6 +2078,34 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>Ignored: other firewalls decide</source>
         <translation>已忽略：由其他防火墙决定</translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>不过滤回环</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>不过滤广播</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>过滤器已禁用</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>阻止所有流量</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>阻止局域网流量</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>不过滤本地网络</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>阻止互联网流量</translation>
     </message>
     <message>
         <source>Block Zone of the DNS Forwarder</source>
@@ -2102,6 +2134,10 @@ a path with spaces or symbols in quotes</source>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
         <translation>正在检查文件：请重新模拟以获得检查后的结果。</translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
+        <translation>服务不检查该文件：它不知道密码，例如在其重启之后。</translation>
     </message>
     <message>
         <source>Not checked</source>
@@ -2748,6 +2784,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
     <message>
         <source>Auto-scale</source>
         <translation>自动扩展</translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation>国旗高度：</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>在国旗下方显示国家和地址</translation>
     </message>
     <message>
         <source>Background:</source>
@@ -4219,12 +4263,28 @@ and on another computer the key has to be entered again.</source>
         <translation>过滤器已禁用</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>代理中继错误：%1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>代理“%1”的主机未解析</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>区域“%1”从未更新</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>区域“%1”自 %2 以来未更新</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>国家数据库从未下载</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>国家数据库自 %1 以来未更新</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6828,6 +6888,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 年</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>仅在启用“收集流量统计数据”时，概览才会显示已超限的配额</translation>
     </message>
     <message>
         <source>Disabled</source>

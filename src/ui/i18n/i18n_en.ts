@@ -1980,6 +1980,10 @@ a path with spaces or symbols in quotes</source>
 <context>
     <name>FilterSimController</name>
     <message>
+        <source>The Service doesn&apos;t know the password, e.g. after its restart, and limits the simulations. Try again in some seconds.</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Cannot simulate the connection</source>
         <translation></translation>
     </message>
@@ -1996,6 +2000,34 @@ a path with spaces or symbols in quotes</source>
     </message>
     <message>
         <source>Ignored: other firewalls decide</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
         <translation></translation>
     </message>
     <message>
@@ -2024,6 +2056,10 @@ a path with spaces or symbols in quotes</source>
     </message>
     <message>
         <source>The file is being checked: simulate again to get the result by its check.</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The Service doesn&apos;t check the file: it doesn&apos;t know the password, e.g. after its restart.</source>
         <translation></translation>
     </message>
     <message>
@@ -2663,6 +2699,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
     </message>
     <message>
         <source>Auto-scale</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Flag height:</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
         <translation></translation>
     </message>
     <message>
@@ -4116,11 +4160,27 @@ and on another computer the key has to be entered again.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation></translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
         <translation></translation>
     </message>
     <message>
@@ -6665,6 +6725,10 @@ Packet loss: %2</source>
     </message>
     <message>
         <source>10 years</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
         <translation></translation>
     </message>
     <message>

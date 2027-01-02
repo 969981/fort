@@ -231,8 +231,8 @@ QString ConnSearchModel::sqlSearchConds() const
     if (!searchApp())
         return {};
 
-    return " AND (a.conf_app_id = ?3 OR a.path = ?4"
-           "   OR ia.conf_app_id = ?3 OR ia.path = ?4)";
+    return " AND (a.conf_app_id = ?4 OR a.path = ?5"
+           "   OR ia.conf_app_id = ?4 OR ia.path = ?5)";
 }
 
 void ConnSearchModel::fillSearchVars(QVariantList &vars) const
@@ -453,11 +453,12 @@ void ConnSearchModel::loadConnHosts(QVector<ConnRow> &connRows, qint64 connIdMin
     }
 }
 
-void ConnSearchModel::loadConnRows(qint64 connIdFrom, QVector<ConnRow> &connRows, int count)
+void ConnSearchModel::loadConnRows(
+        qint64 connIdFrom, QVector<ConnRow> &connRows, int count, qint64 connIdTo)
 {
     const int oldCount = connRows.size();
 
-    loadConnRowsBySql(sqlSearch(/*isBefore=*/false), connIdFrom, count, connRows);
+    loadConnRowsBySql(sqlSearch(/*isBefore=*/false), { connIdFrom, connIdTo, count }, connRows);
 
     if (connRows.size() > oldCount) {
         m_lastConnId = connRows.constLast().connId;
@@ -465,11 +466,11 @@ void ConnSearchModel::loadConnRows(qint64 connIdFrom, QVector<ConnRow> &connRows
 }
 
 void ConnSearchModel::loadConnRowsBefore(
-        qint64 connIdTo, QVector<ConnRow> &connRows, int count)
+        qint64 connIdTo, QVector<ConnRow> &connRows, int count, qint64 connIdFrom)
 {
     const int oldCount = connRows.size();
 
-    loadConnRowsBySql(sqlSearch(/*isBefore=*/true), connIdTo, count, connRows);
+    loadConnRowsBySql(sqlSearch(/*isBefore=*/true), { connIdFrom, connIdTo, count }, connRows);
 
     // The rows are loaded descending by conn_id
     std::reverse(connRows.begin() + oldCount, connRows.end());
@@ -477,15 +478,13 @@ void ConnSearchModel::loadConnRowsBefore(
 
 QString ConnSearchModel::sqlSearch(bool isBefore) const
 {
-    return sqlBase() + (isBefore ? " WHERE t.conn_id < ?1" : " WHERE t.conn_id > ?1")
-            + sqlSearchConds()
-            + (isBefore ? " ORDER BY t.conn_id DESC LIMIT ?2;" : " ORDER BY t.conn_id LIMIT ?2;");
+    return sqlBase() + " WHERE t.conn_id > ?1 AND t.conn_id < ?2" + sqlSearchConds()
+            + (isBefore ? " ORDER BY t.conn_id DESC LIMIT ?3;" : " ORDER BY t.conn_id LIMIT ?3;");
 }
 
 void ConnSearchModel::loadConnRowsBySql(
-        const QString &sql, qint64 connId, int count, QVector<ConnRow> &connRows)
+        const QString &sql, QVariantList vars, QVector<ConnRow> &connRows)
 {
-    QVariantList vars = { connId, count };
     fillSearchVars(vars);
 
     SqliteStmt stmt;

@@ -77,6 +77,18 @@ TEST_F(ControlCommandUtilTest, isFieldArg)
     ASSERT_FALSE(ControlCommandUtil::isFieldArg("C:\\a=b\\c.exe", fields()));
 }
 
+TEST_F(ControlCommandUtilTest, isKeyArg)
+{
+    ASSERT_TRUE(ControlCommandUtil::isKeyArg("count=1"));
+    ASSERT_TRUE(ControlCommandUtil::isKeyArg("limt="));
+    ASSERT_TRUE(ControlCommandUtil::isKeyArg("limt=C:\\a.exe"));
+
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("count"));
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("=1"));
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("C:\\a=b\\c.exe"));
+    ASSERT_FALSE(ControlCommandUtil::isKeyArg("\\\\server\\a=b.exe"));
+}
+
 TEST_F(ControlCommandUtilTest, nameIndex)
 {
     const QStringList names = { "A", "B" };
@@ -216,6 +228,7 @@ TEST_F(ControlCommandUtilTest, errorCodeName)
 {
     ASSERT_STREQ(Control::errorCodeName(Control::ErrorFailed), "failed");
     ASSERT_STREQ(Control::errorCodeName(Control::ErrorTooLarge), "too_large");
+    ASSERT_STREQ(Control::errorCodeName(Control::ErrorBusy), "busy");
 
     // Of a newer instance
     ASSERT_STREQ(Control::errorCodeName(Control::ErrorCode(100)), "failed");
@@ -321,6 +334,66 @@ TEST_F(ControlCommandUtilTest, jsonResult)
 
     ASSERT_FALSE(ControlCommandUtil::setListResult(r, /*ok=*/false, {}));
     ASSERT_EQ(r.errorMessage, "Cannot read the list");
+}
+
+TEST_F(ControlCommandUtilTest, listArgs)
+{
+    ProcessCommandResult r;
+
+    QVariantList args = { "list", "fields=id,name", "a.exe", "brief=1" };
+    ASSERT_TRUE(ControlCommandUtil::takeListArgs(args, r));
+    ASSERT_EQ(args, (QVariantList { "list", "a.exe" }));
+    ASSERT_TRUE(r.isBrief);
+    ASSERT_EQ(r.listFields, (QStringList { "id", "name" }));
+
+    // Of the list action only
+    const QVariantList setArgs = { "set", "brief=1", "fields=id" };
+    args = setArgs;
+    r = {};
+    ASSERT_TRUE(ControlCommandUtil::takeListArgs(args, r));
+    ASSERT_EQ(args, setArgs);
+    ASSERT_FALSE(r.isBrief);
+    ASSERT_TRUE(r.listFields.isEmpty());
+
+    args = { "list", "brief=2" };
+    ASSERT_FALSE(ControlCommandUtil::takeListArgs(args, r));
+    ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument);
+    ASSERT_EQ(r.errorMessage, "Invalid value: brief=2");
+}
+
+TEST_F(ControlCommandUtilTest, listFields)
+{
+    const QVariantList objects = {
+        QVariantMap { { "flag", false }, { "id", 1 }, { "ids", QVariantList() }, { "name", "A" } },
+        QVariantMap { { "flag", true }, { "id", QVariant::fromValue(quint8(0)) },
+                { "ids", QVariantList { 3 } }, { "name", "" }, { "text", "0" } },
+    };
+
+    ProcessCommandResult r;
+    r.listFields = QStringList { "name", "id" };
+    ASSERT_TRUE(ControlCommandUtil::setListResult(r, /*ok=*/true, objects));
+    ASSERT_EQ(r.errorMessage, "id=1 name=A\nid=0 name=");
+
+    // The field of some objects only
+    r.isJson = true;
+    r.listFields = QStringList { "text" };
+    ASSERT_TRUE(ControlCommandUtil::setListResult(r, /*ok=*/true, objects));
+    ASSERT_EQ(r.errorMessage, "[{},{\"text\":\"0\"}]");
+
+    r.isBrief = true;
+    r.listFields.clear();
+    ASSERT_TRUE(ControlCommandUtil::setListResult(r, /*ok=*/true, objects));
+    ASSERT_EQ(r.errorMessage,
+            "[{\"id\":1,\"name\":\"A\"},{\"flag\":true,\"ids\":[3],\"text\":\"0\"}]");
+
+    r.listFields = QStringList { "id", "bad" };
+    ASSERT_TRUE(ControlCommandUtil::setListResult(r, /*ok=*/true, {}));
+    ASSERT_EQ(r.errorMessage, "[]");
+
+    ASSERT_FALSE(ControlCommandUtil::setListResult(r, /*ok=*/true, objects));
+    ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument);
+    ASSERT_EQ(r.errorMessage, "Unknown field: bad");
+    ASSERT_EQ(r.hint, "Fields: flag, id, ids, name");
 }
 
 TEST_F(ControlCommandUtilTest, escapedFieldsToText)

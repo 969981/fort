@@ -13,7 +13,7 @@ typedef struct fort_flow_packet
 
     struct fort_flow_packet *next;
 
-    PVOID flow; /* to drop on flow deletion */
+    UINT64 flow_id; /* to drop on flow deletion and to learn the rejected datagram's size */
 
     LARGE_INTEGER latency_start; /* Time it was placed in the latency queue */
     UINT32 data_length; /* Size of the packet (in bytes) */
@@ -43,6 +43,7 @@ typedef struct fort_packet_queue
     INT64 available_bytes; /* accumulated bytes available for sending, negative on debt */
     UINT64 available_rem; /* fractional part of the available bytes, multiplied by QPC frequency */
     LARGE_INTEGER last_tick; /* last time the queue was checked */
+    LARGE_INTEGER passed_tick; /* the budget of the datagrams past the queue is spent till it */
 
     UINT64 dropped_count; /* packets dropped on the buffer's overflow */
     UINT64 lost_count; /* packets dropped by the packet loss rate */
@@ -84,7 +85,8 @@ typedef struct fort_shaper
 extern "C" {
 #endif
 
-FORT_API void fort_shaper_packet_free(PFORT_SHAPER shaper, PFORT_FLOW_PACKET pkt);
+/* The packet's injection is completed by the stack */
+FORT_API void fort_shaper_packet_injected(PFORT_SHAPER shaper, PFORT_FLOW_PACKET pkt);
 
 FORT_API void fort_shaper_open(PFORT_SHAPER shaper);
 

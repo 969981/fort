@@ -1,5 +1,7 @@
 #pragma once
 
+#include <conf/bind.h>
+#include <conf/publisher.h>
 #include <conf/speedlimit.h>
 #include <control/command/controlcommandutil.h>
 #include <util/conf/confutil.h>
@@ -141,6 +143,24 @@ TEST_F(ControlCommandObjectTest, fieldNames)
     ASSERT_EQ(appObject["rejectZones"].toArray(), QJsonArray { 1 });
     ASSERT_EQ(appObject["proxy"].toInt(), 2);
 
+    ASSERT_EQ(appObject["groupNames"].toArray(), QJsonArray({ "A", "C" }));
+    ASSERT_EQ(appObject["acceptZoneNames"].toArray(), QJsonArray({ "B b", "C" }));
+    ASSERT_EQ(appObject["rejectZoneNames"].toArray(), QJsonArray { "A" });
+    ASSERT_EQ(appObject["proxyName"].toString(), "B b");
+
+    // The lists' names are of the JSON only
+    const QString appText = process(command, { "get", "C:\\a.exe" }).errorMessage;
+    ASSERT_TRUE(appText.contains(" proxyName=\"B b\"")) << appText.toStdString();
+    ASSERT_FALSE(appText.contains("groupNames")) << appText.toStdString();
+
+    // The empty list of names is skipped only
+    ProcessCommandResult briefResult;
+    briefResult.isJson = true;
+    briefResult.isBrief = true;
+    briefResult.listFields = { "groupNames", "ruleNames" };
+    ASSERT_TRUE(command.processCommand({ .args = { "list" } }, briefResult));
+    ASSERT_EQ(briefResult.errorMessage, "[{\"groupNames\":[\"A\",\"C\"]}]");
+
     // Nothing is set with an unknown name
     const ProcessCommandResult r =
             process(command, { "set", "C:\\a.exe", "proxy=A", "groups=A,D" });
@@ -262,6 +282,10 @@ TEST_F(ControlCommandObjectTest, progSpeedLimits)
     ASSERT_EQ(speedLimits().in_limit_id, 1);
     ASSERT_EQ(speedLimits().out_limit_id, 2);
 
+    const QJsonObject appObject = json(command, { "get", "C:\\a.exe" }).object();
+    ASSERT_EQ(appObject["inLimitName"].toString(), "Slow");
+    ASSERT_EQ(appObject["outLimitName"].toString(), "Fast");
+
     for (const char *key : { "inLimit=", "outLimit=" }) {
         for (const char *limit : { "3", "33", "254", "257", "Bad" }) {
             const ProcessCommandResult r = setFields({ "inLimit=2", QString(key) + limit });
@@ -333,6 +357,12 @@ TEST_F(ControlCommandObjectTest, progAddRule)
             process(ControlCommandRule(), { "add", "Global", "tcp(80)", "type=global-before" }).ok);
 
     ASSERT_EQ(addRule("A").errorMessage, "App not found");
+    ASSERT_TRUE(addRule("A").hint.contains("prog allow \"C:\\a.exe\""));
+
+    // An id isn't taken for a path to add
+    const auto byId = process(command, { "get", "59" });
+    ASSERT_EQ(byId.errorMessage, "App not found");
+    ASSERT_TRUE(byId.hint.contains("full path"));
 
     // Added to the end, the program's other settings stay
     ASSERT_TRUE(process(command, { "block", "C:\\a.exe" }).ok);
@@ -357,6 +387,93 @@ TEST_F(ControlCommandObjectTest, progAddRule)
     ASSERT_EQ(addRule("Last").errorCode, Control::ErrorTooLarge);
 }
 
+TEST_F(ControlCommandObjectTest, ruleTest)
+{
+    const ControlCommandRule command;
+
+    ASSERT_TRUE(process(command, { "test", "1.1.1.1:tcp(443)\nudp(53)" }).ok);
+    ASSERT_TRUE(process(command, { "test", "" }).ok); // an empty file
+
+    const ProcessCommandResult r = process(command, { "test", "tcp(80)\nprto(tcp)" });
+    ASSERT_FALSE(r.ok);
+    ASSERT_EQ(r.errorCode, Control::ErrorInvalidArgument);
+    ASSERT_TRUE(r.errorMessage.startsWith("Line 2, column 1: ")) << r.errorMessage.toStdString();
+    ASSERT_FALSE(r.hint.isEmpty());
+
+    ASSERT_TRUE(process(command, { "test" }).errorMessage.startsWith("Usage: "));
+
+    ASSERT_TRUE(list(command).isEmpty());
+}
+
+TEST_F(ControlCommandObjectTest, ruleTextArg)
+{
+    const ControlCommandRule command;
+
+    const auto ruleObject = [&] { return json(command, { "get", "A" }).object(); };
+
+    // The bad text or field saves nothing
+    for (const QVariantList &args : { QVariantList { "add", "A", "text=prto(tcp)" },
+                 { "add", "A", "text=tcp(80)", "terminate=x" },
+                 { "add", "A", "tcp(80)", "text=tcp(443)" } }) {
+        ASSERT_EQ(process(command, args).errorCode, Control::ErrorInvalidArgument);
+        ASSERT_TRUE(list(command).isEmpty());
+    }
+
+    ASSERT_TRUE(process(command,
+            { "add", "A", "text=1.1.1.1:tcp(443)|udp(53)", "terminate=1", "terminateAction=block" })
+                    .ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "1.1.1.1:tcp(443)|udp(53)");
+    ASSERT_TRUE(ruleObject()["terminate"].toBool());
+
+    // The text and the fields are changed together
+    ASSERT_TRUE(process(command, { "set", "A", "text=tcp(80)", "action=block" }).ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "tcp(80)");
+    ASSERT_EQ(ruleObject()["action"].toString(), "block");
+
+    for (const QVariantList &args : { QVariantList { "set", "A", "text=prto(tcp)", "action=allow" },
+                 { "set", "A", "text=udp(53)", "action=x" } }) {
+        ASSERT_EQ(process(command, args).errorCode, Control::ErrorInvalidArgument);
+        ASSERT_EQ(ruleObject()["text"].toString(), "tcp(80)");
+        ASSERT_EQ(ruleObject()["action"].toString(), "block");
+    }
+
+    // The other fields don't change the text, the empty one clears it
+    ASSERT_TRUE(process(command, { "set", "A", "notes=N" }).ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "tcp(80)");
+    ASSERT_TRUE(process(command, { "set", "A", "text=" }).ok);
+    ASSERT_EQ(ruleObject()["text"].toString(), "");
+}
+
+TEST_F(ControlCommandObjectTest, ruleClientFile)
+{
+    class RuleCommand : public ControlCommandRule
+    {
+    public:
+        using ControlCommandRule::prepareClientArgs;
+    };
+
+    const QString filePath = m_dir.filePath("rule.txt");
+    ASSERT_TRUE(FileUtil::writeFileData(filePath, "tcp(80)\r\nudp(53)"));
+
+    const auto clientArgs = [](QVariantList args) {
+        ProcessCommandResult r;
+        EXPECT_TRUE(RuleCommand().prepareClientArgs(args, r)) << r.errorMessage.toStdString();
+        return args;
+    };
+
+    const QString text = "tcp(80)\nudp(53)";
+    ASSERT_EQ(clientArgs({ "test", filePath }), QVariantList({ "test", text }));
+    ASSERT_EQ(clientArgs({ "add", "A", filePath, "terminate=1" }),
+            QVariantList({ "add", "A", text, "terminate=1" }));
+    ASSERT_EQ(clientArgs({ "set-text", "A", filePath }), QVariantList({ "set-text", "A", text }));
+
+    // Not a file, or without it
+    for (const QVariantList &args : { QVariantList { "add", "A", "text=tcp(80)" },
+                 { "set", "A", "text=tcp(80)" }, { "add", "A" }, { "test" } }) {
+        ASSERT_EQ(clientArgs(args), args);
+    }
+}
+
 TEST_F(ControlCommandObjectTest, reasonFields)
 {
     m_zoneListModel.setUp();
@@ -373,4 +490,70 @@ TEST_F(ControlCommandObjectTest, reasonFields)
     ASSERT_EQ(fields["reasonText"].toString(), "Filter Mode");
     ASSERT_TRUE(fields["ruleName"].toString().isEmpty());
     ASSERT_TRUE(fields["zoneName"].toString().isEmpty());
+}
+
+TEST_F(ControlCommandObjectTest, progReadOnlyFields)
+{
+    Q_INIT_RESOURCE(appinfo_migrations);
+
+    const ControlCommandProg command;
+
+    Publisher publisher;
+    publisher.signer = "CN=Test, O=Test Inc, C=US";
+    publisher.name = "Test";
+    publisher.roots = { "0123456789ABCDEF0123456789ABCDEF01234567" };
+    ASSERT_TRUE(m_confPublisherManager.addPublisher(publisher));
+
+    Bind bind;
+    bind.name = "My VPN";
+    bind.adapterGuid = "{1}";
+    ASSERT_TRUE(m_confBindManager.addOrUpdateBind(bind));
+
+    const QString filePath = FileUtil::normalizePath(m_dir.filePath("app.exe"));
+    ASSERT_TRUE(FileUtil::writeFile(filePath, "test"));
+
+    App app;
+    app.appOriginPath = app.appPath = filePath;
+    app.appName = "My App";
+    app.alerted = true;
+    app.trustPublisher = true;
+    app.setAction(App::ActionAsk);
+    app.publisherId = publisher.publisherId;
+    app.bindId = bind.bindId;
+    ASSERT_TRUE(m_confAppManager.addOrUpdateApp(app));
+
+    const auto appObject = [&] { return json(command, { "get", filePath }).object(); };
+
+    QJsonObject object = appObject();
+    ASSERT_EQ(object["name"].toString(), "My App");
+    ASSERT_TRUE(object["alerted"].toBool());
+    ASSERT_EQ(object["publisher"].toInt(), publisher.publisherId);
+    ASSERT_EQ(object["publisherName"].toString(), "Test");
+    ASSERT_EQ(object["interface"].toInt(), bind.bindId);
+    ASSERT_EQ(object["interfaceName"].toString(), "My VPN");
+
+    // The file isn't checked yet
+    ASSERT_EQ(object["signStatus"].toString(), "none");
+    ASSERT_EQ(object["signer"].toString(), "");
+    ASSERT_EQ(object["virusTotal"].toString(), "");
+
+    AppInfo appInfo;
+    m_appInfoManager.loadContentHash(filePath, appInfo);
+    m_appInfoManager.saveVirusTotalReport(filePath, appInfo.contentHash,
+            { .status = VirusTotalReport::StatusFound, .maliciousCount = 3, .totalCount = 72 });
+    ASSERT_TRUE(DbQuery(m_appInfoManager.sqliteDb())
+                    .sql("UPDATE app SET sign_status = ?1, signer = ?2;")
+                    .vars({ int(AppInfo::SignValid), publisher.signer })
+                    .executeOk());
+
+    object = appObject();
+    ASSERT_EQ(object["signStatus"].toString(), "valid");
+    ASSERT_EQ(object["signer"].toString(), publisher.signer);
+    ASSERT_EQ(object["virusTotal"].toString(), "3/72");
+    ASSERT_EQ(json(command, { "list" }).array(), QJsonArray { object });
+
+    for (const char *arg : { "name=A", "alerted=0", "publisher=0", "interface=0", "signer=A" }) {
+        const ProcessCommandResult r = process(command, { "set", filePath, arg });
+        ASSERT_EQ(r.errorMessage, QString("Invalid field: ") + arg);
+    }
 }

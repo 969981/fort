@@ -27,6 +27,10 @@ using namespace Fort;
 
 namespace {
 
+// The network profiles of Windows
+inline constexpr quint8 profileIdPublic = 1;
+inline constexpr quint8 profileIdDomain = 3;
+
 bool subRuleIdsEqual(const FORT_CONF_META_CONN &conn, const FORT_CONF_META_CONN &other)
 {
     const UINT16 *subRuleIds = conn.sub_rule_ids;
@@ -46,43 +50,72 @@ bool connDecisionChanged(const FORT_CONF_META_CONN &conn, const FORT_CONF_META_C
     return conn.act.zone_id != other.act.zone_id || conn.act.terminated != other.act.terminated;
 }
 
+bool simDecisionChanged(const FilterSimConn &simConn, const FilterSimConn &other)
+{
+    if (simConn.result != other.result || simConn.flagsReason != other.flagsReason)
+        return true;
+
+    return connDecisionChanged(simConn.conn, other.conn);
+}
+
 // The path's file info as the Service read it: its check takes seconds for a big file; false while
 // it isn't checked, e.g. looked up by the UI without the signature
 bool loadPathFileInfo(const QString &appPath, AppInfo &appInfo)
 {
-    if (appInfoManager()->loadFreshInfoFromDb(appPath, appInfo)) {
+    // As the Service checks a connected process's file: a path typed in another case of its letters
+    // doesn't add a record
+    const QString normPath = FileUtil::normalizePath(appPath);
+
+    if (appInfoManager()->loadFreshInfoFromDb(normPath, appInfo)) {
         if (!appInfo.isSignOutdated())
             return true;
 
-        appInfoManager()->lookupAppInfoUrgent(appPath);
+        appInfoManager()->lookupAppInfoUrgent(normPath);
 
         // A failed signature's check is outdated at once: answered by it
         return appInfo.signStatus == AppInfo::SignError;
     }
 
     // The Service can't read a file it doesn't see: a missing one or of a user's network drive
-    if (!AppInfoUtil::fileExists(appPath)) {
+    if (!AppInfoUtil::fileExists(normPath)) {
         appInfo = {};
         appInfo.signStatus = AppInfo::SignError;
         return true;
     }
 
-    appInfoManager()->lookupAppInfoUrgent(appPath);
+    appInfoManager()->lookupAppInfoUrgent(normPath);
 
     // The info of a file which can't be read isn't fresh
     return appInfo.isFileReadFailed();
 }
 
+// The path's file info of its last check: the file may be changed after it, but isn't opened, as
+// the path may be any one, e.g. of an unavailable server
+bool loadLastFileInfo(const QString &appPath, AppInfo &appInfo)
+{
+    // The Service checks a connected process's file by its normalized path, a looked up one as is
+    const QString paths[] = { FileUtil::normalizePath(appPath), appPath };
+
+    return std::any_of(std::begin(paths), std::end(paths), [&](const QString &path) {
+        return appInfoManager()->loadInfoFromDb(path, appInfo) && appInfo.isSignChecked();
+    });
+}
+
 // The path's file as the Service checked it for the path's Program, by its cached info; nullopt
 // while it isn't checked
-std::optional<FORT_APP_FILE> pathFileAnswer(const QString &appPath, quint32 appId, bool inherited)
+std::optional<FORT_APP_FILE> pathFileAnswer(const FilterSimConn &simConn, quint32 appId)
 {
+    const QString &appPath = simConn.appPath;
+
     AppInfo appInfo;
-    if (!loadPathFileInfo(appPath, appInfo))
+    const bool loaded = simConn.limited ? loadLastFileInfo(appPath, appInfo)
+                                        : loadPathFileInfo(appPath, appInfo);
+    if (!loaded)
         return std::nullopt;
 
     auto appFileManager = Fort::appFileManager();
 
+    const bool inherited = !simConn.inheritAppPath.isEmpty();
     const App app = appFileManager->checkedApp(appId, appPath, inherited);
 
     return appInfo.isFileReadFailed()
@@ -179,7 +212,7 @@ void simulateConnHostName(DriverCommon::ConnFilterConf cf, FilterSimConn &simCon
 
     cf.hostNameIds = &match.nameIds;
 
-    simConn.result = DriverCommon::confConnFilter(cf, &conn, app);
+    simConn.result = DriverCommon::confConnFilter(cf, &conn, app, &simConn.flagsReason);
 }
 
 // The driver redirects the App's connection to its proxy's relay: it's filtered as proxied.
@@ -199,9 +232,38 @@ void simulateConnRedirect(const DriverCommon::ConnFilterConf &cf, FilterSimConn 
 void simulateConnUnknownHost(const DriverCommon::ConnFilterConf &cf, FilterSimConn &simConn,
         const FORT_CONF_APP_FIND_RESULT &app, const HostMatch &allHostMatch)
 {
-    simConn.result = DriverCommon::confConnFilter(cf, &simConn.conn, app);
+    simConn.result = DriverCommon::confConnFilter(cf, &simConn.conn, app, &simConn.flagsReason);
 
     simConn.hostDependent = FilterSimulator::isConnHostDependent(cf, simConn, app, allHostMatch);
+}
+
+// In the connection's network profile
+void simulateConnProfile(const DriverCommon::ConnFilterConf &cf, FilterSimConn &simConn,
+        const FORT_CONF_APP_FIND_RESULT &app, const HostMatch &allHostMatch)
+{
+    simulateConnRedirect(cf, simConn, app);
+    DriverCommon::confConnBind(cf, &simConn.conn, app.data);
+
+    if (!simConn.hostName.isEmpty()) {
+        simulateConnHostName(cf, simConn, app);
+    } else {
+        simulateConnUnknownHost(cf, simConn, app, allHostMatch);
+    }
+}
+
+// The not simulated connection in the other network profiles
+QVector<FilterSimConn> otherProfileConns(const FilterSimConn &simConn)
+{
+    QVector<FilterSimConn> others;
+
+    for (quint8 profileId = profileIdPublic; profileId <= profileIdDomain; ++profileId) {
+        if (profileId != simConn.conn.profile_id) {
+            others.append(simConn);
+            others.last().conn.profile_id = profileId;
+        }
+    }
+
+    return others;
 }
 
 }
@@ -289,8 +351,7 @@ void FilterSimulator::fillConnFile(FilterSimConn &simConn, quint32 appId)
     const bool fileRead = (!simConn.fileChanged || !simConn.publisherId)
             && simConn.conn.process_id != FORT_SYSTEM_PROCESS_ID;
     if (fileRead) {
-        const std::optional<FORT_APP_FILE> answer =
-                pathFileAnswer(simConn.appPath, appId, !simConn.inheritAppPath.isEmpty());
+        const std::optional<FORT_APP_FILE> answer = pathFileAnswer(simConn, appId);
         if (!answer) {
             simConn.conn.file_unknown = true;
             return;
@@ -310,14 +371,16 @@ void FilterSimulator::simulateConn(const DriverCommon::ConnFilterConf &cf, Filte
 {
     simConn.conn.flow_ip6 = simConn.conn.isIPv6; // the socket's kind isn't known
 
-    simulateConnRedirect(cf, simConn, app);
-    DriverCommon::confConnBind(cf, &simConn.conn, app.data);
+    QVector<FilterSimConn> others = otherProfileConns(simConn);
 
-    if (!simConn.hostName.isEmpty()) {
-        simulateConnHostName(cf, simConn, app);
-    } else {
-        simulateConnUnknownHost(cf, simConn, app, allHostMatch);
-    }
+    simulateConnProfile(cf, simConn, app, allHostMatch);
+
+    // The unknown host names may decide in another profile only
+    simConn.profileDependent = std::any_of(others.begin(), others.end(), [&](FilterSimConn &other) {
+        simulateConnProfile(cf, other, app, allHostMatch);
+
+        return simDecisionChanged(simConn, other) || simConn.hostDependent != other.hostDependent;
+    });
 }
 
 bool FilterSimulator::isConnHostDependent(DriverCommon::ConnFilterConf cf,
@@ -327,14 +390,15 @@ bool FilterSimulator::isConnHostDependent(DriverCommon::ConnFilterConf cf,
     if (allHostMatch.isEmpty())
         return false;
 
-    FORT_CONF_META_CONN conn = simConn.conn;
-    conn.host_zones_mask = allHostMatch.zonesMask;
+    FilterSimConn hostSimConn = simConn;
+    hostSimConn.conn.host_zones_mask = allHostMatch.zonesMask;
 
     cf.hostNameIds = &allHostMatch.nameIds;
 
-    const DriverCommon::ConnFilterResult result = DriverCommon::confConnFilter(cf, &conn, app);
+    hostSimConn.result =
+            DriverCommon::confConnFilter(cf, &hostSimConn.conn, app, &hostSimConn.flagsReason);
 
-    return result != simConn.result || connDecisionChanged(conn, simConn.conn);
+    return simDecisionChanged(simConn, hostSimConn);
 }
 
 quint16 FilterSimulator::connCountry(const FORT_CONF_META_CONN &conn) const

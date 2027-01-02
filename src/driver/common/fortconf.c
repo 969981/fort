@@ -946,6 +946,9 @@ static BOOL fort_conf_rules_rt_rule_conn_filtered(
 inline static void fort_conf_rules_rt_conn_add_rule_id(
         PFORT_CONF_META_CONN conn, UINT16 rule_id, int depth)
 {
+    if (depth < 0)
+        return; /* the synthetic rule of the Global Rules */
+
     if (depth == 0) {
         conn->rule_id = rule_id; /* the top filtered rule */
         return;
@@ -1004,7 +1007,8 @@ FORT_API BOOL fort_conf_rules_glob_conn_filtered(
 {
     const UINT16 rule_id = fort_conf_rules_glob_rule_id(rules_rt->glob, is_post);
 
-    return fort_conf_rules_rt_conn_filtered(rules_rt, conn, rule_id);
+    /* The synthetic rule isn't stored: the Global Rules are of its set, the top ones */
+    return fort_conf_rules_rt_conn_filtered_depth(rules_rt, conn, rule_id, /*depth=*/-1);
 }
 
 FORT_API FORT_CONF_RULES_RT fort_conf_rules_rt_make(

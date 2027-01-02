@@ -2,6 +2,7 @@
 #define OVERVIEWMODEL_H
 
 #include <util/model/tableitemmodel.h>
+#include <util/triggertimer.h>
 
 // A problem needing the user's attention
 struct ProblemItem
@@ -10,7 +11,10 @@ struct ProblemItem
         TypeDriver = 0,
         TypeFilter,
         TypeDns,
+        TypeProxy,
         TypeZone,
+        TypeCountries,
+        TypeQuota,
         TypeAlerts,
     };
 
@@ -56,11 +60,17 @@ private:
     void setupDriverManager();
     void setupConfManager();
     void setupDnsManager();
+    void setupProxyManager();
     void setupZoneManager();
+    void setupTaskManager();
+    void setupQuotaManager();
+    void setupStatManager();
     void setupAppManager();
 
 private:
     QVector<ProblemItem> m_items;
+
+    TriggerTimer m_quotaTimer; // to check the quotas by the traffic written to the DB
 
     mutable TableRow m_row;
 };

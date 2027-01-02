@@ -1,5 +1,8 @@
 include(../Common/Common.pri)
 
+# Too many tests in one object file
+msvc: QMAKE_CXXFLAGS += -bigobj
+
 HEADERS += \
     testconfwalkers.h \
     testrpcclient.h \
@@ -13,7 +16,10 @@ HEADERS += \
     tst_connfilterappfile.h \
     tst_connfilterbind.h \
     tst_connfiltercountry.h \
+    tst_connfilterflags.h \
+    tst_connfilterglobal.h \
     tst_connfilterpath.h \
+    tst_connfilterprofile.h \
     tst_connfilterproxy.h \
     tst_connlistfilter.h \
     tst_connlistmodel.h \
@@ -32,6 +38,7 @@ HEADERS += \
     tst_filesecurityutil.h \
     tst_fileutil.h \
     tst_filterline.h \
+    tst_flagutil.h \
     tst_formatutil.h \
     tst_fortsettings.h \
     tst_groupfilter.h \
@@ -44,6 +51,7 @@ HEADERS += \
     tst_netutil.h \
     tst_osutil.h \
     tst_processinfo.h \
+    tst_proxymanagerrpc.h \
     tst_regvaluebackup.h \
     tst_ruletextparser.h \
     tst_serviceinfomanager.h \
@@ -52,6 +60,8 @@ HEADERS += \
     tst_stringutil.h \
     tst_taskinfo.h \
     tst_taskinfozonedownloader.h \
+    tst_taskmanagerrpc.h \
+    tst_timebudget.h \
     tst_timeperiod.h \
     tst_uitestutil.h \
     tst_virustotalcache.h \
@@ -64,6 +74,9 @@ HEADERS += \
 
 SOURCES += \
     tst_main.cpp
+
+# tst_main.obj has more sections than the default format allows
+QMAKE_CXXFLAGS += /bigobj
 
 # Test Data
 RESOURCES += data.qrc

@@ -175,6 +175,45 @@ FORT_APP_PATH confAppPath(const QString &normPath)
     };
 }
 
+// The loopback or broadcast is allowed before the flags' check
+bool connLocalAllowed(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA &appData)
+{
+    PCFORT_CONF_PROXIES proxies = &filter->conf->proxies;
+
+    if (fort_conf_conn_local_allowed(
+                conn, filter->conf_flags, proxies->relay_ports, proxies->loopback_mask != 0))
+        return true;
+
+    return conn->loopback_app_decided && fort_conf_conn_loopback_unfiltered(filter, conn, appData);
+}
+
+DriverCommon::ConnFlagsReason connNetFlagsReason(PCFORT_CONF_META_CONN conn)
+{
+    if (!conn->is_local_net)
+        return DriverCommon::ConnFlagsBlockInet;
+
+    return conn->act.blocked ? DriverCommon::ConnFlagsBlockLan : DriverCommon::ConnFlagsLocalNet;
+}
+
+// Of the filtered connection, in the order of the driver's checks
+DriverCommon::ConnFlagsReason connFlagsReason(
+        PCFORT_CONF_META_CONN conn, const FORT_CONF_FLAGS confFlags, bool localAllowed)
+{
+    if (conn->reason != FORT_CONN_REASON_UNKNOWN)
+        return DriverCommon::ConnFlagsNone;
+
+    if (localAllowed) {
+        return conn->is_loopback ? DriverCommon::ConnFlagsLoopback
+                                 : DriverCommon::ConnFlagsBroadcast;
+    }
+
+    if (!confFlags.filter_enabled)
+        return DriverCommon::ConnFlagsFilterDisabled;
+
+    return confFlags.block_traffic ? DriverCommon::ConnFlagsBlockTraffic : connNetFlagsReason(conn);
+}
+
 // The LAN connection allowed by the flags, as the driver checks its App's proxy
 void connLanProxied(
         PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA &appData)
@@ -206,6 +245,19 @@ void connAppAllowed(
     if (!conn->ask_to_connect) {
         conn->reason = FORT_CONN_REASON_PUBLISHER_PENDING;
     }
+}
+
+// The connection decided by the flags, else by its App
+void connFlagsFilter(
+        PCFORT_CONF_CONN_FILTER filter, PFORT_CONF_META_CONN conn, const FORT_APP_DATA &appData)
+{
+    if (!fort_conf_conn_flags_filtered(filter, conn)) {
+        connAppAllowed(filter, conn, appData);
+    } else if (fort_conf_conn_lan_proxied(filter, conn)) {
+        connLanProxied(filter, conn, appData);
+    }
+
+    fort_conf_conn_relay_kept(conn);
 }
 
 }
@@ -873,8 +925,8 @@ bool proxyZonesNameSkipped(const FORT_CONF_PROXIES &proxies, quint8 proxyId, qui
     return fort_conf_zones_conn_rejected(&opt);
 }
 
-ConnFilterResult confConnFilter(
-        const ConnFilterConf &cf, PFORT_CONF_META_CONN conn, const FORT_CONF_APP_FIND_RESULT &app)
+ConnFilterResult confConnFilter(const ConnFilterConf &cf, PFORT_CONF_META_CONN conn,
+        const FORT_CONF_APP_FIND_RESULT &app, ConnFlagsReason *flagsReason)
 {
     *conn = connFilterInput(conn); // reset the results
 
@@ -884,24 +936,17 @@ ConnFilterResult confConnFilter(
 
     const FORT_CONF_CONN_FILTER filter = connFilter(cf);
 
-    PCFORT_CONF_PROXIES proxies = &filter.conf->proxies;
+    const bool localAllowed = connLocalAllowed(&filter, conn, app.data);
 
-    if (fort_conf_conn_local_allowed(
-                conn, filter.conf_flags, proxies->relay_ports, proxies->loopback_mask != 0))
-        return ConnFilterAllowed;
-
-    if (conn->loopback_app_decided && fort_conf_conn_loopback_unfiltered(&filter, conn, app.data))
-        return ConnFilterAllowed;
-
-    if (!fort_conf_conn_flags_filtered(&filter, conn)) {
-        connAppAllowed(&filter, conn, app.data);
-    } else if (fort_conf_conn_lan_proxied(&filter, conn)) {
-        connLanProxied(&filter, conn, app.data);
+    if (!localAllowed) {
+        connFlagsFilter(&filter, conn, app.data);
     }
 
-    fort_conf_conn_relay_kept(conn);
+    if (flagsReason != nullptr) {
+        *flagsReason = connFlagsReason(conn, filter.conf_flags, localAllowed);
+    }
 
-    return connFilterResult(conn);
+    return localAllowed ? ConnFilterAllowed : connFilterResult(conn);
 }
 
 bool confAppAsked(const FORT_CONF_FLAGS &confFlags, const FORT_APP_DATA &appData)

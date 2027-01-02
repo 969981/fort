@@ -5,6 +5,7 @@
 #include <conf/confpublishermanager.h>
 #include <conf/filtersimconn.h>
 #include <fortglobal.h>
+#include <util/apptranslator.h>
 #include <util/bitutil.h>
 #include <util/fileutil.h>
 #include <util/net/dirrange.h>
@@ -13,6 +14,7 @@
 #include <util/variantutil.h>
 
 #include "controlcommandutil.h"
+#include "controlfixutil.h"
 
 using namespace Fort;
 
@@ -171,14 +173,10 @@ bool fillConnProto(ProcessCommandResult &r, FORT_CONF_META_CONN &conn, const QVa
 bool fillConnFields(ProcessCommandResult &r, FORT_CONF_META_CONN &conn, const QVariantMap &fields)
 {
     const quint8 directionId = fieldIdByName(r, fields, "dir", &DirRange::directionIdByName);
-    const quint8 profileId = fieldIdByName(r, fields, "profile", &ProfileRange::profileIdByName);
-
-    if (directionId == 0 || profileId == 0)
+    if (directionId == 0)
         return false;
 
     conn.inbound = (directionId == FORT_RULE_FILTER_DIRECTION_IN);
-    // The profile's filter bit: 1 << profile_id
-    conn.profile_id = BitUtil::bitScanForward(profileId);
     conn.is_fort_service = fields["dnsForwarder"].toBool();
     conn.local_port = fields["localPort"].toUInt();
     conn.remote_port = fields["port"].toUInt();
@@ -198,10 +196,11 @@ bool fillSimConn(ProcessCommandResult &r, FilterSimConn &simConn, const QVariant
 
     return fillConnFile(r, simConn, fields)
             && fillConnAddresses(r, simConn, args.value(1).toString(), fields)
+            && ControlCommandSimulate::fillConnProfile(r, simConn, fields)
             && fillConnFields(r, simConn.conn, fields);
 }
 
-QVariantMap simConnFields(const FilterSimConn &simConn)
+QVariantMap simConnFields(const FilterSimConn &simConn, bool isJson)
 {
     const FORT_CONF_META_CONN &conn = simConn.conn;
     const FORT_APP_DATA &appData = conn.app.data;
@@ -210,11 +209,12 @@ QVariantMap simConnFields(const FilterSimConn &simConn)
     VariantUtil::vectorToList(simConn.subRuleIds(), subRuleIdsList);
 
     QVariantMap fields = {
-        { "result", resultNames().value(simConn.result) },
+        { "result", ControlCommandSimulate::resultName(simConn) },
         { "proxied", bool(conn.proxied) },
         { "proxy", int(conn.proxy_id) },
         { "hostName", hostNameResultNames().value(simConn.hostNameResult) },
         { "hostDependent", simConn.hostDependent },
+        { "profileDependent", simConn.profileDependent },
         { "fileChecked", simConn.fileChecked },
         { "fileUnknown", bool(simConn.conn.file_unknown) },
         { "publisher", int(simConn.file.publisher_id) },
@@ -226,23 +226,23 @@ QVariantMap simConnFields(const FilterSimConn &simConn)
     };
 
     fields.insert(ControlCommandUtil::reasonFields(conn.reason, conn.rule_id, conn.act.zone_id));
+    fields.insert(ControlFixUtil::fixFields(simConn, isJson));
+
+    const AppTranslator::SourceTextScope sourceTextScope;
+    fields.insert("reasonText", simConn.reasonText());
 
     return fields;
 }
 
-bool simulateConn(ProcessCommandResult &r, const QVariantList &args)
+bool processSimulate(const ProcessCommandArgs &p, ProcessCommandResult &r)
 {
     FilterSimConn simConn;
 
-    if (!fillSimConn(r, simConn, args))
+    if (!fillSimConn(r, simConn, p.args))
         return false;
 
-    if (!confManager()->simulateConn(simConn)) {
-        return ControlCommandUtil::setErrorResult(
-                r, Control::ErrorFailed, "Cannot simulate the connection");
-    }
-
-    return ControlCommandUtil::setObjectResult(r, simConnFields(simConn));
+    return ControlCommandSimulate::simulateConn(p, r, simConn)
+            && ControlCommandUtil::setObjectResult(r, simConnFields(simConn, r.isJson));
 }
 
 }
@@ -255,7 +255,9 @@ ControlCommandHelp ControlCommandSimulate::help() const
         .notes = { "<key>: inherit=<program-path>, publisher=<name>|<signer>|none, "
                    "fileChanged=0|1, fileUnverified=0|1, port, host, proto=tcp|udp|icmp|<number>, "
                    "dir=out|in, localIp, localPort, loopback=0|1, dnsForwarder=0|1, "
-                   "profile=public|private|domain" },
+                   "profile=public|private|domain (the network profile of Windows)",
+                "profileDependent: the result changes in another network profile",
+                ControlFixUtil::helpNote },
     };
 }
 
@@ -271,7 +273,46 @@ bool ControlCommandSimulate::checkArgs(const QVariantList &args, ProcessCommandR
 bool ControlCommandSimulate::processCommand(
         const ProcessCommandArgs &p, ProcessCommandResult &r) const
 {
-    return simulateConn(r, p.args);
+    return processSimulate(p, r);
+}
+
+bool ControlCommandSimulate::isReadOnly(const QVariantList & /*args*/) const
+{
+    return true;
+}
+
+bool ControlCommandSimulate::fillConnProfile(
+        ProcessCommandResult &r, FilterSimConn &simConn, const QVariantMap &fields)
+{
+    const quint8 profileId = fieldIdByName(r, fields, "profile", &ProfileRange::profileIdByName);
+    if (profileId == 0)
+        return false;
+
+    // The profile's filter bit: 1 << profile_id
+    simConn.conn.profile_id = BitUtil::bitScanForward(profileId);
+
+    return true;
+}
+
+bool ControlCommandSimulate::simulateConn(
+        const ProcessCommandArgs &p, ProcessCommandResult &r, FilterSimConn &simConn)
+{
+    simConn.limited = !ControlCommandUtil::isClientUnlocked(p.worker);
+
+    const bool ok = confManager()->simulateConn(simConn);
+
+    if (simConn.busy) {
+        return ControlCommandUtil::setErrorResult(r, Control::ErrorBusy,
+                "Too many connections are simulated without the password",
+                "Repeat the command in some seconds");
+    }
+
+    return ControlCommandUtil::checkActionResult(r, ok, "Cannot simulate the connection");
+}
+
+QString ControlCommandSimulate::resultName(const FilterSimConn &simConn)
+{
+    return resultNames().value(simConn.result);
 }
 
 bool ControlCommandSimulate::prepareClientArgs(QVariantList &args, ProcessCommandResult &r) const

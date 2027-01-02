@@ -48,9 +48,7 @@ void SchedulePage::onResetToDefault()
 
     const int n = model->rowCount();
     for (int i = 0; i < n; ++i) {
-        auto &task = model->taskRowAt(i);
-
-        task.resetToDefault();
+        model->taskRowAt(i) = TaskInfo::defaultEditInfo(model->taskInfoAt(i)->type());
         model->setTaskRowEdited(i);
     }
 }

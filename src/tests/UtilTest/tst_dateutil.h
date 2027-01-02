@@ -56,6 +56,20 @@ TEST_F(DateUtilTest, formatMinutes)
     ASSERT_EQ(DateUtil::formatMinutes(24 * 60 + 5), "1d 5m");
 }
 
+TEST_F(DateUtilTest, parseDuration)
+{
+    ASSERT_EQ(DateUtil::parseDuration("30s"), 30);
+    ASSERT_EQ(DateUtil::parseDuration("10m"), 10 * 60);
+    ASSERT_EQ(DateUtil::parseDuration("2h"), 2 * 60 * 60);
+    ASSERT_EQ(DateUtil::parseDuration("1000000d"), qint64(1000000) * 24 * 60 * 60);
+
+    const QStringList badTexts = { "", "m", "10", "0m", "-1m", "1.5h", "10x", "1h 5m", "10M" };
+
+    for (const QString &text : badTexts) {
+        ASSERT_EQ(DateUtil::parseDuration(text), 0) << text.toStdString();
+    }
+}
+
 TEST_F(DateUtilTest, unixMonths)
 {
     for (const char *tz : { "UTC0", "EST5EDT", "CET-1CEST" }) {

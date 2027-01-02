@@ -4,6 +4,7 @@
 #include <conf/rule.h>
 #include <fortglobal.h>
 #include <util/net/actionrange.h>
+#include <util/textmatcher.h>
 
 #include "controlcommandutil.h"
 #include "controlruletextutil.h"
@@ -12,12 +13,15 @@ using namespace Fort;
 
 namespace {
 
+inline constexpr QLatin1String textArgPrefix("text=", 5);
+
 enum RuleAction : qint8 {
     RuleActionInvalid = -1,
     RuleActionOn = 0,
     RuleActionOff,
     RuleActionDel,
     RuleActionGet,
+    RuleActionTest,
     RuleActionAdd,
     RuleActionSet,
     RuleActionSetText,
@@ -28,7 +32,7 @@ enum RuleAction : qint8 {
 QStringList ruleActionNames()
 {
     // Sync with enum RuleAction
-    return { "on", "off", "del", "get", "add", "set", "set-text", "get-text", "list" };
+    return { "on", "off", "del", "get", "test", "add", "set", "set-text", "get-text", "list" };
 }
 
 QStringList ruleTypeNames()
@@ -62,9 +66,27 @@ RuleAction clientRuleAction(const QVariantList &args)
     return (args.size() >= ruleActionArgsCount(ruleAction)) ? ruleAction : RuleActionInvalid;
 }
 
+bool hasRuleNameArg(RuleAction ruleAction)
+{
+    return ruleAction != RuleActionList && ruleAction != RuleActionTest;
+}
+
 QString argRuleName(const QVariantList &args)
 {
     return args.value(1).toString();
+}
+
+// The add action's text is given on the command line instead of the <file-path>
+bool hasTextArg(const QVariantList &args)
+{
+    return args.value(2).toString().startsWith(textArgPrefix);
+}
+
+QString argRuleText(const QVariantList &args)
+{
+    const QString text = args.value(2).toString();
+
+    return hasTextArg(args) ? text.mid(textArgPrefix.size()) : text;
 }
 
 bool reportCommandRuleAction(ProcessCommandResult &r, const Rule &rule)
@@ -216,13 +238,8 @@ bool fillRuleChecked(ProcessCommandResult &r, Rule &rule, const QVariantMap &fie
     return fillRuleName(r, rule, fields["name"].toString());
 }
 
-bool setRuleFields(ProcessCommandResult &r, Rule &rule, const QVariantList &args, int index)
+bool saveRuleFields(ProcessCommandResult &r, Rule &rule, const QVariantMap &fields)
 {
-    QVariantMap fields = ruleFields(rule);
-
-    if (!ControlCommandUtil::parseFieldArgs(args, index, fields, r))
-        return false;
-
     if (!fillRuleChecked(r, rule, fields))
         return false;
 
@@ -253,10 +270,30 @@ bool getRuleFields(ProcessCommandResult &r, const Rule &rule)
     return ControlCommandUtil::setObjectResult(r, ruleObject(rule, r.isJson));
 }
 
-bool listRules(ProcessCommandResult &r)
+bool listRules(ProcessCommandResult &r, const QVariantList &args)
 {
+    // The null one isn't filtered by
+    QVariantMap fields = {
+        { "text", ControlCommandUtil::nullField<QString>() },
+    };
+
+    if (!ControlCommandUtil::parseFieldArgs(args, 1, fields, r))
+        return false;
+
+    TextMatcher textMatcher;
+    if (!ControlCommandUtil::parseTextFilter(r, fields, textMatcher))
+        return false;
+
+    const auto isMatched = [&](const Rule &rule) {
+        return textMatcher.isMatched(rule.ruleName + '\n' + rule.notes);
+    };
+
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confRuleManager()->walkStoredRules(func); },
+            r,
+            [&](const auto &func) {
+                return confRuleManager()->walkStoredRules(
+                        [&](const Rule &rule) { return !isMatched(rule) || func(rule); });
+            },
             [&](const Rule &rule) { return ruleObject(rule, r.isJson); });
 }
 
@@ -269,15 +306,37 @@ bool addRule(ProcessCommandResult &r, const QVariantList &args)
 
     Rule rule;
     rule.ruleName = ruleName;
-    rule.ruleText = args.value(2).toString();
+    rule.ruleText = argRuleText(args);
 
     if (!ControlRuleTextUtil::validateRuleText(r, rule.ruleText))
         return false;
 
-    if (!setRuleFields(r, rule, args, 3))
+    QVariantMap fields = ruleFields(rule);
+
+    if (!ControlCommandUtil::parseFieldArgs(args, 3, fields, r))
+        return false;
+
+    if (!saveRuleFields(r, rule, fields))
         return false;
 
     return ControlCommandUtil::setIdResult(r, rule.ruleId);
+}
+
+bool setRule(ProcessCommandResult &r, Rule &rule, const QVariantList &args)
+{
+    QVariantMap fields = ruleFields(rule);
+    fields.insert("text", rule.ruleText);
+
+    if (!ControlCommandUtil::parseFieldArgs(args, 2, fields, r))
+        return false;
+
+    const QString ruleText = fields["text"].toString();
+    if (ruleText != rule.ruleText && !ControlRuleTextUtil::validateRuleText(r, ruleText))
+        return false;
+
+    rule.ruleText = ruleText;
+
+    return saveRuleFields(r, rule, fields);
 }
 
 bool setRuleText(ProcessCommandResult &r, const Rule &rule, const QString &ruleText)
@@ -313,7 +372,7 @@ bool processCommandRuleOfName(
         return getRuleFields(r, rule);
     }
     case RuleActionSet: {
-        return setRuleFields(r, rule, args, 2);
+        return setRule(r, rule, args);
     }
     case RuleActionSetText: {
         return setRuleText(r, rule, args.value(2).toString());
@@ -331,12 +390,19 @@ bool processCommandRuleOfName(
 bool processCommandRuleAction(
         ProcessCommandResult &r, const QVariantList &args, RuleAction ruleAction, bool report)
 {
-    if (ruleAction == RuleActionList) {
-        return listRules(r);
+    switch (ruleAction) {
+    case RuleActionTest: {
+        // The client sends the file's text
+        return ControlRuleTextUtil::validateRuleText(r, args.value(1).toString());
     }
-
-    if (ruleAction == RuleActionAdd) {
+    case RuleActionAdd: {
         return addRule(r, args);
+    }
+    case RuleActionList: {
+        return listRules(r, args);
+    }
+    default:
+        break;
     }
 
     Rule rule;
@@ -357,12 +423,17 @@ ControlCommandHelp ControlCommandRule::help() const
 {
     return {
         .summary = "Manage the Rules: the named texts of filters",
-        .usages = { "rule list", "rule on|off|report|get|del <rule-name>",
-                "rule add <rule-name> <file-path> [<key>=<value>...]",
+        .usages = { "rule list [text=<text>]", "rule on|off|report|get|del <rule-name>",
+                "rule test <file-path>",
+                "rule add <rule-name> <file-path>|text=<text> [<key>=<value>...]",
                 "rule set <rule-name> <key>=<value>...",
                 "rule set-text|get-text <rule-name> <file-path>" },
-        .notes = { "<file-path> of add and set-text: - is the standard input",
-                "<key>: as printed by rule get, except id; the period by its id or unique name" },
+        .notes = { "text of list: the words in the name or notes, or a regular expression after /",
+                "test: check the file's rule text, nothing is saved",
+                "<file-path> of test, add and set-text: - is the standard input",
+                "text of add and set: the rule's text on one line, e.g. \"text=1.1.1.1:tcp(443)\"",
+                "<key>: as printed by rule get, except id; the period by its id or unique name",
+                ControlCommandHelp::listNote },
     };
 }
 
@@ -376,7 +447,7 @@ bool ControlCommandRule::checkArgs(const QVariantList &args, ProcessCommandResul
         return setUsageResult(r);
     }
 
-    if (ruleAction != RuleActionList && argRuleName(args).isEmpty()) {
+    if (hasRuleNameArg(ruleAction) && argRuleName(args).isEmpty()) {
         return ControlCommandUtil::setErrorResult(
                 r, Control::ErrorInvalidArgument, "<rule-name> is empty");
     }
@@ -398,6 +469,7 @@ bool ControlCommandRule::isReadOnly(const QVariantList &args) const
 
     switch (ruleActionByText(args.value(0).toString(), report)) {
     case RuleActionGet:
+    case RuleActionTest:
     case RuleActionGetText:
     case RuleActionList:
         return true;
@@ -410,6 +482,8 @@ ControlCommandBase::ClientFileArg ControlCommandRule::clientFileArg(const QVaria
 {
     switch (clientRuleAction(args)) {
     case RuleActionAdd:
+        return hasTextArg(args) ? ClientFileNone : ClientFileRead;
+    case RuleActionTest:
     case RuleActionSetText:
         return ClientFileRead;
     case RuleActionGetText:
@@ -417,4 +491,9 @@ ControlCommandBase::ClientFileArg ControlCommandRule::clientFileArg(const QVaria
     default:
         return ClientFileNone;
     }
+}
+
+int ControlCommandRule::clientFileArgIndex(const QVariantList &args) const
+{
+    return (clientRuleAction(args) == RuleActionTest) ? 1 : 2;
 }

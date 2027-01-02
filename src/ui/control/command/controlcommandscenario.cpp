@@ -163,10 +163,10 @@ QVariantMap scenarioObject(const Scenario &scenario)
     return fields;
 }
 
-bool listScenarios(ProcessCommandResult &r)
+bool listScenarios(ProcessCommandResult &r, const QVariantList &args)
 {
     return ControlCommandUtil::listObjects(
-            r, [](const auto &func) { return confScenarioManager()->walkScenarios(func); },
+            r, args, [](const auto &func) { return confScenarioManager()->walkScenarios(func); },
             scenarioObject);
 }
 
@@ -267,7 +267,8 @@ ControlCommandHelp ControlCommandScenario::help() const
                 "<key>: filterMode (learn|ask|block|allow|ignore), block "
                 "(no|inet|lan|inet-lan|all), filterLocals, filterLocalNet, speedLimiterEnabled, "
                 "proxyEnabled, proxy (<proxy>, 0 is off), allPrograms, groups "
-                "(<group>,...), name, notes" },
+                "(<group>,...), name, notes",
+                ControlCommandHelp::listNote },
     };
 }
 
@@ -290,7 +291,7 @@ bool ControlCommandScenario::processCommand(
 
     switch (scenarioAction) {
     case ScenarioActionList:
-        return listScenarios(r);
+        return listScenarios(r, p.args);
     case ScenarioActionReport:
         return reportActiveScenario(r);
     case ScenarioActionAdd:

@@ -227,15 +227,23 @@ const char *const StatSql::sqlSelectAppPendingConnsCount =
         "  WHERE (a.conf_app_id = ?1 OR a.path = ?2 OR ia.conf_app_id = ?1 OR ia.path = ?2)"
         "    AND t.conn_time > ?3;";
 
+const char *const StatSql::sqlSelectPendingConnsCount =
+        "SELECT COUNT(*) FROM conn WHERE conn_time > ?1;";
+
 const char *const StatSql::sqlSelectProcPendingConnIds =
         "SELECT conn_id FROM conn WHERE process_id = ?1;";
 
 const char *const StatSql::sqlSelectPendingConnIds =
         "SELECT conn_id FROM conn WHERE conn_id >= ?1 AND conn_time > ?2;";
 
-const char *const StatSql::sqlSelectMinMaxConnId = "SELECT MIN(conn_id), MAX(conn_id) FROM conn;";
+/* One SELECT of both would scan the whole index */
+const char *const StatSql::sqlSelectMinMaxConnId =
+        "SELECT (SELECT MIN(conn_id) FROM conn), (SELECT MAX(conn_id) FROM conn);";
 
 const char *const StatSql::sqlSelectMaxConnId = "SELECT MAX(conn_id) FROM conn;";
+
+const char *const StatSql::sqlSelectConnTimeFrom =
+        "SELECT conn_time FROM conn WHERE conn_id >= ?1 ORDER BY conn_id LIMIT 1;";
 
 /* The program's connections, including the inherited ones: the Program Connections' list */
 #define SQL_WITH_APP_IDS                                                                           \
