@@ -126,6 +126,38 @@ TEST_F(TaskInfoTest, plannedRetryKeepsItsDelay)
     ASSERT_TRUE(m_task.hasFailedRun());
 }
 
+TEST_F(TaskInfoTest, retryDoesNotDelayIntervalRun)
+{
+    const QDateTime now = DateUtil::now();
+
+    m_task.setRetrySeconds(600);
+    m_task.runAndFinish(false);
+
+    m_task.setLastRun(now.addSecs(-m_task.intervalMinutes() * 60 + 300));
+    ASSERT_EQ(m_task.secondsToRun(now, /*isFirstRun=*/false), 300);
+
+    // Never run
+    m_task.setLastRun({});
+    ASSERT_EQ(m_task.secondsToRun(now, /*isFirstRun=*/false), 0);
+
+    // The retry is earlier
+    m_task.setLastRun(now);
+    ASSERT_GE(m_task.secondsToRun(now, /*isFirstRun=*/false), 600);
+    ASSERT_LT(m_task.secondsToRun(now, /*isFirstRun=*/false), 660);
+}
+
+TEST_F(TaskInfoTest, delayedStartupDelaysIntervalRun)
+{
+    const QDateTime now = DateUtil::now();
+
+    m_task.setRunOnStartup(true);
+    m_task.setDelayStartup(true);
+    m_task.setLastRun(now.addDays(-30));
+
+    ASSERT_EQ(m_task.secondsToRun(now, /*isFirstRun=*/true), testRetrySeconds);
+    ASSERT_EQ(m_task.secondsToRun(now, /*isFirstRun=*/false), testRetrySeconds);
+}
+
 TEST_F(TaskInfoTest, abortedRunIsNotRetried)
 {
     m_task.runAndAbort();

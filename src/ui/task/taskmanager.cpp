@@ -228,10 +228,10 @@ bool TaskManager::runExpiredTask(
     if (secsToRun <= 1) {
         secsToRun = TIMER_DEFAULT_SECONDS;
 
-        if (taskInfo->hasFailedRun() && !force) {
-            taskInfo->runRetry();
-        } else {
+        if (force) {
             taskInfo->run();
+        } else {
+            taskInfo->runPlanned();
         }
     }
 

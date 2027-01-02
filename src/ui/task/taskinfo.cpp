@@ -93,10 +93,15 @@ qint64 TaskInfo::secondsToRun(const QDateTime &now, bool isFirstRun)
         return 0;
     }
 
-    const QDateTime plannedRun =
-            hasPlannedRun() ? m_plannedRun : lastRun().addSecs(intervalMinutes() * 60);
+    return now.secsTo(isIntervalRunNext() ? intervalRun() : m_plannedRun);
+}
 
-    return now.secsTo(plannedRun);
+bool TaskInfo::isIntervalRunNext() const
+{
+    if (!hasPlannedRun())
+        return true;
+
+    return hasFailedRun() && (lastRun().isNull() || intervalRun() < m_plannedRun);
 }
 
 QString TaskInfo::typeToString(TaskInfo::TaskType type)
@@ -123,6 +128,20 @@ void TaskInfo::run()
 
     setupTaskWorker();
     runTaskWorker();
+}
+
+void TaskInfo::runPlanned()
+{
+    if (hasFailedRun() && !isIntervalRunNext()) {
+        runRetry();
+        return;
+    }
+
+    // Its failure gets all the retries
+    m_failedCount = 0;
+    m_plannedRun = {};
+
+    run();
 }
 
 void TaskInfo::setupTaskWorker()

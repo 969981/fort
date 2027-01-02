@@ -80,7 +80,7 @@ public:
     TaskWorker *taskWorker() const { return m_taskWorker; }
     void setTaskWorker(TaskWorker *v) { m_taskWorker = v; }
 
-    // Whether the next planned run is a retry of the failed one
+    // Whether the failed run is to be retried, unless the interval's run is earlier
     bool hasFailedRun() const { return m_failedCount > 0; }
 
     const TaskEditInfo &editInfo() const { return m_editInfo; }
@@ -101,6 +101,8 @@ signals:
 
 public slots:
     virtual void run();
+    // The run planned by secondsToRun()
+    void runPlanned();
     // The planned retry of the failed run
     virtual void runRetry() { run(); }
     void abortTask();
@@ -123,6 +125,12 @@ protected:
     void planRetry(bool success);
 
 private:
+    // The next run by the interval: invalid before the first run
+    QDateTime intervalRun() const { return lastRun().addSecs(intervalMinutes() * 60); }
+
+    // The failed run's retry doesn't delay the interval's run, unlike the delayed startup
+    bool isIntervalRunNext() const;
+
     TaskWorker *createWorker();
 
 private:
