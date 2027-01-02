@@ -229,6 +229,15 @@ The first `simulate` has to give `allowed`, the second one `blocked`, both with 
 - The local network stays open, unless `filterLocalNet` of `conf get` is 1. Setting it makes the local network's traffic of all the programs filtered: ask the user.
 - The program's names are usually resolved by the Windows DNS service, which is another program. If this one sends its own DNS queries, allow its DNS server in the text too.
 
+### Add a Rule to a program
+
+```
+FortCtl rule add "App: no example" "text=203.0.113.7" action=block --json
+FortCtl prog add-rule "C:\Apps\app.exe" "App: no example" --json
+```
+
+`prog add-rule` adds the Rule after the program's other Rules, which stay as they are. `prog set-rules` replaces the whole list: use it only to remove a Rule or to change the order, e.g. when an earlier Rule decides first. Give it all the other names of `ruleNames`, in the same order.
+
 ### Block an address for all programs
 
 ```
