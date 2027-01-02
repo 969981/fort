@@ -484,6 +484,8 @@ SOURCES += \
     util/dirinfo.cpp \
     util/filesecurityutil.cpp \
     util/fileutil.cpp \
+    util/flagiconengine.cpp \
+    util/flagutil.cpp \
     util/formatutil.cpp \
     util/gziputil.cpp \
     util/guiutil.cpp \
@@ -1076,6 +1078,8 @@ HEADERS += \
     util/expiringhash.h \
     util/filesecurityutil.h \
     util/fileutil.h \
+    util/flagiconengine.h \
+    util/flagutil.h \
     util/formatutil.h \
     util/gziputil.h \
     util/guiutil.h \

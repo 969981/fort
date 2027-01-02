@@ -45,6 +45,7 @@ Read the area's `docs/agents/` file before changing it:
 - `activity.md` — the Activity window (`form/activity/`, `ActivityTreeModel` on `ActivityManager`'s DB).
 - `conn-history.md` — the Connections History (`ConnTrafManager`, `stat/migrations/conn_traf/`, the limits and the clearing, the connections lost by a restart; `HistoryModel`, `ConnHistoryModel`, `TrafHistoryModel`; `ConnHistoryWindow`).
 - `traffic-graph.md` — the traffic graphs (`form/graph/`, `GraphPlot`; the taskbar's graphs, `TaskbarHost`; the Traffic window's graph, `GraphPeriodPlot`, `TrafficGraph`; the Connections History's one, `TrafHistoryGraph`).
+- `flags.md` — the countries' flags (`FlagUtil`, `FlagIconEngine`, `flags.bin` and its format, the user's own images).
 - `report.md` — the report archive (`report/`, `ReportBuilder`, `ReportManager`).
 
 ## Conventions

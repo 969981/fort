@@ -1,5 +1,6 @@
 <!DOCTYPE RCC><RCC version="1.0">
 <qresource>
+    <file compress="9" threshold="30">flags/flags.bin</file>
     <file>flags/ad.png</file>
     <file>flags/ad@2x.png</file>
     <file>flags/ae.png</file>
