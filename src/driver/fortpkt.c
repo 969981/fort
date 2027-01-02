@@ -83,20 +83,30 @@ FORT_API BOOL fort_packet_is_ipsec_protected(PCFORT_CALLOUT_ARG ca)
     return info.isSecure;
 }
 
-/* The re-injected packet has no receiver: a usual packet loss, e.g. of UDP */
-inline static BOOL fort_packet_status_is_lost(NTSTATUS status)
+inline static BOOL fort_packet_status_is_lost(UCHAR pkt_flags, NTSTATUS status)
 {
-    return status == STATUS_NOT_FOUND || status == STATUS_DATA_NOT_ACCEPTED;
+    switch (status) {
+    case STATUS_NOT_FOUND:
+    case STATUS_DATA_NOT_ACCEPTED:
+        /* The re-injected packet has no receiver: a usual packet loss, e.g. of UDP */
+        return TRUE;
+    case STATUS_INVALID_BUFFER_SIZE:
+        /* The shaped datagram is bigger than the MTU and can't be fragmented */
+        return (pkt_flags & FORT_PACKET_TYPE_MASK) == FORT_PACKET_TYPE_FLOW;
+    default:
+        return FALSE;
+    }
 }
 
-static void fort_packet_free_cloned(PNET_BUFFER_LIST clonedNetBufList)
+static void fort_packet_free_cloned(PCFORT_PACKET_IO pkt)
 {
+    PNET_BUFFER_LIST clonedNetBufList = pkt->netBufList;
     if (clonedNetBufList == NULL)
         return;
 
     const NTSTATUS status = clonedNetBufList->Status;
 
-    if (!NT_SUCCESS(status) && !fort_packet_status_is_lost(status)) {
+    if (!NT_SUCCESS(status) && !fort_packet_status_is_lost(pkt->flags, status)) {
         LOG("Shaper: Packet injection error: %x\n", status);
         TRACE(FORT_SHAPER_PACKET_INJECTION_ERROR, status, 0, 0);
     }
@@ -117,7 +127,7 @@ FORT_API void fort_packet_free(PFORT_PACKET_IO pkt)
         fort_packet_free_out(&pkt->out);
     }
 
-    fort_packet_free_cloned(pkt->netBufList);
+    fort_packet_free_cloned(pkt);
 }
 
 static void NTAPI fort_packet_inject_complete(
