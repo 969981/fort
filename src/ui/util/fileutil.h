@@ -45,6 +45,9 @@ QString driveToKernelName(const QString &drive);
 // Convert Native kernel path to Win32 path
 QString kernelPathToPath(const QString &kernelPath);
 
+// Lower the path's letters as the driver does
+QString pathToLower(QString path);
+
 // Convert Win32 path to Native kernel path
 QString pathToKernelPath(const QString &path, bool lower = true);
 

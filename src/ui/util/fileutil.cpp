@@ -11,6 +11,11 @@
 #define WIN32_LEAN_AND_MEAN
 #include <qt_windows.h>
 #include <winnetwk.h>
+#include <winternl.h>
+
+// Not declared by the Windows SDK's headers
+extern "C" NTSYSAPI NTSTATUS NTAPI RtlDowncaseUnicodeString(
+        PUNICODE_STRING destinationString, PCUNICODE_STRING sourceString, BOOLEAN allocate);
 
 namespace FileUtil {
 
@@ -225,6 +230,31 @@ inline QString convertPathToKernelPath(const QString &path)
     return toNativeSeparators(kernelPath);
 }
 
+// Lower the path's letters as the driver does: QString::toLower() lowers more of them, e.g. the
+// Turkish dotted capital I, and NTFS doesn't find the file by such a path
+QString pathToLower(QString path)
+{
+    constexpr qsizetype maxPartSize = UNICODE_STRING_MAX_CHARS;
+
+    PWSTR data = (PWSTR) path.data();
+
+    for (qsizetype pos = 0; pos < path.size(); pos += maxPartSize) {
+        const USHORT partLen =
+                USHORT(qMin(path.size() - pos, maxPartSize) * qsizetype(sizeof(WCHAR)));
+
+        UNICODE_STRING part = {
+            .Length = partLen,
+            .MaximumLength = partLen,
+            .Buffer = data + pos,
+        };
+
+        // Fails only on a too small destination
+        RtlDowncaseUnicodeString(&part, &part, FALSE);
+    }
+
+    return path;
+}
+
 // Convert "C:\\path" to "\\Device\\HarddiskVolume1\\path"
 QString pathToKernelPath(const QString &path, bool lower)
 {
@@ -233,7 +263,7 @@ QString pathToKernelPath(const QString &path, bool lower)
 
     const QString kernelPath = convertPathToKernelPath(path);
 
-    return lower ? kernelPath.toLower() : kernelPath;
+    return lower ? pathToLower(kernelPath) : kernelPath;
 }
 
 // Convert "Z:" to "\\\\server\\share"
@@ -324,7 +354,7 @@ QString normalizePath(const QString &path)
     if (isSystemApp(pathTrimmed))
         return systemApp();
 
-    QString pathLower = pathTrimmed.toLower();
+    QString pathLower = pathToLower(pathTrimmed);
 
     pathDriveToUpper(pathLower);
 
