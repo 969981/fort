@@ -236,7 +236,9 @@ const char *const StatSql::sqlSelectProcPendingConnIds =
 const char *const StatSql::sqlSelectPendingConnIds =
         "SELECT conn_id FROM conn WHERE conn_id >= ?1 AND conn_time > ?2;";
 
-const char *const StatSql::sqlSelectMinMaxConnId = "SELECT MIN(conn_id), MAX(conn_id) FROM conn;";
+/* One SELECT of both would scan the whole index */
+const char *const StatSql::sqlSelectMinMaxConnId =
+        "SELECT (SELECT MIN(conn_id) FROM conn), (SELECT MAX(conn_id) FROM conn);";
 
 const char *const StatSql::sqlSelectMaxConnId = "SELECT MAX(conn_id) FROM conn;";
 
