@@ -139,6 +139,7 @@ void StatisticsPage::onRetranslateUi()
 
     retranslateTrafKeepDayNames();
     retranslateTrafKeepMonthNames();
+    retranslateQuotaToolTips();
     retranslateQuotaNames();
     retranslateConnKeepCountNames();
     retranslateHistKeepNames();
@@ -160,6 +161,15 @@ void StatisticsPage::retranslateTrafKeepMonthNames()
         tr("1 year"), tr("3 years"), tr("5 years"), tr("10 years") };
 
     m_lscTrafMonthKeepMonths->setNames(list);
+}
+
+void StatisticsPage::retranslateQuotaToolTips()
+{
+    const QString toolTip = tr("The Overview shows the exceeded quota only when 'Collect Traffic "
+                               "Statistics' is turned on");
+
+    m_lscQuotaDayMb->setToolTip(toolTip);
+    m_lscQuotaMonthMb->setToolTip(toolTip);
 }
 
 void StatisticsPage::retranslateQuotaNames()

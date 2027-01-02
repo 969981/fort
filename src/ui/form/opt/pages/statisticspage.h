@@ -26,6 +26,7 @@ protected slots:
 private:
     void retranslateTrafKeepDayNames();
     void retranslateTrafKeepMonthNames();
+    void retranslateQuotaToolTips();
     void retranslateQuotaNames();
     void retranslateConnKeepCountNames();
     void retranslateHistKeepNames();
