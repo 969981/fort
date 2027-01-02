@@ -89,7 +89,12 @@ bool loadPathFileInfo(const QString &appPath, AppInfo &appInfo)
 // the path may be any one, e.g. of an unavailable server
 bool loadLastFileInfo(const QString &appPath, AppInfo &appInfo)
 {
-    return appInfoManager()->loadInfoFromDb(appPath, appInfo) && appInfo.isSignChecked();
+    // The Service checks a connected process's file by its normalized path, a looked up one as is
+    const QString paths[] = { FileUtil::normalizePath(appPath), appPath };
+
+    return std::any_of(std::begin(paths), std::end(paths), [&](const QString &path) {
+        return appInfoManager()->loadInfoFromDb(path, appInfo) && appInfo.isSignChecked();
+    });
 }
 
 // The path's file as the Service checked it for the path's Program, by its cached info; nullopt

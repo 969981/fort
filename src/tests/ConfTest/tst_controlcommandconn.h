@@ -289,9 +289,11 @@ TEST_F(ControlCommandConnTest, simulateLimitedFile)
 
     m_confManager.conf().setupDefaultAddressGroups();
 
+    QString simulatedPath = filePath;
+
     const auto simulate = [&](Control::CmdLineMode cmdLineMode) {
         const ProcessCommandResult r = process(
-                { Control::CommandSimulate, { filePath, "1.1.1.1", "--json" } }, cmdLineMode);
+                { Control::CommandSimulate, { simulatedPath, "1.1.1.1", "--json" } }, cmdLineMode);
         EXPECT_TRUE(r.ok) << r.errorMessage.toStdString();
 
         return QJsonDocument::fromJson(r.errorMessage.toUtf8()).object();
@@ -324,6 +326,10 @@ TEST_F(ControlCommandConnTest, simulateLimitedFile)
     fields = simulate(Control::CmdLineReadOnly);
     ASSERT_EQ(fields["fileUnknown"], false);
     ASSERT_EQ(fields["fileUnverified"], false);
+
+    // The case of the path's letters doesn't matter
+    simulatedPath = filePath.toUpper();
+    ASSERT_EQ(simulate(Control::CmdLineReadOnly)["fileUnknown"], false);
 
     // The unlocked Fort checks the file itself
     m_settings.setPasswordChecked(true);
