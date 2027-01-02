@@ -58,6 +58,7 @@ HEADERS += \
     tst_stringutil.h \
     tst_taskinfo.h \
     tst_taskinfozonedownloader.h \
+    tst_taskmanagerrpc.h \
     tst_timebudget.h \
     tst_timeperiod.h \
     tst_uitestutil.h \

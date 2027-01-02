@@ -13,12 +13,18 @@ class TaskManagerRpc : public TaskManager
 public:
     explicit TaskManagerRpc(QObject *parent = nullptr);
 
+    void updateState(quint32 runningMask);
+
     void onTaskStarted(qint8 taskType);
     void onTaskFinished(qint8 taskType);
 
+    static QVariantList updateState_args();
+
+    static bool processInitClient(ControlWorker *w);
     static bool processServerCommand(const ProcessCommandArgs &p, ProcessCommandResult &r);
 
     static void setupServerSignals(RpcManager *rpcManager);
+    static void setupClientSignals(RpcManager *rpcManager);
 
 public slots:
     void runTask(qint8 taskType) override;

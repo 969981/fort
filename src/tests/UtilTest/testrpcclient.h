@@ -16,6 +16,7 @@
 #include <rpc/appinfomanagerrpc.h>
 #include <rpc/dnsmanagerrpc.h>
 #include <rpc/rpcmanager.h>
+#include <rpc/taskmanagerrpc.h>
 #include <util/ioc/ioccontainer.h>
 
 namespace {
@@ -79,6 +80,7 @@ protected:
     RpcControlManager m_controlManager { m_serverName };
     DnsManagerRpc m_dnsManager;
     DriverManager m_driverManager { nullptr, /*useDevice=*/false };
+    TaskManagerRpc m_taskManager;
     RpcManager m_rpcManager;
     AppInfoManagerRpc m_appInfoManager { ":memory:", /*noCache=*/true };
 };
@@ -92,6 +94,7 @@ void RpcClientTest::SetUp()
     m_ioc.set<ControlManager>(m_controlManager);
     m_ioc.set<DnsManager>(m_dnsManager);
     m_ioc.set<DriverManager>(m_driverManager);
+    m_ioc.set<TaskManager>(m_taskManager);
     m_ioc.set<RpcManager>(m_rpcManager);
     m_ioc.set<AppInfoManager>(m_appInfoManager);
 

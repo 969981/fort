@@ -1,5 +1,6 @@
 #include "taskmanagerrpc.h"
 
+#include <control/controlworker.h>
 #include <fortglobal.h>
 #include <rpc/rpcmanager.h>
 #include <task/taskinfo.h>
@@ -63,6 +64,14 @@ inline bool processTaskManager_runZonesTask(TaskManager *taskManager, const Proc
     return true;
 }
 
+inline bool processTaskManager_updateState(TaskManager *taskManager, const ProcessCommandArgs &p)
+{
+    if (auto tm = qobject_cast<TaskManagerRpc *>(taskManager)) {
+        tm->updateState(p.args.value(0).toUInt());
+    }
+    return true;
+}
+
 inline bool processTaskManager_taskStarted(TaskManager *taskManager, const ProcessCommandArgs &p)
 {
     if (auto tm = qobject_cast<TaskManagerRpc *>(taskManager)) {
@@ -91,6 +100,9 @@ inline bool processTaskManagerRpcResult(TaskManager *taskManager, const ProcessC
     case Control::Rpc_TaskManager_runZonesTask: {
         return processTaskManager_runZonesTask(taskManager, p);
     }
+    case Control::Rpc_TaskManager_updateState: {
+        return processTaskManager_updateState(taskManager, p);
+    }
     case Control::Rpc_TaskManager_taskStarted: {
         return processTaskManager_taskStarted(taskManager, p);
     }
@@ -102,9 +114,29 @@ inline bool processTaskManagerRpcResult(TaskManager *taskManager, const ProcessC
     }
 }
 
+inline quint32 taskBit(const TaskInfo *taskInfo)
+{
+    return quint32(1) << taskInfo->type();
+}
+
 }
 
 TaskManagerRpc::TaskManagerRpc(QObject *parent) : TaskManager(parent) { }
+
+void TaskManagerRpc::updateState(quint32 runningMask)
+{
+    for (const TaskInfo *taskInfo : taskInfoList()) {
+        const bool running = (runningMask & taskBit(taskInfo)) != 0;
+        if (taskInfo->running() == running)
+            continue;
+
+        if (running) {
+            onTaskStarted(taskInfo->type());
+        } else {
+            onTaskFinished(taskInfo->type());
+        }
+    }
+}
 
 void TaskManagerRpc::onTaskStarted(qint8 taskType)
 {
@@ -145,6 +177,24 @@ void TaskManagerRpc::runZonesTask(quint32 zonesMask)
     rpcManager()->invokeOnServer(Control::Rpc_TaskManager_runZonesTask, { zonesMask });
 }
 
+QVariantList TaskManagerRpc::updateState_args()
+{
+    quint32 runningMask = 0;
+
+    for (const TaskInfo *taskInfo : Fort::taskManager()->taskInfoList()) {
+        if (taskInfo->running()) {
+            runningMask |= taskBit(taskInfo);
+        }
+    }
+
+    return { runningMask };
+}
+
+bool TaskManagerRpc::processInitClient(ControlWorker *w)
+{
+    return w->sendCommand(Control::Rpc_TaskManager_updateState, updateState_args());
+}
+
 bool TaskManagerRpc::processServerCommand(const ProcessCommandArgs &p, ProcessCommandResult & /*r*/)
 {
     auto taskManager = Fort::taskManager();
@@ -183,4 +233,13 @@ void TaskManagerRpc::setupServerSignals(RpcManager *rpcManager)
                 rpcManager->invokeOnClients(
                         Control::Rpc_TaskManager_zonesDownloaded, { zoneNames });
             });
+}
+
+void TaskManagerRpc::setupClientSignals(RpcManager *rpcManager)
+{
+    auto taskManager = qobject_cast<TaskManagerRpc *>(Fort::taskManager());
+
+    // The connected service sends its running tasks
+    connect(rpcManager->client(), &ControlWorker::disconnected, taskManager,
+            [=] { taskManager->updateState(/*runningMask=*/0); });
 }
