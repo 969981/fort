@@ -154,13 +154,22 @@ QString argAppPath(const QVariantList &args)
     return args.value(1).toString().trimmed();
 }
 
+QString appNotFoundHint(const QString &appPath)
+{
+    bool isNumber;
+    appPath.toLongLong(&isNumber);
+
+    return isNumber ? QString("A program is given by its full path, as printed by prog list")
+                    : "Add the program first: prog allow \"" + appPath + '"';
+}
+
 bool loadAppByPath(ProcessCommandResult &r, App &app, const QString &appPath)
 {
     app = confAppManager()->appByPath(appPath);
 
     if (!app.isValid()) {
-        return ControlCommandUtil::setErrorResult(r, Control::ErrorNotFound, "App not found",
-                "Add the program first: prog allow \"" + appPath + '"');
+        return ControlCommandUtil::setErrorResult(
+                r, Control::ErrorNotFound, "App not found", appNotFoundHint(appPath));
     }
 
     return true;

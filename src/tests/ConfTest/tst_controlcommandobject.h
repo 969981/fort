@@ -357,6 +357,12 @@ TEST_F(ControlCommandObjectTest, progAddRule)
             process(ControlCommandRule(), { "add", "Global", "tcp(80)", "type=global-before" }).ok);
 
     ASSERT_EQ(addRule("A").errorMessage, "App not found");
+    ASSERT_TRUE(addRule("A").hint.contains("prog allow \"C:\\a.exe\""));
+
+    // An id isn't taken for a path to add
+    const auto byId = process(command, { "get", "59" });
+    ASSERT_EQ(byId.errorMessage, "App not found");
+    ASSERT_TRUE(byId.hint.contains("full path"));
 
     // Added to the end, the program's other settings stay
     ASSERT_TRUE(process(command, { "block", "C:\\a.exe" }).ok);
