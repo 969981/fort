@@ -2786,6 +2786,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
         <translation>자동 비율</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>국기 높이:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>국기 아래에 국가와 주소 표시</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>백그라운드:</translation>
     </message>

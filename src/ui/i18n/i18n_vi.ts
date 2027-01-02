@@ -2786,6 +2786,14 @@ khi biểu đồ đang hiển thị, theo &quot;Khoảng thời gian kiểm tra 
         <translation>Tỉ lệ tự động</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Chiều cao cờ:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Hiển thị quốc gia và địa chỉ dưới lá cờ</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Hình nền:</translation>
     </message>

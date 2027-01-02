@@ -2786,6 +2786,14 @@ Naslov in njegovo mesto sta prikazana v pojavnem oknu grafa.</translation>
         <translation>Samodejno merilo</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Višina zastave:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Prikaži državo in naslov pod zastavo</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Ozadje:</translation>
     </message>

@@ -2786,6 +2786,14 @@ L&apos;indirizzo e la sua città sono mostrati nel popup del grafico.</translati
         <translation>Auto-dimensiona</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Altezza della bandiera:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Mostra il paese e l&apos;indirizzo sotto la bandiera</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Sfondo:</translation>
     </message>

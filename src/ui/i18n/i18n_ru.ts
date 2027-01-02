@@ -2786,6 +2786,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
         <translation>Автомасштабирование</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Высота флага:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Показать страну и адрес под флагом</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Фон:</translation>
     </message>

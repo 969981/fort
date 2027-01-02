@@ -2786,6 +2786,14 @@ Adres ve şehri tablonun açılır penceresinde gösterilir.</translation>
         <translation>Otomatik Ölçeklendirme </translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Bayrak yüksekliği:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Ülkeyi ve adresi bayrağın altında göster</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Arka Plan:</translation>
     </message>

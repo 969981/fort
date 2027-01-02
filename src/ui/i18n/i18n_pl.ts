@@ -2786,6 +2786,14 @@ Adres i jego miasto są wyświetlane w okienku wykresu.</translation>
         <translation>Automatyczne skalowanie</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Wysokość flagi:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Pokaż kraj i adres pod flagą</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Tło:</translation>
     </message>

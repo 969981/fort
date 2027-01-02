@@ -2786,6 +2786,14 @@ Die Adresse und ihre Stadt werden im Popup des Diagramms angezeigt.</translation
         <translation>Auto-Skalierung</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Flaggenhöhe:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Land und Adresse unter der Flagge anzeigen</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Hintergrund:</translation>
     </message>

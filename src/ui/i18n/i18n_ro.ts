@@ -2786,6 +2786,14 @@ Adresa și orașul ei sunt afișate în fereastra pop-up a graficului.</translat
         <translation>Scalare automată</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Înălțimea steagului:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Afișează țara și adresa sub steag</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Fundal:</translation>
     </message>

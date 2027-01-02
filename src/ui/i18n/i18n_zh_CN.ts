@@ -2786,6 +2786,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
         <translation>自动扩展</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>国旗高度：</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>在国旗下方显示国家和地址</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>背景：</translation>
     </message>

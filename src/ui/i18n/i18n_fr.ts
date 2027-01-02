@@ -2786,6 +2786,14 @@ L&apos;adresse et sa ville sont affichées dans la fenêtre contextuelle du grap
         <translation>Échelle auto</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Hauteur du drapeau :</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Afficher le pays et l&apos;adresse sous le drapeau</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Arrière-plan:</translation>
     </message>

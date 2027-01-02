@@ -2786,6 +2786,14 @@ The address and its city are shown in the graph&apos;s popup.</source>
         <translation>حجم تلقائي</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>ارتفاع العلم:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>عرض الدولة والعنوان أسفل العلم</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>الخلفية:</translation>
     </message>

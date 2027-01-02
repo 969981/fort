@@ -2786,6 +2786,14 @@ La dirección y su ciudad se muestran en la ventana emergente de la gráfica.</t
         <translation>Escalado automático</translation>
     </message>
     <message>
+        <source>Flag height:</source>
+        <translation>Alto de la bandera:</translation>
+    </message>
+    <message>
+        <source>Show country and address under the flag</source>
+        <translation>Mostrar el país y la dirección bajo la bandera</translation>
+    </message>
+    <message>
         <source>Background:</source>
         <translation>Fondo:</translation>
     </message>
