@@ -1999,6 +1999,34 @@ a path with spaces or symbols in quotes</source>
         <translation></translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation></translation>
     </message>

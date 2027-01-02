@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>已忽略：由其他防火墙决定</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>不过滤回环</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>不过滤广播</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>过滤器已禁用</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>阻止所有流量</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>阻止局域网流量</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>不过滤本地网络</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>阻止互联网流量</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>DNS 转发器的阻止区域</translation>
     </message>

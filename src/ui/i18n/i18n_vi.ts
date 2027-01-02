@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>Đã bỏ qua: tường lửa khác quyết định</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback không được lọc</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast không được lọc</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Đã tắt bộ lọc</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Chặn tất cả lưu lượng</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Chặn lưu lượng LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Mạng nội bộ không được lọc</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Chặn lưu lượng Internet</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Vùng chặn của Bộ chuyển tiếp DNS</translation>
     </message>

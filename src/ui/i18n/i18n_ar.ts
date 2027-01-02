@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>متجاهَل: تقرر جدران حماية أخرى</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>الحلقة المرتدة لا تخضع للتصفية</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>البث لا يخضع للتصفية</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>المرشّح معطّل</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>حظر كافة حركة المرور</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>حظر حركة مرور LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>الشبكة المحلية لا تخضع للتصفية</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>حظر حركة المرور على الإنترنت</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>منطقة الحظر لمُعيد توجيه DNS</translation>
     </message>

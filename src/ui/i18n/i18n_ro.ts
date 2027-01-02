@@ -2076,6 +2076,34 @@ o cale cu spații sau simboluri între ghilimele</translation>
         <translation>Ignorată: decid alte firewall-uri</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback nu este filtrat</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Difuzarea nu este filtrată</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtru dezactivat</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Blochează tot traficul</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blochează traficul LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Rețeaua locală nu este filtrată</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Blochează traficul de internet</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Zona de blocare a Redirecționării DNS</translation>
     </message>

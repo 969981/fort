@@ -2076,6 +2076,34 @@ un percorso con spazi o simboli tra virgolette</translation>
         <translation>Ignorata: decidono altri firewall</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Il loopback non è filtrato</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>La trasmissione non è filtrata</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtro disabilitato</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Blocca tutto il traffico</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blocca traffico LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>La rete locale non è filtrata</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Blocca traffico internet</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Zona di blocco dell&apos;Inoltro DNS</translation>
     </message>

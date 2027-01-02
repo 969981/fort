@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>نادیده گرفته شد: فایروال‌های دیگر تصمیم می‌گیرند</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>حلقه‌بازگشت فیلتر نمی‌شود</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>همه‌پخشی فیلتر نمی‌شود</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>فیلتر غیرفعال</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>مسدود کردن همه ترافیک</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>مسدود کردن ترافیک شبکه محلی</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>شبکه محلی فیلتر نمی‌شود</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>مسدود کردن ترافیک اینترنت</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>منطقه مسدودسازی بازارسال‌کننده DNS</translation>
     </message>

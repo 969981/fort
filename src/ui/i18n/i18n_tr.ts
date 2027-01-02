@@ -2076,6 +2076,34 @@ boşluk veya sembol içeren bir yol tırnak içinde</translation>
         <translation>Yok sayıldı: diğer güvenlik duvarları karar verir</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Geri Döngü filtrelenmez</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast filtrelenmez</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtreleme Devre Dışı</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Tüm Trafiği Engelle</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LAN Trafiğini Engelle</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Yerel Ağ filtrelenmez</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>İnternet Trafiğini Engelle</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>DNS Yönlendiricinin Engelleme Bölgesi</translation>
     </message>

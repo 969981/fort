@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>무시됨: 다른 방화벽이 결정합니다</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>루프백은 필터링되지 않음</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>브로드캐스트는 필터링되지 않음</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>필터링 비활성화됨</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>모든 트래픽 차단</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LAN 트래픽 차단</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>로컬 네트워크는 필터링되지 않음</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>인터넷 트래픽 차단</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>DNS 전달자의 차단 영역</translation>
     </message>

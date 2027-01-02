@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>無視 : 他のファイアウォールが決定します</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>ループバックはフィルタリングされません</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>ブロードキャストはフィルタリングされません</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>フィルター無効</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>すべてのトラフィックをブロック</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LANトラフィックをブロックする</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>ローカルネットワークはフィルタリングされません</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>インターネットトラフィックをブロック</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>DNS フォワーダーのブロックゾーン</translation>
     </message>

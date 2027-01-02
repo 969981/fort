@@ -2076,6 +2076,34 @@ pot s presledki ali simboli v narekovajih</translation>
         <translation>Prezrto: odločajo drugi požarni zidovi</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Povratna zanka ni filtrirana</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Oddajanje ni filtrirano</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filter je onemogočen</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Blokiraj ves promet</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blokiraj LAN promet</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Lokalno omrežje ni filtrirano</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Blokiraj internetni promet</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Področje blokiranja Posredovalnika DNS</translation>
     </message>

@@ -2076,6 +2076,34 @@ um caminho com espaços ou símbolos entre aspas</translation>
         <translation>Ignorada: outros firewalls decidem</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>O loopback não é filtrado</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>A transmissão não é filtrada</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtro Desativado</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Bloquear todo o tráfego</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Bloquear tráfego da rede local (LAN)</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>A rede local não é filtrada</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Bloquear Tráfego de Internet</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Zona de Bloqueio do Encaminhador DNS</translation>
     </message>

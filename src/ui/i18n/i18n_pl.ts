@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>Zignorowano: decydują inne zapory</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Pętla zwrotna nie jest filtrowana</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Rozgłaszanie nie jest filtrowane</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtr wyłączony</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Blokuj cały ruch</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Blokuj ruch LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Sieć lokalna nie jest filtrowana</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Blokuj ruch internetowy</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Strefa blokowania Przekazywania DNS</translation>
     </message>

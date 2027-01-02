@@ -2076,6 +2076,34 @@ ein Pfad mit Leerzeichen oder Symbolen in Anführungszeichen</translation>
         <translation>Ignoriert: andere Firewalls entscheiden</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback wird nicht gefiltert</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast wird nicht gefiltert</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filter deaktiviert</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Gesamten Datenverkehr blockieren</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>LAN-Verkehr blockieren</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Lokales Netzwerk wird nicht gefiltert</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Internetdatenverkehr blockieren</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Sperrzone der DNS-Weiterleitung</translation>
     </message>

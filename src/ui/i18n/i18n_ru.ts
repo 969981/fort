@@ -2076,6 +2076,34 @@ a path with spaces or symbols in quotes</source>
         <translation>Пропущено: решают другие брандмауэры</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>Loopback не фильтруется</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>Broadcast не фильтруется</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Фильтр выключен</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Блокировать весь трафик</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Блокировать LAN-трафик</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Локальная сеть не фильтруется</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Блокировать интернет-трафик</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Зона блокировки DNS-ретранслятора</translation>
     </message>

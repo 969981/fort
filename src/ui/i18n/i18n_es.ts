@@ -2076,6 +2076,34 @@ una ruta con espacios o símbolos, entre comillas</translation>
         <translation>Ignorado: deciden otros cortafuegos</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>El loopback no se filtra</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>La transmisión no se filtra</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtro desactivado</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Bloquear todo el tráfico</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Bloquear tráfico LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>La red local no se filtra</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Bloquear tráfico de Internet</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Zona de bloqueo del Reenviador DNS</translation>
     </message>

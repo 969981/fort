@@ -2076,6 +2076,34 @@ un chemin avec des espaces ou des symboles entre guillemets</translation>
         <translation>Ignoré : d&apos;autres pare-feu décident</translation>
     </message>
     <message>
+        <source>Loopback isn&apos;t filtered</source>
+        <translation>La boucle de retour n&apos;est pas filtrée</translation>
+    </message>
+    <message>
+        <source>Broadcast isn&apos;t filtered</source>
+        <translation>La diffusion n&apos;est pas filtrée</translation>
+    </message>
+    <message>
+        <source>Filter Disabled</source>
+        <translation>Filtre désactivé</translation>
+    </message>
+    <message>
+        <source>Block All Traffic</source>
+        <translation>Bloquer tout le trafic</translation>
+    </message>
+    <message>
+        <source>Block LAN Traffic</source>
+        <translation>Bloquer le trafic LAN</translation>
+    </message>
+    <message>
+        <source>Local Network isn&apos;t filtered</source>
+        <translation>Le réseau local n&apos;est pas filtré</translation>
+    </message>
+    <message>
+        <source>Block Internet Traffic</source>
+        <translation>Bloquer le trafic Internet</translation>
+    </message>
+    <message>
         <source>Block Zone of the DNS Forwarder</source>
         <translation>Zone de blocage du Redirecteur DNS</translation>
     </message>
