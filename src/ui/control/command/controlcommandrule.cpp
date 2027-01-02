@@ -13,7 +13,7 @@ using namespace Fort;
 
 namespace {
 
-inline constexpr QLatin1String textArgPrefix("text=");
+inline constexpr QLatin1String textArgPrefix("text=", 5);
 
 enum RuleAction : qint8 {
     RuleActionInvalid = -1,
