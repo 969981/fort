@@ -641,8 +641,10 @@ QString ConnListModel::sqlBase() const
            "    ia.conf_app_id,"
            "    ia.path"
             + sqlExtraColumns()
+            // The "CROSS" keeps the tables' order: by the limited ANALYZE's statistics of a big log
+            // SQLite reads it by the programs, sorting all its rows for each batch
             + "  FROM conn t"
-              "    JOIN app a ON a.app_id = t.app_id"
+              "    CROSS JOIN app a ON a.app_id = t.app_id"
               "    LEFT JOIN app ia ON ia.app_id = t.inherit_app_id";
 }
 

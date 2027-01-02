@@ -1,5 +1,8 @@
 include(../Common/Common.pri)
 
+# sqlite3_stmt_status()
+INCLUDEPATH *= $$PWD/../../3rdparty/sqlite
+
 HEADERS += \
     tst_appselection.h \
     tst_appstatmodel.h \

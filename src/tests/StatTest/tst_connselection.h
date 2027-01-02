@@ -6,6 +6,10 @@
 #include <QTest>
 #include <QWheelEvent>
 
+#include <sqlite3.h>
+
+#include <sqlite/sqlitedb.h>
+
 #include <form/controls/tableview.h>
 #include <hostinfo/hostinfocache.h>
 #include <manager/translationmanager.h>
@@ -460,4 +464,45 @@ TEST_F(ConnSelectionTest, focusSelectsNothing)
     m_view.selectAll();
     EXPECT_EQ(m_view.selectionModel()->selectedRows().size(), m_model.rowCount());
     EXPECT_EQ(m_view.currentRow(), 0);
+}
+
+// With the limited ANALYZE's statistics of a big log the programs seem to have few connections:
+// the log must be read by its ids anyway, not by the programs, with all its rows sorted
+TEST_F(ConnSelectionTest, scanWithoutSorting)
+{
+    struct SqlModel : ConnSearchModel
+    {
+        using ConnSearchModel::sqlBase;
+    };
+
+    addConns(10);
+    ASSERT_TRUE(m_connManager.sqliteDb()->executeStr(
+            "ANALYZE;"
+            "DELETE FROM sqlite_stat1; DELETE FROM sqlite_stat4;"
+            "INSERT INTO sqlite_stat1(tbl, idx, stat)"
+            "  VALUES('conn', 'conn_inherit_app_id_idx', '0 0'),"
+            "    ('conn', 'conn_app_id_idx', '1000000 1500'),"
+            "    ('app', 'app_conf_app_id_idx', '2 2'), ('app', 'app_path_uk', '2 1');"
+            "ANALYZE sqlite_schema;"));
+
+    const QByteArray sql = (SqlModel().sqlBase()
+            + " WHERE t.conn_id > ?1 AND t.conn_id < ?2 ORDER BY t.conn_id DESC LIMIT ?3;")
+                                   .toUtf8();
+
+    sqlite3_stmt *stmt = nullptr;
+    ASSERT_EQ(
+            sqlite3_prepare_v2(m_connManager.sqliteDb()->db(), sql, -1, &stmt, nullptr), SQLITE_OK);
+    sqlite3_bind_int64(stmt, 1, 0);
+    sqlite3_bind_int64(stmt, 2, INT64_MAX);
+    sqlite3_bind_int64(stmt, 3, 5000);
+
+    int count = 0;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        ++count;
+    }
+    const int sortCount = sqlite3_stmt_status(stmt, SQLITE_STMTSTATUS_SORT, /*resetFlg=*/0);
+    sqlite3_finalize(stmt);
+
+    EXPECT_EQ(count, 10);
+    EXPECT_EQ(sortCount, 0);
 }
