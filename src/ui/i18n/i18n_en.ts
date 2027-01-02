@@ -4152,11 +4152,27 @@ and on another computer the key has to be entered again.</source>
         <translation></translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation></translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation></translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
         <translation></translation>
     </message>
     <message>
@@ -6701,6 +6717,10 @@ Packet loss: %2</source>
     </message>
     <message>
         <source>10 years</source>
+        <translation></translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
         <translation></translation>
     </message>
     <message>

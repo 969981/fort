@@ -4255,12 +4255,28 @@ et sur un autre ordinateur la clé doit être saisie à nouveau.</translation>
         <translation>Le filtre est désactivé</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Erreur du relais proxy&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>L&apos;hôte du proxy &quot;%1&quot; n&apos;est pas résolu</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>La zone &quot;%1&quot; n&apos;a jamais été mise à jour</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>La zone &quot;%1&quot; n&apos;a pas été mise à jour depuis %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>La base de données des pays n&apos;a jamais été téléchargée</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>La base de données des pays n&apos;a pas été mise à jour depuis %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Perte de paquets : %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 années</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>La Vue d&apos;ensemble affiche le quota dépassé seulement quand &apos;Collecter des statistiques du trafic&apos; est activé</translation>
     </message>
     <message>
         <source>Disabled</source>

@@ -4255,12 +4255,28 @@ and on another computer the key has to be entered again.</source>
         <translation>المرشّح معطل</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>خطأ في مُرحِّل الوكيل: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>لم يتم تحليل مضيف الوكيل &quot;%1&quot;</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>لم يتم تحديث المنطقة &quot;%1&quot; أبدًا</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>لم يتم تحديث المنطقة &quot;%1&quot; منذ %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>لم يتم تنزيل قاعدة بيانات البلدان أبدًا</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>لم يتم تحديث قاعدة بيانات البلدان منذ %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6867,6 +6883,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 سنوات</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>تعرض النظرة العامة الحصة المُتجاوَزة فقط عند تفعيل &apos;تسجيل إحصائيات حركة البيانات&apos;</translation>
     </message>
     <message>
         <source>Disabled</source>

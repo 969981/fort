@@ -4255,12 +4255,28 @@ başka bir bilgisayarda ise anahtarın yeniden girilmesi gerekir.</translation>
         <translation>Filtreleme devre dışı</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Proxy aktarıcı hatası: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>&quot;%1&quot; Proxy&apos;sinin sunucusu çözümlenemedi</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>&quot;%1&quot; Bölgesi hiç güncellenmedi</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>&quot;%1&quot; Bölgesi %2 tarihinden beri güncellenmedi</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Ülkeler veritabanı hiç indirilmedi</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Ülkeler veritabanı %1 tarihinden beri güncellenmedi</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6866,6 +6882,10 @@ Paket kaybı: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 Yıl</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Genel Bakış, aşılan kotayı yalnızca &apos;Trafik İstatistiklerini Topla&apos; açıkken gösterir</translation>
     </message>
     <message>
         <source>Disabled</source>

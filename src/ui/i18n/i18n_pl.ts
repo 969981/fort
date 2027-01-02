@@ -4255,12 +4255,28 @@ a na innym komputerze trzeba wprowadzić klucz ponownie.</translation>
         <translation>Filtr jest wyłączony</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Błąd przekaźnika proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Host proxy &quot;%1&quot; nie został rozwiązany</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Strefa &quot;%1&quot; nigdy nie była aktualizowana</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Strefa &quot;%1&quot; nie była aktualizowana od %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Baza danych krajów nigdy nie została pobrana</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Baza danych krajów nie była aktualizowana od %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Utrata pakietów: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 lat</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Przegląd pokazuje przekroczony limit tylko, gdy włączone jest &apos;Zbieraj statystyki ruchu&apos;</translation>
     </message>
     <message>
         <source>Disabled</source>

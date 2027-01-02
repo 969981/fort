@@ -4255,12 +4255,28 @@ und auf einem anderen Computer muss der Schlüssel erneut eingegeben werden.</tr
         <translation>Der Filter ist deaktiviert</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Fehler des Proxy-Relays: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Der Host des Proxys &quot;%1&quot; ist nicht aufgelöst</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Die Zone &quot;%1&quot; wurde noch nie aktualisiert</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Die Zone &quot;%1&quot; wurde seit %2 nicht aktualisiert</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Die Länderdatenbank wurde noch nie heruntergeladen</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Die Länderdatenbank wurde seit %1 nicht aktualisiert</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6870,6 +6886,10 @@ Paketverlust: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 Jahre</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Die Übersicht zeigt das überschrittene Kontingent nur, wenn &apos;Datenverkehrstatistik sammeln&apos; eingeschaltet ist</translation>
     </message>
     <message>
         <source>Disabled</source>

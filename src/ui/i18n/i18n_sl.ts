@@ -4255,12 +4255,28 @@ na drugem računalniku pa je treba ključ vnesti znova.</translation>
         <translation>Filter je onemogočen</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Napaka releja proxyja: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Gostitelj proxyja &quot;%1&quot; ni razrešen</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Področje &quot;%1&quot; še ni bilo posodobljeno</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Področje &quot;%1&quot; ni bilo posodobljeno od %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Zbirka podatkov držav še ni bila prenesena</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Zbirka podatkov držav ni bila posodobljena od %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Izguba paketov: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 let</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Pregled prikaže preseženo kvoto samo, ko je vklopljeno &apos;Zberi statistiko prometa&apos;</translation>
     </message>
     <message>
         <source>Disabled</source>

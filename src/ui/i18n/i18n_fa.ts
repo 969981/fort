@@ -4255,12 +4255,28 @@ and on another computer the key has to be entered again.</source>
         <translation>فیلتر غیرفعال است</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>خطای رله پروکسی: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>میزبان پروکسی «%1» تفکیک نشده است</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>منطقه «%1» هرگز به‌روز نشده است</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>منطقه «%1» از %2 به‌روز نشده است</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>پایگاه داده کشورها هرگز دانلود نشده است</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>پایگاه داده کشورها از %1 به‌روز نشده است</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6867,6 +6883,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 سال</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>نمای کلی سهمیه تمام‌شده را فقط وقتی «جمع‌آوری آمار ترافیک» روشن است نشان می‌دهد</translation>
     </message>
     <message>
         <source>Disabled</source>

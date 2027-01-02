@@ -4255,12 +4255,28 @@ and on another computer the key has to be entered again.</source>
         <translation>Фильтр отключён</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Ошибка ретранслятора прокси: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Хост Прокси &quot;%1&quot; не разрешён</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Зона &quot;%1&quot; ни разу не обновлялась</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Зона &quot;%1&quot; не обновлялась с %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>База стран ни разу не загружалась</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>База стран не обновлялась с %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 лет</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Обзор показывает исчерпанную квоту, только когда включено &apos;Собирать статистику трафика&apos;</translation>
     </message>
     <message>
         <source>Disabled</source>

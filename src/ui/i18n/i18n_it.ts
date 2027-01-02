@@ -4255,12 +4255,28 @@ e su un altro computer la chiave va inserita di nuovo.</translation>
         <translation>Il filtro è disabilitato</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Errore del relay proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>L&apos;host del proxy &quot;%1&quot; non è risolto</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>La zona &quot;%1&quot; non è mai stata aggiornata</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>La zona &quot;%1&quot; non è aggiornata dal %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Il database dei paesi non è mai stato scaricato</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Il database dei paesi non è aggiornato dal %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Perdita pacchetti: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 anni</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>La Panoramica mostra la quota superata solo quando &apos;Raccogli statistiche sul traffico&apos; è attivato</translation>
     </message>
     <message>
         <source>Disabled</source>

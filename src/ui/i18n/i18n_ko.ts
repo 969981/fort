@@ -4255,12 +4255,28 @@ and on another computer the key has to be entered again.</source>
         <translation>필터링이 비활성화되었습니다</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>프록시 릴레이 오류: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>프록시 &quot;%1&quot;의 호스트를 확인할 수 없습니다</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>영역 &quot;%1&quot;이(가) 한 번도 업데이트되지 않았습니다</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>영역 &quot;%1&quot;이(가) %2 이후로 업데이트되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>국가 데이터베이스가 한 번도 다운로드되지 않았습니다</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>국가 데이터베이스가 %1 이후로 업데이트되지 않았습니다</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6867,6 +6883,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 년</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>&apos;트래픽 통계 집계&apos;가 켜져 있을 때만 개요에 할당량 초과가 표시됩니다</translation>
     </message>
     <message>
         <source>Disabled</source>

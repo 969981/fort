@@ -4255,12 +4255,28 @@ and on another computer the key has to be entered again.</source>
         <translation>过滤器已禁用</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>代理中继错误：%1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>代理“%1”的主机未解析</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>区域“%1”从未更新</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>区域“%1”自 %2 以来未更新</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>国家数据库从未下载</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>国家数据库自 %1 以来未更新</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6864,6 +6880,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 年</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>仅在启用“收集流量统计数据”时，概览才会显示已超限的配额</translation>
     </message>
     <message>
         <source>Disabled</source>

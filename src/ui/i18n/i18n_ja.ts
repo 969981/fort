@@ -4255,12 +4255,28 @@ and on another computer the key has to be entered again.</source>
         <translation>フィルターが無効です</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>プロキシリレーのエラー: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>プロキシ「%1」のホストが解決されていません</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>ゾーン「%1」は一度も更新されていません</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>ゾーン「%1」は %2 から更新されていません</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>国のデータベースは一度もダウンロードされていません</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>国のデータベースは %1 から更新されていません</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Packet loss: %2</source>
     <message>
         <source>10 years</source>
         <translation>10 年</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>概要には、「トラフィック統計を収集する」が有効な場合のみ割り当ての超過が表示されます</translation>
     </message>
     <message>
         <source>Disabled</source>

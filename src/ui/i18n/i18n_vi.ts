@@ -4255,12 +4255,28 @@ và trên máy tính khác phải nhập lại khóa.</translation>
         <translation>Bộ lọc đã tắt</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Lỗi bộ trung chuyển proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Không phân giải được tên máy của proxy &quot;%1&quot;</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Vùng &quot;%1&quot; chưa từng được cập nhật</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Vùng &quot;%1&quot; chưa được cập nhật kể từ %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Cơ sở dữ liệu quốc gia chưa từng được tải xuống</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Cơ sở dữ liệu quốc gia chưa được cập nhật kể từ %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Mất gói tin: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 năm</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Tổng quan chỉ hiển thị hạn mức đã vượt quá khi &apos;Thu thập thống kê lưu lượng&apos; được bật</translation>
     </message>
     <message>
         <source>Disabled</source>

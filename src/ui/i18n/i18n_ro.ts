@@ -4255,12 +4255,28 @@ iar pe alt computer cheia trebuie introdusă din nou.</translation>
         <translation>Filtrul este dezactivat</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Eroare a releului proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>Gazda proxy-ului „%1” nu este rezolvată</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>Zona „%1” nu a fost actualizată niciodată</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>Zona „%1” nu a fost actualizată din %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>Baza de date a țărilor nu a fost descărcată niciodată</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>Baza de date a țărilor nu a fost actualizată din %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Pierdere de pachete: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 ani</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>Prezentarea generală arată cota depășită doar când „Colectează statisticile de trafic” este activat</translation>
     </message>
     <message>
         <source>Disabled</source>

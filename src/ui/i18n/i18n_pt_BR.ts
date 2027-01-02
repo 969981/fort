@@ -4255,12 +4255,28 @@ e em outro computador a chave precisa ser inserida novamente.</translation>
         <translation>O filtro está desativado</translation>
     </message>
     <message>
+        <source>Proxy relay error: %1</source>
+        <translation>Erro do retransmissor de proxy: %1</translation>
+    </message>
+    <message>
+        <source>The host of the Proxy &quot;%1&quot; is not resolved</source>
+        <translation>O host do Proxy &quot;%1&quot; não foi resolvido</translation>
+    </message>
+    <message>
         <source>The Zone &quot;%1&quot; has never been updated</source>
         <translation>A Zona &quot;%1&quot; nunca foi atualizada</translation>
     </message>
     <message>
         <source>The Zone &quot;%1&quot; hasn&apos;t been updated since %2</source>
         <translation>A Zona &quot;%1&quot; não é atualizada desde %2</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database has never been downloaded</source>
+        <translation>O banco de dados de países nunca foi baixado</translation>
+    </message>
+    <message>
+        <source>The countries&apos; database hasn&apos;t been updated since %1</source>
+        <translation>O banco de dados de países não é atualizado desde %1</translation>
     </message>
     <message>
         <source>Programs with alerts: %1</source>
@@ -6868,6 +6884,10 @@ Perda de pacotes: %2</translation>
     <message>
         <source>10 years</source>
         <translation>10 anos</translation>
+    </message>
+    <message>
+        <source>The Overview shows the exceeded quota only when &apos;Collect Traffic Statistics&apos; is turned on</source>
+        <translation>A Visão Geral mostra a cota excedida somente quando &apos;Coletar Estatísticas de Tráfego&apos; está ativado</translation>
     </message>
     <message>
         <source>Disabled</source>
